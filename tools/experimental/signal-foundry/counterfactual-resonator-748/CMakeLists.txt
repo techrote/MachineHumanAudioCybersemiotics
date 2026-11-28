@@ -179,6 +179,7 @@ add_test(NAME counterfactual_axis_memory COMMAND counterfactual_axis_memory)
 
 add_executable(counterfactual_axis_host axis_host_test.cpp)
 target_compile_features(counterfactual_axis_host PRIVATE cxx_std_17)
+target_link_libraries(counterfactual_axis_host PRIVATE Threads::Threads)
 if(MSVC)
   target_compile_options(counterfactual_axis_host PRIVATE /W4 /WX /permissive-)
 else()

@@ -1,6 +1,7 @@
 #pragma once
 #include "axis_memory.hpp"
 #include <atomic>
+#include <mutex>
 
 namespace mhac::counterfactual::axis {
 constexpr unsigned firstID=2100;
@@ -30,15 +31,44 @@ inline bool change(Config& c,unsigned id,double v) noexcept {
 static_assert(std::atomic<std::uint64_t>::is_always_lock_free,"requires lock-free configuration mailbox");
 class Host {
     AxisMemory dsp_{};Config current_{};bool midHigh_=false,sideHigh_=false;
-    std::atomic<std::uint64_t> requested_{0},published_{pack(Config{})};
+    // Only state callers take this mutex; the audio owner never does.
+    mutable std::mutex stateMutex_;
+    std::atomic<std::uint64_t> requested_{pack(Config{})},published_{pack(Config{})};
+    std::atomic<std::uint64_t> sequence_{0},completed_{0};
+    std::uint64_t admitted_=0; // audio owner only; even request sequence
     void apply() noexcept {dsp_.configure(current_.mid,current_.side,current_.bypass?0:current_.wet);}
 public:
     bool prepare(double rate) noexcept {if(!validSampleRate(rate))return false;begin();apply();const bool ok=dsp_.prepare(rate);midHigh_=sideHigh_=false;end();return ok;}
     void reset() noexcept {begin();apply();dsp_.reset();midHigh_=sideHigh_=false;end();}
-    bool request(const State& s) noexcept {Config c;if(!decode(s,c))return false;requested_.store(pack(c),std::memory_order_release);return true;}
-    State save() const noexcept {const auto w=requested_.load(std::memory_order_acquire);return encode(unpack(w?w:published_.load(std::memory_order_acquire)));}
-    void begin() noexcept {const auto w=requested_.exchange(0,std::memory_order_acq_rel);if(w){current_=unpack(w);apply();midHigh_=sideHigh_=false;}}
-    void end() noexcept {published_.store(pack(current_),std::memory_order_release);}
+    bool request(const State& s) noexcept {
+        Config c;if(!decode(s,c))return false;
+        const std::lock_guard<std::mutex> lock(stateMutex_);
+        const auto seq=sequence_.load();
+        if(seq>std::numeric_limits<std::uint64_t>::max()-2)return false;
+        sequence_.store(seq+1); // odd: request publication in progress
+        requested_.store(pack(c));
+        sequence_.store(seq+2); // even: complete request, even for identical bytes
+        return true;
+    }
+    State save() const noexcept {
+        const std::lock_guard<std::mutex> lock(stateMutex_);
+        const auto seq=sequence_.load();
+        // Do not expose an older completed block after accepting a restore.
+        const auto w=completed_.load()==seq?published_.load():requested_.load();
+        return encode(unpack(w));
+    }
+    void begin() noexcept {
+        // Bounded, sequentially consistent snapshot; defer a racing request.
+        const auto seq=sequence_.load();
+        if((seq&1)||seq==admitted_)return;
+        const auto w=requested_.load();
+        if(sequence_.load()!=seq)return;
+        admitted_=seq;current_=unpack(w);apply();midHigh_=sideHigh_=false;
+    }
+    void end() noexcept {
+        published_.store(pack(current_));
+        completed_.store(admitted_);
+    }
     bool parameter(unsigned id,double v) noexcept {if(!std::isfinite(v))return false;if(id==EraseMid||id==EraseSide){auto& high=id==EraseMid?midHigh_:sideHigh_;const bool next=v>=.5;if(next&&!high){if(id==EraseMid)dsp_.eraseMid();else dsp_.eraseSide();}high=next;return true;}if(!change(current_,id,v))return false;apply();return true;}
     template<class T> void frame(T& l,T& r) noexcept {auto x=dsp_.process(l,r);l=static_cast<T>(x.left);r=static_cast<T>(x.right);}
 };
