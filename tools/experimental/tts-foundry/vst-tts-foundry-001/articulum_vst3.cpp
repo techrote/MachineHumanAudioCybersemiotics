@@ -41,7 +41,7 @@ public:
     tresult PLUGIN_API canProcessSampleSize(int32 size) override{return size==kSample32||size==kSample64?kResultTrue:kResultFalse;}
     tresult PLUGIN_API setupProcessing(ProcessSetup& setup) override {if(!valid_rate(setup.sampleRate))return kResultFalse;const auto r=AudioEffect::setupProcessing(setup);if(r==kResultOk){sr_=setup.sampleRate;notes_.clear();if(!engine_.prepare(sr_))return kResultFalse;apply_pending();apply_patch(patch_);publish();}return r;}
     tresult PLUGIN_API setActive(TBool active) override {const auto r=AudioEffect::setActive(active);if(r==kResultOk){apply_pending();notes_.clear();engine_.reset();apply_patch(patch_);publish();}return r;}
-    tresult PLUGIN_API setProcessing(TBool active) override {if(!active){notes_.clear();engine_.reset();}return AudioEffect::setProcessing(active);}
+    tresult PLUGIN_API setProcessing(TBool active) override {if(!active){notes_.clear();engine_.reset();}return kResultOk;}
     uint32 PLUGIN_API getLatencySamples() override{return engine_.latency_samples();}
     uint32 PLUGIN_API getTailSamples() override{return engine_.tail_samples();}
     tresult PLUGIN_API setState(IBStream* s) override {StateBytes<7> b{};ArticulumPatch p{};if(!read_state(s,b)||!decode_articulum(b,p))return kResultFalse;state_.request(p);lifecycleReset_.store(true,std::memory_order_release);return kResultOk;}

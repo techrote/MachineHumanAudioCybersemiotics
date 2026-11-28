@@ -87,7 +87,7 @@ public:
     tresult PLUGIN_API setActive(TBool active) override {
         const auto r=AudioEffect::setActive(active);if(r==kResultOk){apply_pending();notes_.clear();engine_.reset();apply_patch(patch_);publish();}return r;
     }
-    tresult PLUGIN_API setProcessing(TBool active) override {if(!active){notes_.clear();engine_.reset();}return AudioEffect::setProcessing(active);}
+    tresult PLUGIN_API setProcessing(TBool active) override {if(!active){notes_.clear();engine_.reset();}return kResultOk;}
     uint32 PLUGIN_API getLatencySamples() override{return 0;}
     uint32 PLUGIN_API getTailSamples() override{return 0;}
     tresult PLUGIN_API setState(IBStream* s) override {
