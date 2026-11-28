@@ -52,13 +52,13 @@ These artifacts support comparative listening and regression review. No claim of
 
 The original VST processor/controller class IDs and original parameter IDs remain unchanged.
 
-LOGOS migrates legacy `LG01` state to `LG02` authored project state. ARTICULUM migrates legacy `AR01` state to `AR02` authored project state. Standard VST3 preset files are generated with the original processor class IDs.
+LOGOS migrates legacy `LG01` state to `LG02` authored project state. ARTICULUM reads legacy `AR01` and phrase-derived `AR02` state and writes `AR03`, which serializes both the phrase and the exact articulation trajectory. This prevents customized trajectories from being silently regenerated or lost. Standard VST3 preset files are generated with the original processor class IDs.
 
 ## Qualification model
 
 The suite covers native Linux/Windows execution, ASan/UBSan, SDK validator, actual-loaded-module rendering, note-off silence, overlapping MIDI ownership, 44.1/48/88.2/96 kHz operation, multiple block sizes, resonance consistency, malformed state, nonfinite automation, processing stop/restart, package extraction and module reload.
 
-The editor qualification creates the actual VSTGUI editor on both platforms. On Windows it additionally attaches the editor to a hidden native HWND, exercises editor commands and, for ARTICULUM, performs a tract drag that must generate host parameter edits and return the instrument to manual mode.
+The editor qualification creates the actual VSTGUI editor on both platforms. On Windows it additionally attaches the editor to a hidden native HWND, exercises editor commands, verifies component-state capture while processing is stopped and before the next audio block, and, for ARTICULUM, performs a tract drag that must generate host parameter edits and return the instrument to manual mode.
 
 ## Remaining evaluation boundary
 

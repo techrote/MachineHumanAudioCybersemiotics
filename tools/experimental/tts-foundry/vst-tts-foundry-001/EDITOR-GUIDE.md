@@ -14,7 +14,7 @@ The phoneme field is an explicit pronunciation override. Supported tokens are sh
 
 The per-phone timeline fields edit a phone by zero-based index. Duration is expressed in milliseconds, stress in the bounded -100..100 domain, and pitch in cents. These edits are saved with the phrase.
 
-Four phrase preset slots are available inside the controller. The component project state stores the active authored phrase; controller state stores the user phrase preset bank.
+Four phrase preset slots are available inside the controller. The component project state stores the active authored phrase; controller state stores the user phrase preset bank. Accepted authoring commands are staged into component state immediately, so saving while processing is stopped does not require an extra audio block to capture the edit.
 
 ## ARTICULUM
 
@@ -22,7 +22,7 @@ ARTICULUM remains a bidirectional 24-section vocal-tract waveguide. The automati
 
 The editor accepts text and explicit phoneme overrides, then plans coarticulated tongue position, tongue constriction, lip rounding, glottal excitation, aspiration, nasal coupling, frication, closures/releases, effort and pitch trajectories. **Plan + Apply**, **Audition**, **Manual mode** and **Loop** parallel LOGOS's phrase controls.
 
-The blue 24-section tract display is an interactive view of the tract geometry used by the waveguide. Drag horizontally to move the principal constriction and vertically to change constriction height. Direct manipulation cancels the current automatic trajectory and returns ARTICULUM to manual parameter control.
+The blue 24-section tract display is an interactive view of the tract geometry used by the waveguide. Drag horizontally to move the principal constriction and vertically to change constriction height. Direct manipulation cancels the current automatic trajectory and returns ARTICULUM to manual parameter control. `AR03` project state retains the exact automatic trajectory so trajectory-level edits are not silently regenerated or discarded on save/reload.
 
 ## MIDI behaviour
 
@@ -30,7 +30,7 @@ Both instruments use bounded monophonic last-note priority. Note IDs are honoure
 
 ## State compatibility
 
-LOGOS accepts legacy `LG01` state and writes authored `LG02` project state. ARTICULUM accepts legacy `AR01` state and writes authored `AR02` project state. Original parameter IDs and plugin class IDs are unchanged.
+LOGOS accepts legacy `LG01` state and writes authored `LG02` project state. ARTICULUM accepts legacy `AR01` and phrase-derived `AR02` state, and writes `AR03`, which preserves the exact authored articulation trajectory as well as the phrase. Original parameter IDs and plugin class IDs are unchanged.
 
 ## Windows audition utility
 

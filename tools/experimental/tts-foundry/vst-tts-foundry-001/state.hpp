@@ -127,32 +127,38 @@ struct ArticulumProjectState {
 };
 inline ArticulumProjectState articulum_project_defaults() noexcept { return {}; }
 
-constexpr std::size_t kArticulumProjectStateBytes=888;
+constexpr std::size_t kArticulumProjectStateV2Bytes=888;
+using ArticulumProjectBytesV2=std::array<std::uint8_t,kArticulumProjectStateV2Bytes>;
+constexpr std::size_t kArticulumProjectStateBytes=kArticulumProjectStateV2Bytes+kArticulationWireBytes;
 using ArticulumProjectBytes=std::array<std::uint8_t,kArticulumProjectStateBytes>;
 
-inline void art_project_put_u32(ArticulumProjectBytes& b,std::size_t& o,std::uint32_t v) noexcept {
+template<std::size_t N>
+inline void art_project_put_u32(std::array<std::uint8_t,N>& b,std::size_t& o,std::uint32_t v) noexcept {
     for(unsigned j=0;j<4;++j) b[o++]=static_cast<std::uint8_t>((v>>(8*j))&255u);
 }
-inline void art_project_put_f32(ArticulumProjectBytes& b,std::size_t& o,float x) noexcept {
+template<std::size_t N>
+inline void art_project_put_f32(std::array<std::uint8_t,N>& b,std::size_t& o,float x) noexcept {
     std::uint32_t u=0;
     std::memcpy(&u,&x,4);
     art_project_put_u32(b,o,u);
 }
-inline bool art_project_get_u32(const ArticulumProjectBytes& b,std::size_t& o,std::uint32_t& v) noexcept {
+template<std::size_t N>
+inline bool art_project_get_u32(const std::array<std::uint8_t,N>& b,std::size_t& o,std::uint32_t& v) noexcept {
     if(o+4>b.size()) return false;
     v=0;
     for(unsigned j=0;j<4;++j) v|=std::uint32_t(b[o++])<<(8*j);
     return true;
 }
-inline bool art_project_get_f32(const ArticulumProjectBytes& b,std::size_t& o,float& x) noexcept {
+template<std::size_t N>
+inline bool art_project_get_f32(const std::array<std::uint8_t,N>& b,std::size_t& o,float& x) noexcept {
     std::uint32_t u=0;
     if(!art_project_get_u32(b,o,u)) return false;
     std::memcpy(&x,&u,4);
     return std::isfinite(x);
 }
 
-inline ArticulumProjectBytes encode_articulum_project(const ArticulumProjectState& state) noexcept {
-    ArticulumProjectBytes b{};
+inline ArticulumProjectBytesV2 encode_articulum_project_v2(const ArticulumProjectState& state) noexcept {
+    ArticulumProjectBytesV2 b{};
     std::size_t o=0;
     b[o++]='A';b[o++]='R';b[o++]='0';b[o++]='2';
     for(float x:state.patch) art_project_put_f32(b,o,unit(x));
@@ -163,7 +169,7 @@ inline ArticulumProjectBytes encode_articulum_project(const ArticulumProjectStat
     return b;
 }
 
-inline bool decode_articulum_project(const ArticulumProjectBytes& b,ArticulumProjectState& state) noexcept {
+inline bool decode_articulum_project_v2(const ArticulumProjectBytesV2& b,ArticulumProjectState& state) noexcept {
     if(b[0]!='A'||b[1]!='R'||b[2]!='0'||b[3]!='2') return false;
     std::size_t o=4;
     ArticulumProjectState out{};
@@ -179,6 +185,44 @@ inline bool decode_articulum_project(const ArticulumProjectBytes& b,ArticulumPro
     if(!decode_phrase_wire(wire,out.phrase)) return false;
     out.plan=plan_articulation(out.phrase);
     if(!out.plan.valid()) return false;
+    state=out;
+    return true;
+}
+
+inline ArticulumProjectBytes encode_articulum_project(const ArticulumProjectState& state) noexcept {
+    ArticulumProjectBytes b{};
+    std::size_t o=0;
+    b[o++]='A';b[o++]='R';b[o++]='0';b[o++]='3';
+    for(float x:state.patch) art_project_put_f32(b,o,unit(x));
+    b[o++]=state.automatic?1u:0u;
+    b[o++]=0;b[o++]=0;b[o++]=0;
+    const auto phrase=encode_phrase_wire(state.phrase);
+    std::copy(phrase.begin(),phrase.end(),b.begin()+static_cast<std::ptrdiff_t>(o));
+    o+=phrase.size();
+    const auto plan=encode_articulation_wire(state.plan);
+    std::copy(plan.begin(),plan.end(),b.begin()+static_cast<std::ptrdiff_t>(o));
+    return b;
+}
+
+inline bool decode_articulum_project(const ArticulumProjectBytes& b,ArticulumProjectState& state) noexcept {
+    if(b[0]!='A'||b[1]!='R'||b[2]!='0'||b[3]!='3') return false;
+    std::size_t o=4;
+    ArticulumProjectState out{};
+    for(auto& x:out.patch){
+        if(!art_project_get_f32(b,o,x)||x<0.f||x>1.f) return false;
+    }
+    if(o+4>b.size()||b[o]>1) return false;
+    out.automatic=b[o++]!=0;
+    o+=3;
+    if(o+kPhraseWireBytes+kArticulationWireBytes!=b.size()) return false;
+    PhraseWireBytes phraseWire{};
+    std::copy_n(b.begin()+static_cast<std::ptrdiff_t>(o),phraseWire.size(),phraseWire.begin());
+    o+=phraseWire.size();
+    ArticulationWireBytes planWire{};
+    std::copy_n(b.begin()+static_cast<std::ptrdiff_t>(o),planWire.size(),planWire.begin());
+    o+=planWire.size();
+    if(o!=b.size()||!decode_phrase_wire(phraseWire,out.phrase)||!decode_articulation_wire(planWire,out.plan)) return false;
+    if(out.plan.generation!=out.phrase.generation||out.plan.mode!=out.phrase.mode||out.plan.count!=out.phrase.count) return false;
     state=out;
     return true;
 }

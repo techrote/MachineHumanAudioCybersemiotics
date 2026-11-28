@@ -38,6 +38,12 @@ bool read_articulum_project(IBStream* stream,ArticulumProjectState& project){
         return true;
     }
     if(magic==std::array<std::uint8_t,4>{{'A','R','0','2'}}){
+        ArticulumProjectBytesV2 bytes{};
+        std::copy(magic.begin(),magic.end(),bytes.begin());
+        if(!read_exact(stream,bytes.data()+4,static_cast<int32>(bytes.size()-4))) return false;
+        return decode_articulum_project_v2(bytes,project);
+    }
+    if(magic==std::array<std::uint8_t,4>{{'A','R','0','3'}}){
         ArticulumProjectBytes bytes{};
         std::copy(magic.begin(),magic.end(),bytes.begin());
         if(!read_exact(stream,bytes.data()+4,static_cast<int32>(bytes.size()-4))) return false;
@@ -264,6 +270,17 @@ public:
             }
         }
         const auto result=articulationMailbox_.submit(command);
+        if(result.status!=PhraseSubmitStatus::Rejected){
+            auto pending=state_.snapshot();
+            if(command.kind==PhraseCommandKind::Cancel){
+                pending.automatic=false;
+            }else{
+                pending.phrase=command.phrase;
+                pending.plan=command.plan;
+                pending.automatic=true;
+            }
+            state_.request(pending);
+        }
         send_plan_status(result);
         return kResultOk;
     }

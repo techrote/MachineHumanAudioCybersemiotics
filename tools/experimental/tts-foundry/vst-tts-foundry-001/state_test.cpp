@@ -10,10 +10,11 @@ int main(){
     auto d=articulumDefaults; auto e=encode_articulum(d); ArticulumPatch f{};
     need(decode_articulum(e,f)&&f==d,"ARTICULUM legacy roundtrip");
     e[1]='X'; need(!decode_articulum(e,f),"ARTICULUM corrupt magic refusal");
-    ArticulumProjectState ap{};ap.patch[1]=.77f;ap.phrase=make_phrase_document("articulated project phrase",77,PhrasePlaybackMode::Loop);ap.plan=plan_articulation(ap.phrase);ap.automatic=true;
-    const auto apBytes=encode_articulum_project(ap);need(apBytes.size()==kArticulumProjectStateBytes,"ARTICULUM project byte size");ArticulumProjectState ap2{};need(decode_articulum_project(apBytes,ap2),"ARTICULUM project decode");
-    need(ap2.patch==ap.patch&&ap2.automatic&&ap2.phrase.generation==77&&ap2.phrase.mode==PhrasePlaybackMode::Loop&&ap2.plan.valid()&&ap2.plan.count==ap2.phrase.count,"ARTICULUM project roundtrip");
+    ArticulumProjectState ap{};ap.patch[1]=.77f;ap.phrase=make_phrase_document("articulated project phrase",77,PhrasePlaybackMode::Loop);ap.plan=plan_articulation(ap.phrase);ap.plan.frames[1].fricative=.93f;ap.plan.frames[1].tongueFront=.17f;ap.automatic=true;
+    const auto apBytes=encode_articulum_project(ap);need(apBytes.size()==kArticulumProjectStateBytes&&apBytes[3]=='3',"ARTICULUM AR03 project byte size");ArticulumProjectState ap2{};need(decode_articulum_project(apBytes,ap2),"ARTICULUM AR03 project decode");
+    need(ap2.patch==ap.patch&&ap2.automatic&&ap2.phrase.generation==77&&ap2.phrase.mode==PhrasePlaybackMode::Loop&&ap2.plan.valid()&&ap2.plan.count==ap2.phrase.count&&ap2.plan.frames[1].fricative==ap.plan.frames[1].fricative&&ap2.plan.frames[1].tongueFront==ap.plan.frames[1].tongueFront,"ARTICULUM AR03 exact trajectory roundtrip");
     auto apBad=apBytes;apBad[0]='X';need(!decode_articulum_project(apBad,ap2),"ARTICULUM project corrupt magic refusal");
+    const auto apV2Bytes=encode_articulum_project_v2(ap);ArticulumProjectState apV2{};need(decode_articulum_project_v2(apV2Bytes,apV2)&&apV2.phrase.generation==77&&apV2.plan.valid(),"ARTICULUM AR02 migration");
     const auto apLegacy=articulum_project_from_legacy(d);need(!apLegacy.automatic&&apLegacy.patch==d,"ARTICULUM legacy project migration");
     LogosProjectState p{};p.patch[0]=.71f;p.phrase=make_phrase_document("project custom phrase",42,PhrasePlaybackMode::Loop);need(edit_phone(p.phrase,1,p.phrase.phones[1],333,47,-620),"project edit");
     const auto encoded=encode_logos_project(p);need(encoded.size()==kLogosProjectStateBytes,"project byte size");LogosProjectState q{};need(decode_logos_project(encoded,q),"project decode");

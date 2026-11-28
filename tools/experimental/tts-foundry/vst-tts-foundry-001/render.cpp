@@ -60,7 +60,8 @@ static std::vector<double> render_logos(const CorpusCase& c,const PhraseDocument
     std::vector<double> out(std::size_t(sr)*4u);
     for(std::size_t i=0;i<out.size();++i){
         if(c.melodic&&i>0&&i%std::size_t(sr)==0){static constexpr std::array<int,4> notes{{52,59,64,71}};const auto k=(i/std::size_t(sr))%notes.size();e.note_on(notes[k],.82,true);}
-        if((i%256u)==0)e.begin_block();out[i]=e.tick();
+        if((i%256u)==0) e.begin_block();
+        out[i]=e.tick();
     }
     return out;
 }
@@ -71,7 +72,8 @@ static std::vector<double> render_articulum(const CorpusCase& c,const PhraseDocu
     auto plan=plan_articulation(d);if(!plan.valid())throw std::runtime_error("ARTICULUM plan");
     if(c.whisper){for(std::size_t i=0;i<plan.count;++i){plan.frames[i].voicing*=.08f;plan.frames[i].aspiration=std::max(plan.frames[i].aspiration,.78f);}}
     if(c.artificial){for(std::size_t i=0;i<plan.count;++i){plan.frames[i].effort=std::min(1.f,plan.frames[i].effort+.16f);plan.frames[i].pitchCents=std::int16_t(std::clamp(int(plan.frames[i].pitchCents)+350,-2400,2400));}}
-    if(!e.set_articulation_plan(plan))throw std::runtime_error("ARTICULUM plan apply");e.note_on(c.melodic?52:50,.88);
+    if(!e.set_articulation_plan(plan)) throw std::runtime_error("ARTICULUM plan apply");
+    e.note_on(c.melodic?52:50,.88);
     std::vector<double> out(std::size_t(sr)*4u);
     for(std::size_t i=0;i<out.size();++i){
         if(c.melodic&&i>0&&i%std::size_t(sr)==0){static constexpr std::array<int,4> notes{{50,57,62,69}};const auto k=(i/std::size_t(sr))%notes.size();e.note_on(notes[k],.86,false);}

@@ -157,19 +157,27 @@ void exercise_editor(const char* path,ParamID first){
 
         if(first==2100){
             // LOGOS Compile + Apply button (absolute editor coordinates).
+            ok(proc->setProcessing(false),"LOGOS stop before authored save");
             click(hwnd,160,160);
+            const auto staged=save(component);
+            require(staged.size()==876&&staged[0]=='L'&&staged[1]=='G'&&staged[2]=='0'&&staged[3]=='2',"LOGOS editor staged state schema");
+            require(le32(staged,32)>=2,"LOGOS editor save-before-process generation");
+            ok(proc->setProcessing(true),"LOGOS resume after authored save");
             consume_commands(proc.getInterface());
             const auto applied=save(component);
-            require(applied.size()==876&&applied[0]=='L'&&applied[1]=='G'&&applied[2]=='0'&&applied[3]=='2',"LOGOS editor state schema");
-            require(le32(applied,32)>=2,"LOGOS editor apply generation");
+            require(applied==staged,"LOGOS staged/applied authored state mismatch");
         }else if(first==2200){
             // ARTICULUM Plan + Apply button.
+            ok(proc->setProcessing(false),"ARTICULUM stop before authored save");
             click(hwnd,160,366);
+            const auto staged=save(component);
+            require(staged.size()==4744&&staged[0]=='A'&&staged[1]=='R'&&staged[2]=='0'&&staged[3]=='3',"ARTICULUM editor staged state schema");
+            require(staged[32]==1,"ARTICULUM editor staged automatic mode");
+            require(le32(staged,44)>=2,"ARTICULUM editor save-before-process generation");
+            ok(proc->setProcessing(true),"ARTICULUM resume after authored save");
             consume_commands(proc.getInterface());
             const auto applied=save(component);
-            require(applied.size()==888&&applied[0]=='A'&&applied[1]=='R'&&applied[2]=='0'&&applied[3]=='2',"ARTICULUM editor state schema");
-            require(applied[32]==1,"ARTICULUM editor automatic mode");
-            require(le32(applied,44)>=2,"ARTICULUM editor apply generation");
+            require(applied==staged,"ARTICULUM staged/applied authored state mismatch");
 
             const auto editsBefore=handler->performCount;
             // Drag directly in the custom 24-section tract view.
