@@ -101,8 +101,8 @@ int main(){
     articulation_planner_test();
     phrase_authoring_test();
     note_identity_test();
-    const auto p=compile_text("The word grows its own mouth! 123"); need(p.valid(),"phonetic plan valid"); need(p.count>8,"phonetic plan population");need(p.unsupported==4,"unsupported character accounting");
-    const auto empty=compile_text("1234 !!!"); need(empty.valid(),"fallback plan valid"); need(empty.count==1,"fallback pause");need(empty.unsupported==7,"fallback unsupported accounting");
+    const auto p=compile_text("The word grows its own mouth! 123"); need(p.valid(),"phonetic plan valid"); need(p.count>8,"phonetic plan population");need(p.unsupported==3,"unsupported character accounting");
+    const auto empty=compile_text("1234 !!!"); need(empty.valid(),"fallback plan valid"); need(empty.count==1,"fallback pause");need(empty.unsupported==4,"fallback unsupported accounting");
     std::string oversized(200,'a');const auto clipped=compile_text(oversized);need(clipped.count==96&&clipped.truncated,"phonetic truncation explicit");
     for(double sr:{44100.0,48000.0,88200.0,96000.0}){
         for(unsigned block:{1u,64u,511u}){

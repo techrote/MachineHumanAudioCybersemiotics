@@ -31,7 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mhac-vst-tts-native-${{ matrix.os }}
-          path: tts-build/specimens/*.wav
+          path: tts-build/specimens/*
           if-no-files-found: error
   sanitizer:
     runs-on: ubuntu-latest
@@ -74,8 +74,8 @@ jobs:
       - name: Configure VST3 Windows
         if: runner.os == 'Windows'
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
-      - name: Build VSTs, validator, host probe and specimens
-        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_render --parallel 2
+      - name: Build VSTs, validator, host/editor probes and specimens
+        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_editor_probe mhac_tts_render --parallel 2
       - name: Render specimens
         run: ctest --test-dir tts-vst -C Release --output-on-failure -R tts_specimens
       - name: Record exact source
@@ -90,5 +90,7 @@ jobs:
           path: |
             tts-vst/MHAC-VST-TTS-FOUNDRY-002.zip
             tts-vst/validation/*.txt
+            tts-vst/module-specimens/*
+            tts-vst/specimens/comparative-corpus.tsv
             tts-vst/source-head.txt
           if-no-files-found: error

@@ -84,7 +84,7 @@ inline PhrasePlan compile_text(std::string_view text) noexcept {
     for (std::size_t i=0; i<text.size(); ++i) {
         const char c = lower_ascii(text[i]);
         const char n = (i+1<text.size()) ? lower_ascii(text[i+1]) : '\0';
-        if (c==' ' || c=='\t' || c=='\n' || c=='-' || c=='/' || c=='.' || c==',' || c==';' || c==':') {
+        if (c==' ' || c=='\t' || c=='\n' || c=='-' || c=='/' || c=='.' || c==',' || c==';' || c==':' || c=='?' || c=='!') {
             if (out.count && out.phones[out.count-1] != Phone::Pause && !emit(Phone::Pause)) break;
             continue;
         }
