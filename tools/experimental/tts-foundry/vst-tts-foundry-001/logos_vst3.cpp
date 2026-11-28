@@ -3,7 +3,7 @@
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "vstgui/lib/controls/ctextedit.h"
 #include "vstgui/lib/controls/ctextlabel.h"
-#include "vstgui/lib/controls/ctextbutton.h"
+#include "vstgui/lib/controls/cbuttons.h"
 #include "vstgui/uidescription/icontroller.h"
 #include <algorithm>
 #include <array>
