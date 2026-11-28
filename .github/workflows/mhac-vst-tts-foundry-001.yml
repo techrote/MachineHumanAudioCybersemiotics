@@ -1,4 +1,4 @@
-name: MHAC VST TTS Foundry 001
+name: MHAC VST TTS Foundry 002
 on:
   pull_request:
     paths:
@@ -81,9 +81,9 @@ jobs:
       - name: Upload qualified candidate
         uses: actions/upload-artifact@v4
         with:
-          name: MHAC-VST-TTS-FOUNDRY-001-${{ runner.os }}
+          name: MHAC-VST-TTS-FOUNDRY-002-${{ runner.os }}
           path: |
-            tts-vst/MHAC-VST-TTS-FOUNDRY-001.zip
+            tts-vst/MHAC-VST-TTS-FOUNDRY-002.zip
             tts-vst/validation/*.txt
             tts-vst/source-head.txt
           if-no-files-found: error
