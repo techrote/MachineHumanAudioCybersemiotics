@@ -2,6 +2,7 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <limits>
 #include <string_view>
 
 namespace mhac::tts {
@@ -56,6 +57,7 @@ constexpr PhoneSpec spec(Phone p) noexcept {
 struct PhrasePlan {
     std::array<Phone, 96> phones{};
     std::uint16_t count = 0;
+    std::uint16_t unsupported = 0;
     bool truncated = false;
 
     bool push(Phone p) noexcept {
@@ -63,7 +65,11 @@ struct PhrasePlan {
         phones[count++] = p;
         return true;
     }
+    void mark_unsupported() noexcept {
+        if (unsupported != std::numeric_limits<std::uint16_t>::max()) ++unsupported;
+    }
     bool valid() const noexcept { return count > 0; }
+    bool complete() const noexcept { return valid() && !truncated; }
 };
 
 inline char lower_ascii(char c) noexcept {
@@ -72,63 +78,65 @@ inline char lower_ascii(char c) noexcept {
 
 inline bool vowel(char c) noexcept { return c=='a'||c=='e'||c=='i'||c=='o'||c=='u'||c=='y'; }
 
-// Bounded, allocation-free English-like grapheme-to-phone sketch. This is deliberately
-// a musical pronunciation planner, not a linguistic claim or production-quality G2P.
 inline PhrasePlan compile_text(std::string_view text) noexcept {
     PhrasePlan out{};
-    for (std::size_t i=0; i<text.size() && out.count<out.phones.size(); ++i) {
+    const auto emit=[&](Phone p) noexcept { return out.push(p); };
+    for (std::size_t i=0; i<text.size(); ++i) {
         const char c = lower_ascii(text[i]);
         const char n = (i+1<text.size()) ? lower_ascii(text[i+1]) : '\0';
-        if (c==' ' || c=='\t' || c=='\n' || c=='-' || c=='/' || c=='.' || c==',' || c==';' || c==':') {
-            if (out.count && out.phones[out.count-1] != Phone::Pause) out.push(Phone::Pause);
+        if (c==' ' || c=='\t' || c=='\n' || c=='-' || c=='/' || c=='.' || c==',' || c==';' || c==':' || c=='?' || c=='!') {
+            if (out.count && out.phones[out.count-1] != Phone::Pause && !emit(Phone::Pause)) break;
             continue;
         }
-        if (c<'a' || c>'z') continue;
-        if (c=='t' && n=='h') { out.push(Phone::Th); ++i; continue; }
-        if (c=='s' && n=='h') { out.push(Phone::Sh); ++i; continue; }
-        if (c=='c' && n=='h') { out.push(Phone::Ch); ++i; continue; }
-        if (c=='n' && n=='g') { out.push(Phone::Ng); ++i; continue; }
-        if (c=='p' && n=='h') { out.push(Phone::F); ++i; continue; }
-        if (c=='q' && n=='u') { out.push(Phone::K); out.push(Phone::W); ++i; continue; }
+        if (c<'a' || c>'z') { out.mark_unsupported(); continue; }
+        if (c=='t' && n=='h') { if(!emit(Phone::Th)) break; ++i; continue; }
+        if (c=='s' && n=='h') { if(!emit(Phone::Sh)) break; ++i; continue; }
+        if (c=='c' && n=='h') { if(!emit(Phone::Ch)) break; ++i; continue; }
+        if (c=='n' && n=='g') { if(!emit(Phone::Ng)) break; ++i; continue; }
+        if (c=='p' && n=='h') { if(!emit(Phone::F)) break; ++i; continue; }
+        if (c=='q' && n=='u') { if(!emit(Phone::K)) break; if(!emit(Phone::W)) break; ++i; continue; }
+        bool ok=true;
         switch (c) {
-            case 'a': out.push(Phone::A); break;
-            case 'e': out.push(Phone::E); break;
-            case 'i': out.push(Phone::I); break;
-            case 'o': out.push(Phone::O); break;
-            case 'u': out.push(Phone::U); break;
-            case 'b': out.push(Phone::B); break;
-            case 'c': out.push(n=='e'||n=='i'||n=='y' ? Phone::S : Phone::K); break;
-            case 'd': out.push(Phone::D); break;
-            case 'f': out.push(Phone::F); break;
-            case 'g': out.push(n=='e'||n=='i'||n=='y' ? Phone::J : Phone::G); break;
-            case 'h': out.push(Phone::H); break;
-            case 'j': out.push(Phone::J); break;
-            case 'k': out.push(Phone::K); break;
-            case 'l': out.push(Phone::L); break;
-            case 'm': out.push(Phone::M); break;
-            case 'n': out.push(Phone::N); break;
-            case 'p': out.push(Phone::P); break;
-            case 'r': out.push(Phone::R); break;
-            case 's': out.push(Phone::S); break;
-            case 't': out.push(Phone::T); break;
-            case 'v': out.push(Phone::V); break;
-            case 'w': out.push(Phone::W); break;
-            case 'x': out.push(Phone::K); out.push(Phone::S); break;
-            case 'y': out.push(Phone::Y); break;
-            case 'z': out.push(Phone::Z); break;
-            default: break;
+            case 'a': ok=emit(Phone::A); break;
+            case 'e': ok=emit(Phone::E); break;
+            case 'i': ok=emit(Phone::I); break;
+            case 'o': ok=emit(Phone::O); break;
+            case 'u': ok=emit(Phone::U); break;
+            case 'b': ok=emit(Phone::B); break;
+            case 'c': ok=emit(n=='e'||n=='i'||n=='y' ? Phone::S : Phone::K); break;
+            case 'd': ok=emit(Phone::D); break;
+            case 'f': ok=emit(Phone::F); break;
+            case 'g': ok=emit(n=='e'||n=='i'||n=='y' ? Phone::J : Phone::G); break;
+            case 'h': ok=emit(Phone::H); break;
+            case 'j': ok=emit(Phone::J); break;
+            case 'k': ok=emit(Phone::K); break;
+            case 'l': ok=emit(Phone::L); break;
+            case 'm': ok=emit(Phone::M); break;
+            case 'n': ok=emit(Phone::N); break;
+            case 'p': ok=emit(Phone::P); break;
+            case 'r': ok=emit(Phone::R); break;
+            case 's': ok=emit(Phone::S); break;
+            case 't': ok=emit(Phone::T); break;
+            case 'v': ok=emit(Phone::V); break;
+            case 'w': ok=emit(Phone::W); break;
+            case 'x': ok=emit(Phone::K) && emit(Phone::S); break;
+            case 'y': ok=emit(Phone::Y); break;
+            case 'z': ok=emit(Phone::Z); break;
+            default: out.mark_unsupported(); break;
         }
+        if(!ok) break;
     }
     if (!out.count) out.push(Phone::Pause);
     return out;
 }
 
-inline PhrasePlan phrase_program(unsigned index) noexcept {
+inline std::string_view phrase_program_text(unsigned index) noexcept {
     static constexpr std::array<std::string_view,8> phrases{{
         "machine voice", "hello world", "the word grows a mouth", "signal becomes song",
         "artificial articulation", "uncertain source", "sound poetry", "we speak in circuits"
     }};
-    return compile_text(phrases[index % phrases.size()]);
+    return phrases[index % phrases.size()];
 }
+inline PhrasePlan phrase_program(unsigned index) noexcept { return compile_text(phrase_program_text(index)); }
 
 } // namespace mhac::tts

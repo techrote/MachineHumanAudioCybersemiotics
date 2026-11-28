@@ -1,4 +1,4 @@
-name: MHAC VST TTS Foundry 001
+name: MHAC VST TTS Foundry 002
 on:
   pull_request:
     paths:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mhac-vst-tts-native-${{ matrix.os }}
-          path: tts-build/specimens/*.wav
+          path: tts-build/specimens/*
           if-no-files-found: error
   sanitizer:
     runs-on: ubuntu-latest
@@ -63,16 +63,21 @@ jobs:
           git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
       - name: Verify SDK provenance
         run: python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "${{ runner.temp }}/vst3sdk"
+      - name: Install VSTGUI Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
       - name: Configure VST3 Linux
         if: runner.os == 'Linux'
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -DCMAKE_BUILD_TYPE=Release -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
       - name: Configure VST3 Windows
         if: runner.os == 'Windows'
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
-      - name: Build VSTs, validator, host probe and specimens
-        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_render --parallel 2
+      - name: Build VSTs, validator, host/editor probes and specimens
+        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_editor_probe mhac_tts_audition mhac_tts_preset_bank mhac_tts_render --parallel 2
       - name: Render specimens
-        run: ctest --test-dir tts-vst -C Release --output-on-failure -R tts_specimens
+        run: ctest --test-dir tts-vst -C Release --output-on-failure -R 'tts_specimens|tts_preset_bank'
       - name: Record exact source
         shell: bash
         run: git rev-parse HEAD > tts-vst/source-head.txt
@@ -81,9 +86,12 @@ jobs:
       - name: Upload qualified candidate
         uses: actions/upload-artifact@v4
         with:
-          name: MHAC-VST-TTS-FOUNDRY-001-${{ runner.os }}
+          name: MHAC-VST-TTS-FOUNDRY-002-${{ runner.os }}
           path: |
-            tts-vst/MHAC-VST-TTS-FOUNDRY-001.zip
+            tts-vst/MHAC-VST-TTS-FOUNDRY-002.zip
             tts-vst/validation/*.txt
+            tts-vst/module-specimens/*
+            tts-vst/specimens/comparative-corpus.tsv
+            tts-vst/preset-bank/**/*.vstpreset
             tts-vst/source-head.txt
           if-no-files-found: error
