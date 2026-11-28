@@ -20,6 +20,11 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Configure native
         shell: bash
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-build -DCMAKE_BUILD_TYPE=Release
@@ -38,6 +43,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Configure ASan + UBSan
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
       - name: Build sanitizer targets
@@ -56,6 +66,11 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Clone exact VST3 SDK
         shell: bash
         run: |
@@ -80,7 +95,9 @@ jobs:
         run: ctest --test-dir tts-vst -C Release --output-on-failure -R 'tts_specimens|tts_preset_bank'
       - name: Record exact source
         shell: bash
-        run: git rev-parse HEAD > tts-vst/source-head.txt
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD > tts-vst/source-head.txt
       - name: Validate, actual-host render, package, extract and repeat
         run: python tools/experimental/tts-foundry/vst-tts-foundry-001/validate_bundles.py tts-vst
       - name: Upload qualified candidate
