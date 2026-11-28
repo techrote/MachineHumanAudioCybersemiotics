@@ -74,6 +74,14 @@ static double band_peak(const std::vector<double>& x,double sr,double lo,double 
 }
 
 
+
+static void articulation_planner_test(){
+    auto phrase=make_phrase_document("bad sun moon",50,PhrasePlaybackMode::OneShot);need(phrase.valid(),"articulation source phrase");const auto plan=plan_articulation(phrase);need(plan.valid()&&plan.count==phrase.count,"articulation plan valid");
+    bool hasClosure=false,hasFricative=false,hasNasal=false;for(std::size_t i=0;i<plan.count;++i){hasClosure|=plan.frames[i].closure>.7f;hasFricative|=plan.frames[i].fricative>.6f;hasNasal|=plan.frames[i].nasal>.7f;}need(hasClosure&&hasFricative&&hasNasal,"articulation feature coverage");
+    Articulum a;need(a.prepare(48000),"articulation engine prepare");need(a.set_articulation_plan(plan),"articulation plan apply");a.note_on(60,.85);double energy=0;for(int i=0;i<96000;++i){const auto y=a.tick();need(std::isfinite(y)&&std::abs(y)<=1.000001,"articulation trajectory bounded");energy+=std::abs(y);}need(energy>1,"articulation trajectory energy");for(std::uint32_t i=0;i<a.tail_samples()+32;++i)(void)a.tick();need(a.tick()==0.0,"articulation trajectory bounded end");
+    a.clear_articulation_plan();ArticulumParameters manual{};manual.tongueFront=.1f;manual.tongueHeight=.9f;manual.lipRound=.8f;a.set_parameters(manual);a.note_on(64,.7);double manualEnergy=0;for(int i=0;i<4096;++i)manualEnergy+=std::abs(a.tick());need(manualEnergy>1,"manual tract mode remains independent");
+}
+
 static void phrase_authoring_test(){
     auto d=make_phrase_document("hello synth",10,PhrasePlaybackMode::OneShot);need(d.valid()&&d.count>4,"phrase document compile");
     need(edit_phone(d,0,d.phones[0],240,35,700),"phrase phone edit");need(d.performance[0].durationMs==240&&d.performance[0].stress==35&&d.performance[0].pitchCents==700,"phrase edit retained");
@@ -87,6 +95,7 @@ static void phrase_authoring_test(){
 }
 
 int main(){
+    articulation_planner_test();
     phrase_authoring_test();
     note_identity_test();
     const auto p=compile_text("The word grows its own mouth! 123"); need(p.valid(),"phonetic plan valid"); need(p.count>8,"phonetic plan population");need(p.unsupported==4,"unsupported character accounting");
