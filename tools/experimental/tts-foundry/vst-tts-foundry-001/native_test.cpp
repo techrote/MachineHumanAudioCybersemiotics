@@ -84,6 +84,9 @@ static void articulation_planner_test(){
 
 static void phrase_authoring_test(){
     auto d=make_phrase_document("hello synth",10,PhrasePlaybackMode::OneShot);need(d.valid()&&d.count>4,"phrase document compile");
+    const auto wire=encode_phrase_wire(d);PhraseDocument decoded{};need(decode_phrase_wire(wire,decoded)&&decoded.generation==d.generation&&decoded.count==d.count,"phrase wire roundtrip");
+    auto overridden=d;const auto overrideResult=apply_phone_sequence("M A K _ SH I N",overridden);need(overrideResult.accepted&&overridden.count==7&&overridden.phones[4]==Phone::Sh,"pronunciation override");
+    auto invalidOverride=d;need(!apply_phone_sequence("M BADTOKEN A",invalidOverride).accepted,"invalid pronunciation override refusal");
     need(edit_phone(d,0,d.phones[0],240,35,700),"phrase phone edit");need(d.performance[0].durationMs==240&&d.performance[0].stress==35&&d.performance[0].pitchCents==700,"phrase edit retained");
     PhraseMailbox box;PhraseCommand a{};a.kind=PhraseCommandKind::Apply;a.generation=10;a.document=d;auto ar=box.submit(a);need(ar.status==PhraseSubmitStatus::Accepted,"phrase accepted");
     auto d2=make_phrase_document("superseding phrase",11,PhrasePlaybackMode::Loop);PhraseCommand b{};b.kind=PhraseCommandKind::Apply;b.generation=11;b.document=d2;auto br=box.submit(b);need(br.status==PhraseSubmitStatus::Superseded&&br.supersededGeneration==10,"phrase supersession explicit");
