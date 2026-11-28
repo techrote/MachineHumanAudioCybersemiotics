@@ -1,6 +1,7 @@
 #include "state.hpp"
 #include "public.sdk/source/common/memorystream.h"
 #include "public.sdk/source/vst/vstpresetfile.h"
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <iostream>
