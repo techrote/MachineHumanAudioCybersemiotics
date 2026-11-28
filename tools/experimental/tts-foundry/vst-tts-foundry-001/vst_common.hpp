@@ -16,6 +16,9 @@ namespace mhac::tts::vst {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 
+inline bool read_exact(IBStream* s,void* data,int32 bytes){int32 n=0;return s&&bytes>=0&&s->read(data,bytes,&n)==kResultOk&&n==bytes;}
+inline tresult write_exact(IBStream* s,const void* data,int32 bytes){if(!s||bytes<0)return kResultFalse;int32 n=0;return s->write(const_cast<void*>(data),bytes,&n)==kResultOk&&n==bytes?kResultOk:kResultFalse;}
+
 template<std::size_t Bytes>
 inline bool read_state(IBStream* s,std::array<std::uint8_t,Bytes>& b){int32 n=0;return s&&s->read(b.data(),int32(b.size()),&n)==kResultOk&&n==int32(b.size());}
 template<std::size_t Bytes>

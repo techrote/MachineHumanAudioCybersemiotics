@@ -64,4 +64,58 @@ inline auto encode_articulum(const ArticulumPatch& p) noexcept { return encode_p
 inline bool decode_logos(const StateBytes<7>& b,LogosPatch& p) noexcept {return decode_patch(b,p,{{'L','G','0','1'}});}
 inline bool decode_articulum(const StateBytes<7>& b,ArticulumPatch& p) noexcept {return decode_patch(b,p,{{'A','R','0','1'}});}
 
+
+struct LogosProjectState {
+    LogosPatch patch=logosDefaults;
+    PhraseDocument phrase=make_program_document(0);
+};
+inline LogosProjectState logos_project_defaults() noexcept { return {}; }
+
+constexpr std::size_t kLogosProjectStateBytes=876;
+using LogosProjectBytes=std::array<std::uint8_t,kLogosProjectStateBytes>;
+
+inline void put_u16(LogosProjectBytes& b,std::size_t& o,std::uint16_t v) noexcept {b[o++]=std::uint8_t(v&255u);b[o++]=std::uint8_t(v>>8);}
+inline void put_i16(LogosProjectBytes& b,std::size_t& o,std::int16_t v) noexcept {put_u16(b,o,static_cast<std::uint16_t>(v));}
+inline void put_u32(LogosProjectBytes& b,std::size_t& o,std::uint32_t v) noexcept {for(unsigned j=0;j<4;++j)b[o++]=std::uint8_t((v>>(8*j))&255u);}
+inline void put_f32(LogosProjectBytes& b,std::size_t& o,float x) noexcept {std::uint32_t u=0;std::memcpy(&u,&x,4);put_u32(b,o,u);}
+inline bool get_u16(const LogosProjectBytes& b,std::size_t& o,std::uint16_t& v) noexcept {if(o+2>b.size())return false;v=std::uint16_t(b[o])|(std::uint16_t(b[o+1])<<8);o+=2;return true;}
+inline bool get_i16(const LogosProjectBytes& b,std::size_t& o,std::int16_t& v) noexcept {std::uint16_t u=0;if(!get_u16(b,o,u))return false;v=static_cast<std::int16_t>(u);return true;}
+inline bool get_u32(const LogosProjectBytes& b,std::size_t& o,std::uint32_t& v) noexcept {if(o+4>b.size())return false;v=0;for(unsigned j=0;j<4;++j)v|=std::uint32_t(b[o++])<<(8*j);return true;}
+inline bool get_f32(const LogosProjectBytes& b,std::size_t& o,float& x) noexcept {std::uint32_t u=0;if(!get_u32(b,o,u))return false;std::memcpy(&x,&u,4);return std::isfinite(x);}
+
+inline LogosProjectBytes encode_logos_project(const LogosProjectState& state) noexcept {
+    LogosProjectBytes b{};std::size_t o=0;b[o++]='L';b[o++]='G';b[o++]='0';b[o++]='2';
+    for(float x:state.patch)put_f32(b,o,unit(x));
+    const auto& d=state.phrase;put_u32(b,o,d.generation);put_u16(b,o,d.count);put_u16(b,o,d.textBytes);b[o++]=static_cast<std::uint8_t>(d.mode);b[o++]=d.truncated?1u:0u;put_u16(b,o,d.unsupported);
+    for(char c:d.text)b[o++]=static_cast<std::uint8_t>(c);
+    for(Phone p:d.phones)b[o++]=static_cast<std::uint8_t>(p);
+    for(const auto& p:d.performance)put_u16(b,o,p.durationMs);
+    for(const auto& p:d.performance)b[o++]=static_cast<std::uint8_t>(p.stress);
+    for(const auto& p:d.performance)put_i16(b,o,p.pitchCents);
+    return b;
+}
+
+inline bool decode_logos_project(const LogosProjectBytes& b,LogosProjectState& state) noexcept {
+    if(b[0]!='L'||b[1]!='G'||b[2]!='0'||b[3]!='2')return false;
+    std::size_t o=4;LogosProjectState out{};
+    for(auto& x:out.patch)if(!get_f32(b,o,x)||x<0.f||x>1.f)return false;
+    auto& d=out.phrase;if(!get_u32(b,o,d.generation)||!get_u16(b,o,d.count)||!get_u16(b,o,d.textBytes))return false;
+    if(o+2>b.size())return false;
+    d.mode=static_cast<PhrasePlaybackMode>(b[o++]);d.truncated=b[o++]!=0;if(!get_u16(b,o,d.unsupported))return false;
+    if(o+d.text.size()>b.size())return false;
+    for(auto& c:d.text)c=static_cast<char>(b[o++]);
+    if(o+d.phones.size()>b.size())return false;
+    for(auto& p:d.phones){const auto v=b[o++];if(v>static_cast<std::uint8_t>(Phone::Ng))return false;p=static_cast<Phone>(v);}
+    for(auto& p:d.performance)if(!get_u16(b,o,p.durationMs))return false;
+    if(o+d.performance.size()>b.size())return false;
+    for(auto& p:d.performance)p.stress=static_cast<std::int8_t>(b[o++]);
+    for(auto& p:d.performance)if(!get_i16(b,o,p.pitchCents))return false;
+    if(o!=b.size()||!d.valid())return false;
+    state=out;return true;
+}
+
+inline LogosProjectState logos_project_from_legacy(const LogosPatch& patch) noexcept {
+    LogosProjectState s{};s.patch=patch;s.phrase=make_program_document(phrase_index(patch[5]),1);return s;
+}
+
 } // namespace mhac::tts
