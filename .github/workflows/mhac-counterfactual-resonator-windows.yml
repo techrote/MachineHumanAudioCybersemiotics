@@ -48,9 +48,9 @@ jobs:
           "SDK380=$sdk" >> $env:GITHUB_ENV
       - name: Build exact SDK plugin and validator
         run: |
-          cmake -S tools/experimental/signal-foundry/counterfactual-resonator-748 -B build-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VALIDATE_POST_BUILD=OFF "-DMHAC_VST3_SDK=$env:SDK380"
+          cmake -S tools/experimental/signal-foundry/counterfactual-resonator-748 -B build-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_BUILD_AXIS_MEMORY=ON -DMHAC_VALIDATE_POST_BUILD=OFF "-DMHAC_VST3_SDK=$env:SDK380"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cmake --build build-vst --config Release --target MHACCounterfactualResonator MHACHarmonicMemoryBank validator bank_sdk_replay
+          cmake --build build-vst --config Release --target MHACCounterfactualResonator MHACHarmonicMemoryBank validator bank_sdk_replay MHACAxisMemory
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Official validator (mandatory)
         run: |
@@ -165,5 +165,43 @@ jobs:
         with:
           name: MHACHarmonicMemoryBank-Windows-x64
           path: MHACHarmonicMemoryBank-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Axis Memory official validator and separate delivery
+        run: |
+          $bundles = @(Get-ChildItem build-vst -Recurse -Directory -Filter 'MHACAxisMemory.vst3' | Where-Object { Test-Path (Join-Path $_.FullName 'Contents/x86_64-win/MHACAxisMemory.vst3') })
+          if ($bundles.Count -ne 1) { throw "Expected one x64 Axis Memory bundle; found $($bundles.Count)" }
+          $validator = Get-ChildItem build-vst -Recurse -File -Filter validator.exe | Where-Object { $_.FullName -match '[\\/]Release[\\/]' } | Select-Object -First 1
+          if (-not $validator) { throw 'Official Release validator not found' }
+          & $validator.FullName $bundles[0].FullName 2>&1 | Tee-Object -FilePath axis-validator.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Select-String -Path axis-validator.txt -Pattern 'Result:\s+[1-9][0-9]* tests passed, 0 tests failed')) { throw 'Missing successful Axis validator summary' }
+          if (Select-String -Path axis-validator.txt -Pattern 'ERROR:') { throw 'Explicit Axis validator error' }
+          New-Item -ItemType Directory -Path axis-delivery,axis-delivery/Audio | Out-Null
+          Copy-Item -Recurse $bundles[0].FullName axis-delivery/
+          Copy-Item delivery/SDK-*.txt,delivery/Steinberg-SDK-LICENSE.txt,delivery/BUILD-SOURCE.txt axis-delivery/
+          Copy-Item axis-validator.txt axis-delivery/
+          Copy-Item tools/experimental/signal-foundry/counterfactual-resonator-748/AXIS-MEMORY.md,tools/experimental/signal-foundry/counterfactual-resonator-748/AXIS-VST3.md axis-delivery/
+          & build-core/Release/counterfactual_axis_memory.exe axis-delivery/Audio
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & build-core/Release/counterfactual_axis_host.exe | Tee-Object -FilePath axis-delivery/native-host.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Select-String -Path axis-delivery/native-host.txt -SimpleMatch 'AXIS_HOST_PASS cases=24 partitions=2 state=10010')) { throw 'Missing native Axis host completion' }
+          python -c "from pathlib import Path; import zipfile; r=Path('axis-delivery'); z=zipfile.ZipFile('MHACAxisMemory-Windows-x64.zip','w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(r)) for p in sorted(r.rglob('*')) if p.is_file()]; z.close()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/experimental/signal-foundry/counterfactual-resonator-748/verify_moduleinfo.py MHACAxisMemory MHACAxisMemory-Windows-x64.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-FileHash MHACAxisMemory-Windows-x64.zip -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHACAxisMemory-validator-log
+          path: axis-validator.txt
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHACAxisMemory-Windows-x64
+          path: MHACAxisMemory-Windows-x64.zip
           if-no-files-found: error
           retention-days: 7
