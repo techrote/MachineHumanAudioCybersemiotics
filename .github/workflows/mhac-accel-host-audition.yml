@@ -451,3 +451,30 @@ jobs:
             pressure-key-host/*.wav
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Original frozen VST3 preset migration and legacy audio replay
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl.exe --fail --silent --show-error --location -H "Authorization: Bearer $env:GH_TOKEN" -o frozen-819.zip "https://api.github.com/repos/techrote/MachineHumanAudioCybersemiotics/actions/artifacts/15268920483/zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          py -3.12 tools/experimental/vst-acceleration/native-chain/pressure-key/legacy_presets.py frozen-819.zip legacy-preset-host
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build trace-bell-build --config Release --target legacy_preset_sdk --parallel 2 2>&1 | Tee-Object legacy-preset-host/build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $probe = @(Get-ChildItem trace-bell-build -Recurse -File -Filter legacy_preset_sdk.exe | Where-Object { $_.FullName -match '[\\/]Release[\\/]' })
+          if ($probe.Count -ne 1) { throw 'Expected exactly one legacy preset SDK probe' }
+          & $probe[0].FullName legacy-preset-host pressure-key-host/modules 2>&1 | Tee-Object legacy-preset-host/replay.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Select-String -Path legacy-preset-host/replay.txt -SimpleMatch 'LEGACY_PRESET_SDK_PASS cases=26 renders=52')) { throw 'Missing legacy preset completion' }
+          if (@(Select-String -Path legacy-preset-host/replay.txt -Pattern '^LEGACY_PRESET_CASE ').Count -ne 26) { throw 'Missing preset case rows' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mhac-legacy-preset-sdk-evidence
+          path: |
+            legacy-preset-host/inventory.json
+            legacy-preset-host/*.txt
+          if-no-files-found: ignore
+          retention-days: 7

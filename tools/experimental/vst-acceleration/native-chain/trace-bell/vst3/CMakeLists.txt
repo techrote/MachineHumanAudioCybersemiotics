@@ -76,6 +76,12 @@ if(MHAC_BUILD_VST3)
         target_compile_definitions(pressure_key_sdk PRIVATE NOMINMAX)
         target_include_directories(pressure_key_sdk PRIVATE "${SDK_ROOT}")
         target_link_libraries(pressure_key_sdk PRIVATE sdk_hosting)
+        add_executable(legacy_preset_sdk ../../pressure-key/legacy_preset_sdk.cpp
+            "${SDK_ROOT}/public.sdk/source/vst/hosting/module_win32.cpp"
+            "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+        target_compile_definitions(legacy_preset_sdk PRIVATE NOMINMAX)
+        target_include_directories(legacy_preset_sdk PRIVATE "${SDK_ROOT}")
+        target_link_libraries(legacy_preset_sdk PRIVATE sdk_hosting sdk)
         # Match the official validator: MemoryStream is a separate source, not supplied by sdk_hosting.
         add_executable(trace_bell_sdk_probe ../trace_bell_sdk_probe.cpp
             "${SDK_ROOT}/public.sdk/source/vst/hosting/module_win32.cpp"
