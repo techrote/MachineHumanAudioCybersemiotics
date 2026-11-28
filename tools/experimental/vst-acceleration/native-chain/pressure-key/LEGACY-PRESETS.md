@@ -1,0 +1,5 @@
+# Original frozen preset ABI migration (ACCEL-052)
+
+Refs #632, #607. Preserve #819 and ACCEL-051 binaries. The exact original outer and inner SHA256 are pinned in legacy_presets.py; extract 17 Orbit, 4 Bank, 5 Shuttle presets and old bundles without repacking. No synthesized preset replacement. The expected Bank migration is HM01 -> HM02 with two neutral bytes; Orbit and Shuttle retain original bytes. No Cont chunks in this inventory.
+
+The direct SDK host loads each original preset into the frozen and upgraded module with PresetFile::loadPreset, including controller synchronization, wrong-CID rejection, saved component state before/after processing, old normalized controller parameter comparison, neutral new controls and a two-second stereo Float32 render at 48k/257 frames, no new feature events, aux disabled. Gate 26 presets and 52 renders, per-case errors preserved. This is a finite compatibility witness, not a DAW audition or a claim of all-input equivalence. No alteration of prior replay or validator gates. Reuses pinned SDK and existing Windows job. Local SDK clone DNS blocked, actual new host compilation and execution pending.
