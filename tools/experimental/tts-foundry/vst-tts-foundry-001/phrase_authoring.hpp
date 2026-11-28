@@ -98,7 +98,11 @@ inline PhoneSequenceResult apply_phone_sequence(std::string_view sequence,Phrase
         if(count>=d.phones.size()){r.truncated=true;return r;}
         d.phones[count]=p;const auto seconds=std::clamp(double(spec(p).duration),.01,4.0);d.performance[count]={static_cast<std::uint16_t>(std::lround(seconds*1000.0)),0,0};++count;
     }
-    if(!count)return r;d.count=count;r.accepted=true;r.count=count;return r;
+    if(!count) return r;
+    d.count=count;
+    r.accepted=true;
+    r.count=count;
+    return r;
 }
 
 constexpr std::size_t kPhraseWireBytes=852;
@@ -111,12 +115,39 @@ inline bool phrase_get_i16(const PhraseWireBytes& b,std::size_t& o,std::int16_t&
 inline bool phrase_get_u32(const PhraseWireBytes& b,std::size_t& o,std::uint32_t& v) noexcept {if(o+4>b.size())return false;v=0;for(unsigned j=0;j<4;++j)v|=std::uint32_t(b[o++])<<(8*j);return true;}
 inline PhraseWireBytes encode_phrase_wire(const PhraseDocument& d) noexcept {
     PhraseWireBytes b{};std::size_t o=0;b[o++]='P';b[o++]='H';b[o++]='0';b[o++]='2';phrase_put_u32(b,o,d.version);phrase_put_u32(b,o,d.generation);phrase_put_u16(b,o,d.count);phrase_put_u16(b,o,d.textBytes);phrase_put_u16(b,o,d.unsupported);b[o++]=static_cast<std::uint8_t>(d.mode);b[o++]=d.truncated?1u:0u;
-    for(char c:d.text)b[o++]=static_cast<std::uint8_t>(c);for(Phone p:d.phones)b[o++]=static_cast<std::uint8_t>(p);for(const auto& p:d.performance)phrase_put_u16(b,o,p.durationMs);for(const auto& p:d.performance)b[o++]=static_cast<std::uint8_t>(p.stress);for(const auto& p:d.performance)phrase_put_i16(b,o,p.pitchCents);return b;
+    for(char c:d.text) b[o++]=static_cast<std::uint8_t>(c);
+    for(Phone p:d.phones) b[o++]=static_cast<std::uint8_t>(p);
+    for(const auto& p:d.performance) phrase_put_u16(b,o,p.durationMs);
+    for(const auto& p:d.performance) b[o++]=static_cast<std::uint8_t>(p.stress);
+    for(const auto& p:d.performance) phrase_put_i16(b,o,p.pitchCents);
+    return b;
 }
 inline bool decode_phrase_wire(const PhraseWireBytes& b,PhraseDocument& d) noexcept {
-    if(b[0]!='P'||b[1]!='H'||b[2]!='0'||b[3]!='2')return false;std::size_t o=4;PhraseDocument out{};if(!phrase_get_u32(b,o,out.version)||!phrase_get_u32(b,o,out.generation)||!phrase_get_u16(b,o,out.count)||!phrase_get_u16(b,o,out.textBytes)||!phrase_get_u16(b,o,out.unsupported)||o+2>b.size())return false;
-    out.mode=static_cast<PhrasePlaybackMode>(b[o++]);out.truncated=b[o++]!=0;if(o+out.text.size()+out.phones.size()>b.size())return false;for(auto& c:out.text)c=static_cast<char>(b[o++]);for(auto& p:out.phones){const auto v=b[o++];if(v>static_cast<std::uint8_t>(Phone::Ng))return false;p=static_cast<Phone>(v);}for(auto& p:out.performance)if(!phrase_get_u16(b,o,p.durationMs))return false;if(o+out.performance.size()>b.size())return false;for(auto& p:out.performance)p.stress=static_cast<std::int8_t>(b[o++]);for(auto& p:out.performance)if(!phrase_get_i16(b,o,p.pitchCents))return false;
-    if(o!=b.size()||!out.valid())return false;d=out;return true;
+    if(b[0]!='P'||b[1]!='H'||b[2]!='0'||b[3]!='2') return false;
+    std::size_t o=4;
+    PhraseDocument out{};
+    if(!phrase_get_u32(b,o,out.version) ||
+       !phrase_get_u32(b,o,out.generation) ||
+       !phrase_get_u16(b,o,out.count) ||
+       !phrase_get_u16(b,o,out.textBytes) ||
+       !phrase_get_u16(b,o,out.unsupported) ||
+       o+2>b.size()) return false;
+    out.mode=static_cast<PhrasePlaybackMode>(b[o++]);
+    out.truncated=b[o++]!=0;
+    if(o+out.text.size()+out.phones.size()>b.size()) return false;
+    for(auto& c:out.text) c=static_cast<char>(b[o++]);
+    for(auto& p:out.phones){
+        const auto v=b[o++];
+        if(v>static_cast<std::uint8_t>(Phone::Ng)) return false;
+        p=static_cast<Phone>(v);
+    }
+    for(auto& p:out.performance) if(!phrase_get_u16(b,o,p.durationMs)) return false;
+    if(o+out.performance.size()>b.size()) return false;
+    for(auto& p:out.performance) p.stress=static_cast<std::int8_t>(b[o++]);
+    for(auto& p:out.performance) if(!phrase_get_i16(b,o,p.pitchCents)) return false;
+    if(o!=b.size()||!out.valid()) return false;
+    d=out;
+    return true;
 }
 
 struct PhraseCommand {
