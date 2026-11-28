@@ -77,9 +77,23 @@ if(MHAC_BUILD_VST3)
       "${SDK_ROOT}/public.sdk/source/vst/hosting/connectionproxy.cpp")
     target_include_directories(mhac_tts_editor_probe PRIVATE "${SDK_ROOT}")
     target_link_libraries(mhac_tts_editor_probe PRIVATE sdk_hosting Threads::Threads ${CMAKE_DL_LIBS})
+    add_executable(mhac_tts_audition
+      tts_audition.cpp
+      "${MHAC_MODULE_SOURCE}"
+      "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+    target_include_directories(mhac_tts_audition PRIVATE "${SDK_ROOT}")
+    target_link_libraries(mhac_tts_audition PRIVATE sdk_hosting Threads::Threads ${CMAKE_DL_LIBS})
+    add_executable(mhac_tts_preset_bank
+      preset_bank.cpp
+      "${SDK_ROOT}/public.sdk/source/vst/vstpresetfile.cpp"
+      "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+    target_include_directories(mhac_tts_preset_bank PRIVATE "${SDK_ROOT}")
+    target_link_libraries(mhac_tts_preset_bank PRIVATE sdk)
+    add_test(NAME tts_preset_bank COMMAND mhac_tts_preset_bank "${CMAKE_BINARY_DIR}/preset-bank")
     if(WIN32)
       target_compile_definitions(mhac_tts_sdk_probe PRIVATE NOMINMAX)
       target_compile_definitions(mhac_tts_editor_probe PRIVATE NOMINMAX)
+      target_compile_definitions(mhac_tts_audition PRIVATE NOMINMAX)
       target_link_libraries(mhac_tts_editor_probe PRIVATE user32)
     endif()
   endif()

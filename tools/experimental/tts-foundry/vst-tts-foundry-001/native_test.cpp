@@ -93,6 +93,14 @@ static void phrase_authoring_test(){
     PhraseCommand got{};need(box.consume(got)&&got.generation==11&&got.document.mode==PhrasePlaybackMode::Loop,"phrase latest-wins consume");box.mark_applied(got.generation);need(box.applied_generation()==11,"phrase applied generation");
     PhraseCommand cancel{};cancel.kind=PhraseCommandKind::Cancel;cancel.generation=12;auto cr=box.submit(cancel);need(cr.status==PhraseSubmitStatus::Cancelled,"phrase cancellation accepted");need(box.consume(got)&&got.kind==PhraseCommandKind::Cancel&&got.generation==12,"phrase cancellation consume");
     auto stale=box.submit(a);need(stale.status==PhraseSubmitStatus::Rejected,"stale phrase rejected");
+    PhraseMailbox pressure;
+    for(std::uint32_t g=1;g<=10000;++g){
+        auto pd=make_phrase_document("queue pressure phrase",g,PhrasePlaybackMode::Loop);
+        PhraseCommand pc{};pc.kind=PhraseCommandKind::Apply;pc.generation=g;pc.document=pd;
+        const auto pr=pressure.submit(pc);
+        need(pr.status==PhraseSubmitStatus::Accepted||pr.status==PhraseSubmitStatus::Superseded,"queue pressure submit");
+    }
+    PhraseCommand latest{};need(pressure.consume(latest)&&latest.generation==10000,"queue pressure latest-wins bound");pressure.mark_applied(latest.generation);
     Logos one;need(one.prepare(48000),"one-shot prepare");one.set_document(d);one.note_on(60,.8);double energy=0;for(int i=0;i<96000;++i)energy+=std::abs(one.tick());need(energy>1&&one.tick()==0.0,"one-shot playback ends");
     Logos loop;need(loop.prepare(48000),"loop prepare");loop.set_document(d2);loop.note_on(60,.8);double late=0;for(int i=0;i<96000;++i){const auto y=loop.tick();if(i>72000)late+=std::abs(y);}need(late>1,"loop playback continues");loop.cancel_phrase();need(loop.tick()==0.0,"phrase cancellation silences");
 }
@@ -118,7 +126,7 @@ int main(){
     }
     Logos live;need(live.prepare(48000),"live prepare");live.set_plan(compile_text("first phrase"));live.note_on(64,.7);double before=0,after=0;
     for(int i=0;i<24000;++i){if(i==12000){need(live.enqueue_plan(compile_text("second altered phrase")),"live phrase enqueue");}if((i%256)==0)live.begin_block();const double y=live.tick();if(i<12000)before+=std::abs(y);else after+=std::abs(y);}need(before>1&&after>1,"live phrase energy");
-    Articulum longrun;need(longrun.prepare(384000),"longrun prepare");longrun.note_on(48,.9);for(int i=0;i<384000;++i){const double y=longrun.tick();need(std::isfinite(y)&&std::abs(y)<=1.000001,"longrun stability");}
+    Articulum longrun;need(longrun.prepare(48000),"longrun prepare");auto longPhrase=make_phrase_document("long duration articulation stability",900,PhrasePlaybackMode::Loop);need(longrun.set_articulation_plan(plan_articulation(longPhrase)),"longrun articulation plan");longrun.note_on(48,.9);for(int i=0;i<48000*30;++i){const double y=longrun.tick();need(std::isfinite(y)&&std::abs(y)<=1.000001,"longrun stability");}
     for(double sr:{44100.0,48000.0,88200.0,96000.0}){
         Articulum release;need(release.prepare(sr),"release prepare");ArticulumParameters q{};q.aspiration=.8f;release.set_parameters(q);release.note_on(60,.9);for(std::size_t i=0;i<std::size_t(sr*.05);++i)(void)release.tick();release.note_off();double post=0;for(std::uint32_t i=0;i<release.tail_samples()+16;++i){const double y=release.tick();if(i>=release.tail_samples())post=std::max(post,std::abs(y));}need(post==0.0,"ARTICULUM bounded exact tail silence");
     }

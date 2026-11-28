@@ -75,9 +75,9 @@ jobs:
         if: runner.os == 'Windows'
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
       - name: Build VSTs, validator, host/editor probes and specimens
-        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_editor_probe mhac_tts_render --parallel 2
+        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_editor_probe mhac_tts_audition mhac_tts_preset_bank mhac_tts_render --parallel 2
       - name: Render specimens
-        run: ctest --test-dir tts-vst -C Release --output-on-failure -R tts_specimens
+        run: ctest --test-dir tts-vst -C Release --output-on-failure -R 'tts_specimens|tts_preset_bank'
       - name: Record exact source
         shell: bash
         run: git rev-parse HEAD > tts-vst/source-head.txt
@@ -92,5 +92,6 @@ jobs:
             tts-vst/validation/*.txt
             tts-vst/module-specimens/*
             tts-vst/specimens/comparative-corpus.tsv
+            tts-vst/preset-bank/**/*.vstpreset
             tts-vst/source-head.txt
           if-no-files-found: error
