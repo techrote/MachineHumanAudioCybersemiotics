@@ -63,6 +63,11 @@ jobs:
           git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
       - name: Verify SDK provenance
         run: python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "${{ runner.temp }}/vst3sdk"
+      - name: Install VSTGUI Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev
       - name: Configure VST3 Linux
         if: runner.os == 'Linux'
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -DCMAKE_BUILD_TYPE=Release -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
