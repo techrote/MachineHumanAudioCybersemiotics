@@ -114,7 +114,13 @@ public:
             PhraseWireBytes wire{};std::memcpy(wire.data(),data,wire.size());
             if(!decode_phrase_wire(wire,command.document)||command.document.generation!=command.generation){PhraseSubmitResult rejected{};rejected.generation=command.generation;send_phrase_status(rejected);return kResultOk;}
         }
-        const auto result=phraseMailbox_.submit(command);send_phrase_status(result);return kResultOk;
+        const auto result=phraseMailbox_.submit(command);
+        if(result.status!=PhraseSubmitStatus::Rejected&&(command.kind==PhraseCommandKind::Apply||command.kind==PhraseCommandKind::Audition)){
+            auto pending=state_.snapshot();
+            pending.phrase=command.document;
+            state_.request(pending);
+        }
+        send_phrase_status(result);return kResultOk;
     }
     tresult PLUGIN_API process(ProcessData& d) override {
         if(d.numSamples<0||d.numInputs!=0||d.numOutputs<0||d.numOutputs>1||(d.numOutputs&&!d.outputs))return kResultFalse;const int32 eventCount=d.inputEvents?d.inputEvents->getEventCount():0;if(eventCount<0||eventCount>4096)return kResultFalse;
