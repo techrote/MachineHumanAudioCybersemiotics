@@ -73,7 +73,21 @@ static double band_peak(const std::vector<double>& x,double sr,double lo,double 
     return bestF;
 }
 
+
+static void phrase_authoring_test(){
+    auto d=make_phrase_document("hello synth",10,PhrasePlaybackMode::OneShot);need(d.valid()&&d.count>4,"phrase document compile");
+    need(edit_phone(d,0,d.phones[0],240,35,700),"phrase phone edit");need(d.performance[0].durationMs==240&&d.performance[0].stress==35&&d.performance[0].pitchCents==700,"phrase edit retained");
+    PhraseMailbox box;PhraseCommand a{};a.kind=PhraseCommandKind::Apply;a.generation=10;a.document=d;auto ar=box.submit(a);need(ar.status==PhraseSubmitStatus::Accepted,"phrase accepted");
+    auto d2=make_phrase_document("superseding phrase",11,PhrasePlaybackMode::Loop);PhraseCommand b{};b.kind=PhraseCommandKind::Apply;b.generation=11;b.document=d2;auto br=box.submit(b);need(br.status==PhraseSubmitStatus::Superseded&&br.supersededGeneration==10,"phrase supersession explicit");
+    PhraseCommand got{};need(box.consume(got)&&got.generation==11&&got.document.mode==PhrasePlaybackMode::Loop,"phrase latest-wins consume");box.mark_applied(got.generation);need(box.applied_generation()==11,"phrase applied generation");
+    PhraseCommand cancel{};cancel.kind=PhraseCommandKind::Cancel;cancel.generation=12;auto cr=box.submit(cancel);need(cr.status==PhraseSubmitStatus::Cancelled,"phrase cancellation accepted");need(box.consume(got)&&got.kind==PhraseCommandKind::Cancel&&got.generation==12,"phrase cancellation consume");
+    auto stale=box.submit(a);need(stale.status==PhraseSubmitStatus::Rejected,"stale phrase rejected");
+    Logos one;need(one.prepare(48000),"one-shot prepare");one.set_document(d);one.note_on(60,.8);double energy=0;for(int i=0;i<96000;++i)energy+=std::abs(one.tick());need(energy>1&&one.tick()==0.0,"one-shot playback ends");
+    Logos loop;need(loop.prepare(48000),"loop prepare");loop.set_document(d2);loop.note_on(60,.8);double late=0;for(int i=0;i<96000;++i){const auto y=loop.tick();if(i>72000)late+=std::abs(y);}need(late>1,"loop playback continues");loop.cancel_phrase();need(loop.tick()==0.0,"phrase cancellation silences");
+}
+
 int main(){
+    phrase_authoring_test();
     note_identity_test();
     const auto p=compile_text("The word grows its own mouth! 123"); need(p.valid(),"phonetic plan valid"); need(p.count>8,"phonetic plan population");need(p.unsupported==4,"unsupported character accounting");
     const auto empty=compile_text("1234 !!!"); need(empty.valid(),"fallback plan valid"); need(empty.count==1,"fallback pause");need(empty.unsupported==7,"fallback unsupported accounting");

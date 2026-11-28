@@ -26,7 +26,7 @@ void add_on(EventList& events,int16 pitch,float velocity,int32 id,int32 offset=0
 void add_off(EventList& events,int16 pitch,int32 id,int32 offset=0){Event e{};e.type=Event::kNoteOffEvent;e.sampleOffset=offset;e.busIndex=0;e.noteOff.channel=0;e.noteOff.pitch=pitch;e.noteOff.velocity=0;e.noteOff.noteId=id;e.noteOff.tuning=0;require(events.addEvent(e)==kResultOk,"note off event");}
 struct RenderStats{double energy=0;unsigned nonzero=0;double lastPeak=0;};
 RenderStats render(IAudioProcessor* proc,int32 block,unsigned blocks,EventList& events){
-    std::vector<float> l(std::size_t(block)),r(std::size_t(block));float* ptr[]{l.data(),r.data()};AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers32=ptr;
+    std::vector<float> l(static_cast<std::size_t>(block));std::vector<float> r(static_cast<std::size_t>(block));float* ptr[]{l.data(),r.data()};AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers32=ptr;
     ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample32;d.numSamples=block;d.numInputs=0;d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;RenderStats s{};
     for(unsigned b=0;b<blocks;++b){
         std::fill(l.begin(),l.end(),0.f);std::fill(r.begin(),r.end(),0.f);bus.silenceFlags=0;ok(proc->process(d),"audio process");double peak=0;

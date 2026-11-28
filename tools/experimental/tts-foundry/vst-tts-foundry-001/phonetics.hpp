@@ -130,12 +130,13 @@ inline PhrasePlan compile_text(std::string_view text) noexcept {
     return out;
 }
 
-inline PhrasePlan phrase_program(unsigned index) noexcept {
+inline std::string_view phrase_program_text(unsigned index) noexcept {
     static constexpr std::array<std::string_view,8> phrases{{
         "machine voice", "hello world", "the word grows a mouth", "signal becomes song",
         "artificial articulation", "uncertain source", "sound poetry", "we speak in circuits"
     }};
-    return compile_text(phrases[index % phrases.size()]);
+    return phrases[index % phrases.size()];
 }
+inline PhrasePlan phrase_program(unsigned index) noexcept { return compile_text(phrase_program_text(index)); }
 
 } // namespace mhac::tts
