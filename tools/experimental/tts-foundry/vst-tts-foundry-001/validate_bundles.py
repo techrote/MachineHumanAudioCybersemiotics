@@ -16,7 +16,9 @@ def exercise(b,tag):
     if r.returncode or '0 tests failed' not in r.stdout: raise SystemExit(f'validator failed for {b}: {r.returncode}')
     h=subprocess.run([str(probe),str(b),ids[b.name]],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     (out/f'{tag}-{b.stem}-host.txt').write_text(h.stdout)
-    if h.returncode or 'VST_TTS_HOST_PASS' not in h.stdout:\n        print(h.stdout, file=sys.stderr)\n        raise SystemExit(f'host probe failed for {b}: {h.returncode}')
+    if h.returncode or 'VST_TTS_HOST_PASS' not in h.stdout:
+        print(h.stdout, file=sys.stderr)
+        raise SystemExit(f'host probe failed for {b}: {h.returncode}')
     print(tag,b.name,'validator+host PASS')
 for b in original: exercise(b,'built')
 package=build/'MHAC-VST-TTS-FOUNDRY-002.zip'
