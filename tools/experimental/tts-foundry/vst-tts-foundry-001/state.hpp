@@ -3,6 +3,7 @@
 #include "articulum.hpp"
 #include <array>
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 
@@ -16,7 +17,7 @@ using ArticulumPatch = Patch<7>;
 inline constexpr LogosPatch logosDefaults{{.5f,(1.f-.35f)/(3.f-.35f),0.f,.5f,.65f,0.f,.75f}};
 inline constexpr ArticulumPatch articulumDefaults{{.5f,.5f,.25f,.08f,.05f,.5f,.8f}};
 
-inline float unit(float x) noexcept { return std::clamp(x,0.f,1.f); }
+inline float unit(float x) noexcept { return std::isfinite(x)?std::clamp(x,0.f,1.f):0.f; }
 inline unsigned phrase_index(float x) noexcept { return static_cast<unsigned>(std::lround(unit(x)*7.f)); }
 
 inline LogosParameters logos_parameters(const LogosPatch& q) noexcept {

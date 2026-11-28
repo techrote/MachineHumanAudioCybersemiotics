@@ -10,8 +10,10 @@ namespace mhac::tts {
 
 constexpr double kTau = 6.283185307179586476925286766559;
 inline bool valid_rate(double sr) noexcept { return std::isfinite(sr) && sr >= 8000.0 && sr <= 384000.0; }
-inline double midi_hz(double note) noexcept { return 440.0 * std::pow(2.0, (note - 69.0) / 12.0); }
-inline double clamp1(double x) noexcept { return std::max(-1.0, std::min(1.0, x)); }
+inline double finite_clamp(double x,double lo,double hi,double fallback) noexcept { return std::isfinite(x)?std::clamp(x,lo,hi):fallback; }
+inline float finite_clampf(float x,float lo,float hi,float fallback) noexcept { return std::isfinite(x)?std::clamp(x,lo,hi):fallback; }
+inline double midi_hz(double note) noexcept { return 440.0 * std::pow(2.0, (finite_clamp(note,0.0,127.0,69.0) - 69.0) / 12.0); }
+inline double clamp1(double x) noexcept { return std::max(-1.0, std::min(1.0, std::isfinite(x)?x:0.0)); }
 
 struct LogosParameters {
     float pitchSemitones = 0.f;
@@ -46,20 +48,23 @@ public:
     bool prepare(double sr) noexcept { if(!valid_rate(sr)) return false; sr_=sr; reset(); return true; }
     void reset() noexcept { phone_=0; inPhone_=0; phase_=0; velocity_=0; gate_=false; }
     void set_parameters(LogosParameters p) noexcept {
-        p.pitchSemitones=std::clamp(p.pitchSemitones,-24.f,24.f);
-        p.rate=std::clamp(p.rate,.35f,3.f);
-        p.whisper=std::clamp(p.whisper,0.f,1.f);
-        p.formantShiftSemitones=std::clamp(p.formantShiftSemitones,-18.f,18.f);
-        p.articulation=std::clamp(p.articulation,0.f,1.f);
-        p.gain=std::clamp(p.gain,0.f,1.f);
+        p.pitchSemitones=finite_clampf(p.pitchSemitones,-24.f,24.f,p_.pitchSemitones);
+        p.rate=finite_clampf(p.rate,.35f,3.f,p_.rate);
+        p.whisper=finite_clampf(p.whisper,0.f,1.f,p_.whisper);
+        p.formantShiftSemitones=finite_clampf(p.formantShiftSemitones,-18.f,18.f,p_.formantShiftSemitones);
+        p.articulation=finite_clampf(p.articulation,0.f,1.f,p_.articulation);
+        p.gain=finite_clampf(p.gain,0.f,1.f,p_.gain);
         p_=p;
     }
     LogosParameters parameters() const noexcept { return p_; }
     void set_plan(PhrasePlan p) noexcept { if(p.valid()){plan_=p;phone_=0;inPhone_=0;} }
     bool enqueue_plan(const PhrasePlan& p) noexcept { return p.valid() && pending_.push(p); }
-    void begin_block() noexcept { PhrasePlan p{}; while(pending_.pop(p)) set_plan(p); }
-    void note_on(double midi, double velocity) noexcept { note_=std::clamp(midi,0.0,127.0);velocity_=std::clamp(velocity,0.0,1.0);gate_=velocity_>0;phone_=0;inPhone_=0; }
-    void note_off() noexcept { gate_=false; }
+    void begin_block() noexcept { PhrasePlan p{},latest{};bool have=false;while(pending_.pop(p)){latest=p;have=true;}if(have)set_plan(latest); }
+    void note_on(double midi, double velocity, bool retrigger=true) noexcept {
+        note_=finite_clamp(midi,0.0,127.0,note_);velocity_=finite_clamp(velocity,0.0,1.0,0.0);gate_=velocity_>0;
+        if(gate_&&retrigger){phone_=0;inPhone_=0;}
+    }
+    void note_off() noexcept { gate_=false; velocity_=0.0; }
     bool active() const noexcept { return gate_ && velocity_>0.0; }
 
     double tick() noexcept {
@@ -94,7 +99,7 @@ public:
         ++inPhone_;
         if(double(inPhone_)>=dur){
             inPhone_=0;
-            if(phone_+1<plan_.count) ++phone_; else { phone_=0; if(!gate_) velocity_=0.0; }
+            if(phone_+1<plan_.count) ++phone_; else phone_=0;
         }
         return clamp1(y);
     }
