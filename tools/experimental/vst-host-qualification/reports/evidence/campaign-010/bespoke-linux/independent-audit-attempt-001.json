@@ -1,0 +1,940 @@
+{
+  "audit_consistency_status": "PASS",
+  "audit_kind": "independent authenticated-artifact inspection",
+  "cases": {
+    "polyphoneme-default-score-linux-48k-256-active-state": {
+      "audit_consistency_status": "PASS",
+      "case_id": "polyphoneme-default-score-linux-48k-256-active-state",
+      "coverage": {
+        "authored_control_interaction": false,
+        "complete_primary_midi_inventory_observed": true,
+        "custom_editor_native_attachment": false,
+        "declared_primary_midi_bytes_and_times_checked": true,
+        "full_semantic_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "pre_primary_native_counters_observed": true,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 1,
+      "failures": [],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "functional_observations_complete": false,
+          "native_status": "NOT_RUN"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "input_channels": 0,
+            "juce_unique_id": "e690ad5a",
+            "name": "MHAC POLYPHONEME",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "type": "instrument"
+          },
+          "adverse_native_phase_preserved": true,
+          "audit_consistency_status": "PASS",
+          "functional_observations_complete": false,
+          "independently_checked_partial_identity": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "invocation_id": "86c96e09-f162-40de-8776-112d79fc073c",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "execution": {
+              "detail": "declared silent state setup received native MIDI input",
+              "status": "FAIL"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native parameter-slider values verified before the explicitly declared silent callback",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "declared silent state setup received native MIDI input",
+          "native_status": "FAIL",
+          "original_zero_midi_refusal": {
+            "intended_original_case_status": "FAIL",
+            "native_input_total": 17,
+            "observed_messages": [
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              },
+              {
+                "bytes": [
+                  208,
+                  63
+                ],
+                "sample_offset": 0
+              }
+            ],
+            "qualification_credit": false,
+            "required_input_total": 0,
+            "source_prediction_confirmed_by_new_observer": true
+          },
+          "partial_audio": null,
+          "partial_declared_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/save-state-setup.wav",
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "qualification_credit": false,
+            "reported": {
+              "audio": {
+                "channels": 2,
+                "finite": true,
+                "frames": 256,
+                "native_process_calls": 1,
+                "native_processed_frames": 256,
+                "peak": 0,
+                "rms": 0,
+                "sample_rate": 48000,
+                "wav_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/save-state-setup.wav"
+              },
+              "input_peak": 0,
+              "midi_event_count": 17,
+              "mode": "one_silent_processing_block",
+              "native_input_midi_byte_capacity": 16,
+              "native_input_midi_capture_capacity": 256,
+              "native_input_midi_captured_count": 17,
+              "native_input_midi_events_after": 17,
+              "native_input_midi_events_before": 0,
+              "native_input_midi_messages": [
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                }
+              ],
+              "native_input_midi_overflow": false,
+              "native_input_midi_total_count": 17,
+              "native_process_calls_after": 1,
+              "native_process_calls_before": 0,
+              "order": [
+                "initial_parameters_verified",
+                "silent_native_callback"
+              ],
+              "parameters_before": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.6000000238418579
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ],
+              "stimulus_parameter_event_count": 0,
+              "timing": "before_native_save"
+            },
+            "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."
+          },
+          "partial_graphics": {
+            "context_requirement_met": true,
+            "observed": {
+              "opengl_version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+              "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+              "vendor": "Mesa"
+            }
+          },
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/bespoke/build/Source/BespokeSynth_artefacts/Release/BespokeSynth",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.3144661779999751,
+            "isolation_root": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/isolated",
+            "pid": 7194,
+            "returncode": 2,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "unexpected_exit_or_timeout": false
+        }
+      },
+      "reported_reason": "save application integration is FAIL",
+      "reported_state_mode": "active-save-after-one-silent-block",
+      "reported_status": "FAIL"
+    },
+    "polyphoneme-default-score-linux-48k-256-native-initial-midi": {
+      "audit_consistency_status": "PASS",
+      "case_id": "polyphoneme-default-score-linux-48k-256-native-initial-midi",
+      "coverage": {
+        "authored_control_interaction": false,
+        "complete_primary_midi_inventory_observed": true,
+        "custom_editor_native_attachment": false,
+        "declared_primary_midi_bytes_and_times_checked": true,
+        "full_semantic_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "pre_primary_native_counters_observed": true,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 1,
+      "failures": [],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "functional_observations_complete": false,
+          "native_status": "NOT_RUN"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "input_channels": 0,
+            "juce_unique_id": "e690ad5a",
+            "name": "MHAC POLYPHONEME",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "type": "instrument"
+          },
+          "adverse_native_phase_preserved": true,
+          "audit_consistency_status": "PASS",
+          "functional_observations_complete": false,
+          "independently_checked_partial_identity": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "invocation_id": "fba72760-65c1-4308-93c4-08cdb6dd8b3b",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native parameter-slider values verified before the explicitly declared silent callback",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin after the declared silent callback",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "BLOCKED",
+          "partial_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/save-audio.wav",
+            "peak": 0.016681190580129623,
+            "qualification_credit": false,
+            "rms": 0.0022505772130399803,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "99f90026f6d4da9a86921a9ea27f4bf438454ea013612639336687f8077b5457"
+          },
+          "partial_declared_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/save-state-setup.wav",
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "qualification_credit": false,
+            "reported": {
+              "audio": {
+                "channels": 2,
+                "finite": true,
+                "frames": 256,
+                "native_process_calls": 1,
+                "native_processed_frames": 256,
+                "peak": 0,
+                "rms": 0,
+                "sample_rate": 48000,
+                "wav_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/save-state-setup.wav"
+              },
+              "input_peak": 0,
+              "midi_event_count": 17,
+              "mode": "one_silent_processing_block_with_native_initial_midi",
+              "native_input_midi_byte_capacity": 16,
+              "native_input_midi_capture_capacity": 256,
+              "native_input_midi_captured_count": 17,
+              "native_input_midi_events_after": 17,
+              "native_input_midi_events_before": 0,
+              "native_input_midi_messages": [
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                },
+                {
+                  "bytes": [
+                    208,
+                    63
+                  ],
+                  "sample_offset": 0
+                }
+              ],
+              "native_input_midi_overflow": false,
+              "native_input_midi_total_count": 17,
+              "native_process_calls_after": 1,
+              "native_process_calls_before": 0,
+              "order": [
+                "initial_parameters_verified",
+                "silent_native_callback",
+                "native_session_saved",
+                "primary_render"
+              ],
+              "parameters_before": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.6000000238418579
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ],
+              "stimulus_parameter_event_count": 0,
+              "timing": "before_native_save"
+            },
+            "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."
+          },
+          "partial_graphics": {
+            "context_requirement_met": true,
+            "observed": {
+              "opengl_version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+              "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+              "vendor": "Mesa"
+            }
+          },
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/bespoke/build/Source/BespokeSynth_artefacts/Release/BespokeSynth",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.3645993909999561,
+            "isolation_root": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/isolated",
+            "pid": 7237,
+            "returncode": -9,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "unexpected_exit_or_timeout": true
+        }
+      },
+      "reported_reason": "save host abnormal or contradictory exit -9 (expected 2 for bespoke BLOCKED); preserved report cannot override process failure",
+      "reported_state_mode": "active-save-after-declared-native-initial-midi",
+      "reported_status": "FAIL"
+    }
+  },
+  "distinct_native_invocation_count": 2,
+  "failures": [],
+  "functional_observations_complete": false,
+  "host": {
+    "adapter_files": {
+      "MHACQualification.cpp": "be73be7d41f8d9c2e91510f807d4cddb8165aef8b2115d9a5eabd71540a39348",
+      "MHACQualification.h": "1f5d46c8af4d3cb50a65451a02ca689d44ce855ab026989bd166ea583e54a8f3",
+      "build.py": "8b345eb6221be750ceb17c3479185997940c0752ebdd1a0735f69553720de40f",
+      "provision_windows_opengl.py": "97dc140e32ff9775b3a9241c79ee197f6f660696bd78afab12a8e7397e931e68",
+      "upstream.patch": "d506ce2c2b91f3096f3707d1c93f2684a0081e31f39903b650801e84480ed778",
+      "windows-opengl-lock.json": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4"
+    },
+    "adapter_source_sha256": "9adb0ff547c99e43ab5dce69f6f6c68acc850563845d921c4ce215d272c135ad",
+    "cache_key": "24453228f544804a514caa90a339b3117bcee660b22bfe125ca145df9dec5529",
+    "cache_reused": false,
+    "executable_sha256": "58b4bbc79e971f680ab0eacda455366cf67abca47c4f983b33ddccfbe36f8d25",
+    "qualification_kind": "instrumented-application",
+    "source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+    "source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
+  },
+  "inputs": {
+    "campaign/campaign.json": {
+      "byte_size": 913,
+      "sha256": "260a9f5a4dc2251aa903625c50f1cd3f59dd5a65ec863c2fea3d91e0413dac9f"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json": {
+      "byte_size": 99726,
+      "sha256": "f88978bf4150a4fc0a9515924c6e49201db32613639cf945c270f00286b31611"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json": {
+      "byte_size": 7012,
+      "sha256": "475e022113d6e1c3dab27f362b0b032e84d8a93b655fcc51743dc26e6318a5df"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json": {
+      "byte_size": 7001,
+      "sha256": "ecd5ef6174b9ab45936cbfede12a674102aa08de03ecdb953e29a58195d9a1b4"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/save-state-setup.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/result.json": {
+      "byte_size": 100563,
+      "sha256": "c2ab27e4a953142c5456afa694a0fd24cfe0741ad7b62e494d2cbab1946ca0d5"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/adapter.json": {
+      "byte_size": 11741,
+      "sha256": "efc5432c8fce3ccf12c1e6ee3464ca1e17238720159c82e90a01b37188517316"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/case.json": {
+      "byte_size": 9215,
+      "sha256": "8e95f71d13b84e7e8fae7fc179e1414fa5a513a713ce7cd0a8c450e61b5d8aeb"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/save-audio.wav": {
+      "byte_size": 768104,
+      "sha256": "99f90026f6d4da9a86921a9ea27f4bf438454ea013612639336687f8077b5457"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/save-state-setup.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "host-build.json": {
+      "byte_size": 92228,
+      "sha256": "ddba622fa6af3700109959a96557b8e129ad8cbd87676f8a5e410201929d583a"
+    },
+    "infrastructure.json": {
+      "byte_size": 728,
+      "sha256": "746d106913de1bcfb515dc85862090af3320b6a639cf7c0c643fbcb7bcb313b4"
+    }
+  },
+  "platform": "linux-x86_64",
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "reported_module_campaign_status": "FAIL",
+  "schema_version": 1,
+  "scope": "Bespoke campaign010 only; module outcomes remain separate from evidence consistency",
+  "source_bound_helpers": {
+    "audit_bespoke_campaign9": {
+      "byte_size": 61042,
+      "git_blob": "76dbc7574cbce58b413916a9a87f3666ecfcfd89",
+      "sha256": "1d52ba4a02d24b7262b823493d237735626b5209187e2dbf08e8c099d1463af0"
+    },
+    "audit_element": {
+      "git_blob": "83d0b3bcffcbf9da6b7d4c82e55803d3ac549be0",
+      "sha256": "c9320f45c81c9f39eb4b9fe3566ac1ddd119fd1b21d5fc978387590bd2365ad4"
+    },
+    "audit_element_campaign9": {
+      "git_blob": "d56e4ef082d6cc837c485baa062c5aea46077c34",
+      "sha256": "fc090866b55f18c5e4a87b9c694d88d0df1b9e952df99989bbe4d5fb389e3a56"
+    }
+  },
+  "target_campaign_sequence": 10,
+  "target_infrastructure_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f"
+}

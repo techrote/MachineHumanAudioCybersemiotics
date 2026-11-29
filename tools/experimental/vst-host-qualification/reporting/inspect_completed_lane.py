@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import subprocess
 import sys
@@ -33,7 +33,7 @@ def validate_request(request):
             type(expected.get("run_id")) is int and expected["run_id"] > 0 and
             type(expected.get("run_attempt")) is int and expected["run_attempt"] == 1 and
             type(expected.get("campaign_sequence")) is int and
-            expected["campaign_sequence"] in (9, 10), "reviewed run/attempt/sequence invalid")
+            expected["campaign_sequence"] in (9, 10, 11), "reviewed run/attempt/sequence invalid")
     core.validate_hosted_test_inventory(expected.get("test_suite_counts"), expected["campaign_sequence"])
     require(isinstance(jobs, list) and len(jobs) == 5 and
             all(isinstance(job, dict) and type(job.get("id")) is int and job["id"] > 0 for job in jobs) and
@@ -111,6 +111,83 @@ def selected_members(case_ids):
                       ("case.json", "adapter.json", "process.log", "save-startup-trace.jsonl",
                        "restore-startup-trace.jsonl", "native-crash/collection.json")]
     return names
+
+def native_crash_diagnostic_members(archive, inventory, case_ids, platform):
+    """Select only collector-authenticated, phase-bound native crash text."""
+    path_type = PureWindowsPath if platform == "windows-x64" else PurePosixPath
+    scopes = ["startup"]
+    for case in case_ids:
+        scopes += ["campaign/"+case+"/"+phase for phase in
+                   ("save", "restore", "negative/missing-module", "negative/wrong-class",
+                    "negative/malformed-state", "negative/no-signal")]
+    selected, receipts, omitted = [], [], []
+    selected_bytes = 0
+    for scope in scopes:
+        collection_name = scope+"/native-crash/collection.json"
+        if collection_name not in inventory:
+            continue
+        require(inventory[collection_name]["byte_size"] <= 256*1024, "native crash collection exceeds bound")
+        collection = core.strict_json(core.read_member(archive, collection_name))
+        require(isinstance(collection, dict) and type(collection.get("schema_version")) is int and
+                collection["schema_version"] == 1 and collection.get("qualification_status_unchanged") is True and
+                isinstance(collection.get("files"), list) and len(collection["files"]) <= 1024,
+                "native crash collection schema/bounds differ")
+        entries = collection["files"]
+        retained = [entry for entry in entries if isinstance(entry, dict) and entry.get("status") == "RETAINED"]
+        require(all(isinstance(entry, dict) and entry.get("status") in {"RETAINED", "REFUSED"}
+                    for entry in entries) and len(retained) <= 8, "native crash collector file inventory differs")
+        if not retained:
+            receipts.append({"member": collection_name, "retained_file_count": 0,
+                             "collector_status": collection.get("status")})
+            continue
+        source = collection.get("source_directory")
+        require(isinstance(source, str), "native crash source directory absent")
+        source_path = path_type(source)
+        tail = PurePosixPath("host-evidence/"+scope+"/isolated/bespoke").parts
+        require(source_path.is_absolute() and ".." not in source_path.parts and
+                source_path.parts[-len(tail):] == tail, "native crash source crosses the declared phase")
+        destination = source_path.parents[1]/"native-crash"
+        seen, retained_total = set(), 0
+        for entry in retained:
+            name = entry.get("source_name")
+            require(isinstance(name, str) and
+                    re.fullmatch(r"crash_[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}\.txt", name) and
+                    name not in seen, "native crash text name is unsafe, foreign or duplicate")
+            seen.add(name)
+            member = scope+"/native-crash/"+name
+            require(isinstance(entry.get("path"), str) and
+                    path_type(entry["path"]) == destination/name and
+                    ".." not in path_type(entry["path"]).parts,
+                    "native crash retained path crosses its collector destination")
+            size, original = entry.get("retained_bytes"), entry.get("source_size")
+            require(type(size) is int and 0 <= size <= 1024*1024 and
+                    type(original) is int and original >= size and
+                    type(entry.get("truncated")) is bool and entry["truncated"] == (original > size) and
+                    entry.get("sha256_scope") == ("retained-prefix" if original > size else "complete-file") and
+                    isinstance(entry.get("sha256"), str) and re.fullmatch("[0-9a-f]{64}", entry["sha256"]),
+                    "native crash retained size/hash/truncation receipt differs")
+            require(member in inventory and inventory[member] ==
+                    {"byte_size": size, "sha256": entry["sha256"]},
+                    "native crash text differs from authenticated archive/collector hash")
+            retained_total += size
+            require(retained_total <= 4*1024*1024, "native crash collector total exceeds bound")
+            observation = {"member": member, "byte_size": size, "sha256": entry["sha256"],
+                           "source_size": original, "truncated": entry["truncated"],
+                           "sha256_scope": entry["sha256_scope"], "collector": collection_name}
+            if len(selected) >= 32 or selected_bytes+size > 4*1024*1024:
+                omitted.append({**observation, "reason": "bounded diagnostic text selection",
+                                "preserved_in_authenticated_input": True})
+                continue
+            selected.append(member)
+            selected_bytes += size
+            receipts.append(observation)
+        require(type(collection.get("retained_bytes")) is int and
+                collection["retained_bytes"] == retained_total, "native crash collection total differs")
+    return selected, {"files": receipts, "selected_file_count": len(selected),
+                      "selected_bytes": selected_bytes, "omitted": omitted,
+                      "limits": {"files": 32, "total_bytes": 4*1024*1024, "file_bytes": 1024*1024},
+                      "scope": "Collector-authenticated native crash text only; no profiles/resources/dumps",
+                      "qualification_status_unchanged": True}
 
 def graphical_diagnostic_members(inventory):
     """Select only public display receipts/logs; never private WM profiles."""
@@ -207,11 +284,16 @@ def main():
         result["selected_text"] = []
         # Preserve exact bounded diagnostics before interpreting campaign/audit outcomes.
         text_members = selected_members(selected["case_ids"])
-        if expected["campaign_sequence"] == 10 and selected["platform"] == "linux-x86_64":
+        if expected["campaign_sequence"] in (10, 11) and selected["platform"] == "linux-x86_64":
             graphical_members, probe_selection = graphical_diagnostic_members(inventory)
             text_members += graphical_members
             result["graphical_diagnostic_selection"] = probe_selection
             result["graphical_environment_qualification_credit"] = False
+        if selected["host"] == "bespoke":
+            crash_members, crash_selection = native_crash_diagnostic_members(
+                archive, inventory, selected["case_ids"], selected["platform"])
+            text_members = crash_members + text_members  # Give adverse native text priority within stdout bounds.
+            result["native_crash_diagnostic_selection"] = crash_selection
         for member in text_members:
             if member in inventory:
                 item = core.preserve_text(lane, member, core.read_member(archive, member))
@@ -242,7 +324,7 @@ def main():
         require(isinstance(rows, list) and len(rows) <= len(selected["case_ids"]) and
                 all(isinstance(row, dict) and row.get("case_id") in selected["case_ids"] for row in rows) and
                 len({row["case_id"] for row in rows}) == len(rows), "unexpected/substituted case in diagnostic")
-        if expected["campaign_sequence"] == 10 and selected["platform"] == "linux-x86_64":
+        if expected["campaign_sequence"] in (10, 11) and selected["platform"] == "linux-x86_64":
             result["observed_graphical_environment"] = {}
             for scope in ("startup-display", "campaign-display"):
                 member = scope + "/graphical-session.json"
@@ -315,6 +397,11 @@ def main():
             core.write_json(core.OUT / "independent-bespoke-audit.json", audit)
             core.record({"type": "independent_bespoke_audit", "lane": lane, "audit": audit})
             result["independent_audit_status"] = audit.get("audit_consistency_status")
+        elif expected["campaign_sequence"] == 11:
+            result["independent_audit_status"] = "NOT_RUN"
+            result["independent_audit_reason"] = (
+                "Campaign 11 raw diagnostics only. Its additive LOGOS/ARTICULUM fixtures require separately "
+                "reviewed source-bound auditors; campaign 9/10 readers are not applied to the new target.")
         else:
             raise ValueError("No reviewed source-bound auditor for this requested campaign")
         result["diagnostic_status"] = "PASS"

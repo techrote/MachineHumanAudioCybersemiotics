@@ -15,11 +15,12 @@ class HostedSuiteInventoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             core.validate_hosted_test_inventory([42, 11, 9], 9)
 
-    def test_campaign10_requires_all_three_reviewed_suites_in_order(self):
-        self.assertEqual(core.validate_hosted_test_inventory([52, 11, 9], 10), [52, 11, 9])
-        for counts in ([52, 11], [52, 11, 6], [52, 9, 11], [42, 11, 9], [52, 11, 9, 1]):
-            with self.subTest(counts=counts), self.assertRaises(ValueError):
-                core.validate_hosted_test_inventory(counts, 10)
+    def test_campaign10_and11_require_all_three_reviewed_suites_in_order(self):
+        for sequence in (10, 11):
+            self.assertEqual(core.validate_hosted_test_inventory([52, 11, 9], sequence), [52, 11, 9])
+            for counts in ([52, 11], [52, 11, 6], [52, 9, 11], [42, 11, 9], [52, 11, 9, 1]):
+                with self.subTest(counts=counts, sequence=sequence), self.assertRaises(ValueError):
+                    core.validate_hosted_test_inventory(counts, sequence)
 
     def test_types_and_overflow_cannot_impersonate_counts_or_sequence(self):
         for counts, sequence in (([52, 11, True], 10), ([52, 11, 9.0], 10),

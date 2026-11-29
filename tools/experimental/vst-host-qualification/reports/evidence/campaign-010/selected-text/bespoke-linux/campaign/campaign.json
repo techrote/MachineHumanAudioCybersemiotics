@@ -1,0 +1,25 @@
+{
+  "campaign_id": "independent-hosts-001-first-vertical-slice",
+  "cases": [
+    {
+      "case_id": "polyphoneme-default-score-linux-48k-256-active-state",
+      "reason": "save application integration is FAIL",
+      "result": "polyphoneme-default-score-linux-48k-256-active-state/result.json",
+      "status": "FAIL"
+    },
+    {
+      "case_id": "polyphoneme-default-score-linux-48k-256-native-initial-midi",
+      "reason": "save host abnormal or contradictory exit -9 (expected 2 for bespoke BLOCKED); preserved report cannot override process failure",
+      "result": "polyphoneme-default-score-linux-48k-256-native-initial-midi/result.json",
+      "status": "FAIL"
+    }
+  ],
+  "host": "bespoke",
+  "host_build_status": "PASS",
+  "platform": "linux-x86_64",
+  "promotion_authorized": false,
+  "qualification_kind": "instrumented-application",
+  "schema_version": 1,
+  "sequence": 10,
+  "status": "FAIL"
+}

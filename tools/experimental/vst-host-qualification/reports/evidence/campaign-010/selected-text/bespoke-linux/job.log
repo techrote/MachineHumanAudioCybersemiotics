@@ -1,0 +1,1133 @@
+﻿2026-11-29T20:21:09.0985800Z Current runner version: '2.338.2'
+2026-11-29T20:21:09.1004888Z ##[group]Runner Image Provisioner
+2026-11-29T20:21:09.1005522Z Hosted Compute Agent
+2026-11-29T20:21:09.1005917Z Version: 20261111.635
+2026-11-29T20:21:09.1006311Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T20:21:09.1006820Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T20:21:09.1007283Z Worker ID: {2a560ef4-77a8-4f3a-9443-e410935b81b6}
+2026-11-29T20:21:09.1007743Z Region: westus2
+2026-11-29T20:21:09.1008114Z Cloud: Azure
+2026-11-29T20:21:09.1008486Z ##[endgroup]
+2026-11-29T20:21:09.1009352Z ##[group]Operating System
+2026-11-29T20:21:09.1009775Z Ubuntu
+2026-11-29T20:21:09.1010142Z 24.04.5
+2026-11-29T20:21:09.1010491Z LTS
+2026-11-29T20:21:09.1010988Z ##[endgroup]
+2026-11-29T20:21:09.1011380Z ##[group]Runner Image
+2026-11-29T20:21:09.1011793Z Image: ubuntu-24.04
+2026-11-29T20:21:09.1012144Z Version: 20261122.23.1
+2026-11-29T20:21:09.1012999Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T20:21:09.1013936Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T20:21:09.1014553Z ##[endgroup]
+2026-11-29T20:21:09.1015356Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T20:21:09.1016547Z Actions: read
+2026-11-29T20:21:09.1016986Z Contents: read
+2026-11-29T20:21:09.1017396Z Metadata: read
+2026-11-29T20:21:09.1017748Z ##[endgroup]
+2026-11-29T20:21:09.1019203Z Secret source: Actions
+2026-11-29T20:21:09.1019765Z Cache mode: write
+2026-11-29T20:21:09.1020483Z Prepare workflow directory
+2026-11-29T20:21:09.1366919Z Prepare all required actions
+2026-11-29T20:21:09.1398279Z Getting action download info
+2026-11-29T20:21:09.4751982Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T20:21:09.6013112Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-29T20:21:09.7318282Z Download action repository 'ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756' (SHA:0b201ec74fa43914dc39ae48a89fd1d8cb592756)
+2026-11-29T20:21:09.8866773Z Download action repository 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-11-29T20:21:10.0288971Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T20:21:10.2189960Z Uses: techrote/MachineHumanAudioCybersemiotics/.github/workflows/vst-independent-hosts.yml@refs/pull/832/merge (9324fb80d41295b093afa90a68d30aac25edf762)
+2026-11-29T20:21:10.2193756Z ##[group] Inputs
+2026-11-29T20:21:10.2194132Z   infrastructure_sha: ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:10.2194524Z   request: campaign-request.json
+2026-11-29T20:21:10.2194808Z   case_id: 
+2026-11-29T20:21:10.2195041Z ##[endgroup]
+2026-11-29T20:21:10.2195367Z Complete job name: qualification / bespoke / linux-x86_64
+2026-11-29T20:21:10.2792017Z ##[group]Run if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+2026-11-29T20:21:10.2792663Z [36;1mif [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then[0m
+2026-11-29T20:21:10.2793180Z [36;1m  echo 'An immutable 40-hex infrastructure SHA is required.' >&2[0m
+2026-11-29T20:21:10.2793592Z [36;1m  exit 1[0m
+2026-11-29T20:21:10.2793837Z [36;1mfi[0m
+2026-11-29T20:21:10.2794168Z [36;1mecho "sha=$REQUESTED_INFRASTRUCTURE_SHA" >> "$GITHUB_OUTPUT"[0m
+2026-11-29T20:21:10.2835182Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:10.2835689Z env:
+2026-11-29T20:21:10.2835924Z   HOST_NAME: bespoke
+2026-11-29T20:21:10.2836198Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:10.2836510Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:10.2836831Z   TARGET_CASE: 
+2026-11-29T20:21:10.2837077Z   PYTHONUTF8: 1
+2026-11-29T20:21:10.2837434Z   REQUESTED_INFRASTRUCTURE_SHA: ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:10.2838117Z ##[endgroup]
+2026-11-29T20:21:10.3095119Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-29T20:21:10.3095564Z with:
+2026-11-29T20:21:10.3095858Z   repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:10.3096247Z   ref: ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:10.3096594Z   persist-credentials: false
+2026-11-29T20:21:10.3098867Z   token: ***
+2026-11-29T20:21:10.3099108Z   ssh-strict: true
+2026-11-29T20:21:10.3099355Z   ssh-user: git
+2026-11-29T20:21:10.3099597Z   clean: true
+2026-11-29T20:21:10.3099857Z   sparse-checkout-cone-mode: true
+2026-11-29T20:21:10.3100155Z   fetch-depth: 1
+2026-11-29T20:21:10.3100524Z   fetch-tags: false
+2026-11-29T20:21:10.3100910Z   show-progress: true
+2026-11-29T20:21:10.3101164Z   lfs: false
+2026-11-29T20:21:10.3101403Z   submodules: false
+2026-11-29T20:21:10.3101664Z   set-safe-directory: true
+2026-11-29T20:21:10.3101956Z   allow-unsafe-pr-checkout: false
+2026-11-29T20:21:10.3102265Z env:
+2026-11-29T20:21:10.3102531Z   HOST_NAME: bespoke
+2026-11-29T20:21:10.3102797Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:10.3103102Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:10.3103413Z   TARGET_CASE: 
+2026-11-29T20:21:10.3103661Z   PYTHONUTF8: 1
+2026-11-29T20:21:10.3103911Z ##[endgroup]
+2026-11-29T20:21:10.5028285Z Syncing repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:10.5030052Z ##[group]Getting Git version info
+2026-11-29T20:21:10.5031051Z Working directory is '/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics'
+2026-11-29T20:21:10.5032189Z [command]/usr/bin/git version
+2026-11-29T20:21:10.5097631Z git version 2.56.1
+2026-11-29T20:21:10.5111334Z ##[endgroup]
+2026-11-29T20:21:10.5123282Z Temporarily overriding HOME='/home/runner/work/_temp/c844f370-6aa5-4407-a0fe-b8225dbcc16b' before making global git config changes
+2026-11-29T20:21:10.5124577Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T20:21:10.5127844Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:10.5178922Z Deleting the contents of '/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics'
+2026-11-29T20:21:10.5181722Z ##[group]Determining repository object format
+2026-11-29T20:21:10.5183040Z ##[endgroup]
+2026-11-29T20:21:10.5183649Z ##[group]Initializing the repository
+2026-11-29T20:21:10.5187925Z [command]/usr/bin/git init /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:10.5282930Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T20:21:10.5284087Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T20:21:10.5285032Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T20:21:10.5285764Z hint: call:
+2026-11-29T20:21:10.5286274Z hint:
+2026-11-29T20:21:10.5287047Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T20:21:10.5287715Z hint:
+2026-11-29T20:21:10.5288350Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T20:21:10.5289267Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T20:21:10.5290009Z hint:
+2026-11-29T20:21:10.5290489Z hint: 	git branch -m <name>
+2026-11-29T20:21:10.5291178Z hint:
+2026-11-29T20:21:10.5291833Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T20:21:10.5293350Z Initialized empty Git repository in /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/
+2026-11-29T20:21:10.5301528Z [command]/usr/bin/git remote add origin https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:10.5360309Z ##[endgroup]
+2026-11-29T20:21:10.5363188Z ##[group]Disabling automatic garbage collection
+2026-11-29T20:21:10.5363822Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T20:21:10.5405700Z ##[endgroup]
+2026-11-29T20:21:10.5406318Z ##[group]Setting up auth
+2026-11-29T20:21:10.5406792Z Removing SSH command configuration
+2026-11-29T20:21:10.5407602Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:21:10.5446514Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:21:10.5765524Z Removing HTTP extra header
+2026-11-29T20:21:10.5770437Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:21:10.5820555Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:21:10.6020014Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:21:10.6025315Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:21:10.6066410Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:21:10.6268996Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T20:21:10.6316071Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path /home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:10.6355614Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:10.6396873Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:10.6434570Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:10.6473705Z ##[endgroup]
+2026-11-29T20:21:10.6474317Z ##[group]Fetching the repository
+2026-11-29T20:21:10.6479330Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:11.8880195Z From https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:21:11.8880993Z  * branch              ed2d6f75b0df701eb6e62a16d383e5741436349f -> FETCH_HEAD
+2026-11-29T20:21:11.8888074Z [command]/usr/bin/git rev-parse --verify --quiet ed2d6f75b0df701eb6e62a16d383e5741436349f^{object}
+2026-11-29T20:21:11.8925603Z ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:11.8929212Z ##[endgroup]
+2026-11-29T20:21:11.8929654Z ##[group]Determining the checkout info
+2026-11-29T20:21:11.8930250Z ##[endgroup]
+2026-11-29T20:21:11.8933586Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T20:21:11.8990995Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T20:21:11.9028622Z ##[group]Checking out the ref
+2026-11-29T20:21:11.9031113Z [command]/usr/bin/git checkout --progress --force ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:12.7158264Z Note: switching to 'ed2d6f75b0df701eb6e62a16d383e5741436349f'.
+2026-11-29T20:21:12.7159764Z 
+2026-11-29T20:21:12.7160001Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T20:21:12.7160485Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T20:21:12.7161197Z state without impacting any branches by switching back to a branch.
+2026-11-29T20:21:12.7161823Z 
+2026-11-29T20:21:12.7162168Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T20:21:12.7162617Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T20:21:12.7162852Z 
+2026-11-29T20:21:12.7162974Z   git switch -c <new-branch-name>
+2026-11-29T20:21:12.7163171Z 
+2026-11-29T20:21:12.7163350Z Or undo this operation with:
+2026-11-29T20:21:12.7163457Z 
+2026-11-29T20:21:12.7163527Z   git switch -
+2026-11-29T20:21:12.7163620Z 
+2026-11-29T20:21:12.7163828Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T20:21:12.7164021Z 
+2026-11-29T20:21:12.7164230Z HEAD is now at ed2d6f75 Qualify explicit native initialization MIDI and real bounded Linux graphical sessions
+2026-11-29T20:21:12.7189887Z ##[endgroup]
+2026-11-29T20:21:12.7243100Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T20:21:12.7278999Z ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:12.7286512Z ##[group]Removing auth
+2026-11-29T20:21:12.7286826Z Removing SSH command configuration
+2026-11-29T20:21:12.7289546Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:21:12.7329174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:21:12.7560438Z Removing HTTP extra header
+2026-11-29T20:21:12.7561170Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:21:12.7602093Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:21:12.7823558Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:21:12.7826713Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:21:12.7862834Z includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T20:21:12.7863744Z includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T20:21:12.7864335Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T20:21:12.7864692Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T20:21:12.7872654Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T20:21:12.7912744Z /home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:12.7920812Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1632feeb\-4293\-49f0\-9fc6\-b44843fa375a\.config
+2026-11-29T20:21:12.7963558Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T20:21:12.7994499Z /home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:12.8001435Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1632feeb\-4293\-49f0\-9fc6\-b44843fa375a\.config
+2026-11-29T20:21:12.8045325Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T20:21:12.8077504Z /github/runner_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:12.8083544Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1632feeb\-4293\-49f0\-9fc6\-b44843fa375a\.config
+2026-11-29T20:21:12.8148021Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T20:21:12.8178949Z /github/runner_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config
+2026-11-29T20:21:12.8184609Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1632feeb\-4293\-49f0\-9fc6\-b44843fa375a\.config
+2026-11-29T20:21:12.8225076Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:21:12.8446490Z Removing credentials config '/home/runner/work/_temp/git-credentials-1632feeb-4293-49f0-9fc6-b44843fa375a.config'
+2026-11-29T20:21:12.8456489Z ##[endgroup]
+2026-11-29T20:21:12.8657988Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-29T20:21:12.8658261Z with:
+2026-11-29T20:21:12.8658410Z   python-version: 3.12.16
+2026-11-29T20:21:12.8658600Z   check-latest: false
+2026-11-29T20:21:12.8660228Z   token: ***
+2026-11-29T20:21:12.8660381Z   update-environment: true
+2026-11-29T20:21:12.8660548Z   allow-prereleases: false
+2026-11-29T20:21:12.8660850Z   freethreaded: false
+2026-11-29T20:21:12.8660997Z env:
+2026-11-29T20:21:12.8661133Z   HOST_NAME: bespoke
+2026-11-29T20:21:12.8661286Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:12.8661464Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:12.8661647Z   TARGET_CASE: 
+2026-11-29T20:21:12.8661790Z   PYTHONUTF8: 1
+2026-11-29T20:21:12.8661931Z ##[endgroup]
+2026-11-29T20:21:12.9572911Z ##[group]Installed versions
+2026-11-29T20:21:12.9597490Z (node:2710) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T20:21:12.9598313Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T20:21:12.9598711Z Successfully set up CPython (3.12.16)
+2026-11-29T20:21:12.9599223Z ##[endgroup]
+2026-11-29T20:21:12.9783281Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+2026-11-29T20:21:12.9784396Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json[0m
+2026-11-29T20:21:12.9853760Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:12.9854137Z env:
+2026-11-29T20:21:12.9854367Z   HOST_NAME: bespoke
+2026-11-29T20:21:12.9854606Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:12.9854880Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:12.9855155Z   TARGET_CASE: 
+2026-11-29T20:21:12.9855369Z   PYTHONUTF8: 1
+2026-11-29T20:21:12.9855643Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:12.9856099Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:12.9856523Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:12.9856960Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:12.9857367Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:12.9857764Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:12.9858187Z   EXPECTED_INFRASTRUCTURE_SHA: ed2d6f75b0df701eb6e62a16d383e5741436349f
+2026-11-29T20:21:12.9858543Z ##[endgroup]
+2026-11-29T20:21:13.0906551Z ##[group]Run sudo apt-get update
+2026-11-29T20:21:13.0906868Z [36;1msudo apt-get update[0m
+2026-11-29T20:21:13.0907307Z [36;1msudo apt-get install -y --no-install-recommends build-essential pkg-config ninja-build libboost-dev \[0m
+2026-11-29T20:21:13.0907881Z [36;1m  libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \[0m
+2026-11-29T20:21:13.0908381Z [36;1m  libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \[0m
+2026-11-29T20:21:13.0908861Z [36;1m  libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \[0m
+2026-11-29T20:21:13.0909318Z [36;1m  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \[0m
+2026-11-29T20:21:13.0910005Z [36;1m  libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 libpangocairo-1.0-0[0m
+2026-11-29T20:21:13.0950507Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:13.0950877Z env:
+2026-11-29T20:21:13.0951023Z   HOST_NAME: bespoke
+2026-11-29T20:21:13.0951223Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:13.0951405Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:13.0951584Z   TARGET_CASE: 
+2026-11-29T20:21:13.0951725Z   PYTHONUTF8: 1
+2026-11-29T20:21:13.0951908Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:13.0952174Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:13.0952434Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:13.0952678Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:13.0952918Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:13.0953175Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:13.0953386Z ##[endgroup]
+2026-11-29T20:21:13.1540842Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-11-29T20:21:13.1900830Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-11-29T20:21:13.2207312Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-11-29T20:21:13.2234036Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-11-29T20:21:13.2269121Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-11-29T20:21:13.2279390Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-11-29T20:21:13.2563987Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-11-29T20:21:13.2752205Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-11-29T20:21:13.3549445Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1501 kB]
+2026-11-29T20:21:13.3619043Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [321 kB]
+2026-11-29T20:21:13.3640454Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1716 kB]
+2026-11-29T20:21:13.3708655Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1968 kB]
+2026-11-29T20:21:13.3782379Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [448 kB]
+2026-11-29T20:21:13.4502620Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1239 kB]
+2026-11-29T20:21:13.4552540Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [243 kB]
+2026-11-29T20:21:13.4570607Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1233 kB]
+2026-11-29T20:21:13.4618625Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [249 kB]
+2026-11-29T20:21:13.4636186Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1861 kB]
+2026-11-29T20:21:13.5130826Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]
+2026-11-29T20:21:16.9129087Z Fetched 13.3 MB in 1s (12.5 MB/s)
+2026-11-29T20:21:17.9026010Z Reading package lists...
+2026-11-29T20:21:17.9363100Z Reading package lists...
+2026-11-29T20:21:18.1872575Z Building dependency tree...
+2026-11-29T20:21:18.1878354Z Reading state information...
+2026-11-29T20:21:18.3325287Z pkg-config is already the newest version (1.8.1-2build1).
+2026-11-29T20:21:18.3325822Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-11-29T20:21:18.3326315Z xauth is already the newest version (1:1.1.2-1build1).
+2026-11-29T20:21:18.3326705Z xauth set to manually installed.
+2026-11-29T20:21:18.3327172Z libpangocairo-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-11-29T20:21:18.3328520Z libpangocairo-1.0-0 set to manually installed.
+2026-11-29T20:21:18.3329013Z The following additional packages will be installed:
+2026-11-29T20:21:18.3329821Z   fonts-urw-base35 libasound2-data libasound2t64 libboost1.83-dev
+2026-11-29T20:21:18.3330455Z   libbrotli-dev libbz2-dev libegl-dev libegl-mesa0 libegl1 libfontconfig-dev
+2026-11-29T20:21:18.3331360Z   libgif7 libgl-dev libgles-dev libgles1 libgles2 libglu1-mesa
+2026-11-29T20:21:18.3331995Z   libglvnd-core-dev libglvnd-dev libglx-dev libgs-common libgs10
+2026-11-29T20:21:18.3332736Z   libgs10-common libhwy1t64 libid3tag0 libidn12 libijs-0.35 libimlib2t64
+2026-11-29T20:21:18.3333476Z   libjack-jackd2-0 libjbig2dec0 libjxl0.7 libobrender32v5 libobt2v5
+2026-11-29T20:21:18.3334122Z   libopengl-dev libopengl0 libopus0 libpangoxft-1.0-0 libpaper1 libpng-dev
+2026-11-29T20:21:18.3334792Z   libpthread-stubs0-dev librsvg2-2 libsamplerate0 libspectre1
+2026-11-29T20:21:18.3335418Z   libstartup-notification0 libxau-dev libxcb-image0 libxcb-render-util0
+2026-11-29T20:21:18.3335970Z   libxcb-shape0 libxcb1-dev libxdmcp-dev libxfixes-dev libxi6 libxrender1
+2026-11-29T20:21:18.3336559Z   libxv1 libxxf86dga1 poppler-data uuid-dev x11proto-dev xfonts-encodings
+2026-11-29T20:21:18.3337055Z   xfonts-utils xorg-sgml-doctools xtrans-dev
+2026-11-29T20:21:18.3341116Z Suggested packages:
+2026-11-29T20:21:18.3341440Z   fonts-freefont-otf | fonts-freefont-ttf fonts-texgyre alsa-utils
+2026-11-29T20:21:18.3341854Z   libasound2-doc libasound2-plugins libboost-doc libboost1.83-doc
+2026-11-29T20:21:18.3342251Z   libboost-atomic1.83-dev libboost-chrono1.83-dev libboost-container1.83-dev
+2026-11-29T20:21:18.3342534Z   libboost-context1.83-dev libboost-contract1.83-dev
+2026-11-29T20:21:18.3342772Z   libboost-coroutine1.83-dev libboost-date-time1.83-dev
+2026-11-29T20:21:18.3343005Z   libboost-exception1.83-dev libboost-fiber1.83-dev
+2026-11-29T20:21:18.3343257Z   libboost-filesystem1.83-dev libboost-graph-parallel1.83-dev
+2026-11-29T20:21:18.3343549Z   libboost-graph1.83-dev libboost-iostreams1.83-dev libboost-json1.83-dev
+2026-11-29T20:21:18.3344039Z   libboost-locale1.83-dev libboost-log1.83-dev libboost-math1.83-dev
+2026-11-29T20:21:18.3344347Z   libboost-mpi-python1.83-dev libboost-mpi1.83-dev libboost-nowide1.83-dev
+2026-11-29T20:21:18.3344638Z   libboost-numpy1.83-dev libboost-program-options1.83-dev
+2026-11-29T20:21:18.3344922Z   libboost-python1.83-dev libboost-random1.83-dev libboost-regex1.83-dev
+2026-11-29T20:21:18.3345209Z   libboost-serialization1.83-dev libboost-stacktrace1.83-dev
+2026-11-29T20:21:18.3345494Z   libboost-system1.83-dev libboost-test1.83-dev libboost-thread1.83-dev
+2026-11-29T20:21:18.3345909Z   libboost-timer1.83-dev libboost-type-erasure1.83-dev libboost-url1.83-dev
+2026-11-29T20:21:18.3346221Z   libboost-wave1.83-dev libboost1.83-tools-dev libmpfrc++-dev libntl-dev
+2026-11-29T20:21:18.3346526Z   libcurl4-doc libidn-dev libkrb5-dev libldap2-dev librtmp-dev libssh2-1-dev
+2026-11-29T20:21:18.3346824Z   freetype2-doc jackd2 opus-tools librsvg2-bin libx11-doc libxcb-doc
+2026-11-29T20:21:18.3347142Z   libxext-doc tint2 openbox-gnome-session openbox-kde-session poppler-utils
+2026-11-29T20:21:18.3347599Z   ghostscript fonts-japanese-mincho | fonts-ipafont-mincho
+2026-11-29T20:21:18.3347999Z   fonts-japanese-gothic | fonts-ipafont-gothic fonts-arphic-ukai
+2026-11-29T20:21:18.3348358Z   fonts-arphic-uming fonts-nanum mesa-utils
+2026-11-29T20:21:18.3348927Z Recommended packages:
+2026-11-29T20:21:18.3349238Z   alsa-ucm-conf alsa-topology-conf bzip2-doc fonts-droid-fallback
+2026-11-29T20:21:18.3349656Z   libpaper-utils libpng-tools librsvg2-common libusb-1.0-doc obconf
+2026-11-29T20:21:18.3350013Z   | obconf-qt scrot luit
+2026-11-29T20:21:18.3714764Z The following NEW packages will be installed:
+2026-11-29T20:21:18.3715582Z   build-essential fonts-urw-base35 libasound2-dev libboost-dev
+2026-11-29T20:21:18.3715927Z   libboost1.83-dev libbrotli-dev libbz2-dev libcurl4-openssl-dev libegl-dev
+2026-11-29T20:21:18.3716473Z   libegl-mesa0 libegl1 libfontconfig-dev libfontconfig1-dev libfreetype-dev
+2026-11-29T20:21:18.3717445Z   libgif7 libgl-dev libgl1-mesa-dev libgles-dev libgles1 libgles2 libglu1-mesa
+2026-11-29T20:21:18.3717765Z   libglu1-mesa-dev libglvnd-core-dev libglvnd-dev libglx-dev libgs-common
+2026-11-29T20:21:18.3718063Z   libgs10 libgs10-common libhwy1t64 libid3tag0 libidn12 libijs-0.35
+2026-11-29T20:21:18.3718363Z   libimlib2t64 libjack-jackd2-0 libjack-jackd2-dev libjbig2dec0 libjxl0.7
+2026-11-29T20:21:18.3718647Z   libobrender32v5 libobt2v5 libopengl-dev libopengl0 libopus0
+2026-11-29T20:21:18.3721346Z   libpangoxft-1.0-0 libpaper1 libpng-dev libpthread-stubs0-dev librsvg2-2
+2026-11-29T20:21:18.3722175Z   libsamplerate0 libspectre1 libstartup-notification0 libusb-1.0-0-dev
+2026-11-29T20:21:18.3722790Z   libx11-dev libxau-dev libxcb-cursor0 libxcb-image0 libxcb-render-util0
+2026-11-29T20:21:18.3723360Z   libxcb-shape0 libxcb-util1 libxcb-xkb1 libxcb1-dev libxcomposite-dev
+2026-11-29T20:21:18.3723888Z   libxcursor-dev libxdmcp-dev libxext-dev libxfixes-dev libxi-dev
+2026-11-29T20:21:18.3724459Z   libxinerama-dev libxkbcommon-x11-0 libxrandr-dev libxrender-dev libxv1
+2026-11-29T20:21:18.3725029Z   libxxf86dga1 ninja-build openbox poppler-data uuid-dev x11-utils
+2026-11-29T20:21:18.3725587Z   x11proto-dev xfonts-encodings xfonts-utils xorg-sgml-doctools xtrans-dev
+2026-11-29T20:21:18.3728378Z The following packages will be upgraded:
+2026-11-29T20:21:18.3733563Z   libasound2-data libasound2t64 libxi6 libxrender1
+2026-11-29T20:21:18.3951542Z 4 upgraded, 82 newly installed, 0 to remove and 38 not upgraded.
+2026-11-29T20:21:18.3951976Z Need to get 41.2 MB of archives.
+2026-11-29T20:21:18.3952306Z After this operation, 261 MB of additional disk space will be used.
+2026-11-29T20:21:18.3952708Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-11-29T20:21:18.4224608Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 poppler-data all 0.4.12-1 [2060 kB]
+2026-11-29T20:21:18.4687495Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 build-essential amd64 12.10ubuntu1 [4928 B]
+2026-11-29T20:21:18.4701356Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-11-29T20:21:18.4827610Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-11-29T20:21:18.4871543Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-urw-base35 all 20200910-8 [11.0 MB]
+2026-11-29T20:21:18.9210827Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.5 [400 kB]
+2026-11-29T20:21:18.9405311Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.5 [21.6 kB]
+2026-11-29T20:21:18.9429893Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-dev amd64 1.2.11-1ubuntu0.5 [115 kB]
+2026-11-29T20:21:18.9503619Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libboost1.83-dev amd64 1.83.0-2.1ubuntu3.2 [10.7 MB]
+2026-11-29T20:21:19.5883422Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libboost-dev amd64 1.83.0.1ubuntu2 [4308 B]
+2026-11-29T20:21:19.5899850Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libbrotli-dev amd64 1.1.0-2ubuntu0.1 [353 kB]
+2026-11-29T20:21:19.6060368Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libbz2-dev amd64 1.0.8-5.1ubuntu0.1 [33.6 kB]
+2026-11-29T20:21:19.6089216Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4-openssl-dev amd64 8.5.0-2ubuntu10.16 [447 kB]
+2026-11-29T20:21:19.6295767Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+2026-11-29T20:21:19.6357493Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+2026-11-29T20:21:19.6384873Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xorg-sgml-doctools all 1:1.11-1.1 [10.9 kB]
+2026-11-29T20:21:19.6408249Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 x11proto-dev all 2023.2-1 [602 kB]
+2026-11-29T20:21:19.6695523Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxau-dev amd64 1:1.0.9-1build6 [9570 B]
+2026-11-29T20:21:19.7128556Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxdmcp-dev amd64 1:1.1.3-0ubuntu6 [26.5 kB]
+2026-11-29T20:21:19.7144566Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xtrans-dev all 1.4.0-1 [68.9 kB]
+2026-11-29T20:21:19.7181473Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpthread-stubs0-dev amd64 0.4-1build3 [4746 B]
+2026-11-29T20:21:19.7198076Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb1-dev amd64 1.15-1ubuntu2 [85.8 kB]
+2026-11-29T20:21:19.7249053Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-dev amd64 2:1.8.7-1ubuntu0.1 [732 kB]
+2026-11-29T20:21:19.7488034Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libglx-dev amd64 1.7.0-1build1 [14.2 kB]
+2026-11-29T20:21:19.7503376Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgl-dev amd64 1.7.0-1build1 [102 kB]
+2026-11-29T20:21:19.7537655Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libegl-dev amd64 1.7.0-1build1 [18.2 kB]
+2026-11-29T20:21:19.7556886Z Get:28 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpng-dev amd64 1.6.43-5ubuntu0.7 [265 kB]
+2026-11-29T20:21:19.7665021Z Get:29 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libfreetype-dev amd64 2.13.2+dfsg-1ubuntu0.2 [574 kB]
+2026-11-29T20:21:19.7872981Z Get:30 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 uuid-dev amd64 2.39.3-9ubuntu6.6 [33.5 kB]
+2026-11-29T20:21:19.7902576Z Get:31 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libfontconfig-dev amd64 2.15.0-1.1ubuntu2 [161 kB]
+2026-11-29T20:21:19.7957043Z Get:32 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libfontconfig1-dev amd64 2.15.0-1.1ubuntu2 [1840 B]
+2026-11-29T20:21:19.7972739Z Get:33 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgif7 amd64 5.2.2-1ubuntu1.2 [35.6 kB]
+2026-11-29T20:21:19.8002249Z Get:34 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgles1 amd64 1.7.0-1build1 [11.6 kB]
+2026-11-29T20:21:19.8020106Z Get:35 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgles2 amd64 1.7.0-1build1 [17.1 kB]
+2026-11-29T20:21:19.8037435Z Get:36 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libgles-dev amd64 1.7.0-1build1 [50.5 kB]
+2026-11-29T20:21:19.8061169Z Get:37 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopengl0 amd64 1.7.0-1build1 [32.8 kB]
+2026-11-29T20:21:19.8089124Z Get:38 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libglu1-mesa amd64 9.0.2-1.1build1 [152 kB]
+2026-11-29T20:21:19.8604776Z Get:39 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopengl-dev amd64 1.7.0-1build1 [3454 B]
+2026-11-29T20:21:19.8618632Z Get:40 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libglu1-mesa-dev amd64 9.0.2-1.1build1 [237 kB]
+2026-11-29T20:21:19.8697059Z Get:41 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgs-common all 10.02.1~dfsg1-0ubuntu7.10 [176 kB]
+2026-11-29T20:21:19.8761973Z Get:42 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgs10-common all 10.02.1~dfsg1-0ubuntu7.10 [488 kB]
+2026-11-29T20:21:19.8900509Z Get:43 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libidn12 amd64 1.42-1ubuntu0.1 [56.1 kB]
+2026-11-29T20:21:19.8928515Z Get:44 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libijs-0.35 amd64 0.35-15.1build1 [15.3 kB]
+2026-11-29T20:21:19.8946004Z Get:45 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libjbig2dec0 amd64 0.20-1ubuntu0.24.04.1 [65.2 kB]
+2026-11-29T20:21:19.8979319Z Get:46 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpaper1 amd64 1.1.29build1 [13.4 kB]
+2026-11-29T20:21:19.8999549Z Get:47 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgs10 amd64 10.02.1~dfsg1-0ubuntu7.10 [3900 kB]
+2026-11-29T20:21:20.0375133Z Get:48 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libhwy1t64 amd64 1.0.7-8.1build1 [584 kB]
+2026-11-29T20:21:20.0531597Z Get:49 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libid3tag0 amd64 0.15.1b-14build1 [33.6 kB]
+2026-11-29T20:21:20.0558785Z Get:50 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 libjxl0.7 amd64 0.7.0-10.2ubuntu6.1 [1001 kB]
+2026-11-29T20:21:20.0743365Z Get:51 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-2 amd64 2.58.0+dfsg-1ubuntu0.1 [2141 kB]
+2026-11-29T20:21:20.1386805Z Get:52 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libspectre1 amd64 0.2.12-1build2 [30.9 kB]
+2026-11-29T20:21:20.1403430Z Get:53 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libimlib2t64 amd64 1.12.1-1.1build2 [208 kB]
+2026-11-29T20:21:20.1454908Z Get:54 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+2026-11-29T20:21:20.1505442Z Get:55 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libsamplerate0 amd64 0.2.2-4build1 [1344 kB]
+2026-11-29T20:21:20.1754448Z Get:56 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjack-jackd2-0 amd64 1.9.21~dfsg-3ubuntu3 [289 kB]
+2026-11-29T20:21:20.3142283Z Get:57 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjack-jackd2-dev amd64 1.9.21~dfsg-3ubuntu3 [42.9 kB]
+2026-11-29T20:21:20.3167233Z Get:58 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libobt2v5 amd64 3.6.1-12build5 [33.3 kB]
+2026-11-29T20:21:20.3185255Z Get:59 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxrender1 amd64 1:0.9.10-1.1ubuntu0.1 [19.1 kB]
+2026-11-29T20:21:20.3201709Z Get:60 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpangoxft-1.0-0 amd64 1.52.1+ds-1build1 [20.3 kB]
+2026-11-29T20:21:20.3217289Z Get:61 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libobrender32v5 amd64 3.6.1-12build5 [42.5 kB]
+2026-11-29T20:21:20.3238461Z Get:62 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-util1 amd64 0.4.0-1build3 [10.7 kB]
+2026-11-29T20:21:20.3252263Z Get:63 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libstartup-notification0 amd64 0.12-6build3 [18.4 kB]
+2026-11-29T20:21:20.3266091Z Get:64 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libusb-1.0-0-dev amd64 2:1.0.27-1 [77.7 kB]
+2026-11-29T20:21:20.3291094Z Get:65 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-shape0 amd64 1.15-1ubuntu2 [6100 B]
+2026-11-29T20:21:20.3305146Z Get:66 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xkb1 amd64 1.15-1ubuntu2 [32.3 kB]
+2026-11-29T20:21:20.3320412Z Get:67 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxfixes-dev amd64 1:6.0.0-2build1 [12.1 kB]
+2026-11-29T20:21:20.3334489Z Get:68 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxext-dev amd64 2:1.3.4-1build2 [83.5 kB]
+2026-11-29T20:21:20.3355477Z Get:69 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcomposite-dev amd64 1:0.4.5-1build3 [9374 B]
+2026-11-29T20:21:20.3369721Z Get:70 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxrender-dev amd64 1:0.9.10-1.1ubuntu0.1 [26.3 kB]
+2026-11-29T20:21:20.3384149Z Get:71 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcursor-dev amd64 1:1.2.1-1build1 [31.8 kB]
+2026-11-29T20:21:20.3400546Z Get:72 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxi6 amd64 2:1.8.1-1ubuntu0.1 [33.2 kB]
+2026-11-29T20:21:20.3417063Z Get:73 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxi-dev amd64 2:1.8.1-1ubuntu0.1 [194 kB]
+2026-11-29T20:21:20.3465414Z Get:74 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxinerama-dev amd64 2:1.1.4-3build1 [7988 B]
+2026-11-29T20:21:20.3478630Z Get:75 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxkbcommon-x11-0 amd64 1.6.0-1build1 [14.5 kB]
+2026-11-29T20:21:20.3923076Z Get:76 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxrandr-dev amd64 2:1.5.2-2build1 [26.4 kB]
+2026-11-29T20:21:20.3940211Z Get:77 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxv1 amd64 2:1.0.11-1.1build1 [10.7 kB]
+2026-11-29T20:21:20.3956640Z Get:78 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxxf86dga1 amd64 2:1.1.5-1build1 [11.6 kB]
+2026-11-29T20:21:20.3972193Z Get:79 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ninja-build amd64 1.11.1-2 [129 kB]
+2026-11-29T20:21:20.4021067Z Get:80 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 openbox amd64 3.6.1-12build5 [304 kB]
+2026-11-29T20:21:20.4110864Z Get:81 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 x11-utils amd64 7.7+6build2 [189 kB]
+2026-11-29T20:21:20.4166387Z Get:82 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libglvnd-core-dev amd64 1.7.0-1build1 [13.6 kB]
+2026-11-29T20:21:20.4180245Z Get:83 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libglvnd-dev amd64 1.7.0-1build1 [3198 B]
+2026-11-29T20:21:20.4199522Z Get:84 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgl1-mesa-dev amd64 25.2.8-0ubuntu0.24.04.5 [22.9 kB]
+2026-11-29T20:21:20.4214158Z Get:85 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-image0 amd64 0.4.0-2build1 [10.8 kB]
+2026-11-29T20:21:20.4236600Z Get:86 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-render-util0 amd64 0.3.9-1build4 [9608 B]
+2026-11-29T20:21:20.4251398Z Get:87 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libxcb-cursor0 amd64 0.1.4-1build1 [10.7 kB]
+2026-11-29T20:21:20.6757597Z Preconfiguring packages ...
+2026-11-29T20:21:20.7328225Z Fetched 41.2 MB in 2s (20.2 MB/s)
+2026-11-29T20:21:20.7535093Z Selecting previously unselected package poppler-data.
+2026-11-29T20:21:20.7751944Z (Reading database ... 
+2026-11-29T20:21:20.7752165Z (Reading database ... 5%
+2026-11-29T20:21:20.7752441Z (Reading database ... 10%
+2026-11-29T20:21:20.7752599Z (Reading database ... 15%
+2026-11-29T20:21:20.7752811Z (Reading database ... 20%
+2026-11-29T20:21:20.7752957Z (Reading database ... 25%
+2026-11-29T20:21:20.7753178Z (Reading database ... 30%
+2026-11-29T20:21:20.7753322Z (Reading database ... 35%
+2026-11-29T20:21:20.7753468Z (Reading database ... 40%
+2026-11-29T20:21:20.7753612Z (Reading database ... 45%
+2026-11-29T20:21:20.7753753Z (Reading database ... 50%
+2026-11-29T20:21:20.7781295Z (Reading database ... 55%
+2026-11-29T20:21:20.9320068Z (Reading database ... 60%
+2026-11-29T20:21:21.0267296Z (Reading database ... 65%
+2026-11-29T20:21:21.1260331Z (Reading database ... 70%
+2026-11-29T20:21:21.3257555Z (Reading database ... 75%
+2026-11-29T20:21:21.4826082Z (Reading database ... 80%
+2026-11-29T20:21:21.5796224Z (Reading database ... 85%
+2026-11-29T20:21:21.7016225Z (Reading database ... 90%
+2026-11-29T20:21:21.8026629Z (Reading database ... 95%
+2026-11-29T20:21:21.8026876Z (Reading database ... 100%
+2026-11-29T20:21:21.8027108Z (Reading database ... 217196 files and directories currently installed.)
+2026-11-29T20:21:21.8069623Z Preparing to unpack .../00-poppler-data_0.4.12-1_all.deb ...
+2026-11-29T20:21:21.8093545Z Unpacking poppler-data (0.4.12-1) ...
+2026-11-29T20:21:21.9240483Z Selecting previously unselected package build-essential.
+2026-11-29T20:21:21.9366913Z Preparing to unpack .../01-build-essential_12.10ubuntu1_amd64.deb ...
+2026-11-29T20:21:21.9374882Z Unpacking build-essential (12.10ubuntu1) ...
+2026-11-29T20:21:21.9608266Z Selecting previously unselected package xfonts-encodings.
+2026-11-29T20:21:21.9728476Z Preparing to unpack .../02-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-11-29T20:21:21.9736686Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T20:21:22.0197274Z Selecting previously unselected package xfonts-utils.
+2026-11-29T20:21:22.0318723Z Preparing to unpack .../03-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-11-29T20:21:22.0326364Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-11-29T20:21:22.0667142Z Selecting previously unselected package fonts-urw-base35.
+2026-11-29T20:21:22.0795582Z Preparing to unpack .../04-fonts-urw-base35_20200910-8_all.deb ...
+2026-11-29T20:21:22.1372540Z Unpacking fonts-urw-base35 (20200910-8) ...
+2026-11-29T20:21:22.2820028Z Preparing to unpack .../05-libasound2t64_1.2.11-1ubuntu0.5_amd64.deb ...
+2026-11-29T20:21:22.2852626Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T20:21:22.3276069Z Preparing to unpack .../06-libasound2-data_1.2.11-1ubuntu0.5_all.deb ...
+2026-11-29T20:21:22.3295055Z Unpacking libasound2-data (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T20:21:22.3752493Z Selecting previously unselected package libasound2-dev:amd64.
+2026-11-29T20:21:22.3876422Z Preparing to unpack .../07-libasound2-dev_1.2.11-1ubuntu0.5_amd64.deb ...
+2026-11-29T20:21:22.3923898Z Unpacking libasound2-dev:amd64 (1.2.11-1ubuntu0.5) ...
+2026-11-29T20:21:22.4265288Z Selecting previously unselected package libboost1.83-dev:amd64.
+2026-11-29T20:21:22.4390446Z Preparing to unpack .../08-libboost1.83-dev_1.83.0-2.1ubuntu3.2_amd64.deb ...
+2026-11-29T20:21:22.4490229Z Unpacking libboost1.83-dev:amd64 (1.83.0-2.1ubuntu3.2) ...
+2026-11-29T20:21:25.1469748Z Selecting previously unselected package libboost-dev:amd64.
+2026-11-29T20:21:25.1669301Z Preparing to unpack .../09-libboost-dev_1.83.0.1ubuntu2_amd64.deb ...
+2026-11-29T20:21:25.1678140Z Unpacking libboost-dev:amd64 (1.83.0.1ubuntu2) ...
+2026-11-29T20:21:25.1926172Z Selecting previously unselected package libbrotli-dev:amd64.
+2026-11-29T20:21:25.2060998Z Preparing to unpack .../10-libbrotli-dev_1.1.0-2ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:25.2068997Z Unpacking libbrotli-dev:amd64 (1.1.0-2ubuntu0.1) ...
+2026-11-29T20:21:25.2356058Z Selecting previously unselected package libbz2-dev:amd64.
+2026-11-29T20:21:25.2494178Z Preparing to unpack .../11-libbz2-dev_1.0.8-5.1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:25.2502758Z Unpacking libbz2-dev:amd64 (1.0.8-5.1ubuntu0.1) ...
+2026-11-29T20:21:25.2756408Z Selecting previously unselected package libcurl4-openssl-dev:amd64.
+2026-11-29T20:21:25.2890937Z Preparing to unpack .../12-libcurl4-openssl-dev_8.5.0-2ubuntu10.16_amd64.deb ...
+2026-11-29T20:21:25.2899256Z Unpacking libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.16) ...
+2026-11-29T20:21:25.3257958Z Selecting previously unselected package libegl-mesa0:amd64.
+2026-11-29T20:21:25.3391744Z Preparing to unpack .../13-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+2026-11-29T20:21:25.3401490Z Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-11-29T20:21:25.3758346Z Selecting previously unselected package libegl1:amd64.
+2026-11-29T20:21:25.3892623Z Preparing to unpack .../14-libegl1_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:25.3901143Z Unpacking libegl1:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:25.4155001Z Selecting previously unselected package xorg-sgml-doctools.
+2026-11-29T20:21:25.4287965Z Preparing to unpack .../15-xorg-sgml-doctools_1%3a1.11-1.1_all.deb ...
+2026-11-29T20:21:25.4295468Z Unpacking xorg-sgml-doctools (1:1.11-1.1) ...
+2026-11-29T20:21:25.4567460Z Selecting previously unselected package x11proto-dev.
+2026-11-29T20:21:25.4699239Z Preparing to unpack .../16-x11proto-dev_2023.2-1_all.deb ...
+2026-11-29T20:21:25.4708334Z Unpacking x11proto-dev (2023.2-1) ...
+2026-11-29T20:21:25.5155270Z Selecting previously unselected package libxau-dev:amd64.
+2026-11-29T20:21:25.5288528Z Preparing to unpack .../17-libxau-dev_1%3a1.0.9-1build6_amd64.deb ...
+2026-11-29T20:21:25.5297732Z Unpacking libxau-dev:amd64 (1:1.0.9-1build6) ...
+2026-11-29T20:21:25.5570763Z Selecting previously unselected package libxdmcp-dev:amd64.
+2026-11-29T20:21:25.5700036Z Preparing to unpack .../18-libxdmcp-dev_1%3a1.1.3-0ubuntu6_amd64.deb ...
+2026-11-29T20:21:25.5708270Z Unpacking libxdmcp-dev:amd64 (1:1.1.3-0ubuntu6) ...
+2026-11-29T20:21:25.5946006Z Selecting previously unselected package xtrans-dev.
+2026-11-29T20:21:25.6072713Z Preparing to unpack .../19-xtrans-dev_1.4.0-1_all.deb ...
+2026-11-29T20:21:25.6081228Z Unpacking xtrans-dev (1.4.0-1) ...
+2026-11-29T20:21:25.6345526Z Selecting previously unselected package libpthread-stubs0-dev:amd64.
+2026-11-29T20:21:25.6489623Z Preparing to unpack .../20-libpthread-stubs0-dev_0.4-1build3_amd64.deb ...
+2026-11-29T20:21:25.6498377Z Unpacking libpthread-stubs0-dev:amd64 (0.4-1build3) ...
+2026-11-29T20:21:25.6736291Z Selecting previously unselected package libxcb1-dev:amd64.
+2026-11-29T20:21:25.6862231Z Preparing to unpack .../21-libxcb1-dev_1.15-1ubuntu2_amd64.deb ...
+2026-11-29T20:21:25.6870354Z Unpacking libxcb1-dev:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:25.7121601Z Selecting previously unselected package libx11-dev:amd64.
+2026-11-29T20:21:25.7248026Z Preparing to unpack .../22-libx11-dev_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:25.7256109Z Unpacking libx11-dev:amd64 (2:1.8.7-1ubuntu0.1) ...
+2026-11-29T20:21:25.7802973Z Selecting previously unselected package libglx-dev:amd64.
+2026-11-29T20:21:25.7927298Z Preparing to unpack .../23-libglx-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:25.7935151Z Unpacking libglx-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:25.8157172Z Selecting previously unselected package libgl-dev:amd64.
+2026-11-29T20:21:25.8279266Z Preparing to unpack .../24-libgl-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:25.8287264Z Unpacking libgl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:25.8541576Z Selecting previously unselected package libegl-dev:amd64.
+2026-11-29T20:21:25.8663806Z Preparing to unpack .../25-libegl-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:25.8672777Z Unpacking libegl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:25.8894369Z Selecting previously unselected package libpng-dev:amd64.
+2026-11-29T20:21:25.9017433Z Preparing to unpack .../26-libpng-dev_1.6.43-5ubuntu0.7_amd64.deb ...
+2026-11-29T20:21:25.9025340Z Unpacking libpng-dev:amd64 (1.6.43-5ubuntu0.7) ...
+2026-11-29T20:21:25.9299855Z Selecting previously unselected package libfreetype-dev:amd64.
+2026-11-29T20:21:25.9422571Z Preparing to unpack .../27-libfreetype-dev_2.13.2+dfsg-1ubuntu0.2_amd64.deb ...
+2026-11-29T20:21:25.9428930Z Unpacking libfreetype-dev:amd64 (2.13.2+dfsg-1ubuntu0.2) ...
+2026-11-29T20:21:25.9824565Z Selecting previously unselected package uuid-dev:amd64.
+2026-11-29T20:21:25.9946525Z Preparing to unpack .../28-uuid-dev_2.39.3-9ubuntu6.6_amd64.deb ...
+2026-11-29T20:21:25.9955535Z Unpacking uuid-dev:amd64 (2.39.3-9ubuntu6.6) ...
+2026-11-29T20:21:26.0188249Z Selecting previously unselected package libfontconfig-dev:amd64.
+2026-11-29T20:21:26.0311601Z Preparing to unpack .../29-libfontconfig-dev_2.15.0-1.1ubuntu2_amd64.deb ...
+2026-11-29T20:21:26.0318892Z Unpacking libfontconfig-dev:amd64 (2.15.0-1.1ubuntu2) ...
+2026-11-29T20:21:26.0555091Z Selecting previously unselected package libfontconfig1-dev:amd64.
+2026-11-29T20:21:26.0679446Z Preparing to unpack .../30-libfontconfig1-dev_2.15.0-1.1ubuntu2_amd64.deb ...
+2026-11-29T20:21:26.0686432Z Unpacking libfontconfig1-dev:amd64 (2.15.0-1.1ubuntu2) ...
+2026-11-29T20:21:26.0904484Z Selecting previously unselected package libgif7:amd64.
+2026-11-29T20:21:26.1030592Z Preparing to unpack .../31-libgif7_5.2.2-1ubuntu1.2_amd64.deb ...
+2026-11-29T20:21:26.1038100Z Unpacking libgif7:amd64 (5.2.2-1ubuntu1.2) ...
+2026-11-29T20:21:26.1484762Z Selecting previously unselected package libgles1:amd64.
+2026-11-29T20:21:26.1606969Z Preparing to unpack .../32-libgles1_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:26.1613985Z Unpacking libgles1:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:26.2019345Z Selecting previously unselected package libgles2:amd64.
+2026-11-29T20:21:26.2141630Z Preparing to unpack .../33-libgles2_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:26.2149049Z Unpacking libgles2:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:26.2368862Z Selecting previously unselected package libgles-dev:amd64.
+2026-11-29T20:21:26.2491584Z Preparing to unpack .../34-libgles-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:26.2501059Z Unpacking libgles-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:26.2751766Z Selecting previously unselected package libopengl0:amd64.
+2026-11-29T20:21:26.2875128Z Preparing to unpack .../35-libopengl0_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:26.2883137Z Unpacking libopengl0:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:26.3116339Z Selecting previously unselected package libglu1-mesa:amd64.
+2026-11-29T20:21:26.3239501Z Preparing to unpack .../36-libglu1-mesa_9.0.2-1.1build1_amd64.deb ...
+2026-11-29T20:21:26.3247125Z Unpacking libglu1-mesa:amd64 (9.0.2-1.1build1) ...
+2026-11-29T20:21:26.5060935Z Selecting previously unselected package libopengl-dev:amd64.
+2026-11-29T20:21:26.5184979Z Preparing to unpack .../37-libopengl-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:26.5192289Z Unpacking libopengl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:26.5405086Z Selecting previously unselected package libglu1-mesa-dev:amd64.
+2026-11-29T20:21:26.5528398Z Preparing to unpack .../38-libglu1-mesa-dev_9.0.2-1.1build1_amd64.deb ...
+2026-11-29T20:21:26.5535085Z Unpacking libglu1-mesa-dev:amd64 (9.0.2-1.1build1) ...
+2026-11-29T20:21:26.5773404Z Selecting previously unselected package libgs-common.
+2026-11-29T20:21:26.5898815Z Preparing to unpack .../39-libgs-common_10.02.1~dfsg1-0ubuntu7.10_all.deb ...
+2026-11-29T20:21:26.5905230Z Unpacking libgs-common (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:26.6141128Z Selecting previously unselected package libgs10-common.
+2026-11-29T20:21:26.6264701Z Preparing to unpack .../40-libgs10-common_10.02.1~dfsg1-0ubuntu7.10_all.deb ...
+2026-11-29T20:21:26.6271730Z Unpacking libgs10-common (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:26.6768300Z Selecting previously unselected package libidn12:amd64.
+2026-11-29T20:21:26.6893565Z Preparing to unpack .../41-libidn12_1.42-1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:26.6985074Z Unpacking libidn12:amd64 (1.42-1ubuntu0.1) ...
+2026-11-29T20:21:26.7212470Z Selecting previously unselected package libijs-0.35:amd64.
+2026-11-29T20:21:26.7336586Z Preparing to unpack .../42-libijs-0.35_0.35-15.1build1_amd64.deb ...
+2026-11-29T20:21:26.7344235Z Unpacking libijs-0.35:amd64 (0.35-15.1build1) ...
+2026-11-29T20:21:26.7567956Z Selecting previously unselected package libjbig2dec0:amd64.
+2026-11-29T20:21:26.7690860Z Preparing to unpack .../43-libjbig2dec0_0.20-1ubuntu0.24.04.1_amd64.deb ...
+2026-11-29T20:21:26.7697865Z Unpacking libjbig2dec0:amd64 (0.20-1ubuntu0.24.04.1) ...
+2026-11-29T20:21:26.7931322Z Selecting previously unselected package libpaper1:amd64.
+2026-11-29T20:21:26.8053897Z Preparing to unpack .../44-libpaper1_1.1.29build1_amd64.deb ...
+2026-11-29T20:21:26.8060051Z Unpacking libpaper1:amd64 (1.1.29build1) ...
+2026-11-29T20:21:26.8285493Z Selecting previously unselected package libgs10:amd64.
+2026-11-29T20:21:26.8409536Z Preparing to unpack .../45-libgs10_10.02.1~dfsg1-0ubuntu7.10_amd64.deb ...
+2026-11-29T20:21:26.8415845Z Unpacking libgs10:amd64 (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:27.0443919Z Selecting previously unselected package libhwy1t64:amd64.
+2026-11-29T20:21:27.0567896Z Preparing to unpack .../46-libhwy1t64_1.0.7-8.1build1_amd64.deb ...
+2026-11-29T20:21:27.0576512Z Unpacking libhwy1t64:amd64 (1.0.7-8.1build1) ...
+2026-11-29T20:21:27.0940369Z Selecting previously unselected package libid3tag0:amd64.
+2026-11-29T20:21:27.1063909Z Preparing to unpack .../47-libid3tag0_0.15.1b-14build1_amd64.deb ...
+2026-11-29T20:21:27.1070414Z Unpacking libid3tag0:amd64 (0.15.1b-14build1) ...
+2026-11-29T20:21:27.1297150Z Selecting previously unselected package libjxl0.7:amd64.
+2026-11-29T20:21:27.1423473Z Preparing to unpack .../48-libjxl0.7_0.7.0-10.2ubuntu6.1_amd64.deb ...
+2026-11-29T20:21:27.1471974Z Unpacking libjxl0.7:amd64 (0.7.0-10.2ubuntu6.1) ...
+2026-11-29T20:21:27.1838637Z Selecting previously unselected package librsvg2-2:amd64.
+2026-11-29T20:21:27.1964997Z Preparing to unpack .../49-librsvg2-2_2.58.0+dfsg-1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:27.1972436Z Unpacking librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-11-29T20:21:27.2655375Z Selecting previously unselected package libspectre1:amd64.
+2026-11-29T20:21:27.2779785Z Preparing to unpack .../50-libspectre1_0.2.12-1build2_amd64.deb ...
+2026-11-29T20:21:27.2786595Z Unpacking libspectre1:amd64 (0.2.12-1build2) ...
+2026-11-29T20:21:27.3005681Z Selecting previously unselected package libimlib2t64:amd64.
+2026-11-29T20:21:27.3128360Z Preparing to unpack .../51-libimlib2t64_1.12.1-1.1build2_amd64.deb ...
+2026-11-29T20:21:27.3134473Z Unpacking libimlib2t64:amd64 (1.12.1-1.1build2) ...
+2026-11-29T20:21:27.3392441Z Selecting previously unselected package libopus0:amd64.
+2026-11-29T20:21:27.3514521Z Preparing to unpack .../52-libopus0_1.4-1build1_amd64.deb ...
+2026-11-29T20:21:27.3585265Z Unpacking libopus0:amd64 (1.4-1build1) ...
+2026-11-29T20:21:27.3818659Z Selecting previously unselected package libsamplerate0:amd64.
+2026-11-29T20:21:27.3941976Z Preparing to unpack .../53-libsamplerate0_0.2.2-4build1_amd64.deb ...
+2026-11-29T20:21:27.3948448Z Unpacking libsamplerate0:amd64 (0.2.2-4build1) ...
+2026-11-29T20:21:27.4205042Z Selecting previously unselected package libjack-jackd2-0:amd64.
+2026-11-29T20:21:27.4328961Z Preparing to unpack .../54-libjack-jackd2-0_1.9.21~dfsg-3ubuntu3_amd64.deb ...
+2026-11-29T20:21:27.4336392Z Unpacking libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-11-29T20:21:27.4577781Z Selecting previously unselected package libjack-jackd2-dev:amd64.
+2026-11-29T20:21:27.4701158Z Preparing to unpack .../55-libjack-jackd2-dev_1.9.21~dfsg-3ubuntu3_amd64.deb ...
+2026-11-29T20:21:27.4707157Z Unpacking libjack-jackd2-dev:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-11-29T20:21:27.4949099Z Selecting previously unselected package libobt2v5:amd64.
+2026-11-29T20:21:27.5074304Z Preparing to unpack .../56-libobt2v5_3.6.1-12build5_amd64.deb ...
+2026-11-29T20:21:27.5081415Z Unpacking libobt2v5:amd64 (3.6.1-12build5) ...
+2026-11-29T20:21:27.5437534Z Preparing to unpack .../57-libxrender1_1%3a0.9.10-1.1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:27.5459725Z Unpacking libxrender1:amd64 (1:0.9.10-1.1ubuntu0.1) over (1:0.9.10-1.1build1) ...
+2026-11-29T20:21:27.5884918Z Selecting previously unselected package libpangoxft-1.0-0:amd64.
+2026-11-29T20:21:27.6011229Z Preparing to unpack .../58-libpangoxft-1.0-0_1.52.1+ds-1build1_amd64.deb ...
+2026-11-29T20:21:27.6018610Z Unpacking libpangoxft-1.0-0:amd64 (1.52.1+ds-1build1) ...
+2026-11-29T20:21:27.6266303Z Selecting previously unselected package libobrender32v5.
+2026-11-29T20:21:27.6391931Z Preparing to unpack .../59-libobrender32v5_3.6.1-12build5_amd64.deb ...
+2026-11-29T20:21:27.6399114Z Unpacking libobrender32v5 (3.6.1-12build5) ...
+2026-11-29T20:21:27.6677267Z Selecting previously unselected package libxcb-util1:amd64.
+2026-11-29T20:21:27.6805335Z Preparing to unpack .../60-libxcb-util1_0.4.0-1build3_amd64.deb ...
+2026-11-29T20:21:27.6813027Z Unpacking libxcb-util1:amd64 (0.4.0-1build3) ...
+2026-11-29T20:21:27.7052497Z Selecting previously unselected package libstartup-notification0:amd64.
+2026-11-29T20:21:27.7182408Z Preparing to unpack .../61-libstartup-notification0_0.12-6build3_amd64.deb ...
+2026-11-29T20:21:27.7189141Z Unpacking libstartup-notification0:amd64 (0.12-6build3) ...
+2026-11-29T20:21:27.7434078Z Selecting previously unselected package libusb-1.0-0-dev:amd64.
+2026-11-29T20:21:27.7562786Z Preparing to unpack .../62-libusb-1.0-0-dev_2%3a1.0.27-1_amd64.deb ...
+2026-11-29T20:21:27.7569875Z Unpacking libusb-1.0-0-dev:amd64 (2:1.0.27-1) ...
+2026-11-29T20:21:27.7916494Z Selecting previously unselected package libxcb-shape0:amd64.
+2026-11-29T20:21:27.8046061Z Preparing to unpack .../63-libxcb-shape0_1.15-1ubuntu2_amd64.deb ...
+2026-11-29T20:21:27.8053951Z Unpacking libxcb-shape0:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:27.8304751Z Selecting previously unselected package libxcb-xkb1:amd64.
+2026-11-29T20:21:27.8433069Z Preparing to unpack .../64-libxcb-xkb1_1.15-1ubuntu2_amd64.deb ...
+2026-11-29T20:21:27.8440414Z Unpacking libxcb-xkb1:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:27.8672868Z Selecting previously unselected package libxfixes-dev:amd64.
+2026-11-29T20:21:27.8802922Z Preparing to unpack .../65-libxfixes-dev_1%3a6.0.0-2build1_amd64.deb ...
+2026-11-29T20:21:27.8810149Z Unpacking libxfixes-dev:amd64 (1:6.0.0-2build1) ...
+2026-11-29T20:21:27.9066665Z Selecting previously unselected package libxext-dev:amd64.
+2026-11-29T20:21:27.9184186Z Preparing to unpack .../66-libxext-dev_2%3a1.3.4-1build2_amd64.deb ...
+2026-11-29T20:21:27.9193505Z Unpacking libxext-dev:amd64 (2:1.3.4-1build2) ...
+2026-11-29T20:21:27.9497007Z Selecting previously unselected package libxcomposite-dev:amd64.
+2026-11-29T20:21:27.9624788Z Preparing to unpack .../67-libxcomposite-dev_1%3a0.4.5-1build3_amd64.deb ...
+2026-11-29T20:21:27.9631688Z Unpacking libxcomposite-dev:amd64 (1:0.4.5-1build3) ...
+2026-11-29T20:21:28.0009691Z Selecting previously unselected package libxrender-dev:amd64.
+2026-11-29T20:21:28.0139087Z Preparing to unpack .../68-libxrender-dev_1%3a0.9.10-1.1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:28.0145566Z Unpacking libxrender-dev:amd64 (1:0.9.10-1.1ubuntu0.1) ...
+2026-11-29T20:21:28.0387531Z Selecting previously unselected package libxcursor-dev:amd64.
+2026-11-29T20:21:28.0514457Z Preparing to unpack .../69-libxcursor-dev_1%3a1.2.1-1build1_amd64.deb ...
+2026-11-29T20:21:28.0521306Z Unpacking libxcursor-dev:amd64 (1:1.2.1-1build1) ...
+2026-11-29T20:21:28.0937879Z Preparing to unpack .../70-libxi6_2%3a1.8.1-1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:28.0959768Z Unpacking libxi6:amd64 (2:1.8.1-1ubuntu0.1) over (2:1.8.1-1build1) ...
+2026-11-29T20:21:28.1210227Z Selecting previously unselected package libxi-dev:amd64.
+2026-11-29T20:21:28.1337468Z Preparing to unpack .../71-libxi-dev_2%3a1.8.1-1ubuntu0.1_amd64.deb ...
+2026-11-29T20:21:28.1344529Z Unpacking libxi-dev:amd64 (2:1.8.1-1ubuntu0.1) ...
+2026-11-29T20:21:28.1651820Z Selecting previously unselected package libxinerama-dev:amd64.
+2026-11-29T20:21:28.1780794Z Preparing to unpack .../72-libxinerama-dev_2%3a1.1.4-3build1_amd64.deb ...
+2026-11-29T20:21:28.1787537Z Unpacking libxinerama-dev:amd64 (2:1.1.4-3build1) ...
+2026-11-29T20:21:28.2202794Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+2026-11-29T20:21:28.2335171Z Preparing to unpack .../73-libxkbcommon-x11-0_1.6.0-1build1_amd64.deb ...
+2026-11-29T20:21:28.2343588Z Unpacking libxkbcommon-x11-0:amd64 (1.6.0-1build1) ...
+2026-11-29T20:21:28.4313432Z Selecting previously unselected package libxrandr-dev:amd64.
+2026-11-29T20:21:28.4443412Z Preparing to unpack .../74-libxrandr-dev_2%3a1.5.2-2build1_amd64.deb ...
+2026-11-29T20:21:28.4450600Z Unpacking libxrandr-dev:amd64 (2:1.5.2-2build1) ...
+2026-11-29T20:21:28.4695316Z Selecting previously unselected package libxv1:amd64.
+2026-11-29T20:21:28.4821185Z Preparing to unpack .../75-libxv1_2%3a1.0.11-1.1build1_amd64.deb ...
+2026-11-29T20:21:28.4828387Z Unpacking libxv1:amd64 (2:1.0.11-1.1build1) ...
+2026-11-29T20:21:28.5054054Z Selecting previously unselected package libxxf86dga1:amd64.
+2026-11-29T20:21:28.5181671Z Preparing to unpack .../76-libxxf86dga1_2%3a1.1.5-1build1_amd64.deb ...
+2026-11-29T20:21:28.5189531Z Unpacking libxxf86dga1:amd64 (2:1.1.5-1build1) ...
+2026-11-29T20:21:28.5414348Z Selecting previously unselected package ninja-build.
+2026-11-29T20:21:28.5539415Z Preparing to unpack .../77-ninja-build_1.11.1-2_amd64.deb ...
+2026-11-29T20:21:28.5546494Z Unpacking ninja-build (1.11.1-2) ...
+2026-11-29T20:21:28.6208034Z Selecting previously unselected package openbox.
+2026-11-29T20:21:28.6331879Z Preparing to unpack .../78-openbox_3.6.1-12build5_amd64.deb ...
+2026-11-29T20:21:28.6527410Z Unpacking openbox (3.6.1-12build5) ...
+2026-11-29T20:21:28.7205214Z Selecting previously unselected package x11-utils.
+2026-11-29T20:21:28.7335633Z Preparing to unpack .../79-x11-utils_7.7+6build2_amd64.deb ...
+2026-11-29T20:21:28.7342450Z Unpacking x11-utils (7.7+6build2) ...
+2026-11-29T20:21:28.7622669Z Selecting previously unselected package libglvnd-core-dev:amd64.
+2026-11-29T20:21:28.7747796Z Preparing to unpack .../80-libglvnd-core-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:28.7754465Z Unpacking libglvnd-core-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:28.7973572Z Selecting previously unselected package libglvnd-dev:amd64.
+2026-11-29T20:21:28.8098753Z Preparing to unpack .../81-libglvnd-dev_1.7.0-1build1_amd64.deb ...
+2026-11-29T20:21:28.8105385Z Unpacking libglvnd-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:28.8326692Z Selecting previously unselected package libgl1-mesa-dev:amd64.
+2026-11-29T20:21:28.8454909Z Preparing to unpack .../82-libgl1-mesa-dev_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+2026-11-29T20:21:28.8463223Z Unpacking libgl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-11-29T20:21:28.8787376Z Selecting previously unselected package libxcb-image0:amd64.
+2026-11-29T20:21:28.8915987Z Preparing to unpack .../83-libxcb-image0_0.4.0-2build1_amd64.deb ...
+2026-11-29T20:21:28.8922895Z Unpacking libxcb-image0:amd64 (0.4.0-2build1) ...
+2026-11-29T20:21:28.9147268Z Selecting previously unselected package libxcb-render-util0:amd64.
+2026-11-29T20:21:28.9273440Z Preparing to unpack .../84-libxcb-render-util0_0.3.9-1build4_amd64.deb ...
+2026-11-29T20:21:28.9280168Z Unpacking libxcb-render-util0:amd64 (0.3.9-1build4) ...
+2026-11-29T20:21:28.9526974Z Selecting previously unselected package libxcb-cursor0:amd64.
+2026-11-29T20:21:28.9663377Z Preparing to unpack .../85-libxcb-cursor0_0.1.4-1build1_amd64.deb ...
+2026-11-29T20:21:28.9671507Z Unpacking libxcb-cursor0:amd64 (0.1.4-1build1) ...
+2026-11-29T20:21:29.0108882Z Setting up libhwy1t64:amd64 (1.0.7-8.1build1) ...
+2026-11-29T20:21:29.0128344Z Setting up libpaper1:amd64 (1.1.29build1) ...
+2026-11-29T20:21:29.1278115Z 
+2026-11-29T20:21:29.1278966Z Creating config file /etc/papersize with new version
+2026-11-29T20:21:29.1917946Z Setting up libboost1.83-dev:amd64 (1.83.0-2.1ubuntu3.2) ...
+2026-11-29T20:21:29.1932749Z Setting up libglvnd-core-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.1946922Z Setting up libxi6:amd64 (2:1.8.1-1ubuntu0.1) ...
+2026-11-29T20:21:29.1961104Z Setting up libxrender1:amd64 (1:0.9.10-1.1ubuntu0.1) ...
+2026-11-29T20:21:29.1975553Z Setting up libijs-0.35:amd64 (0.35-15.1build1) ...
+2026-11-29T20:21:29.1989000Z Setting up libgs-common (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:29.2003901Z Setting up libpng-dev:amd64 (1.6.43-5ubuntu0.7) ...
+2026-11-29T20:21:29.2017313Z Setting up libxcb-shape0:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:29.2031724Z Setting up libxxf86dga1:amd64 (2:1.1.5-1build1) ...
+2026-11-29T20:21:29.2048072Z Setting up libusb-1.0-0-dev:amd64 (2:1.0.27-1) ...
+2026-11-29T20:21:29.2061927Z Setting up libxcb-render-util0:amd64 (0.3.9-1build4) ...
+2026-11-29T20:21:29.2078761Z Setting up libpthread-stubs0-dev:amd64 (0.4-1build3) ...
+2026-11-29T20:21:29.2092609Z Setting up libopengl0:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.2108983Z Setting up ninja-build (1.11.1-2) ...
+2026-11-29T20:21:29.2125541Z Setting up libxcb-util1:amd64 (0.4.0-1build3) ...
+2026-11-29T20:21:29.2139518Z Setting up poppler-data (0.4.12-1) ...
+2026-11-29T20:21:29.2201191Z Setting up libxcb-xkb1:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:29.2217098Z Setting up libxcb-image0:amd64 (0.4.0-2build1) ...
+2026-11-29T20:21:29.2234594Z Setting up librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-11-29T20:21:29.2253270Z Setting up libasound2-data (1.2.11-1ubuntu0.5) ...
+2026-11-29T20:21:29.2269877Z Setting up libid3tag0:amd64 (0.15.1b-14build1) ...
+2026-11-29T20:21:29.2284066Z Setting up xtrans-dev (1.4.0-1) ...
+2026-11-29T20:21:29.2300036Z Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-11-29T20:21:29.2316486Z Setting up libgles2:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.2331113Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.5) ...
+2026-11-29T20:21:29.2345399Z Setting up libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.16) ...
+2026-11-29T20:21:29.2364250Z Setting up libjbig2dec0:amd64 (0.20-1ubuntu0.24.04.1) ...
+2026-11-29T20:21:29.2378707Z Setting up uuid-dev:amd64 (2.39.3-9ubuntu6.6) ...
+2026-11-29T20:21:29.2397372Z Setting up libxcb-cursor0:amd64 (0.1.4-1build1) ...
+2026-11-29T20:21:29.2411469Z Setting up libgles1:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.2426298Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T20:21:29.2443578Z Setting up libopus0:amd64 (1.4-1build1) ...
+2026-11-29T20:21:29.2458694Z Setting up libxkbcommon-x11-0:amd64 (1.6.0-1build1) ...
+2026-11-29T20:21:29.2473523Z Setting up libxv1:amd64 (2:1.0.11-1.1build1) ...
+2026-11-29T20:21:29.2490451Z Setting up libidn12:amd64 (1.42-1ubuntu0.1) ...
+2026-11-29T20:21:29.2513189Z Setting up libobt2v5:amd64 (3.6.1-12build5) ...
+2026-11-29T20:21:29.2532021Z Setting up libjxl0.7:amd64 (0.7.0-10.2ubuntu6.1) ...
+2026-11-29T20:21:29.2548972Z Setting up libgif7:amd64 (5.2.2-1ubuntu1.2) ...
+2026-11-29T20:21:29.2564635Z Setting up libegl1:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.2581200Z Setting up x11-utils (7.7+6build2) ...
+2026-11-29T20:21:29.2662587Z Setting up build-essential (12.10ubuntu1) ...
+2026-11-29T20:21:29.2678295Z Setting up xorg-sgml-doctools (1:1.11-1.1) ...
+2026-11-29T20:21:29.2693368Z Setting up libboost-dev:amd64 (1.83.0.1ubuntu2) ...
+2026-11-29T20:21:29.2863839Z Setting up libglu1-mesa:amd64 (9.0.2-1.1build1) ...
+2026-11-29T20:21:29.2879782Z Setting up libopengl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.2894217Z Setting up libasound2-dev:amd64 (1.2.11-1ubuntu0.5) ...
+2026-11-29T20:21:29.2910998Z Setting up libsamplerate0:amd64 (0.2.2-4build1) ...
+2026-11-29T20:21:29.2927903Z Setting up libbrotli-dev:amd64 (1.1.0-2ubuntu0.1) ...
+2026-11-29T20:21:29.2945206Z Setting up libbz2-dev:amd64 (1.0.8-5.1ubuntu0.1) ...
+2026-11-29T20:21:29.2960851Z Setting up libstartup-notification0:amd64 (0.12-6build3) ...
+2026-11-29T20:21:29.2975517Z Setting up libpangoxft-1.0-0:amd64 (1.52.1+ds-1build1) ...
+2026-11-29T20:21:29.2992231Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-11-29T20:21:29.3034415Z Setting up libfreetype-dev:amd64 (2.13.2+dfsg-1ubuntu0.2) ...
+2026-11-29T20:21:29.3049719Z Setting up libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-11-29T20:21:29.3068603Z Setting up libfontconfig-dev:amd64 (2.15.0-1.1ubuntu2) ...
+2026-11-29T20:21:29.3085422Z Setting up fonts-urw-base35 (20200910-8) ...
+2026-11-29T20:21:29.4187166Z Setting up libjack-jackd2-dev:amd64 (1.9.21~dfsg-3ubuntu3) ...
+2026-11-29T20:21:29.4204289Z Setting up libgs10-common (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:29.4217910Z Setting up libfontconfig1-dev:amd64 (2.15.0-1.1ubuntu2) ...
+2026-11-29T20:21:29.4232602Z Setting up libgs10:amd64 (10.02.1~dfsg1-0ubuntu7.10) ...
+2026-11-29T20:21:29.4248273Z Setting up libspectre1:amd64 (0.2.12-1build2) ...
+2026-11-29T20:21:29.4262371Z Setting up libimlib2t64:amd64 (1.12.1-1.1build2) ...
+2026-11-29T20:21:29.4278610Z Setting up libobrender32v5 (3.6.1-12build5) ...
+2026-11-29T20:21:29.4294632Z Setting up openbox (3.6.1-12build5) ...
+2026-11-29T20:21:29.4370170Z update-alternatives: using /usr/bin/openbox to provide /usr/bin/x-window-manager (x-window-manager) in auto mode
+2026-11-29T20:21:29.4406520Z update-alternatives: using /usr/bin/openbox-session to provide /usr/bin/x-session-manager (x-session-manager) in auto mode
+2026-11-29T20:21:29.4506925Z Processing triggers for sgml-base (1.31) ...
+2026-11-29T20:21:29.4608455Z Setting up x11proto-dev (2023.2-1) ...
+2026-11-29T20:21:29.4628083Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-11-29T20:21:29.5814874Z Setting up libxau-dev:amd64 (1:1.0.9-1build6) ...
+2026-11-29T20:21:29.5836280Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-11-29T20:21:29.7332286Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-11-29T20:21:29.7352029Z Not building database; man-db/auto-update is not 'true'.
+2026-11-29T20:21:29.7361426Z Setting up libxdmcp-dev:amd64 (1:1.1.3-0ubuntu6) ...
+2026-11-29T20:21:29.7394052Z Setting up libxcb1-dev:amd64 (1.15-1ubuntu2) ...
+2026-11-29T20:21:29.7416354Z Setting up libx11-dev:amd64 (2:1.8.7-1ubuntu0.1) ...
+2026-11-29T20:21:29.7435442Z Setting up libxfixes-dev:amd64 (1:6.0.0-2build1) ...
+2026-11-29T20:21:29.7457534Z Setting up libxext-dev:amd64 (2:1.3.4-1build2) ...
+2026-11-29T20:21:29.7477618Z Setting up libglx-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.7892688Z Setting up libxi-dev:amd64 (2:1.8.1-1ubuntu0.1) ...
+2026-11-29T20:21:29.7911375Z Setting up libxrender-dev:amd64 (1:0.9.10-1.1ubuntu0.1) ...
+2026-11-29T20:21:29.7928047Z Setting up libgl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.7948188Z Setting up libegl-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.7962512Z Setting up libxcomposite-dev:amd64 (1:0.4.5-1build3) ...
+2026-11-29T20:21:29.7978801Z Setting up libxcursor-dev:amd64 (1:1.2.1-1build1) ...
+2026-11-29T20:21:29.7995106Z Setting up libxrandr-dev:amd64 (2:1.5.2-2build1) ...
+2026-11-29T20:21:29.8010350Z Setting up libglu1-mesa-dev:amd64 (9.0.2-1.1build1) ...
+2026-11-29T20:21:29.8025774Z Setting up libxinerama-dev:amd64 (2:1.1.4-3build1) ...
+2026-11-29T20:21:29.8045414Z Setting up libgles-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.8061517Z Setting up libglvnd-dev:amd64 (1.7.0-1build1) ...
+2026-11-29T20:21:29.8079854Z Setting up libgl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2026-11-29T20:21:30.2822895Z 
+2026-11-29T20:21:30.2823653Z Running kernel seems to be up-to-date.
+2026-11-29T20:21:30.2823899Z 
+2026-11-29T20:21:30.2823992Z No services need to be restarted.
+2026-11-29T20:21:30.2824142Z 
+2026-11-29T20:21:30.2824232Z No containers need to be restarted.
+2026-11-29T20:21:30.2824422Z 
+2026-11-29T20:21:30.2824529Z No user sessions are running outdated binaries.
+2026-11-29T20:21:30.2824702Z 
+2026-11-29T20:21:30.2824866Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-29T20:21:31.2348778Z ##[group]Run python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
+2026-11-29T20:21:31.2349159Z [36;1mpython -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3[0m
+2026-11-29T20:21:31.2386102Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:31.2386294Z env:
+2026-11-29T20:21:31.2386408Z   HOST_NAME: bespoke
+2026-11-29T20:21:31.2386539Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:31.2386690Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:31.2386843Z   TARGET_CASE: 
+2026-11-29T20:21:31.2386957Z   PYTHONUTF8: 1
+2026-11-29T20:21:31.2387113Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:31.2387349Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:31.2387598Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:31.2387811Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:31.2388056Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:31.2388271Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:31.2388467Z ##[endgroup]
+2026-11-29T20:21:32.7383097Z Collecting cmake==3.31.6
+2026-11-29T20:21:32.8005060Z   Downloading cmake-3.31.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.3 kB)
+2026-11-29T20:21:32.8421892Z Collecting ninja==1.11.1.3
+2026-11-29T20:21:32.8508661Z   Downloading ninja-1.11.1.3-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl.metadata (5.3 kB)
+2026-11-29T20:21:32.8708519Z Downloading cmake-3.31.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (27.8 MB)
+2026-11-29T20:21:33.5004718Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 45.8 MB/s  0:00:00
+2026-11-29T20:21:33.5102313Z Downloading ninja-1.11.1.3-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl (422 kB)
+2026-11-29T20:21:33.7213416Z Installing collected packages: ninja, cmake
+2026-11-29T20:21:34.2054513Z 
+2026-11-29T20:21:34.2063140Z Successfully installed cmake-3.31.6 ninja-1.11.1.3
+2026-11-29T20:21:34.2544559Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
+2026-11-29T20:21:34.2544956Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/tests -v[0m
+2026-11-29T20:21:34.2545317Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v[0m
+2026-11-29T20:21:34.2583989Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:34.2584179Z env:
+2026-11-29T20:21:34.2584291Z   HOST_NAME: bespoke
+2026-11-29T20:21:34.2584423Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:34.2584581Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:34.2584735Z   TARGET_CASE: 
+2026-11-29T20:21:34.2585002Z   PYTHONUTF8: 1
+2026-11-29T20:21:34.2585157Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:34.2585395Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:34.2585668Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:34.2585879Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:34.2586092Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:34.2586307Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:34.2586489Z ##[endgroup]
+2026-11-29T20:21:34.8160323Z test_extract_only_headers_license_then_verify_cache_against_archive (test_boost_source.BoostSourceTests.test_extract_only_headers_license_then_verify_cache_against_archive) ... ok
+2026-11-29T20:21:34.8167833Z test_selected_traversal_and_symlink_are_refused_before_write (test_boost_source.BoostSourceTests.test_selected_traversal_and_symlink_are_refused_before_write) ... ok
+2026-11-29T20:21:34.8580808Z test_head_pin_does_not_hide_untracked_ignored_or_staged_source (test_build_sources.BuildSourceTests.test_head_pin_does_not_hide_untracked_ignored_or_staged_source) ... ok
+2026-11-29T20:21:34.8911246Z test_only_exact_declared_patch_and_adapter_copies_are_accepted (test_build_sources.BuildSourceTests.test_only_exact_declared_patch_and_adapter_copies_are_accepted) ... ok
+2026-11-29T20:21:34.8931597Z test_delete_response_alone_cannot_claim_verified_removal (test_cache_retirement.CacheRetirementTests.test_delete_response_alone_cannot_claim_verified_removal) ... ok
+2026-11-29T20:21:34.8951373Z test_exact_host_key_and_ref_scope_excludes_all_near_matches (test_cache_retirement.CacheRetirementTests.test_exact_host_key_and_ref_scope_excludes_all_near_matches) ... ok
+2026-11-29T20:21:34.8952008Z test_inventory_only_never_deletes_and_denied_write_never_escalates (test_cache_retirement.CacheRetirementTests.test_inventory_only_never_deletes_and_denied_write_never_escalates) ... ok
+2026-11-29T20:21:34.8952696Z test_exact_native_text_only_is_copied_with_original_digest (test_native_crash_diagnostics.NativeCrashDiagnosticsTests.test_exact_native_text_only_is_copied_with_original_digest) ... ok
+2026-11-29T20:21:34.8954419Z test_regular_text_bounds_and_symlink_refusal_are_explicit (test_native_crash_diagnostics.NativeCrashDiagnosticsTests.test_regular_text_bounds_and_symlink_refusal_are_explicit) ... ok
+2026-11-29T20:21:34.8985486Z test_additive_policies_require_exact_hosts_and_separate_mode (test_native_initial_midi.NativeInitialMidiBoundaries.test_additive_policies_require_exact_hosts_and_separate_mode) ... ok
+2026-11-29T20:21:34.8996912Z test_declared_setup_retains_pre_callback_parameters_order_and_separate_audio (test_native_initial_midi.NativeInitialMidiBoundaries.test_declared_setup_retains_pre_callback_parameters_order_and_separate_audio) ... ok
+2026-11-29T20:21:34.9000853Z test_new_bespoke_mode_requires_primary_observation_without_fabricating_element_bytes (test_native_initial_midi.NativeInitialMidiBoundaries.test_new_bespoke_mode_requires_primary_observation_without_fabricating_element_bytes) ... ok
+2026-11-29T20:21:34.9015614Z test_observed_initial_sequence_must_match_exact_bytes_and_counts (test_native_initial_midi.NativeInitialMidiBoundaries.test_observed_initial_sequence_must_match_exact_bytes_and_counts) ... ok
+2026-11-29T20:21:34.9021382Z test_original_zero_midi_fixtures_remain_separate (test_native_initial_midi.NativeInitialMidiBoundaries.test_original_zero_midi_fixtures_remain_separate) ... ok
+2026-11-29T20:21:34.9026190Z test_primary_observation_cannot_hide_extra_native_callbacks (test_native_initial_midi.NativeInitialMidiBoundaries.test_primary_observation_cannot_hide_extra_native_callbacks) ... ok
+2026-11-29T20:21:34.9028446Z test_primary_observation_is_actual_input_not_declared_note_count (test_native_initial_midi.NativeInitialMidiBoundaries.test_primary_observation_is_actual_input_not_declared_note_count) ... ok
+2026-11-29T20:21:34.9039235Z test_primary_observation_rejects_time_bytes_truncation_and_overflow (test_native_initial_midi.NativeInitialMidiBoundaries.test_primary_observation_rejects_time_bytes_truncation_and_overflow) ... ok
+2026-11-29T20:21:34.9040737Z test_setup_sequence_rejects_invalid_bytes_types_order_and_bounds (test_native_initial_midi.NativeInitialMidiBoundaries.test_setup_sequence_rejects_invalid_bytes_types_order_and_bounds) ... ok
+2026-11-29T20:21:34.9041800Z test_zero_mode_rejects_contradictory_new_report_fields (test_native_initial_midi.NativeInitialMidiBoundaries.test_zero_mode_rejects_contradictory_new_report_fields) ... ok
+2026-11-29T20:21:35.0957218Z test_active_state_setup_is_separate_measured_block (test_qualification.GateTests.test_active_state_setup_is_separate_measured_block) ... ok
+2026-11-29T20:21:35.0966227Z test_archive_expansion_limits_and_existing_root (test_qualification.GateTests.test_archive_expansion_limits_and_existing_root) ... ok
+2026-11-29T20:21:35.1078824Z test_archive_symlinks_case_collisions_and_prefix_collisions (test_qualification.GateTests.test_archive_symlinks_case_collisions_and_prefix_collisions) ... /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/zipfile/__init__.py:1650: UserWarning: Duplicate name: 'dup'
+2026-11-29T20:21:35.1079522Z   return self._open_to_write(zinfo, force_zip64=force_zip64)
+2026-11-29T20:21:35.1081582Z ok
+2026-11-29T20:21:35.1101775Z test_archive_traversal_platform_aliases_and_device_names (test_qualification.GateTests.test_archive_traversal_platform_aliases_and_device_names) ... ok
+2026-11-29T20:21:35.2702169Z test_bounded_process_timeout_and_crash_have_adverse_receipts (test_qualification.GateTests.test_bounded_process_timeout_and_crash_have_adverse_receipts) ... ok
+2026-11-29T20:21:35.2719090Z test_case_contract_rejects_unpinned_and_invalid_stimuli (test_qualification.GateTests.test_case_contract_rejects_unpinned_and_invalid_stimuli) ... ok
+2026-11-29T20:21:35.3628579Z test_editor_optional_status_is_preserved_and_required_editor_blocks (test_qualification.GateTests.test_editor_optional_status_is_preserved_and_required_editor_blocks) ... ok
+2026-11-29T20:21:35.3629239Z test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio (test_qualification.GateTests.test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio)
+2026-11-29T20:21:35.4569170Z Synthetic process fixture attacks the real orchestration boundary. ... ok
+2026-11-29T20:21:35.4571883Z test_hashing_rejects_special_files (test_qualification.GateTests.test_hashing_rejects_special_files) ... ok
+2026-11-29T20:21:35.4572581Z test_initial_blocked_report_cannot_conceal_native_crash (test_qualification.GateTests.test_initial_blocked_report_cannot_conceal_native_crash)
+2026-11-29T20:21:35.5212958Z Reproduce the observed Bespoke Windows 0xC0000005 classification bug. ... ok
+2026-11-29T20:21:35.5216568Z test_junit_cannot_hide_aggregate_failure (test_qualification.GateTests.test_junit_cannot_hide_aggregate_failure) ... ok
+2026-11-29T20:21:35.5761623Z test_malformed_json_shapes_produce_contract_failures (test_qualification.GateTests.test_malformed_json_shapes_produce_contract_failures) ... ok
+2026-11-29T20:21:35.6992259Z test_native_callback_count_and_active_automation_must_be_witnessed (test_qualification.GateTests.test_native_callback_count_and_active_automation_must_be_witnessed) ... ok
+2026-11-29T20:21:35.7021694Z test_positive_archive_and_exact_payload_tampering (test_qualification.GateTests.test_positive_archive_and_exact_payload_tampering) ... ok
+2026-11-29T20:21:35.7025664Z test_producer_identity_rejects_stale_failed_expired_substituted (test_qualification.GateTests.test_producer_identity_rejects_stale_failed_expired_substituted) ... ok
+2026-11-29T20:21:35.8209437Z test_report_metrics_are_recomputed_from_actual_audio (test_qualification.GateTests.test_report_metrics_are_recomputed_from_actual_audio) ... ok
+2026-11-29T20:21:35.9081805Z test_report_rejects_scan_only_stale_path_nonce_class_and_parameter (test_qualification.GateTests.test_report_rejects_scan_only_stale_path_nonce_class_and_parameter) ... ok
+2026-11-29T20:21:35.9097283Z test_runtime_environment_does_not_expose_tokens_or_user_settings (test_qualification.GateTests.test_runtime_environment_does_not_expose_tokens_or_user_settings) ... ok
+2026-11-29T20:21:35.9947970Z test_runtime_path_may_name_only_bundle_or_exact_declared_binary (test_qualification.GateTests.test_runtime_path_may_name_only_bundle_or_exact_declared_binary) ... ok
+2026-11-29T20:21:35.9966285Z test_sdk_trailing_comma_extension_does_not_rewrite_strings (test_qualification.GateTests.test_sdk_trailing_comma_extension_does_not_rewrite_strings) ... ok
+2026-11-29T20:21:36.0818070Z test_setup_audio_must_belong_to_its_fresh_process_phase (test_qualification.GateTests.test_setup_audio_must_belong_to_its_fresh_process_phase) ... ok
+2026-11-29T20:21:36.4956457Z test_setup_cannot_mask_pre_callback_restore_failure_or_wrong_order (test_qualification.GateTests.test_setup_cannot_mask_pre_callback_restore_failure_or_wrong_order) ... ok
+2026-11-29T20:21:36.6161573Z test_setup_cannot_reuse_main_audio_or_enter_a_stopped_fixture (test_qualification.GateTests.test_setup_cannot_reuse_main_audio_or_enter_a_stopped_fixture) ... ok
+2026-11-29T20:21:36.6179747Z test_strict_json_rejects_duplicate_overflow_nonfinite (test_qualification.GateTests.test_strict_json_rejects_duplicate_overflow_nonfinite) ... ok
+2026-11-29T20:21:37.9007744Z test_successful_parent_cannot_leave_background_child (test_qualification.GateTests.test_successful_parent_cannot_leave_background_child) ... ok
+2026-11-29T20:21:37.9017242Z test_wave_nonfinite_and_truncated_data_fail (test_qualification.GateTests.test_wave_nonfinite_and_truncated_data_fail) ... ok
+2026-11-29T20:21:37.9018305Z test_error_substrings_cannot_forge_an_expected_refusal (test_review_regressions.IndependentReviewRegressions.test_error_substrings_cannot_forge_an_expected_refusal) ... ok
+2026-11-29T20:21:37.9019378Z test_identity_refusal_cannot_satisfy_missing_module_control (test_review_regressions.IndependentReviewRegressions.test_identity_refusal_cannot_satisfy_missing_module_control) ... ok
+2026-11-29T20:21:37.9020427Z test_missing_report_schema_is_not_accepted (test_review_regressions.IndependentReviewRegressions.test_missing_report_schema_is_not_accepted) ... ok
+2026-11-29T20:21:37.9021703Z test_same_stage_unrelated_failure_is_not_negative_control_success (test_review_regressions.IndependentReviewRegressions.test_same_stage_unrelated_failure_is_not_negative_control_success) ... ok
+2026-11-29T20:21:37.9045807Z test_exact_adjacent_payload_rejects_missing_extra_tampered_and_unpinned (test_runtime_libraries.RuntimeLibraryTests.test_exact_adjacent_payload_rejects_missing_extra_tampered_and_unpinned) ... ok
+2026-11-29T20:21:37.9063628Z test_inherited_mesa_version_and_driver_overrides_do_not_reach_process (test_runtime_libraries.RuntimeLibraryTests.test_inherited_mesa_version_and_driver_overrides_do_not_reach_process) ... ok
+2026-11-29T20:21:37.9073456Z test_system_or_stale_loaded_dll_and_wrong_driver_cannot_pass (test_runtime_libraries.RuntimeLibraryTests.test_system_or_stale_loaded_dll_and_wrong_driver_cannot_pass) ... ok
+2026-11-29T20:21:37.9074037Z 
+2026-11-29T20:21:37.9074188Z ----------------------------------------------------------------------
+2026-11-29T20:21:37.9074441Z Ran 52 tests in 3.094s
+2026-11-29T20:21:37.9074525Z 
+2026-11-29T20:21:37.9074573Z OK
+2026-11-29T20:21:37.9818675Z test_exact_c_cpp_masm_inventory_is_validated_without_extra_languages (test_windows_opengl.ArchiveBoundaryTests.test_exact_c_cpp_masm_inventory_is_validated_without_extra_languages) ... ok
+2026-11-29T20:21:37.9918882Z test_exact_unused_link_is_recorded_but_never_created_or_followed (test_windows_opengl.ArchiveBoundaryTests.test_exact_unused_link_is_recorded_but_never_created_or_followed) ... ok
+2026-11-29T20:21:38.0042529Z test_masm_cannot_select_a_path_shadow_or_changed_tool_bytes (test_windows_opengl.ArchiveBoundaryTests.test_masm_cannot_select_a_path_shadow_or_changed_tool_bytes) ... ok
+2026-11-29T20:21:38.0049743Z test_missing_msvc_linker_refuses_git_path_fallback (test_windows_opengl.ArchiveBoundaryTests.test_missing_msvc_linker_refuses_git_path_fallback) ... ok
+2026-11-29T20:21:38.0060897Z test_msvc_linker_is_bound_beside_cl_despite_git_path_shadow (test_windows_opengl.ArchiveBoundaryTests.test_msvc_linker_is_bound_beside_cl_despite_git_path_shadow) ... ok
+2026-11-29T20:21:38.0066488Z test_pe_header_rejects_x86_and_non_dll (test_windows_opengl.ArchiveBoundaryTests.test_pe_header_rejects_x86_and_non_dll) ... ok
+2026-11-29T20:21:38.0069762Z test_runtime_copy_refuses_a_dangling_destination_symlink (test_windows_opengl.ArchiveBoundaryTests.test_runtime_copy_refuses_a_dangling_destination_symlink) ... ok
+2026-11-29T20:21:38.0135734Z test_tar_refuses_expansion_bound_before_reading_payload (test_windows_opengl.ArchiveBoundaryTests.test_tar_refuses_expansion_bound_before_reading_payload) ... ok
+2026-11-29T20:21:38.0217235Z test_tar_rejects_unexpected_links_and_case_collision (test_windows_opengl.ArchiveBoundaryTests.test_tar_rejects_unexpected_links_and_case_collision) ... ok
+2026-11-29T20:21:38.0226164Z test_zip_rejects_symlink (test_windows_opengl.ArchiveBoundaryTests.test_zip_rejects_symlink) ... ok
+2026-11-29T20:21:38.0242570Z test_zip_rejects_traversal_ads_device_and_case_collision (test_windows_opengl.ArchiveBoundaryTests.test_zip_rejects_traversal_ads_device_and_case_collision) ... ok
+2026-11-29T20:21:38.0243072Z 
+2026-11-29T20:21:38.0243244Z ----------------------------------------------------------------------
+2026-11-29T20:21:38.0243530Z Ran 11 tests in 0.045s
+2026-11-29T20:21:38.0243640Z 
+2026-11-29T20:21:38.0243716Z OK
+2026-11-29T20:21:38.0387428Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
+2026-11-29T20:21:38.0387906Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v[0m
+2026-11-29T20:21:38.0424164Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:38.0424350Z env:
+2026-11-29T20:21:38.0424464Z   HOST_NAME: bespoke
+2026-11-29T20:21:38.0424613Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:38.0424785Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:38.0424938Z   TARGET_CASE: 
+2026-11-29T20:21:38.0425050Z   PYTHONUTF8: 1
+2026-11-29T20:21:38.0425204Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.0425440Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:38.0425674Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.0425930Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.0426143Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.0426357Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:38.0426538Z ##[endgroup]
+2026-11-29T20:21:38.1101888Z test_descendant_cleanup_signals_only_current_waitable_children (test_linux_graphical_session.GraphicalSessionBoundaries.test_descendant_cleanup_signals_only_current_waitable_children) ... ok
+2026-11-29T20:21:38.1104919Z test_duplicate_or_untyped_window_properties_are_refused (test_linux_graphical_session.GraphicalSessionBoundaries.test_duplicate_or_untyped_window_properties_are_refused) ... ok
+2026-11-29T20:21:38.1105883Z test_exact_root_child_pid_and_existing_atoms (test_linux_graphical_session.GraphicalSessionBoundaries.test_exact_root_child_pid_and_existing_atoms) ... ok
+2026-11-29T20:21:38.1122553Z test_manager_launch_error_still_preserves_structured_failure (test_linux_graphical_session.GraphicalSessionBoundaries.test_manager_launch_error_still_preserves_structured_failure) ... ok
+2026-11-29T20:21:38.1124030Z test_missing_zero_duplicate_or_aliased_protocol_atoms_are_refused (test_linux_graphical_session.GraphicalSessionBoundaries.test_missing_zero_duplicate_or_aliased_protocol_atoms_are_refused) ... ok
+2026-11-29T20:21:38.1713656Z test_platform_containment_boundary (test_linux_graphical_session.GraphicalSessionBoundaries.test_platform_containment_boundary) ... ok
+2026-11-29T20:21:38.1714571Z test_stale_window_foreign_pid_or_manager_is_refused (test_linux_graphical_session.GraphicalSessionBoundaries.test_stale_window_foreign_pid_or_manager_is_refused) ... ok
+2026-11-29T20:21:38.1721385Z test_subreaper_kernel_refusal_fails_before_children (test_linux_graphical_session.GraphicalSessionBoundaries.test_subreaper_kernel_refusal_fails_before_children) ... ok
+2026-11-29T20:21:38.1732563Z test_window_manager_environment_excludes_artifact_credentials (test_linux_graphical_session.GraphicalSessionBoundaries.test_window_manager_environment_excludes_artifact_credentials) ... ok
+2026-11-29T20:21:38.1733196Z 
+2026-11-29T20:21:38.1733348Z ----------------------------------------------------------------------
+2026-11-29T20:21:38.1733660Z Ran 9 tests in 0.064s
+2026-11-29T20:21:38.1733785Z 
+2026-11-29T20:21:38.1734992Z MHAC_GRAPHICAL_CONTAINMENT_TEST {"actual_native_test": true, "cleanup": {"elapsed_seconds": 0.040473938000005205, "observed": [{"pid": 4271, "reaped": true, "signal_sent": "SIGKILL", "wait_status": 9}], "remaining_pids": [], "scope": "waitable direct/adopted descendants of this wrapper", "status": "PASS"}, "detached_pid": 4271, "platform": "linux", "scope": "Actual Linux detached child adopted, signalled and reaped.", "status": "PASS"}
+2026-11-29T20:21:38.1741079Z OK
+2026-11-29T20:21:38.1953306Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+2026-11-29T20:21:38.1953723Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/build_host.py \[0m
+2026-11-29T20:21:38.1954076Z [36;1m  --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json[0m
+2026-11-29T20:21:38.1990406Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:38.1990595Z env:
+2026-11-29T20:21:38.1990793Z   HOST_NAME: bespoke
+2026-11-29T20:21:38.1990923Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:38.1991075Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:38.1991226Z   TARGET_CASE: 
+2026-11-29T20:21:38.1991339Z   PYTHONUTF8: 1
+2026-11-29T20:21:38.1991490Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.1991736Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:38.1992004Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.1992218Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.1992435Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.1992651Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:38.1992835Z ##[endgroup]
+2026-11-29T20:21:38.3466694Z 24453228f544804a514caa90a339b3117bcee660b22bfe125ca145df9dec5529
+2026-11-29T20:21:38.3584858Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+2026-11-29T20:21:38.3585254Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/build_host.py \[0m
+2026-11-29T20:21:38.3585544Z [36;1m  --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \[0m
+2026-11-29T20:21:38.3585768Z [36;1m  --output host-evidence/host-build.json --jobs 3[0m
+2026-11-29T20:21:38.3621880Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:21:38.3622071Z env:
+2026-11-29T20:21:38.3622189Z   HOST_NAME: bespoke
+2026-11-29T20:21:38.3622322Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:21:38.3622477Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:21:38.3622631Z   TARGET_CASE: 
+2026-11-29T20:21:38.3622748Z   PYTHONUTF8: 1
+2026-11-29T20:21:38.3622902Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.3623143Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:21:38.3623424Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.3623639Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.3623858Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:21:38.3624077Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:21:38.3624263Z ##[endgroup]
+2026-11-29T20:32:10.6883042Z ##[group]Run arguments=(--host "$HOST_NAME" --host-receipt host-evidence/host-build.json \
+2026-11-29T20:32:10.6883418Z [36;1marguments=(--host "$HOST_NAME" --host-receipt host-evidence/host-build.json \[0m
+2026-11-29T20:32:10.6883688Z [36;1m  --output host-evidence/startup --timeout 90)[0m
+2026-11-29T20:32:10.6883873Z [36;1mif [ "$RUNNER_OS" = Linux ]; then[0m
+2026-11-29T20:32:10.6884065Z [36;1m  xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \[0m
+2026-11-29T20:32:10.6884382Z [36;1m    python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \[0m
+2026-11-29T20:32:10.6884704Z [36;1m      --output host-evidence/startup-display --timeout 180 -- \[0m
+2026-11-29T20:32:10.6885027Z [36;1m    python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"[0m
+2026-11-29T20:32:10.6885300Z [36;1melse[0m
+2026-11-29T20:32:10.6885571Z [36;1m  python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"[0m
+2026-11-29T20:32:10.6885844Z [36;1mfi[0m
+2026-11-29T20:32:10.6920776Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:32:10.6920956Z env:
+2026-11-29T20:32:10.6921068Z   HOST_NAME: bespoke
+2026-11-29T20:32:10.6921198Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:32:10.6921357Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:32:10.6921508Z   TARGET_CASE: 
+2026-11-29T20:32:10.6921620Z   PYTHONUTF8: 1
+2026-11-29T20:32:10.6921770Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:10.6922012Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:32:10.6922244Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:10.6922453Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:10.6922665Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:10.6922878Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:32:10.6923081Z   LIBGL_ALWAYS_SOFTWARE: 1
+2026-11-29T20:32:10.6923213Z ##[endgroup]
+2026-11-29T20:32:16.0717802Z Graphical session environment=PASS command_returncode=0 status=PASS
+2026-11-29T20:32:16.0841899Z ##[group]Run arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
+2026-11-29T20:32:16.0842318Z [36;1marguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \[0m
+2026-11-29T20:32:16.0842669Z [36;1m  --host-receipt host-evidence/host-build.json --output host-evidence/campaign)[0m
+2026-11-29T20:32:16.0842974Z [36;1mif [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi[0m
+2026-11-29T20:32:16.0843192Z [36;1mif [ "$RUNNER_OS" = Linux ]; then[0m
+2026-11-29T20:32:16.0843386Z [36;1m  xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \[0m
+2026-11-29T20:32:16.0843703Z [36;1m    python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \[0m
+2026-11-29T20:32:16.0844046Z [36;1m      --output host-evidence/campaign-display --timeout 3600 -- \[0m
+2026-11-29T20:32:16.0844408Z [36;1m    python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"[0m
+2026-11-29T20:32:16.0844671Z [36;1melse[0m
+2026-11-29T20:32:16.0844902Z [36;1m  python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"[0m
+2026-11-29T20:32:16.0845162Z [36;1mfi[0m
+2026-11-29T20:32:16.0881207Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:32:16.0881399Z env:
+2026-11-29T20:32:16.0881520Z   HOST_NAME: bespoke
+2026-11-29T20:32:16.0881650Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:32:16.0881806Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:32:16.0881959Z   TARGET_CASE: 
+2026-11-29T20:32:16.0882070Z   PYTHONUTF8: 1
+2026-11-29T20:32:16.0882223Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:16.0882459Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:32:16.0882832Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:16.0883043Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:16.0883270Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:16.0883485Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:32:16.0885504Z   GH_TOKEN: ***
+2026-11-29T20:32:16.0885627Z   LIBGL_ALWAYS_SOFTWARE: 1
+2026-11-29T20:32:16.0885756Z ##[endgroup]
+2026-11-29T20:32:24.6066436Z Graphical session environment=PASS command_returncode=1 status=FAIL
+2026-11-29T20:32:24.6181012Z ##[error]Process completed with exit code 1.
+2026-11-29T20:32:24.6259360Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T20:32:24.6259576Z with:
+2026-11-29T20:32:24.6259727Z   name: independent-host-bespoke-linux-x86_64-46305966077-1
+2026-11-29T20:32:24.6260126Z   path: host-evidence/
+!host-evidence/**/input/actions-artifact.zip
+!host-evidence/**/input/outer/**
+!host-evidence/**/input/distribution/**
+!host-evidence/**/isolated/**
+
+2026-11-29T20:32:24.6260498Z   if-no-files-found: error
+2026-11-29T20:32:24.6260807Z   retention-days: 30
+2026-11-29T20:32:24.6260979Z   compression-level: 6
+2026-11-29T20:32:24.6261097Z   overwrite: false
+2026-11-29T20:32:24.6261216Z   include-hidden-files: false
+2026-11-29T20:32:24.6261344Z env:
+2026-11-29T20:32:24.6261446Z   HOST_NAME: bespoke
+2026-11-29T20:32:24.6261566Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:32:24.6261710Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:32:24.6261854Z   TARGET_CASE: 
+2026-11-29T20:32:24.6261960Z   PYTHONUTF8: 1
+2026-11-29T20:32:24.6262137Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:24.6262363Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:32:24.6262584Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:24.6262781Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:24.6262982Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:24.6263181Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:32:24.6263369Z ##[endgroup]
+2026-11-29T20:32:24.7374395Z (node:7261) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T20:32:24.7375021Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T20:32:24.8391063Z With the provided path, there will be 68 files uploaded
+2026-11-29T20:32:24.8399027Z Artifact name is valid!
+2026-11-29T20:32:24.8399168Z Root directory input is valid!
+2026-11-29T20:32:25.2443784Z Beginning upload of artifact content to blob storage
+2026-11-29T20:32:25.3087230Z (node:7261) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T20:32:25.9563427Z Uploaded bytes 553973
+2026-11-29T20:32:26.0342643Z Finished uploading artifact content to blob storage!
+2026-11-29T20:32:26.0343148Z SHA256 digest of uploaded artifact zip is d46fae90d269f628bd42c09db061779532dbc41a894ea4e695ed51953b1b030e
+2026-11-29T20:32:26.0343898Z Finalizing artifact upload
+2026-11-29T20:32:26.4240585Z Artifact independent-host-bespoke-linux-x86_64-46305966077-1.zip successfully finalized. Artifact ID 15328317411
+2026-11-29T20:32:26.4241484Z Artifact independent-host-bespoke-linux-x86_64-46305966077-1 has been successfully uploaded! Final size is 553973 bytes. Artifact ID is 15328317411
+2026-11-29T20:32:26.4246125Z Artifact download URL: https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46305966077/artifacts/15328317411
+2026-11-29T20:32:26.4388922Z ##[group]Run python tools/experimental/vst-host-qualification/reporting/summary.py \
+2026-11-29T20:32:26.4389276Z [36;1mpython tools/experimental/vst-host-qualification/reporting/summary.py \[0m
+2026-11-29T20:32:26.4389697Z [36;1m  --input host-evidence --output "$GITHUB_STEP_SUMMARY"[0m
+2026-11-29T20:32:26.4425033Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:32:26.4425214Z env:
+2026-11-29T20:32:26.4425324Z   HOST_NAME: bespoke
+2026-11-29T20:32:26.4425453Z   HOST_PLATFORM: linux-x86_64
+2026-11-29T20:32:26.4425607Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T20:32:26.4425758Z   TARGET_CASE: 
+2026-11-29T20:32:26.4425873Z   PYTHONUTF8: 1
+2026-11-29T20:32:26.4426025Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:26.4426259Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:32:26.4426487Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:26.4426731Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:26.4426941Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:32:26.4427151Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:32:26.4427335Z ##[endgroup]
+2026-11-29T20:32:26.4776754Z Post job cleanup.
+2026-11-29T20:32:26.5351575Z [command]/usr/bin/git version
+2026-11-29T20:32:26.5389059Z git version 2.56.1
+2026-11-29T20:32:26.5413318Z Temporarily overriding HOME='/home/runner/work/_temp/87dae990-e13d-4ff2-ba1e-d8c71cd03c2a' before making global git config changes
+2026-11-29T20:32:26.5414026Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T20:32:26.5417732Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:32:26.5453096Z Removing SSH command configuration
+2026-11-29T20:32:26.5470526Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:32:26.5501822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:32:26.5749714Z Removing HTTP extra header
+2026-11-29T20:32:26.5755664Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:32:26.5798897Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:32:26.6062164Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:32:26.6062606Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:32:26.6135730Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:32:26.6488966Z Cleaning up orphan processes
+2026-11-29T20:32:26.6747171Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
