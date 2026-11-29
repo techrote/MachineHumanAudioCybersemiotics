@@ -9,6 +9,9 @@ not independent human acceptance. The reviewed published baseline was
 `99f6f3a47ff976f34ec5f17659ecc44c96b68d40`; corrections described below are part
 of the commit containing this report. The principal campaign report retains
 authority over live per-platform outcomes.
+The integrated runtime-correction candidate is
+`788efad88aa16aa5a325c426a811249ebc7f8263` (campaign 4); subsequent edits to this
+review do not retroactively change evidence produced by earlier campaigns.
 
 ## Integration boundary inspected
 
@@ -44,10 +47,12 @@ instance callback observer was added to close that specific gap.
 | Windows timeout exit was zero | Actual Windows campaign 2 exposed a job-close timeout receipt with `returncode == 0`. | Timeout now calls `TerminateJobObject` with exit code 124 before closing the job. The test continues to require both `timed_out` and an actual nonzero exit; it was not weakened to accept success. Windows re-execution is required to establish the correction on that platform. |
 | Windows short/long path spelling | The environment confinement test compared a resolved child with an unresolved temporary directory alias. | The test resolves both sides, retaining the same required containment relation. This corrects a path-representation assertion, not the isolation policy. |
 | Native project regeneration during restore | An adapter might replace the saved project instead of restoring its original bytes. | The runner hashes the native file after each phase and requires equality. Both adapters save only during the save phase. |
+| Windows runtime path identifies the inner binary | A real loaded instance could be rejected because JUCE names its exact VST3 binary while the request names its enclosing bundle. | Both adapters and the common checker accept only the verified bundle or its exact declared binary, retaining raw observed path and derived kind. The regression rejects sibling files, parent directories and suffix substitutions. No path-prefix acceptance was added. |
 | UI edits before state/audio observation | Editing controls in both processes could reset hidden state and hide a restoration defect. | Adapter UI witnesses occur after the native state and audio observations. Generic parameter control interaction and custom-plugin editor lifecycle remain separately identified. |
 | Archive/identity substitutions | A stale binary, aliased path, undeclared payload, malformed receipt or permissive ZIP extraction could produce a misleading result. | Exact producer/run/artifact/source/tree/archive/bundle identities, safe complete extraction and runtime CID/parameter comparisons are required. Adversarial tests cover traversal, Windows aliases, symlinks, collisions, expansion, missing/extra/tampered payload and stale reports. |
 | Correct-stage but unrelated negative failure | An unrelated settings/output error could be credited as a missing-plugin or wrong-CID refusal. | A positive two-process baseline is a prerequisite. Negative results additionally require a fresh structured failure, nonzero process exit, intended stage and the exact source-derived refusal diagnostic. Four principal-agent regressions cover spoofed and unrelated reasons. |
 | Untracked source and cached source drift | Matching Git HEAD/tree metadata alone does not exclude an untracked CMake-glob input or missing corresponding source beside a cached binary. | Actual cached source/dependency HEAD/tree and complete tracked diff are rechecked. All untracked files, including ignored files, are refused except the two exact Bespoke adapter copies. Temporary Git-repository regressions demonstrate rejection of untracked, ignored, staged and substituted adapter inputs. Element also retained a real owned-source contamination refusal. |
+| Inherited Bespoke CMake dependency choices | A reused CMake cache could select a system dependency or another JUCE path despite correct vendored source pins. | Bespoke explicitly sets and verifies its system-dependency switches and JUCE location, plus qualification/hosting and proprietary-SDK policy. The actual configured values remain in its build receipt. |
 | Bespoke runtime resource drift | An executable hash does not cover its adjacent resource tree. | The build verifies the complete copied resource inventory against pinned source; the common receipt verifier rehashes it before execution and cache reuse. |
 | Initial Windows Boost assumption | The first campaign failed before building because the runner had no qualifying installed Boost headers; Bespoke was unnecessarily gated too. | Windows Element uses the exact official Boost 1.87.0 source archive/digest. Only headers and license are extracted for compilation, the full source archive is retained, and Bespoke skips this dependency. |
 | Cache saving depended on final job success | A successful Linux host build followed by the truthful missing-distribution BLOCKED outcome was not cached. | Separate exact-key cache restore/save steps preserve a verified host build and corresponding source before plugin qualification. No approximate key fallback is used. |
@@ -55,8 +60,9 @@ instance callback observer was added to close that specific gap.
 
 ## Verification recorded by this workstream
 
-The standard-library test suite passed **28 tests on Linux** after the fresh-root,
-phase-WAV, malformed-container and cached-source corrections. The tests use
+The standard-library test suite passed **32 tests on Linux** after the fresh-root,
+phase-WAV, malformed-container, cached-source, exact inner-binary path and scoped
+cache-retirement corrections. The tests use
 explicitly synthetic files, temporary Git repositories and ordinary child
 processes. They are evidence about the checker and process controls, not MHAC
 application hosting. Run the same suite locally with:
@@ -92,7 +98,10 @@ establish additional evidence only at their stated implementation revisions.
   instrument or one effect, a fixed stereo path, stopped parameter state,
   deterministic stimuli and fresh restoration. Instrument-to-effect chains,
   simultaneous instances, serial/parallel buses, latency/tails, bypass and
-  configuration-specific expectations remain separate work. A native keyboard
+  configuration-specific expectations remain separate work. Delivering
+  overlapping note-on/off stimuli does not establish per-note ownership or
+  per-window release assertions; whole-render metrics do not establish an
+  effect's complete transfer response. A native keyboard
   addition must prove its actual note-receiver routing before any modular MIDI
   claim.
 - **No broad malformed-state safety claim.** Bespoke's tested malformed project
@@ -117,6 +126,11 @@ establish additional evidence only at their stated implementation revisions.
   dependency receipts and the official Boost archive. Reusing a local Bespoke
   source root with a changed adapter patch fails closed; choose a fresh root.
   Native host binaries are not published as audition downloads by this workflow.
+- **CI projects are path-bound evidence.** Native saved projects refer to the
+  original verified extraction path. Local entry points regenerate the graph
+  using the owner's actual path; a copied CI project may need path rebinding.
+  A portable, immediately usable stock-application audition pack requires its
+  own successful portability and editor witness.
 - **Bespoke hosted-cache publication is BLOCKED.** This mission has not yet
   identified a redistribution grant for the copied `frabk.ttf` and
   `frabk_m.ttf` runtime fonts. The workflow disables Bespoke cache restore/save
@@ -124,6 +138,10 @@ establish additional evidence only at their stated implementation revisions.
   directories still contain their executables, and earlier internal caches
   remain historical facts. This is an unresolved evidence gap rather than an
   assertion about upstream's rights; Element's exact cache remains enabled.
+  A separate exact-ref/exact-key maintenance job implements retirement of this
+  mission's old Bespoke caches with before/after evidence. Its code or synthetic
+  tests do not establish that any live cache has actually been removed; that
+  requires the successful real maintenance receipt.
 
 The candidate remains independently inspectable infrastructure under
 [Draft PR #832](https://github.com/techrote/MachineHumanAudioCybersemiotics/pull/832).

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "host": "bespoke",
+  "evidence_class": "stock-command-in-instrumented-build",
+  "status": "PASS",
+  "command": "--version",
+  "executable_sha256": "3938f5b0d07f1077e61bbcd711e833963666ef481bcf5d587c9fa0b36edf2ae8",
+  "process": {
+    "command": [
+      "/home/agent/mhac-independent-hosts-001/bespoke-clang/Source/BespokeSynth_artefacts/Release/BespokeSynth",
+      "--version"
+    ],
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 0.03181239900004584,
+    "log": "/home/agent/mhac-independent-hosts-001/campaign5-bespoke-evidence/local-campaign5-version-smoke.log",
+    "pid": 6
+  },
+  "plugin_instantiation_attempted": false,
+  "graphics_or_audio_processing_qualified": false,
+  "adapter_files": {
+    "upstream.patch": "7e915ce19ba1e061f0d26ce7f3cb333ca9228deb7185bdd39e2fe5a107b148a5",
+    "MHACQualification.h": "4ccafaa2988c6e2f5fed931b470451e78c81c0d5fc6cba538b85ae6e5990a44e",
+    "MHACQualification.cpp": "1099dc9236f8a5a2995cf76e46ae6d804629e2d22d3056c7d3482cbde48929fb",
+    "build.py": "d44a73de446dcbc89874824d9244270672b255621c308dc1e4d4b02c5ef0f40b"
+  },
+  "source_binding": "Exact compiled adapter inputs are bound by hash; a commit binding follows publication of the candidate snapshot.",
+  "evidence": {
+    "log": "local-campaign5-version-smoke.log",
+    "sha256": "5b3ab8b627a9230c146b99961ce9067a270d982c4bae3e38f351094a8c15bc6d"
+  }
+}

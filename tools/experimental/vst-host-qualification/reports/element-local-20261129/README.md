@@ -10,7 +10,7 @@ authority for their own platform results.
 
 | Observation | Result | Evidence |
 |---|---|---|
-| Pinned Element/JUCE native adapter build | PASS after a source-preserving retry, with GCC Release/O3 unchanged | [Final raw receipt](build-receipt.json), [local toolchain](local-toolchain.json) |
+| Pinned Element/JUCE native adapter build before the exact runtime-path correction | PASS after a source-preserving retry, with GCC Release/O3 unchanged | [Successful raw receipt](build-receipt.json), [local toolchain](local-toolchain.json) |
 | Initial final-stage GCC compilation | OOM-killed; retained rather than hidden by the successful retry | [Compiler excerpt](gcc-oom-before-successful-retry.log) |
 | Missing supplied module | Correct structured refusal, exit 1 | [After-fix diagnostics](smoke-after-modal-fix.json) |
 | Reusable no-artifact startup probe | PASS for the exact executable refusal only; module qualification remains BLOCKED | [Startup diagnostic](startup-probe.json), [JUnit with separate skipped module qualification](startup-probe-junit.xml) |
@@ -18,14 +18,22 @@ authority for their own platform results.
 | Same foreign-platform diagnostic after correction | Correct structured refusal, exit 1; discovery PASS, identity/processing BLOCKED, overall FAIL | [After-fix diagnostics](smoke-after-modal-fix.json), [native failure log](foreign-platform-after-modal-fix.log) |
 | Xvfb graphical facilities | BLOCKED: `socket(AF_UNIX, SOCK_STREAM)` returned `EPERM` | [Blocker receipt](xvfb-blocked.json), [server log](xvfb-blocked.log) |
 | Untracked compilable host source | Correct refusal before CMake configure; probe removed and pristine source rechecked | [Source provenance negative](untracked-source-refusal.json) |
+| Exact runtime-path correction | Adapter API compilation PASS; subsequent full local receipt refresh was OOM-killed in unchanged generated graphbuilder code. No newer complete local binary claimed. | [Later refresh outcome](path-fix-local-refresh-oom.json), [compiler excerpt](path-fix-local-refresh-oom.log) |
 
-The final host receipt pins Element
+The successful native build receipt pins Element
 `b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac`, its source tree, all recursive
 dependencies, build options, executable SHA-256, adapter input hashes and the
 three generated source-copy hashes. It is the actual builder output, not a
 reconstructed success assertion. [The prior executable identity](prior-executable-identity.json)
 identifies the binary used for the original crash; its earlier complete raw
 receipt was superseded by the successful corrective rebuild.
+
+After a Windows campaign exposed JUCE's inner-binary runtime path, the corrected
+path guard compiled against the actual pinned APIs. A subsequent full local
+rebuild attempt hit another compiler OOM while recompiling unchanged generated
+graphbuilder source. The earlier successful binary and its receipts remain
+historical evidence; the hosted campaign must establish the corrected adapter's
+complete per-platform build and runtime result.
 
 ## What the adverse diagnostic established
 

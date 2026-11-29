@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "host": "element",
+  "status": "FAIL",
+  "scope": "Local full rebuild attempt after exact-runtime-path correction; no new completed binary claimed",
+  "raw_builder_receipt": {
+    "schema_version": 1,
+    "host": "element",
+    "status": "FAIL",
+    "build_log": "/home/agent/mhac-independent-hosts-001/element/mhac-element-build.log",
+    "error": "Command failed (1); inspect /home/agent/mhac-independent-hosts-001/element/mhac-element-build.log"
+  },
+  "main_cpp_sha256": "cf93d4cdfc29bce6cb7f68cdc0e475f52cf2b3bd0596ee88a33d935a2ae8b413",
+  "main_api_compile": {
+    "status": "PASS",
+    "log": "/home/agent/mhac-independent-hosts-001/element/mhac-main-api-check.log",
+    "qualification_scope": "Compilation of actual adapter main.cpp using pinned native target flags; not runtime hosting"
+  },
+  "compiler_failure": "GCC OOM-killed compiling unchanged generated graphbuilder.cpp",
+  "prior_successful_build": "build-before-path-fix.json",
+  "further_local_retries": "Stopped while actual platform CI campaign runs"
+}

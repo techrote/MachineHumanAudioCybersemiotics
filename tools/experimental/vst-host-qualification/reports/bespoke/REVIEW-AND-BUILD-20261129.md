@@ -6,20 +6,20 @@
 
 The pinned Bespoke source is `e5195c38fdb2a7de5372a5e6d86fc63a0e433450`, original tree `507d53c3a9be38ac6eb246434f8a58feaa76b035`, with JUCE 7.0.12 at `4f43011b96eb0636104cb3e433894cda98243626`. The final build uses Clang 19.1.7, CMake 3.31.10, Ninja 1.13.0.git.kitware.jobserver-pipe-1, `-O1 -DNDEBUG`, and one compiler job. The compiler, CMake and Ninja executable hashes are preserved in [local-toolchain.json](local-toolchain.json).
 
-The final [raw build receipt](local-clang-final-build-receipt.json) binds all compiled adapter inputs, original host/dependency commits, exact configure options, resulting executable SHA-256, and the complete 237-file adjacent resource payload. It was produced from worktree changes after infrastructure snapshot `99f6f3a47ff976f34ec5f17659ecc44c96b68d40`; the compiled input hashes identify those changes independently of a later Git implementation commit. The principal handover must map them to its published implementation SHA. This is a local host-builder receipt, not a fabricated common-runner campaign receipt.
+The latest [raw build receipt](local-clang-campaign4-build-receipt.json) binds all compiled adapter inputs, original host/dependency commits, exact configure options, actual configured dependency-selection policy, resulting executable SHA-256, and the complete 237-file adjacent resource payload. The [commit binding](local-clang-campaign4-binding.json) verifies every compiled adapter input against the committed blob in infrastructure snapshot `788efad88aa16aa5a325c426a811249ebc7f8263`. This is a local host-builder receipt, not a fabricated common-runner campaign receipt. Earlier accepted receipts remain unchanged for their own revisions.
 
-Executable SHA-256: `2518f0d04fd91ad1418d17eb4843c3945b8d269c28b430bcc0a90cac018f1861`.
+Executable SHA-256: `1d831cce5313cbd09d96fa2811e23d74c4da89cb18d65533523a4358b15b3efa`.
 
 | Compiled input | SHA-256 |
 |---|---|
 | `upstream.patch` | `933ec6f37757529e12d6fe401ea2d759ed9e1d47ae53583135aeb37cb1fe3534` |
 | `MHACQualification.h` | `4ccafaa2988c6e2f5fed931b470451e78c81c0d5fc6cba538b85ae6e5990a44e` |
-| `MHACQualification.cpp` | `ca0dbc146d6d44f3b6b1e346846d3e828ed3d45b987f42e0b261f21de7f846c6` |
-| `build.py` | `92bd1323b3aed268397961be183a1ee343b2dd976d009a8252390d787d7d4b29` |
+| `MHACQualification.cpp` | `1099dc9236f8a5a2995cf76e46ae6d804629e2d22d3056c7d3482cbde48929fb` |
+| `build.py` | `d44a73de446dcbc89874824d9244270672b255621c308dc1e4d4b02c5ef0f40b` |
 
-The [final build log](local-clang-final-build.log) shows the final qualification source and native application units compiling and linking. The preceding [keyboard revision build log](local-clang-keyboard-build.log) and [receipt](local-clang-keyboard-build-receipt.json) preserve the earlier successful revision. Existing upstream integer-to-float conversion warnings remain visible; no DSP implementation was changed to silence them.
+The [campaign-4 build log](local-clang-campaign4-build.log) shows the current qualification source and native application units compiling and linking. The earlier [final-before-policy build log](local-clang-final-build.log) and [receipt](local-clang-final-build-receipt.json) remain historical evidence. The preceding [keyboard revision build log](local-clang-keyboard-build.log) and [receipt](local-clang-keyboard-build-receipt.json) preserve the earlier successful revision. Existing upstream integer-to-float conversion warnings remain visible; no DSP implementation was changed to silence them.
 
-The supported native `--version` command exited zero in a bounded process, printing Bespoke 1.3.0: [process receipt](local-version-smoke.json), [stdout log](local-version-smoke.log). It used the final binary and isolated environment with no display. It proves command startup and dynamic linking only.
+The supported native `--version` command exited zero in a bounded process, printing Bespoke 1.3.0: [current process receipt](local-campaign4-version-smoke.json), [stdout log](local-campaign4-version-smoke.log). It used the campaign-4 binary and isolated environment with no display. It proves command startup and dynamic linking only.
 
 ## Retained adverse evidence
 
@@ -28,19 +28,30 @@ The supported native `--version` command exited zero in a bounded process, print
 | GCC 14.2, Release `-O3`, two jobs | `cc1plus` killed while compiling unchanged `ModularSynth.cpp`; consistent with measured local memory pressure. | [Log](bespoke-build-oom-2.log) |
 | GCC 14.2, Release `-O3`, one job | `cc1plus` killed while compiling unchanged exprtk-heavy `ModulatorExpression.cpp`. | [Log](bespoke-build-oom-3.log) |
 | GCC 14.2, Release `-O1`, one job | The same unchanged exprtk translation unit was killed. | [Log](bespoke-build-gcc-O1-oom.log) |
-| Clang 19.1.7, Release `-O1`, one job | Full Bespoke application, exprtk unit and adapter linked successfully; final incremental changes also compiled. | [Final receipt](local-clang-final-build-receipt.json) |
+| Clang 19.1.7, Release `-O1`, one job | Full Bespoke application, exprtk unit and adapter linked successfully; final incremental changes also compiled. | [Current receipt](local-clang-campaign4-build-receipt.json) |
 | Local Xvfb | Cannot establish Unix-domain listening sockets; independent AF_UNIX creation returned EPERM. No alternative socket transport or permission workaround was attempted. | [Readiness BLOCKED](local-graphics-blocked.json), [server log](local-xvfb-blocked.log) |
 | Windows campaign 3 | Actual MSVC 19.44 host build failed in upstream `CodeEntry.cpp(655)` with C1021 before plugin qualification. | [Failure receipt](campaign3-windows-failure.json), [compiler log](campaign3-windows-build.log) |
+| Windows campaign 4 | The same C1021 occurred despite `/Zc:preprocessor` in the actual compiler command; the flag-only correction was disproved. | [Failure receipt](campaign4-windows-failure.json), [compiler log](campaign4-windows-build.log) |
 
 The initial long Clang build completed while adapter source was being reviewed. Its original raw receipt was rejected as non-authoritative because source changed during compilation. The accepted final builds recopied and compiled the final source. `build.py` now snapshots inputs and rejects changed adapter files or copied sources during a build, preventing that discrepancy from becoming accepted provenance.
 
+## Hosted Linux startup witness
+
+Campaign 4 also produced an actual hosted Linux application-initialization witness in run `46279982341`, evidence artifact `15318137510`. The instrumented native executable initialized its real graphical and modular application surfaces under Xvfb, observed OpenGL `4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5` with `llvmpipe (LLVM 20.1.2, 256 bits)`, and then returned the exact deliberate `missing or non-VST3 distribution bundle` refusal. The process terminated with exit 2 in 1.767 seconds.
+
+The [startup probe](../evidence/campaign-004/bespoke-linux/startup/startup-probe.json) marks this diagnostic PASS while retaining the native [adapter failure](../evidence/campaign-004/bespoke-linux/startup/adapter.json). It explicitly gives no module-qualification, negative-control or milestone-completion credit: no MHAC artifact was consumed, no successful plugin-hosting baseline existed, and identity/audio/state/editor checks did not execute. This confirms that Linux CI can reach the real application seam despite the local executor's X socket restriction. Generated isolated-profile defaults, including upstream demo projects and samples, are excluded from the selected evidence and are not presented as MHAC audition deliverables.
+
 ## Windows preprocessing correction
 
-Campaign 3 is run `46277624655`, job `141392347010`, evidence artifact `15316402848`, artifact SHA-256 `4173ed960cf61633d330bd6449da1ce2eb0506ad9cab91482c84e62da19d6e92`. The compiler command explicitly sets `BESPOKE_PYTHON_SUPPORT=0` and does not select the conforming preprocessor.
+Campaign 3 is run `46277624655`, job `141392347010`, evidence artifact `15316402848`, artifact SHA-256 `4173ed960cf61633d330bd6449da1ce2eb0506ad9cab91482c84e62da19d6e92`. The compiler command explicitly sets `BESPOKE_PYTHON_SUPPORT=0` and does not select the conforming preprocessor. This led to a targeted hypothesis that opting into conforming preprocessing might resolve the failure.
 
-At the pinned source, [`CodeEntry::OnPythonInit`](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/CodeEntry.cpp) contains a multiline C++ raw string holding Python. That raw string is inside the excluded Python-support condition. Its Python `#else:` and `# defined.append` comments align with the observed C1021 failure. The diagnosis is that MSVC's traditional preprocessing misreads raw-string contents while skipping the conditional region.
+Microsoft documents [`/Zc:preprocessor`](https://learn.microsoft.com/en-us/cpp/build/reference/zc-preprocessor?view=msvc-170) as the token-based conforming preprocessor and describes the distinction from traditional behavior in its [preprocessor overview](https://learn.microsoft.com/en-us/cpp/preprocessor/preprocessor-experimental-overview?view=msvc-170). The candidate added this flag only to MSVC C++ compilation of the opt-in Bespoke target.
 
-Microsoft documents [`/Zc:preprocessor`](https://learn.microsoft.com/en-us/cpp/build/reference/zc-preprocessor?view=msvc-170) as the token-based conforming preprocessor and describes the distinction from traditional behavior in its [preprocessor overview](https://learn.microsoft.com/en-us/cpp/preprocessor/preprocessor-experimental-overview?view=msvc-170). The candidate adds this flag only to MSVC C++ compilation of the opt-in Bespoke target. The upstream Python string and DSP sources remain byte-unchanged. The Windows correction requires an actual successor CI result; Linux compilation cannot prove the MSVC fix.
+**Campaign 4 disproved that flag-only correction.** Run `46279982341`, job `141399722451`, artifact `15317617795` (archive SHA-256 `95d22197b888a98075b800c43924ebca193928c27b78ca1074b9345b57b48f68`) produced the same `CodeEntry.cpp(655)` C1021. The [retained compiler log](campaign4-windows-build.log) explicitly contains `/Zc:preprocessor`, `/utf-8`, `/bigobj` and disabled Python support in the failing command. The previous receipt remains unchanged as historical evidence; it is not evidence of a successful correction.
+
+At the pinned source, [`CodeEntry::OnPythonInit`](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/CodeEntry.cpp) contains a multiline C++ raw string holding Python inside the disabled Python-support condition. The only directive-shaped Python comment in that literal is `#else:`; the next line begins `# defined.append`. The observed failure is consistent with MSVC treating the raw-text `#else:` as a conditional directive while skipping that region and then parsing the following Python comment as an invalid preprocessor directive.
+
+The successor correction changes only that Python comment to `# alternative branch intentionally disabled:`. No executable Python, C++ or DSP behavior changes. An [AST-equivalence check](codeentry-comment-correction.json) confirms that the original and corrected Python literals parse to identical syntax trees. The corrected application compiles locally with Clang: [exact-input build receipt](local-clang-campaign5-build-receipt.json), [build log](local-clang-campaign5-build.log). Its native `--version` invocation also exits zero: [bounded receipt](local-campaign5-version-smoke.json), [stdout](local-campaign5-version-smoke.log). These observations add Linux compilation and startup evidence only; the actual successor Windows campaign must establish whether the MSVC failure is resolved.
 
 ## Source review corrections
 
@@ -53,6 +64,8 @@ Microsoft documents [`/Zc:preprocessor`](https://learn.microsoft.com/en-us/cpp/b
 | Bespoke topology initially filtered only qualification-named modules. | Reject unexpected serializable root/UI modules, inventory root modules, inspect exact audio targets and keyboard note receiver. | Broad multi-instance/parallel graphs remain outside this slice. |
 | A resource directory could change behind a cached executable hash. | Complete adjacent resource payload is captured and checked against pinned source; common orchestration verifies it. | OS runtime-library/toolchain provenance has its separate receipt. |
 | Applied patch verification could omit staged modifications. | Compare full `git diff HEAD`, reject unexpected untracked source/dependency files and verify owned generated copies. | An old host patch in an existing source root is rejected; use a fresh root for changed patches. |
+| Cached CMake settings could select system dependencies despite verified vendored pins. | Force all system-dependency switches OFF, force the pinned JUCE directory, validate the resulting CMakeCache policy and retain actual configured values in the receipt. | A fresh hosted root was unaffected; owner reuse is now checked explicitly. |
+| JUCE on Windows can describe the exact inner VST3 library instead of its bundle directory. | Retain the raw observed path and accept only the exact extracted bundle or exact existing manifest-declared binary, with a recorded path kind. | The common validator rejects sibling, parent and suffix substitutions; current Windows runtime still needs campaign execution. |
 
 The independent Element source review confirmed that native `GraphManager::setupNode` restores plugin state before deferred preparation, `savePluginStates` delegates to the real node serializer, `.els` uses the native Session codec, and the restore branch observes case values without reapplying settings. Its editor factory creates the editor belonging to the real node processor. The editor-ordering correction above removes a concrete state-test confound. These are source-reviewed properties, not substitutes for the actual hosted campaign.
 
@@ -61,6 +74,14 @@ The independent Element source review confirmed that native `GraphManager::setup
 The instrument project recipe now creates real `KeyboardDisplay` → note cable → `VSTPlugin` → audio output modules. It validates that the keyboard's native receiver list contains exactly the instantiated VSTPlugin. Deterministic notes call the existing scheduled `INoteSource::PlayNoteOutput(note, true)` API, preserving first-block note-off timing through the native `NoteOutput` queue/cable path. CC uses the native note-source forwarding method. Fixture event counts are dispatch evidence; a physical key-click witness is not claimed.
 
 Keyboard UI input is disabled during rendering, while the saved native audition retains an enabled keyboard for owner exploration. This enhancement compiles locally. Its actual saved-project/audio behavior still needs the graphical CI application run. Native recipes alone are not represented as already generated audition projects.
+
+## Font licensing observation and cache hold
+
+[Read-only font metadata](font-license-observations.json) binds the three bundled TrueType files to the pinned host source. `frabk.ttf` and `frabk_m.ttf` carry ITC Franklin Gothic/Microsoft copyright notices and direct the reader to the vendor for license restrictions. A matching redistribution grant was not found in the inspected source/resource text. `iosevka-type-light.ttf` explicitly identifies SIL OFL 1.1 in its metadata. These observations do **not** establish that upstream lacks permission or that any upstream distribution is unlawful.
+
+The fonts are actual adjacent runtime resources loaded by `SynthGlobals.cpp`; they are not embedded into the executable. That packaging detail does not establish a grant to redistribute them inside a bundled build/cache. Microsoft's [font redistribution FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq) distinguishes document embedding from application distribution and directs users of fonts obtained with other applications to those applications' licenses. The recorded document-embedding flags are not evidence of a separate application redistribution grant.
+
+The principal campaign therefore holds Bespoke binary-cache publication and modified-host binary delivery pending font-grant/packaging verification, while source builds and independently inspectable runtime evidence continue. This does not change MHAC plugin licensing. Source availability, GPL notices and an archive of corresponding source are not presented as substitutes for resolving the separate font permission question. The malformed psmove COPYING packaging issue described in the adapter README remains another inventory item.
 
 ## Remaining boundaries
 

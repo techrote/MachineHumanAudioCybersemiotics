@@ -29,6 +29,19 @@ index 2043089..eb5bc99 100644
  if(BESPOKE_IOS)
      # replaces the empty entitlements file that juce generates.
      # inter-app-audio: without it, iOS hides third-party AUv3 extensions from the app (AudioComponentFindNext only returns
+diff --git a/Source/CodeEntry.cpp b/Source/CodeEntry.cpp
+index 365744d..ab90530 100644
+--- a/Source/CodeEntry.cpp
++++ b/Source/CodeEntry.cpp
+@@ -651,7 +651,7 @@ void CodeEntry::OnPythonInit()
+                       token_type = 91
+                   elif token.string in globals() or token.string in defined:
+                       token_type = 92
+-                  #else:
++                  # alternative branch intentionally disabled:
+                   #    defined.append(token.string) don't do this one, it makes for confusing highlighting
+               elif isPython3 and token.type == 54:
+                   # OPS
 diff --git a/Source/Main.cpp b/Source/Main.cpp
 index 14dfbfc..98e13bb 100644
 --- a/Source/Main.cpp

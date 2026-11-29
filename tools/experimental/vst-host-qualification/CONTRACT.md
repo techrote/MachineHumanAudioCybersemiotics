@@ -219,6 +219,17 @@ hosted-cache qualification is BLOCKED. Source builds, local build-tree reuse and
 all runtime campaigns continue. Receipts distinguish local binary presence from
 hosted cache publication permission. Earlier internal cache publication remains
 historical evidence; this policy does not retroactively claim it did not occur.
+A separate maintenance job can retire only keys matching
+`mhac-host-v1-(linux-x86_64|windows-x64)-bespoke-[0-9a-f]{64}` on
+`refs/pull/832/merge` or `refs/heads/mhac-vst-independent-hosts-001`. It executes
+only trusted exact mission code, with its own `actions: write` job token and no
+host/plugin execution. It uses the documented
+[cache list/delete API](https://docs.github.com/en/rest/actions/cache) and
+[job-local cleanup permission](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manage-caches).
+The receipt retains initial inventory, selected IDs, every deletion outcome and
+final inventory. A permission denial remains BLOCKED without escalation;
+historical caches are considered retired only when the actual final inventory
+proves their absence. Other hosts, key shapes and refs are outside its scope.
 
 The four CI lanes build their hosts independently. The first campaign's two
 Windows fixtures consume the audited frozen #819 archive. Both Linux host builds
@@ -244,8 +255,13 @@ should pin their reusable `uses: ...@COMMIT` to the same reviewed infrastructure
 revision. A workflow file on a Draft branch is not proof that the default branch
 currently exposes manual dispatch or reusable invocation; those routes require
 their own actual execution witness before adoption.
-It uses free hosted Windows/Linux runners with read-only contents/actions
-permissions, bounded job/process duration and failure-preserving evidence uploads.
+Qualification jobs use free hosted Windows/Linux runners with read-only
+contents/actions permissions, bounded job/process duration and failure-preserving
+evidence uploads. The separate narrowly scoped cache-maintenance job is the only
+job requesting Actions write permission. Isolated application profiles are
+excluded from evidence uploads because they may contain stock examples or driver
+caches; requested native projects, audio and process reports remain outside those
+profiles and are retained.
 Element host binaries may be cached for builds; Bespoke hosted binary cache
 publication is held as described above. Neither is published as an audition
 download. The local build tree and any permitted hosted cache retain the original host and recursive dependency sources and

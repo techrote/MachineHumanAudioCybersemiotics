@@ -1,0 +1,94 @@
+{
+  "adapter_source_sha256": "8c9892c1936d22d55c9df38ee620392f645bcda1221c8bb1429bd32d40cf3006",
+  "build_helpers": {
+    "acquire.py": "a72bd3e75a392d98c504bdc2e0af2df536e2af2c23849e00526faeee49c107ff",
+    "build_host.py": "80a49a019cbaf925ad24d7bd9049587a21f5852e40420a3638e0ecbcc31ef4ca",
+    "campaign.py": "a3bbe8cc928384f9ea704e4bec34b9ffb128c6980094fc59a656296d1f2534f9",
+    "common.py": "3cd976148b40b3c81b9e8100d927fea4397b30962992773a3f80361652b3e570",
+    "infrastructure_receipt.py": "06e9f0a59c9b0b6adce7bf6919602f02ff86b7efdbb8fb71c3fd4a945c12d6dd",
+    "run.py": "7c068de16e1d7fd615fb792e18209e194d0acb11c8191ede0fa97df2a463d1ca",
+    "windows_boost.py": "2f171afdbbaac7ddd2f3ce89a0ca35ff89dfca13fb212900617f620391fb65ca"
+  },
+  "build_helpers_sha256": "495721d3c4795f1fdaf7094425da8944e1a26b6de1e4c3e5c0d7dff65d66fedf",
+  "cache_key": "b1c23cce4ca1dc77f83356b334ee6a87de5a134e7ae3821109ca721f5bdc889b",
+  "host": "element",
+  "host_lock": {
+    "build_options_policy": {
+      "asio": false,
+      "automatic_updater": false,
+      "configuration": "Release",
+      "physical_audio_device": false,
+      "vst2_hosting": false,
+      "vst3_hosting": true
+    },
+    "build_script": "adapters/element/build.py",
+    "dependencies": {
+      "deps/clap-juce-extensions": {
+        "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+        "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+        "url": "https://github.com/free-audio/clap-juce-extensions"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap": {
+        "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+        "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+        "url": "https://github.com/free-audio/clap.git"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+        "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+        "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+        "url": "https://github.com/free-audio/clap-helpers.git"
+      },
+      "juce": {
+        "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+        "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+        "url": "https://github.com/juce-framework/JUCE.git"
+      },
+      "sol2": {
+        "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+        "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+        "url": "https://github.com/ThePhD/sol2.git"
+      }
+    },
+    "qualification_kind": "instrumented-application",
+    "repository": "https://github.com/kushview/element.git",
+    "sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_archives": {
+      "windows-x64": {
+        "boost": {
+          "file": "boost_1_87_0.zip",
+          "metadata_url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip.json",
+          "prefix": "boost_1_87_0",
+          "release_commit": "c89e6267665516192015a9e40955e154466f4f68",
+          "sha256": "f367a218d27b23b568956bacf56d08d2c1d9647211337136be8cac5cb2ff0828",
+          "url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip",
+          "version": "1.87.0"
+        }
+      }
+    },
+    "stock_application_required_separately": true,
+    "tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "schema_version": 1,
+  "toolchain": {
+    "boost_headers_sha256": "5eaa107f4b933c4bcdd4e06f3843391d7c921555a65a426696e75299a2a5c1e6",
+    "boost_version": "108700",
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nusage: cl [ option... ] filename... [ /link linkoption... ]",
+    "compiler_environment": {
+      "CC": null,
+      "CFLAGS": null,
+      "CXX": null,
+      "CXXFLAGS": null,
+      "LDFLAGS": null,
+      "VCToolsVersion": "14.44.35207",
+      "WindowsSDKVersion": "10.0.26100.0\\"
+    },
+    "installed_packages_sha256": "429bececbda5e6a8165fb5a17f800693ca82143d57fc80be8ec2565ac4c55fce",
+    "machine": "AMD64",
+    "ninja": "1.11.1.git.kitware.jobserver-1",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "runner_image": "win22",
+    "runner_image_version": "20261123.376.1",
+    "system": "Windows-2022Server-10.0.20348-SP0"
+  }
+}
