@@ -68,7 +68,12 @@ def text_is(page, selector, value):
     eventually(lambda:page.locator(selector).text_content()==value,selector+' == '+value)
 
 def media_ready(page, selector):
-    eventually(lambda:page.locator(selector).evaluate('(a)=>a.readyState')>=1,selector+' media ready')
+    # Both desks deliberately use preload=none. Request media loading explicitly
+    # before waiting for metadata; keep the subsequent real muted playback check.
+    media=page.locator(selector)
+    assert media.get_attribute('src'),selector+' has no selected recording'
+    media.evaluate('(a)=>a.load()')
+    eventually(lambda:media.evaluate('(a)=>a.readyState')>=1,selector+' media ready')
 
 def storage_diagnostic():
     # Diagnostic only. Do not alter, bypass or weaken the frozen persistence path.

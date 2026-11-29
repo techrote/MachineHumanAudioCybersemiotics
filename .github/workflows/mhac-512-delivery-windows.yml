@@ -40,7 +40,7 @@ jobs:
           @'
           import hashlib, pathlib, subprocess, sys
           out=pathlib.Path(sys.argv[1]); out.mkdir(exist_ok=False)
-          pins={'pins.tsv':'887f5defa98750a1a23594dd7e78f03bddb37ed4','stage-pinned.py':'cae7705617aadb6a07a86ef7b1b9962f6bc0e9d0','source_pin_gate.py':'773c1a9a035036d9bb5b70e477072d39c61aa50e','qualify-delivery.py':'697b7ecd390c9749c06abc2803c4d0c71c705335'}
+          pins={'pins.tsv':'887f5defa98750a1a23594dd7e78f03bddb37ed4','stage-pinned.py':'cae7705617aadb6a07a86ef7b1b9962f6bc0e9d0','source_pin_gate.py':'773c1a9a035036d9bb5b70e477072d39c61aa50e','qualify-delivery.py':'fe0a1f704ae89e8e9d8523acba62355a22fdc87d'}
           for n,sha in pins.items():
               b=subprocess.check_output(['git','show','HEAD:'+sys.argv[2]+n])
               if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!=sha: raise SystemExit('Harness blob mismatch: '+n)
