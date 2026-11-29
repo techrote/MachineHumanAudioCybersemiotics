@@ -58,8 +58,17 @@ template<class T> void render(Engine& eng,a::Config cfg,unsigned rate,unsigned b
     AudioBusBuffers in{},out{};in.numChannels=out.numChannels=channels;
     if constexpr(std::is_same_v<T,float>){in.channelBuffers32=inPtr;out.channelBuffers32=outPtr;}else{in.channelBuffers64=inPtr;out.channelBuffers64=outPtr;}
     ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=std::is_same_v<T,float>?kSample32:kSample64;d.numInputs=d.numOutputs=1;d.inputs=&in;d.outputs=&out;d.inputParameterChanges=&params;
-    double energy=0;
+    double energy=0;bool paused=false;
     for(unsigned pos=0;pos<2*rate;pos+=block){
+        // Pause after excitation and before erasure; the native oracle is not reset.
+        // Existing sample-exact comparisons therefore also witness retained live memory.
+        if(!paused&&pos>=3*rate/4){
+            const auto before=eng.save();
+            ok(eng.p->setProcessing(false),"pause");eng.running=false;
+            need(eng.save()==before,"pause configuration");
+            ok(eng.p->setProcessing(true),"resume");eng.running=true;
+            need(eng.save()==before,"resume configuration");paused=true;
+        }
         const unsigned n=std::min(block,2*rate-pos);d.numSamples=int32(n);params.clearQueue();in.silenceFlags=0;out.silenceFlags=0;
         for(unsigned i=0;i<n;++i){const unsigned t=pos+i;
             const double m=t<rate/2?.45*std::sin(6.283185307179586*220*t/rate):0,s=t<rate/2?.45*std::sin(6.283185307179586*330*t/rate):0;
@@ -76,7 +85,7 @@ template<class T> void render(Engine& eng,a::Config cfg,unsigned rate,unsigned b
             }
         }native.end();need(out.silenceFlags==mask,"silence flags");
     }
-    need(energy>0,"nonzero render");need(eng.save()==state&&native.save()==state,"final state/pulse omission");
+    need(paused,"pause/resume witness");need(energy>0,"nonzero render");need(eng.save()==state&&native.save()==state,"final state/pulse omission");
 }
 struct HeldChanges final:ParameterChanges {
     std::atomic<bool> entered{false},proceed{false};

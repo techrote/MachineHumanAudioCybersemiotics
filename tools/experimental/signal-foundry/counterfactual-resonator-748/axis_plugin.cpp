@@ -57,6 +57,9 @@ public:
     tresult PLUGIN_API canProcessSampleSize(int32 size) override {return size==kSample32||size==kSample64?kResultTrue:kResultFalse;}
     tresult PLUGIN_API setupProcessing(ProcessSetup& s) override {if(!host.prepare(s.sampleRate))return kResultFalse;return AudioEffect::setupProcessing(s);}
     tresult PLUGIN_API setActive(TBool active) override {auto r=AudioEffect::setActive(active);if(r==kResultOk&&active)host.reset();return r;}
+    // Acknowledge host start/stop without clearing persistent resonances.
+    // setActive owns reset; SDK AudioEffect defaults to kNotImplemented here.
+    tresult PLUGIN_API setProcessing(TBool) override {return kResultOk;}
     uint32 PLUGIN_API getLatencySamples() override {return 0;}
     uint32 PLUGIN_API getTailSamples() override {return kInfiniteTail;}
     tresult PLUGIN_API setState(IBStream* s) override {h::State p;return readState(s,p)&&host.request(p)?kResultOk:kResultFalse;}
