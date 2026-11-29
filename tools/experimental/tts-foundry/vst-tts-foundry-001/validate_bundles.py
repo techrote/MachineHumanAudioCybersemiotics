@@ -11,7 +11,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import uuid
 import wave
 import zipfile
 
@@ -130,40 +129,26 @@ def verify_binary(path):
                 f"not little-endian ELF64 x86-64: {path}")
     return data
 
-def identity_bytes(cid):
-    u = uuid.UUID(hex=cid)
-    return (u.bytes, u.bytes_le, struct.pack("<IIII", *(
-        int(cid[i:i+8], 16) for i in range(0,32,8))))
+def verify_moduleinfo(bundle, processor, controller):
+    # Steinberg's moduleinfotool writes moduleinfo.json from the built module.
+    # The SDK format is JSON-like and may contain trailing commas, so read only
+    # the exact 32-hex CID fields rather than passing it to a strict JSON parser.
+    path = bundle / "Contents" / "Resources" / "moduleinfo.json"
+    require(path.is_file() and not path.is_symlink(), f"missing moduleinfo: {path}")
+    cids = re.findall(r'"CID"\\s*:\\s*"([0-9A-Fa-f]{32})"', path.read_text(encoding="utf-8"))
+    require([c.upper() for c in cids] == [processor, controller],
+            f"frozen class identity mismatch in {path}: {cids}")
 
 def verify_bundle(bundle, expected):
     files_at(bundle)
     name = bundle.stem
     mode, first, processor, controller = BUNDLES[name]
-    data = verify_binary(module_path(bundle))
-    for cid in (processor, controller):
-        require(any(raw in data for raw in identity_bytes(cid)),
-                f"missing frozen class identity {cid} in {bundle}")
+    verify_binary(module_path(bundle))
+    verify_moduleinfo(bundle, processor, controller)
     for filename, authentic in expected[name].items():
         path = bundle / "Contents" / "Resources" / filename
         require(path.is_file() and path.read_bytes() == authentic,
                 f"missing or altered distribution resource: {path}")
-
-def stage_resources(bundle, expected):
-    # SDK helper declares these files on each target, but shared resource-copy
-    # handling did not reliably deliver both targets on Linux. Independently
-    # stage each from the verified authoritative source, never from its sibling.
-    files_at(bundle)
-    target = bundle / "Contents" / "Resources"
-    target.mkdir(parents=True, exist_ok=True)
-    for name, authentic in expected[bundle.stem].items():
-        p = target / name
-        if p.exists():
-            require(p.is_file() and p.read_bytes() == authentic,
-                    f"SDK resource mismatch: {p}")
-        else:
-            p.write_bytes(authentic)
-            print("RESTORED_DECLARED_RESOURCE", p)
-    verify_bundle(bundle, expected)
 
 def manifest(root):
     return {name: {"bytes": path.stat().st_size, "sha256": digest(path)}
@@ -360,7 +345,8 @@ def main():
             finally:
                 os.chdir(previous)
     for bundle in original:
-        stage_resources(bundle,expected)
+        # Fail closed on the build output. Resource delivery must already be
+        # complete here; validation is not allowed to repair a bundle.
         exercise(bundle,"built",audition)
     stage=build/"distribution-staging"
     stage.mkdir()
