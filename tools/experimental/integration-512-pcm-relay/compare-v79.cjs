@@ -40,7 +40,9 @@ function compare(left,right,dest){
  const a=load(left),b=load(right);check(same(a.offers,b.offers)&&a.summary.budget===b.summary.budget,'unmatched offers or budget');
  const arbitration=a.offers.length===3&&a.summary.budget===154880&&same(a.jobs,b.jobs)&&a.jobs.length===3;
  const repair=a.offers.length===4&&a.summary.budget===739968&&a.summary.policy==='dependency'&&b.summary.policy==='dependency'&&a.jobs.length>=5&&b.jobs.length>=5&&same(a.jobs.slice(0,5),b.jobs.slice(0,5));
- let common=0;while(common<Math.min(a.clips.length,b.clips.length)&&same(a.clips[common].meta,b.clips[common].meta))common++;
+ // Only the storage path separator is platform-dependent; retain all PCM and channel metadata.
+ const portableMeta=m=>({...m,relative:typeof m.relative==='string'?m.relative.replaceAll('\\','/'):m.relative});
+ let common=0;while(common<Math.min(a.clips.length,b.clips.length)&&same(portableMeta(a.clips[common].meta),portableMeta(b.clips[common].meta)))common++;
  check(arbitration||(repair&&common>=7),'not a matched preset comparison');
  const result={schema:'mhac-comparison-v79',expectedSource:pin,match:arbitration?'arbitration-offers-and-jobs':'repair-common-prefix',commonRecordedSlots:common,sharedOffers:a.offers,left:{stateHash:a.stateHash,...a.summary},right:{stateHash:b.stateHash,...b.summary},limitations:'Self-reported synthetic state; WAV bytes verified against supplied hashes, not independently decoded. Recorded wire samples and conservative charges are distinct. Job order is enqueue order, not transmission chronology. No human or physical evidence.'};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
