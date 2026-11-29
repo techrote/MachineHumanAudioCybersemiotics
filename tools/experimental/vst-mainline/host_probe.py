@@ -75,7 +75,8 @@ def main(root):
             ("orbit-counterfactual",["MHACOrbitLantern"],["MHACCounterfactualResonator"]),
             ("winters-afterimage-memory",["MHACThreeWinters","MHACAfterimage"],["MHACHarmonicMemoryBank"]),
             ("offcut-erasure-xl",["MHACOffcutLoom"],["MHACErasureLoom","MHACErasureLoomXL"]),
-            ("guest-clock-shuttle",["MHACGuestOrgan"],["MHACClockFold","MHACPalimpsestShuttle"])]
+            ("guest-clock-shuttle",["MHACGuestOrgan"],["MHACClockFold","MHACPalimpsestShuttle"]),
+            ("guest-axis",["MHACGuestOrgan"],["MHACAxisMemory"])]
         for label,instruments,effects in chains:
             try:
                 folder=root/"Sessions"/"Stems"/label; stems=[]

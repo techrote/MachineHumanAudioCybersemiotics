@@ -19,7 +19,7 @@ class Engine {
         bool active=false, releasing=false, continuation=false;
         int id=0, note=0;
         unsigned slot=0, position=0, length=1;
-        double tuning=0, velocity=0, env=0, a=0,b=0, blend=0;
+        double tuning=0, velocity=0, env=0, a=0,b=0, blend=0,pressure=0;
         double incA=0,incB=0;
         Patch patch{};
         SpectralBank spectrum{};
@@ -69,12 +69,17 @@ public:
         return false;
     }
     void off(int id) noexcept {for(auto& v:voices)if(v.active&&!v.releasing&&v.id==id)v.releasing=true;}
+    bool pressure(int id,double value) noexcept {
+        if(!std::isfinite(value)||value<0||value>1)return false;
+        for(auto& v:voices)if(v.active&&!v.releasing&&v.id==id){v.pressure=value;return true;}
+        return false;
+    }
     Frame tick() noexcept {
         Frame f{};
         for(auto& v:voices)if(v.active){
             v.env=v.releasing?std::max(0.,v.env-release):std::min(1.,v.env+attack);
             if(v.env<=0&&v.releasing){v=Voice{};continue;}
-            const double target=v.continuation&&v.patch.adopt?v.patch.counterGain:0;
+            const double target=v.continuation&&v.patch.adopt?v.patch.counterGain*(1-v.pressure):0;
             v.blend+=std::clamp(target-v.blend,-attack,attack);
             f.base+=.04*v.velocity*v.env*oscillator(v.a,v.incA);
             const double counter=v.patch.fm&&v.patch.adopt?v.fmBank.tick(v.blend!=0):v.patch.spectral&&v.patch.adopt?v.spectrum.tick(v.blend!=0):oscillator(v.b,v.incB);
