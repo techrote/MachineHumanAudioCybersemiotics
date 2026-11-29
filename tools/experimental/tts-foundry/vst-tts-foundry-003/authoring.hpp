@@ -1,0 +1,246 @@
+#pragma once
+#include "project_wire.hpp"
+#include <atomic>
+#include <charconv>
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <utility>
+
+namespace mhac::tts::foundry3 {
+enum class Action : std::uint8_t { Apply, Audition, Cancel };
+template<class Plan> struct Packet {
+    Plan plan{};
+    std::array<double,4> params{{.8,0,0,0}};
+    std::uint32_t epoch=0;
+    Action action=Action::Apply;
+    bool restoreParams=false;
+};
+// SPSC triple buffer: producer and consumer each own one slot. Multiple
+// controller/host producers must serialize externally, never on audio thread.
+// Consumer may read returned packet until its next successful consume().
+template<class T> class PlanMailbox {
+    static_assert(std::atomic<unsigned>::is_always_lock_free,"lock-free mailbox required");
+    std::array<T,3> slots_{};
+    std::atomic<unsigned> middle_{1};
+    unsigned back_=2,front_=0;
+    static constexpr unsigned dirty=4;
+public:
+    void publish(const T& value) noexcept {
+        slots_[back_]=value;
+        back_=middle_.exchange(back_|dirty,std::memory_order_acq_rel)&3u;
+    }
+    const T* consume() noexcept {
+        if(!(middle_.load(std::memory_order_acquire)&dirty))return nullptr;
+        front_=middle_.exchange(front_,std::memory_order_acq_rel)&3u;
+        return &slots_[front_];
+    }
+};
+inline Score poly_preset(unsigned preset) {
+    Score s{};s.count=8;
+    constexpr std::array<const char*,8> texts{{"signal calls","echo returns","a word in the air","another word arrives",
+        "we make a mouth","we make a world","shape becomes song","the song becomes light"}};
+    for(unsigned i=0;i<s.count;++i) {
+        auto& l=s.lanes[i];
+        l.phrase=make_phrase_document(preset==3?"a shi ka ru":texts[i],1,
+            preset>=2?PhrasePlaybackMode::Loop:PhrasePlaybackMode::OneShot);
+        l.patch.pan=-.85+1.7*i/7;l.patch.character=.7+.1*i;
+        l.patch.pitch=double(i)-3;l.patch.gain=.75;
+        l.patch.excitation=preset==3?Excitation::Breath:static_cast<Excitation>(i%3);
+        l.delayMs=preset==0?i*900:preset==1?0:preset==2?i*145:i*80;
+        l.patch.rate=preset==3?.65+.25*i:1;
+    }
+    return s;
+}
+inline Scenario semantic_preset(unsigned preset) {
+    Scenario s{};s.roleCount=4;
+    s.roles[0].patch.pan=-.75;s.roles[0].style=Style::Spoken;
+    s.roles[1].patch.pan=.75;s.roles[1].style=Style::Melodic;s.roles[1].note=64;
+    s.roles[2].patch.character=1.5;s.roles[2].style=Style::Breathy;
+    s.roles[3].style=Style::Cue;s.roles[3].note=55;
+    auto event=[&](std::uint32_t id,std::uint32_t target,std::uint32_t at,unsigned source,Intent kind,Knowledge knowledge) {
+        auto& e=s.events[s.count++];e.id=id;e.target=target;e.atMs=at;e.source=source;e.intent=kind;e.knowledge=knowledge;
+    };
+    event(1,0,0,0,Intent::Statement,Knowledge::Asserted);
+    event(2,1,800,1,Intent::Disagree,Knowledge::Uncertain);
+    event(3,1,1750,0,Intent::Revision,Knowledge::Asserted);
+    event(4,3,2900,2,Intent::Acknowledge,Knowledge::Asserted);
+    event(5,0,3600,1,Intent::Statement,Knowledge::Unknown);
+    event(6,5,4800,3,Intent::Interrupt,Knowledge::Unknown);
+    event(7,0,5300,1,Intent::Statement,Knowledge::Uncertain);
+    if(preset==1) {
+        s.roles[0].style=Style::Rhythmic;s.roles[1].style=Style::Abstract;s.roles[2].style=Style::Cue;
+    } else if(preset==2) {
+        s.rules.statement[0]=make_phrase_document("a window in a dream");
+        s.rules.relation[0]=make_phrase_document("not a window a door");
+        s.rules.relation[2]=make_phrase_document("another dream");
+    } else if(preset==3) {
+        s.roles[0].style=Style::Breathy;s.roles[1].style=Style::Cue;
+        s.events[2].knowledge=Knowledge::Uncertain;
+        s.events[4].target=42;s.events[4].intent=Intent::Acknowledge; // intentionally unresolved
+    }
+    return s;
+}
+inline std::string trim(std::string_view s) {
+    const auto a=s.find_first_not_of(" \t\r\n");
+    if(a==std::string_view::npos)return {};
+    return std::string(s.substr(a,s.find_last_not_of(" \t\r\n")-a+1));
+}
+struct Command {
+    std::string arguments,text,phones;
+    bool hasText=false;
+};
+inline bool split_command(std::string_view source,Command& result) {
+    if(source.size()>2048)return false;
+    const auto a=source.find('|');
+    if(a==std::string_view::npos){result.arguments=trim(source);return true;}
+    result.arguments=trim(source.substr(0,a));result.hasText=true;
+    const auto b=source.find('|',a+1);
+    result.text=trim(source.substr(a+1,b==std::string_view::npos?source.size()-a-1:b-a-1));
+    if(b!=std::string_view::npos) {
+        if(source.find('|',b+1)!=std::string_view::npos)return false;
+        result.phones=trim(source.substr(b+1));
+    }
+    return true;
+}
+inline bool done(std::istringstream& stream) {stream>>std::ws;return stream.eof();}
+inline bool phrase_from(const Command& c,PhraseDocument& result,std::uint32_t gen,bool loop=false) {
+    if(!c.hasText||c.text.empty())return false;
+    auto p=make_phrase_document(c.text,gen,loop?PhrasePlaybackMode::Loop:PhrasePlaybackMode::OneShot);
+    if(!c.phones.empty()) {
+        auto q=apply_phone_sequence(c.phones,p);
+        if(!q.accepted||q.truncated)return false;
+        // The explicit override supplies the pronunciation for unsupported spelling.
+        p.unsupported=0;
+        if(c.text.size()<p.text.size())p.truncated=false;
+    }
+    if(!p.valid()||p.truncated||p.unsupported)return false;
+    result=p;return true;
+}
+inline bool edit_command(Score& score,std::string_view text,std::string& status) {
+    if(score.generation==std::numeric_limits<std::uint32_t>::max()){status="Generation exhausted";return false;}
+    Command c{};
+    if(!split_command(text,c)){status="Malformed command";return false;}
+    auto s=score;const auto gen=score.generation+1;
+    std::istringstream in(c.arguments);in.imbue(std::locale::classic());std::string op;in>>op;
+    unsigned lane=0;
+    if(op=="lane") {
+        Patch p{};double delay=0;unsigned loop=0,mode=0;
+        if(!(in>>lane>>p.pitch>>p.pan>>p.gain>>p.character>>p.rate>>delay>>loop>>mode)||
+           !done(in)||lane>=s.count||loop>1||mode>2||!foundry3::in(delay,0,60000)) {status="Invalid lane fields";return false;}
+        p.excitation=static_cast<Excitation>(mode);
+        if(!p.valid()||!phrase_from(c,s.lanes[lane].phrase,gen,loop!=0)){status="Invalid patch or phrase";return false;}
+        s.lanes[lane].patch=p;s.lanes[lane].delayMs=delay;
+    } else if(op=="phone") {
+        unsigned index=0,duration=0;int stress=0,pitch=0;std::string token;Phone phone{};
+        if(!(in>>lane>>index>>duration>>stress>>pitch>>token)||!done(in)||c.hasText||
+           lane>=s.count||duration<10||duration>4000||stress<-100||stress>100||pitch<-2400||pitch>2400||
+           !parse_phone_token(token,phone)||!edit_phone(s.lanes[lane].phrase,index,phone,static_cast<std::uint16_t>(duration),
+           static_cast<std::int8_t>(stress),static_cast<std::int16_t>(pitch))) {status="Invalid phone edit";return false;}
+        s.lanes[lane].phrase.generation=gen;
+    } else if(op=="copy") {
+        unsigned dst=0;
+        if(!(in>>lane>>dst)||!done(in)||c.hasText||lane>=s.count||dst>=s.count){status="Invalid copy";return false;}
+        s.lanes[dst]=s.lanes[lane];s.lanes[dst].phrase.generation=gen;
+    } else if(op=="reverse") {
+        if(!(in>>lane)||!done(in)||c.hasText||lane>=s.count){status="Invalid reverse";return false;}
+        auto& p=s.lanes[lane].phrase;std::reverse(p.phones.begin(),p.phones.begin()+p.count);
+        std::reverse(p.performance.begin(),p.performance.begin()+p.count);p.generation=gen;
+    } else if(op=="group") {
+        unsigned mask=0;double transpose=0,multiplier=1,delay=0;
+        if(!(in>>mask>>transpose>>multiplier>>delay)||!done(in)||c.hasText||mask==0||mask>=256||
+           !std::isfinite(transpose)||!std::isfinite(multiplier)||!std::isfinite(delay)){status="Invalid group transform";return false;}
+        for(unsigned i=0;i<s.count;++i)if(mask&(1u<<i)) {
+            auto& l=s.lanes[i];l.patch.pitch+=transpose;l.patch.rate*=multiplier;l.delayMs+=delay;
+            if(!l.patch.valid()||!foundry3::in(l.delayMs,0,60000)){status="Group transform outside bounds";return false;}
+        }
+    } else if(op=="preset") {
+        unsigned n=0;
+        if(!(in>>n)||!done(in)||c.hasText||n>=4){status="Preset 0..3";return false;}
+        s=poly_preset(n);
+    } else {status="Unknown command (lane, phone, copy, reverse, group, preset)";return false;}
+    s.generation=gen;CompiledScore prepared{};
+    if(!compile_score(s,48000,prepared)){status="Score compilation rejected";return false;}
+    score=s;status="Edited score generation "+std::to_string(gen);return true;
+}
+inline bool edit_command(Scenario& scenario,std::string_view text,std::string& status) {
+    if(scenario.generation==std::numeric_limits<std::uint32_t>::max()){status="Generation exhausted";return false;}
+    Command c{};if(!split_command(text,c)){status="Malformed command";return false;}
+    auto s=scenario;const auto gen=s.generation+1;
+    std::istringstream in(c.arguments);in.imbue(std::locale::classic());std::string op;in>>op;
+    unsigned index=0;
+    if(op=="role") {
+        Role r{};unsigned note=0,style=0;
+        if(!(in>>index>>note>>r.patch.pan>>r.patch.gain>>r.patch.character>>r.patch.rate>>style)||
+           !done(in)||c.hasText||index>=s.roleCount||note>127||style>5||!r.patch.valid()){status="Invalid role";return false;}
+        r.note=static_cast<std::uint8_t>(note);r.style=static_cast<Style>(style);s.roles[index]=r;
+    } else if(op=="event") {
+        Event e{};unsigned kind=0,knowledge=0;
+        if(!(in>>index>>e.id>>e.source>>e.atMs>>kind>>knowledge>>e.target)||!done(in)||
+           index>s.count||index>=eventCapacity||!e.id||e.source>=s.roleCount||e.atMs>60000||kind>4||knowledge>2){
+            status="Invalid event fields";return false;
+        }
+        e.intent=static_cast<Intent>(kind);e.knowledge=static_cast<Knowledge>(knowledge);
+        if(c.hasText&&!c.text.empty()) {
+            e.overridePhrase=true;if(!phrase_from(c,e.phrase,gen)){status="Invalid event phrase";return false;}
+        }
+        if(index==s.count)++s.count;
+        s.events[index]=e;
+        // Canonical chronological order, stable on equal times.
+        std::stable_sort(s.events.begin(),s.events.begin()+s.count,[](const Event& a,const Event& b){return a.atMs<b.atMs;});
+    } else if(op=="rule") {
+        if(!(in>>index)||!done(in)||index>=7){status="Invalid rule 0..6";return false;}
+        auto& p=index<3?s.rules.statement[index]:s.rules.relation[index-3];
+        if(!phrase_from(c,p,gen)){status="Invalid rule phrase";return false;}
+    } else if(op=="remove") {
+        if(!(in>>index)||!done(in)||c.hasText||index>=s.count){status="Invalid event slot";return false;}
+        for(unsigned i=index;i+1<s.count;++i)s.events[i]=s.events[i+1];
+        s.events[--s.count]=Event{};
+    } else if(op=="phone") {
+        unsigned unit=0,duration=0;int stress=0,pitch=0;std::string token;Phone phone{};
+        if(!(in>>index>>unit>>duration>>stress>>pitch>>token)||!done(in)||c.hasText||index>=s.count||
+           !s.events[index].overridePhrase||duration<10||duration>4000||stress<-100||stress>100||
+           pitch<-2400||pitch>2400||!parse_phone_token(token,phone)||
+           !edit_phone(s.events[index].phrase,unit,phone,static_cast<std::uint16_t>(duration),static_cast<std::int8_t>(stress),static_cast<std::int16_t>(pitch))){
+            status="Phone edit requires valid event override";return false;
+        }
+        s.events[index].phrase.generation=gen;
+    } else if(op=="preset") {
+        unsigned n=0;if(!(in>>n)||!done(in)||c.hasText||n>=4){status="Preset 0..3";return false;}
+        s=semantic_preset(n);
+    } else {status="Unknown command (role, event, rule, phone, remove, preset)";return false;}
+    s.generation=gen;
+    auto p=std::make_unique<Dialogue>();
+    if(!scenario_valid(s)||!compile_dialogue(s,48000,*p)){status="Scenario compilation rejected";return false;}
+    scenario=s;status="Edited scenario generation "+std::to_string(gen);return true;
+}
+inline std::string phone_summary(const PhraseDocument& p) {
+    std::string s;
+    for(unsigned i=0;i<p.count&&s.size()<95;++i) {
+        if(i)s+=" ";
+        s+=phone_name(p.phones[i]);s+=":";s+=std::to_string(p.performance[i].durationMs);
+    }
+    return s;
+}
+inline std::string row_summary(const Score& s,unsigned i) {
+    if(i>=s.count)return {};
+    const auto& l=s.lanes[i];
+    return std::to_string(i)+"  +"+std::to_string(static_cast<unsigned>(l.delayMs))+"ms  "+
+        (l.phrase.mode==PhrasePlaybackMode::Loop?"LOOP  ":"ONCE  ")+std::string(l.phrase.text.data())+
+        "  |  "+phone_summary(l.phrase);
+}
+inline std::string row_summary(const Scenario& s,unsigned i,const Dialogue* compiled) {
+    if(i>=s.count)return {};
+    const auto& e=s.events[i];
+    constexpr std::array<const char*,5> names{{"statement","revision","ack","disagree","interrupt"}};
+    constexpr std::array<const char*,3> knowledge{{"asserted","unknown","uncertain"}};
+    constexpr std::array<const char*,4> decisions{{"accepted","rejected","unresolved","supersedes"}};
+    const auto k=static_cast<unsigned>(e.intent),n=static_cast<unsigned>(e.knowledge);
+    std::string out=std::to_string(i)+"  t="+std::to_string(e.atMs)+"ms #"+std::to_string(e.id)+" src "+
+        std::to_string(e.source)+" "+(k<names.size()?names[k]:"invalid")+" "+
+        (n<knowledge.size()?knowledge[n]:"invalid")+" -> #"+std::to_string(e.target);
+    if(compiled&&i<compiled->receiptCount)out+="  ["+std::string(decisions[static_cast<unsigned>(compiled->receipts[i].decision)])+"]";
+    if(e.overridePhrase)out+=" | "+std::string(e.phrase.text.data());
+    return out;
+}
+} // namespace mhac::tts::foundry3

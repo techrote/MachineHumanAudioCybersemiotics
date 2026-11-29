@@ -1,0 +1,218 @@
+#include "project_wire.hpp"
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace mhac::tts;
+using namespace mhac::tts::foundry3;
+namespace fs=std::filesystem;
+void check(bool condition,const char* what) {
+    if(!condition){std::cerr<<"FAIL: "<<what<<'\n';std::exit(1);}
+}
+void safe(Stereo s) {
+    check(std::isfinite(s.l)&&std::isfinite(s.r)&&std::abs(s.l)<=1&&std::abs(s.r)<=1,"finite bounded audio");
+}
+Score score(bool loop=true) {
+    Score s{};s.count=8;
+    constexpr std::array<const char*,8> texts{{"signal calls","echo returns","we make a word","we make a world",
+        "a shape of air","a mouth of light","turn into song","then into silence"}};
+    for(unsigned i=0;i<s.count;++i) {
+        auto& l=s.lanes[i];
+        l.phrase=make_phrase_document(texts[i],1,loop?PhrasePlaybackMode::Loop:PhrasePlaybackMode::OneShot);
+        l.patch.pan=-.85+1.7*i/7;
+        l.patch.character=.7+.1*i;
+        l.patch.pitch=double(i)-3;
+        l.patch.excitation=static_cast<Excitation>(i%3);
+        l.delayMs=0;
+        check(edit_phone(l.phrase,0,l.phrase.phones[0],static_cast<std::uint16_t>(120+i*10),20,static_cast<std::int16_t>(i*40)),"edit phone");
+    }
+    return s;
+}
+Scenario scenario() {
+    Scenario s{};s.roleCount=3;
+    s.roles[0].patch.pan=-.65;s.roles[0].style=Style::Spoken;
+    s.roles[1].patch.pan=.65;s.roles[1].style=Style::Melodic;s.roles[1].note=64;
+    s.roles[2].patch.character=1.5;s.roles[2].style=Style::Breathy;
+    auto add=[&](std::uint32_t id,std::uint32_t target,std::uint32_t at,unsigned source,Intent intent,Knowledge knowledge) {
+        auto& e=s.events[s.count++];e.id=id;e.target=target;e.atMs=at;e.source=source;e.intent=intent;e.knowledge=knowledge;
+    };
+    add(1,0,0,0,Intent::Statement,Knowledge::Asserted);
+    add(2,1,600,1,Intent::Disagree,Knowledge::Uncertain);
+    add(3,1,1250,0,Intent::Revision,Knowledge::Asserted);
+    add(4,3,2400,2,Intent::Acknowledge,Knowledge::Asserted);
+    add(5,0,3100,1,Intent::Statement,Knowledge::Unknown);
+    add(6,123,4000,2,Intent::Acknowledge,Knowledge::Unknown);
+    add(7,5,4200,0,Intent::Revision,Knowledge::Asserted); // Wrong source.
+    add(8,5,4400,2,Intent::Interrupt,Knowledge::Unknown);
+    add(9,0,5000,1,Intent::Statement,Knowledge::Uncertain);
+    auto& e=s.events[s.count-1];e.overridePhrase=true;e.phrase=make_phrase_document("perhaps a different hue");
+    return s;
+}
+void poly_tests() {
+    for(double sr:{44100.,48000.,96000.}) {
+        auto s=score();
+        auto e=std::make_unique<Polyphoneme>();
+        check(e->adopt_stopped(s,sr),"score adopt");
+        check(!e->adopt_stopped(s,sr),"stale score refusal");
+        check(!e->note_on({1,0,60},0,std::numeric_limits<double>::quiet_NaN()),"NaN refusal");
+        check(e->note_on({1,0,60},0,.8)&&e->note_on({2,0,60},1,.8),"same-pitch distinct IDs");
+        check(e->note_off({1,0,60})&&e->owns({2,0,60})&&!e->owns({1,0,60}),"note-ID-aware release");
+        check(!e->note_off({1,0,60}),"repeated release refusal");
+        for(int i=0;i<static_cast<int>(sr*.021);++i)safe(e->tick());
+        check(e->active()==1,"only other note remains");
+        e->reset();
+        for(int i=0;i<8;++i)check(e->note_on({i,0,60},static_cast<unsigned>(i),.9),"admit 8 voices");
+        check(e->note_off({3,0,60}),"mark preferred victim");
+        check(e->note_on({8,0,60},0,.9)&&e->active()==8&&e->steals()==1,"bounded steal");
+        check(!e->owns({3,0,60})&&e->owns({0,0,60})&&!e->note_off({3,0,60}),"release-first victim");
+        check(e->note_on({9,0,60},0,.9)&&!e->owns({0,0,60}),"oldest active victim");
+        check(e->note_on({9,0,61},2,.9)&&e->active()==8,"retrigger explicit identity");
+        e->all_notes_off();
+        for(int i=0;i<static_cast<int>(sr*.021);++i)safe(e->tick());
+        check(e->active()==0&&e->tick().l==0&&e->tick().r==0,"bounded release exact silence");
+        check(e->note_on({-1,2,60},0,.6)&&e->note_on({-1,2,60},1,.6),"anonymous same pitch");
+        check(e->note_off({-1,2,60})&&e->owns({-1,2,60}),"anonymous FIFO");
+        check(e->note_off({-1,2,60})&&!e->owns({-1,2,60}),"anonymous second release");
+        auto bad=s;bad.generation=2;bad.lanes[0].patch.rate=std::numeric_limits<double>::infinity();
+        check(!e->adopt_stopped(bad,sr)&&e->generation()==1,"invalid candidate leaves score unchanged");
+        s.generation=2;s.lanes[0].delayMs=50;
+        check(e->adopt_stopped(s,sr)&&e->active()==0,"supersession clears old runtime");
+        check(e->note_on({2,0,60},0,1),"delayed voice");
+        for(unsigned i=0;i<static_cast<unsigned>(sr*.05);++i){auto v=e->tick();check(v.l==0&&v.r==0,"delayed silence");}
+        double energy=0;
+        for(unsigned i=0;i<4096;++i){auto v=e->tick();safe(v);energy+=v.l*v.l+v.r*v.r;}
+        check(energy>1e-8,"nontrivial delayed audio");
+    }
+    auto a=std::make_unique<Polyphoneme>(),b=std::make_unique<Polyphoneme>();auto s=score();
+    check(a->adopt_stopped(s,48000)&&b->adopt_stopped(s,48000),"independent instances");
+    check(a->note_on({1,0,60},0,1)&&b->note_on({1,0,60},0,1),"deterministic start");
+    for(unsigned i=0;i<16384;++i){auto x=a->tick(),y=b->tick();check(x.l==y.l&&x.r==y.r,"same-instance deterministic replay");}
+    a->reset();check(b->active()==1,"instance isolation");
+}
+void dialogue_tests() {
+    auto s=scenario();
+    auto a=std::make_unique<SemanticVoices>(),b=std::make_unique<SemanticVoices>();
+    check(a->adopt_stopped(s,48000)&&b->adopt_stopped(s,48000),"dialogue adopt");
+    const auto& p=a->compiled();
+    check(p.receiptCount==9&&p.count==7,"receipt population");
+    check(p.receipts[0].decision==Decision::Accepted&&p.receipts[1].decision==Decision::Accepted,"assert/disagree");
+    check(p.receipts[2].decision==Decision::Supersedes&&p.receipts[2].target==1,"revision lineage");
+    check(p.receipts[5].decision==Decision::Unresolved&&p.receipts[6].decision==Decision::Rejected,"unresolved/rejected explicit");
+    check(p.receipts[7].decision==Decision::Supersedes&&p.receipts[8].rule==7,"interrupt and lexical override");
+    a->play();b->play();double energy=0;unsigned frames=0;
+    while(a->active()&&frames<48000*20) {
+        auto x=a->tick(),y=b->tick();safe(x);check(x.l==y.l&&x.r==y.r,"deterministic dialogue replay");
+        energy+=x.l*x.l+x.r*x.r;++frames;
+    }
+    check(!a->active()&&!b->active()&&energy>1e-6,"nontrivial dialogue ends");
+    check(a->tick().l==0&&a->tick().r==0,"dialogue eventual silence");
+    a->play();for(unsigned i=0;i<2400;++i)a->tick();a->cancel();
+    check(!a->active()&&a->tick().l==0,"explicit cancel");
+    s.generation=2;s.events[1].atMs=90000;
+    check(!a->adopt_stopped(s,48000),"unsorted event timeline rejected");
+}
+void wire_tests() {
+    auto s=score();
+    auto bytes=encode_score(s);Score decoded{};
+    check(!bytes.empty()&&decode_score(bytes,decoded)&&encode_score(decoded)==bytes,"exact PP01 authored state");
+    check(decoded.lanes[7].phrase.performance[0].pitchCents==280,"edited phone retained");
+    auto truncated=bytes;truncated.pop_back();check(!decode_score(truncated,decoded),"truncated PP01");
+    auto extra=bytes;extra.push_back(0);check(!decode_score(extra,decoded),"trailing PP01 data");
+    auto invalid=bytes;invalid[8]=255;check(!decode_score(invalid,decoded),"invalid lane count");
+    invalid=bytes;invalid[9+19]=2;check(!decode_score(invalid,decoded),"noncanonical PH02 flag");
+    auto d=scenario();auto db=encode_scenario(d);Scenario other{};
+    check(!db.empty()&&decode_scenario(db,other)&&encode_scenario(other)==db,"exact SV01 authored state including rejected events");
+    check(other.events[8].overridePhrase&&other.events[8].phrase.textBytes>0,"lexical override retained");
+    db[0]=0;check(!decode_scenario(db,other),"bad SV01 magic");
+}
+void put16(std::ostream& out,std::uint16_t n) {
+    out.put(static_cast<char>(n&255));out.put(static_cast<char>(n>>8));
+}
+void put32(std::ostream& out,std::uint32_t n) {put16(out,static_cast<std::uint16_t>(n&65535));put16(out,static_cast<std::uint16_t>(n>>16));}
+void wav(const fs::path& path,const std::vector<Stereo>& samples) {
+    std::ofstream out(path,std::ios::binary);
+    check(bool(out),"open WAV");
+    const auto n=static_cast<std::uint32_t>(samples.size()*8);
+    out.write("RIFF",4);put32(out,36+n);out.write("WAVEfmt ",8);put32(out,16);
+    put16(out,3);put16(out,2);put32(out,48000);put32(out,48000*8);put16(out,8);put16(out,32);
+    out.write("data",4);put32(out,n);
+    for(auto v:samples)for(double x:{v.l,v.r}) {
+        const float f=static_cast<float>(x);std::uint32_t bits=0;std::memcpy(&bits,&f,4);put32(out,bits);
+    }
+    check(bool(out),"write raw IEEE float WAV");
+}
+void binary(const fs::path& path,const Bytes& data) {
+    std::ofstream out(path,std::ios::binary);
+    for(auto v:data)out.put(static_cast<char>(v));
+    check(bool(out),"write authored state");
+}
+void specimens(const fs::path& dir) {
+    fs::create_directories(dir);
+    std::ofstream metrics(dir/"specimens.csv");metrics<<"name,frames,peak,rms\n";
+    auto emit=[&](const std::string& name,const std::vector<Stereo>& buf) {
+        double peak=0,energy=0;
+        for(auto v:buf) {safe(v);peak=std::max({peak,std::abs(v.l),std::abs(v.r)});energy+=v.l*v.l+v.r*v.r;}
+        check(energy>0,"specimen signal");metrics<<name<<','<<buf.size()<<','<<peak<<','<<std::sqrt(energy/(2.0*static_cast<double>(buf.size())))<<'\n';
+        wav(dir/(name+".wav"),buf);
+    };
+    for(unsigned mode=0;mode<4;++mode) {
+        auto s=score(mode==2||mode==3);auto e=std::make_unique<Polyphoneme>();
+        const unsigned count=mode==0?2:mode==1?4:8;
+        for(unsigned i=0;i<count;++i) {
+            s.lanes[i].delayMs=mode==0?i*1800:mode==1?0:mode==2?i*145:i*80;
+            if(mode==3) {
+                s.lanes[i].patch.rate=.65+.25*i;s.lanes[i].patch.excitation=Excitation::Breath;
+                s.lanes[i].phrase=make_phrase_document("a shi ka ru",1,PhrasePlaybackMode::Loop);
+            }
+        }
+        check(e->adopt_stopped(s,48000),"specimen score");
+        for(unsigned i=0;i<count;++i)check(e->note_on({static_cast<std::int32_t>(i),0,static_cast<std::uint8_t>(55+i*3)},i,.9),"specimen note");
+        std::vector<Stereo> buf;buf.reserve(48000*8);
+        for(unsigned i=0;i<48000*8;++i){if(i==48000*7)e->all_notes_off();buf.push_back(e->tick());}
+        const std::array<std::string,4> names{{"poly-call-response","poly-recitation","poly-counterpoint","poly-abstract"}};
+        emit(names[mode],buf);binary(dir/(names[mode]+".pp01"),encode_score(s));
+    }
+    auto s=scenario();
+    for(unsigned style=0;style<2;++style) {
+        if(style==1) {s.roles[0].style=Style::Rhythmic;s.roles[1].style=Style::Abstract;s.roles[2].style=Style::Cue;}
+        auto e=std::make_unique<SemanticVoices>();check(e->adopt_stopped(s,48000),"dialogue specimen");
+        e->play();std::vector<Stereo> buf;buf.reserve(48000*10);
+        for(unsigned i=0;i<48000*10;++i)buf.push_back(e->tick());
+        const std::string name=style?"semantic-reexpression":"semantic-revision";
+        emit(name,buf);binary(dir/(name+".sv01"),encode_scenario(s));
+        std::ofstream receipts(dir/(name+"-receipts.csv"));receipts<<"event,target,decision,rule\n";
+        for(unsigned i=0;i<e->compiled().receiptCount;++i) {
+            const auto& r=e->compiled().receipts[i];
+            receipts<<r.id<<','<<r.target<<','<<static_cast<unsigned>(r.decision)<<','<<r.rule<<'\n';
+        }
+    }
+}
+void profile(const fs::path& dir) {
+    std::ofstream out(dir/"profile.csv");out<<"voices,block,sample_rate,p50_us,p99_us,max_us,deadline_us,misses\n";
+    for(unsigned n:{1u,2u,4u,8u})for(unsigned block:{32u,64u,256u}) {
+        auto s=score();auto e=std::make_unique<Polyphoneme>();check(e->adopt_stopped(s,48000),"profile setup");
+        for(unsigned i=0;i<n;++i)check(e->note_on({static_cast<std::int32_t>(i),0,60},i,1),"profile notes");
+        double sum=0;std::vector<double> times;times.reserve(512);
+        for(unsigned i=0;i<512;++i) {
+            auto start=std::chrono::steady_clock::now();
+            for(unsigned j=0;j<block;++j){auto v=e->tick();sum+=v.l+v.r;}
+            auto end=std::chrono::steady_clock::now();
+            times.push_back(std::chrono::duration<double,std::micro>(end-start).count());
+        }
+        check(std::isfinite(sum),"profile finite checksum");
+        std::sort(times.begin(),times.end());const auto deadline=1000000.0*block/48000;
+        const auto misses=std::count_if(times.begin(),times.end(),[&](double t){return t>deadline;});
+        out<<n<<','<<block<<",48000,"<<times[256]<<','<<times[506]<<','<<times.back()<<','<<deadline<<','<<misses<<'\n';
+        std::cout<<"profile voices "<<n<<" block "<<block<<" max us "<<times.back()<<" misses "<<misses<<'\n';
+    }
+}
+int main(int argc,char** argv) {
+    poly_tests();dialogue_tests();wire_tests();
+    std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
+    if(argc==2) {const fs::path dir=argv[1];specimens(dir);profile(dir);}
+    return 0;
+}
