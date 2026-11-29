@@ -216,6 +216,7 @@ public:
     }
     void reset() noexcept { voices_={};serial_=0;steals_=0; }
     std::uint32_t generation() const noexcept { return score_.generation; }
+    unsigned lane_count() const noexcept { return score_.count; }
     std::uint64_t steals() const noexcept { return steals_; }
     unsigned active() const noexcept {
         unsigned n=0; for(const auto& v:voices_) if(v.active) ++n; return n;
@@ -403,7 +404,7 @@ struct Speaking {
 class SemanticVoices {
     Dialogue plan_{};
     std::array<Speaking,roleCapacity> roles_{};
-    double clock_=0,speed_=1;
+    double clock_=0,speed_=1,transpose_=1;
     unsigned next_=0;
     bool playing_=false;
     static double wrap(double x) noexcept { return x-std::floor(x); }
@@ -414,7 +415,7 @@ class SemanticVoices {
         const double progress=double(v.frame)/u.frames;
         const auto style=utterance.style;
         const double trajectory=style==Style::Melodic?(v.phone%4)*.09:style==Style::Abstract?.3*progress:.035*progress;
-        v.phase=wrap(v.phase+std::min(utterance.pitchHz*u.ratio*(1+trajectory),sr*.4)/sr);
+        v.phase=wrap(v.phase+std::min(utterance.pitchHz*u.ratio*(1+trajectory)*transpose_,sr*.4)/sr);
         double spectral=0;
         constexpr std::array<double,3> weights{{.6,.27,.13}};
         for(unsigned i=0;i<3;++i) {
@@ -448,6 +449,10 @@ public:
     bool set_tempo(double bpm,bool sync) noexcept {
         if(sync&&!in(bpm,30,480))return false;
         speed_=sync?bpm/120:1;return true;
+    }
+    bool set_transpose(double semitones) noexcept {
+        if(!in(semitones,-48,48))return false;
+        transpose_=std::exp2(semitones/12);return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
     void cancel() noexcept { roles_={};playing_=false;clock_=0;next_=0; }
