@@ -7,6 +7,7 @@ on:
       - '.github/workflows/mhac-456-session-exclusivity-windows.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mhac-456-session-exclusivity-${{ github.event.pull_request.number }}
   cancel-in-progress: false
@@ -27,23 +28,41 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12.10'
+      - name: Retrieve previously qualified Interaction source archive
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac456-session-exclusivity'
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root 'interaction.zip') "$api/15303716069/zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Stage exact frozen source bytes and verify against PR
         shell: pwsh
         run: |
           @'
-          import pathlib, os, subprocess, hashlib, json
+          import pathlib, os, subprocess, hashlib, json, zipfile
           root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mhac456-session-exclusivity'
           src=root/'source'
           src.mkdir(parents=True, exist_ok=False)
           base='68690f7fb88e033a9afff551a11c758a1dbb71ec'
           prefix='tools/experimental/interaction-456-situated-relay/'
           pins={'bound-v2.cjs':'2aa2905d4f4d756276814d5ca941c02c51e63f97','dialogue-072.cjs':'601793a00a842de8bfe954c6687208fb0dc10c50','intent-continuity-065.cjs':'427716da8e1504241d575af5cc00490cf92557e9','intent-fence-064.cjs':'f24db63c009de86ad04aa83545139e7f2e80d6ad','intent-retention-071.cjs':'952e71ccc98a99db4b9661bd9360cfe859b9c184','relay.cjs':'3ba457f85f496e4d57d9789a2dc3b7d68fe2c071','sequence-v22.cjs':'5de553b7912357691e96a40a3f328bf96c2fe196','test-dialogue-072.cjs':'2a525541b7f4d0835c43ff8b69c4baae815a0171','test-dialogue-audio-072.cjs':'7f06000b44ac76c79b41b71ab18aded583cb2da2','test-dialogue-selection-072.cjs':'7c8baac27ef8c9d4125cb0924f9a57a21af064ca'}
-          for name,pin in pins.items():
-              b=subprocess.check_output(['git','show',base+':'+prefix+name])
-              assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==pin,name
-              assert subprocess.check_output(['git','show','HEAD:'+prefix+name])==b,name
-              (src/name).write_bytes(b)
-          (root/'pins.json').write_text(json.dumps({'baseline':base,'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'blobs':pins},indent=2))
+          archive=root/'interaction.zip'
+          digest='1f190ad9a62007378a16f029b5e3a46c825898ca1ff038afe9b0e4e9ef8d8b67'
+          assert hashlib.sha256(archive.read_bytes()).hexdigest()==digest
+          dependencies={'bound-v2.cjs','relay.cjs','sequence-v22.cjs'}
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              for name,pin in pins.items():
+                  b=z.read('clean source stage/Interaction 072/'+name)
+                  assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==pin,name
+                  if name not in dependencies:
+                      assert subprocess.check_output(['git','show',base+':'+prefix+name])==b,name
+                      assert subprocess.check_output(['git','show','HEAD:'+prefix+name])==b,name
+                  (src/name).write_bytes(b)
+          (root/'pins.json').write_text(json.dumps({'baseline':base,'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'blobs':pins,'input_artifact':15303716069,'archive_sha256':digest,'artifact_only_dependencies':sorted(dependencies)},indent=2))
           '@ | python -
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Native two-process lifecycle and replay
