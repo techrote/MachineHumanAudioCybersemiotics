@@ -8,3 +8,7 @@ Version caveat: Erasure Loom XL's module root metadata is 0.2.0 and its classes 
 A new release is explicitly requested by changing release-request.json with a reviewed catalogue. Main push qualification is triggered by this file only. No current mainline acceptance, independent review, human audition, scientific acceptance or DAW compatibility is implied by this source freeze. All historical artifact links in catalogue.json are regression evidence, not a new distribution. Preserve the original Foundry PRs and catalogues; no schedule settings changed.
 
 Native and Windows build/host instructions and final packaging will be provided by the release layer. Do not install an unqualified candidate or bypass independent review.
+
+## Cumulative successor staging
+
+See [CUMULATIVE-SUCCESSOR.md](CUMULATIVE-SUCCESSOR.md) for the staged 17-plugin successor and its still-required exact-head gates. Historical foundation evidence remains separate.

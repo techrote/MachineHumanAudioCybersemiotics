@@ -1,5 +1,5 @@
 """Bounded exact-checkout Windows collection; never relabel historical binaries."""
-import argparse, hashlib, io, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, wave, zipfile
+import argparse, itertools, hashlib, io, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, wave, zipfile
 from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))
@@ -45,6 +45,21 @@ def probe_receipt(z,p):
         s=z.read("sdk-replay.txt").decode("utf-8-sig")
         rows=re.findall(r"^SDK_REPLAY (.*)$",s,re.M)
         require(len(rows)==144 and len(set(rows))==144 and "SDK_REPLAY_PASS cases=144" in s,"Orbit replay")
+    elif b=="MHACGuestOrgan.vst3":
+        s=z.read("borrowed-sdk.txt").decode("utf-8-sig").replace("\r\n","\n")
+        rows=[tuple(map(int,x)) for x in re.findall(r"^BORROWED_SDK_CASE rate=(\d+) bits=(\d+) stereo=(\d+) baseline=(\d+) pressure=(\d+) frames=(\d+)$",s,re.M)]
+        expected=set(itertools.product((44100,48000,96000),(32,64),(0,1),((1,0),(0,0),(0,1))))
+        require(len(rows)==36 and {(r,bits,ch,(base,pressure)) for r,bits,ch,base,pressure,n in rows}==expected and all(n==8*r for r,bits,ch,base,pressure,n in rows),"Guest musical matrix")
+        aux=[tuple(map(int,x)) for x in re.findall(r"^GUEST_NARROW_AUX_PASS rate=(\d+) bits=(\d+) renders=(\d+)$",s,re.M)]
+        require(len(aux)==6 and set(aux)==set(itertools.product((44100,48000,96000),(32,64),(2,))),"Guest narrow aux matrix")
+        require(s.count("GUEST_SDK_RESTORE_PASS cases=48")==1 and s.count("BORROWED_SDK_PASS cases=36 renders=72")==1 and "FAIL" not in s,"Guest completion")
+    elif b=="MHACAxisMemory.vst3":
+        s=z.read("axis-sdk-replay.txt").decode("utf-8-sig").replace("\r\n","\n")
+        rows=[tuple(map(int,x)) for x in re.findall(r"^AXIS_SDK_PAIR rate=(\d+) block=(\d+) channels=(\d+) mode=(\d+)$",s,re.M)]
+        require(len(rows)==48 and set(rows)==set(itertools.product((44100,48000,96000),(257,1024),(1,2),range(4))),"Axis replay matrix")
+        names=re.findall(r"^AXIS_SDK_PRESET (.+)$",s,re.M)
+        require(len(names)==6 and set(names)=={Path(n).name for n in z.namelist() if n.endswith(".vstpreset")},"Axis preset replay matrix")
+        require(s.count("AXIS_SDK_RESTORE_PASS cases=48")==1 and s.count("AXIS_SDK_PASS renders=96 presets=6 restore=48")==1 and "FAIL" not in s,"Axis replay completion")
     elif b=="MHACHarmonicMemoryBank.vst3":
         s=z.read("bank-sdk-replay.txt").decode("utf-8-sig")
         rows=re.findall(r"^SDK_BANK_CASE (.*)$",s,re.M)
@@ -137,7 +152,7 @@ def collect(source,event,out):
         require(len(raw)==a["size_in_bytes"],"artifact size")
         reports.append({**audit(p,raw,source,a["digest"][7:],out),"run":rid,"artifact_id":a["id"]})
     cids=[c for p in reports for c in p["classes"].values()]
-    require(len(cids)==len(set(cids))==32,"cross-plugin class collision")
+    require(len(cids)==len(set(cids))==34,"cross-plugin class collision")
     cat=out/"Catalogue"; cat.mkdir()
     (cat/"catalogue.json").write_text(json.dumps({"source":source,"event":event,"qualification_scope":"exact-checkout Windows candidate; independent review and owner DAW audition separate","plugins":reports},indent=2)+"\n",encoding="utf-8")
     shutil.copyfile(HERE/"catalogue.json",cat/"source-inventory.json")
@@ -145,7 +160,13 @@ def collect(source,event,out):
     (out/"INSTALL.md").write_text("Copy each complete .vst3 directory from VST3/Instruments or VST3/Effects into the Windows VST3 directory (normally C:/Program Files/Common Files/VST3). Do not copy only the DLL. Remove conflicting prior versions first after backing up sessions. Rescan your DAW. Original presets and custom states are separate. Start at low monitoring gain; no acoustic calibration. See Catalogue and Qualification for precise version and host limitations.\n",encoding="utf-8")
 def finish(out,archive):
     require((out/"Qualification"/"combined-host.json").is_file(),"missing fresh combined host qualification")
-    require(json.loads((out/"Qualification"/"combined-host.json").read_text())["status"]=="pass","host qualification failed")
+    host=json.loads((out/"Qualification"/"combined-host.json").read_text())
+    inventory=json.loads((out/"Catalogue"/"catalogue.json").read_text(encoding="utf-8"))
+    require(host["status"]=="pass" and not host["failures"] and host["source"]==inventory["source"],"host qualification failed or wrong source")
+    expected=set(itertools.product((p["bundle"][:-5] for p in CAT["plugins"]),(44100,48000,96000),(127,1024)))
+    hashes={p["bundle"][:-5]:p["binary_sha256"] for p in inventory["plugins"]}
+    require(len(host["modules"])==102 and {(p["bundle"],p["rate"],p["block"]) for p in host["modules"] if p["status"]=="pass" and p["binary_sha256"]==hashes.get(p["bundle"])}==expected,"incomplete combined host matrix")
+    require(len(host["chains"])==6 and {p["name"] for p in host["chains"]}=={"golden-freeze-receipt","orbit-counterfactual","winters-afterimage-memory","offcut-erasure-xl","guest-clock-shuttle","guest-axis"},"incomplete combined chain matrix")
     require((out/"Qualification"/"sdk-concurrent-state.txt").is_file(),"missing actual SDK concurrent-state evidence")
     sdklog=(out/"Qualification"/"sdk-concurrent-state.txt").read_text(encoding="utf-8-sig")
     require(sdklog.count("SDK_CONCURRENT_STATE_PASS ")==7,"expected seven corrected module state probes")
@@ -170,7 +191,7 @@ def historical(directory):
     for p in CAT["plugins"]:
         h=p["historical"]; raw=(directory/("github-actions-artifact-"+str(h["artifact_id"])+".zip")).read_bytes()
         results.append(audit(p,raw,h["source"],h["sha256"]))
-    require(len({c for p in results for c in p["classes"].values()})==32,"class collision")
+    require(len({c for p in results for c in p["classes"].values()})==34,"class collision")
     print(json.dumps({"scope":"historical static package audit, not integrated build","plugins":results},indent=2))
 if __name__=="__main__":
     a=argparse.ArgumentParser(); a.add_argument("mode",choices=["collect","finish","historical"]); a.add_argument("directory",type=Path); a.add_argument("--source"); a.add_argument("--event"); a.add_argument("--archive",type=Path); x=a.parse_args()
