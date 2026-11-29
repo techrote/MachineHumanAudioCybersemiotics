@@ -149,20 +149,14 @@ def verify_bundle(bundle, expected):
                 f"missing or altered distribution resource: {path}")
 
 def stage_resources(bundle, expected):
-    # SDK helper declares these files on each target, but shared resource-copy
-    # handling did not reliably deliver both targets on Linux. Independently
-    # stage each from the verified authoritative source, never from its sibling.
+    # Source-level resource correction must be independently demonstrated.
+    # Never silently repair a missing build output in the packaging stage.
     files_at(bundle)
-    target = bundle / "Contents" / "Resources"
-    target.mkdir(parents=True, exist_ok=True)
     for name, authentic in expected[bundle.stem].items():
-        p = target / name
-        if p.exists():
-            require(p.is_file() and p.read_bytes() == authentic,
-                    f"SDK resource mismatch: {p}")
-        else:
-            p.write_bytes(authentic)
-            print("RESTORED_DECLARED_RESOURCE", p)
+        p = bundle / "Contents" / "Resources" / name
+        require(p.is_file() and p.read_bytes() == authentic,
+                f"build resource absent or altered before packaging: {p}")
+        print("BUILT_RESOURCE_PASS", p, sha(authentic))
     verify_bundle(bundle, expected)
 
 def manifest(root):
