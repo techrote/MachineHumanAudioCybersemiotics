@@ -717,13 +717,15 @@ NEW_CASES = json.loads(r'''{
     }
   }
 }''')
-SCOPE = {"instrumented_application": True, "single_plugin_graph": True,
-         "complete_primary_midi_inventory_observed": True,
-         "declared_primary_midi_bytes_and_times_checked": True,
-         "full_semantic_note_ownership": False, "separate_pre_save_counter": False,
-         "pre_primary_native_counters_observed": True,
-         "custom_editor_native_attachment": False, "authored_control_interaction": False,
-         "stock_application": False, "physical_owner_audition": False}
+DECLARED_SCOPE = {
+    "integration_target": "instrumented Bespoke application with one plugin and native routing",
+    "primary_midi_inventory": "complete bounded input bytes and fixture times checked when available",
+    "pre_primary_native_counters": "actual callback/frame/MIDI continuity checked when available",
+    "setup_midi_inventory": "actual bounded input bytes checked when available",
+    "full_semantic_note_ownership": False, "separate_pre_save_counter": False,
+    "custom_editor_native_attachment": False, "authored_control_interaction": False,
+    "stock_application": False, "physical_owner_audition": False,
+}
 
 
 def helper_sources():
@@ -861,6 +863,60 @@ def primary_midi(report, case):
             "scope": "Complete bounded native plugin-input inventory and exact fixture byte/time comparison; full semantic note ownership/release behavior remains outside this observation."}
 
 
+
+def retain_partial_primary_midi(output, report, case):
+    """Decode available adverse input without granting a completed host phase."""
+    value = report.get("audio")
+    fields = ("native_input_midi_messages", "native_input_midi_total_count",
+              "native_input_midi_captured_count", "native_input_midi_overflow")
+    if not isinstance(value, dict) or not any(key in value for key in fields):
+        return
+    decoded = primary_midi(report, case)
+    output["partial_primary_native_midi"] = {
+        **decoded, "qualification_credit": False,
+        "scope": ("Actual input and counter continuity decoded after an adverse native phase; "
+                  "neither complete input capture nor a matching sequence overrides process failure.")}
+    output["additional_adverse_findings"] = ([] if decoded["exact_fixture_bytes_and_times_match"] else [
+        "Actual partial primary native MIDI bytes/times differ from the declared fixture; no timing tolerance was declared."])
+
+
+def phase_observed_coverage(output):
+    """Derive coverage only from results stored after successful decoder calls."""
+    decoded = output.get("primary_native_midi")
+    if not isinstance(decoded, dict):
+        decoded = output.get("partial_primary_native_midi")
+    primary_checked = isinstance(decoded, dict)
+    setup = output.get("state_setup", {})
+    setup_checked = (isinstance(setup, dict) and isinstance(setup.get("actual_native_midi"), dict)) or (
+        isinstance(output.get("original_zero_midi_refusal"), dict)) or (
+        isinstance(output.get("partial_setup_native_midi"), dict))
+    return {
+        "primary_midi_inventory_decoded": primary_checked,
+        "declared_primary_bytes_and_times_compared": primary_checked,
+        "pre_primary_native_counters_checked": primary_checked,
+        "exact_primary_fixture_match": decoded["exact_fixture_bytes_and_times_match"] if primary_checked else None,
+        "setup_midi_inventory_decoded": setup_checked,
+        "completed_host_phase": output.get("functional_observations_complete") is True,
+        "qualification_credit": False,
+    }
+
+
+def case_observed_coverage(phases):
+    observed = {name: phase_observed_coverage(phases.get(name, {})) for name in ("save", "restore")}
+    checked = [name for name, value in observed.items() if value["primary_midi_inventory_decoded"]]
+    both = len(checked) == 2
+    return {
+        "positive_phases_with_decoded_primary_midi": checked,
+        "positive_phases_with_checked_pre_primary_counters": checked[:],
+        "positive_phases_with_decoded_setup_midi": [name for name, value in observed.items()
+                                                   if value["setup_midi_inventory_decoded"]],
+        "both_positive_phases_primary_midi_checked": both,
+        "both_positive_phases_match_exact_primary_fixture": (
+            all(value["exact_primary_fixture_match"] is True for value in observed.values()) if both else None),
+        "qualification_credit": False,
+    }
+
+
 def phase_observation(reader, base, phase, expected, result, host, platform, nonces, output):
     case = reader.json(base + "/" + phase + "/case.json")
     fixture(case, expected)
@@ -901,6 +957,13 @@ def phase_observation(reader, base, phase, expected, result, host, platform, non
                 "reported": setup, "independently_measured_audio": measured,
                 "qualification_credit": False,
                 "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."}
+            if "native_input_midi_messages" in setup:
+                actual = input_midi(setup, case, primary=False)
+                output["partial_setup_native_midi"] = {
+                    "messages": actual, "total_count": len(actual), "overflow": False,
+                    "matches_source_initialization": actual == SOURCE_SEQUENCE,
+                    "qualification_credit": False,
+                    "scope": "Bounded actual setup byte inventory only; phase/state completion remains separate."}
             if (case.get("state_setup") == "one_silent_processing_block" and
                     report.get("error") == "declared silent state setup received native MIDI input"):
                 actual_midi = input_midi(setup, case, primary=False)
@@ -920,6 +983,7 @@ def phase_observation(reader, base, phase, expected, result, host, platform, non
                     "observed_messages": actual_midi, "native_input_total": 17,
                     "required_input_total": 0, "intended_original_case_status": "FAIL",
                     "source_prediction_confirmed_by_new_observer": True, "qualification_credit": False}
+        retain_partial_primary_midi(output, report, case)
         output.update({"adverse_native_phase_preserved": True,
                        "unexpected_exit_or_timeout": bool(unexpected_exit),
                        "partial_audio": partial_audio(reader, base, root, phase, phase, report, platform),
@@ -1082,7 +1146,7 @@ def audit_case(reader, expected, row, host, platform, nonces, export_native):
     case_id, errors = expected["case_id"], []
     base = "campaign/" + case_id
     out = {"case_id": case_id, "reported_status": row.get("status"), "phases": {}, "negative_controls": {},
-           "functional_observations_complete": False, "failures": errors, "coverage": dict(SCOPE)}
+           "functional_observations_complete": False, "failures": errors, "declared_scope": dict(DECLARED_SCOPE)}
     result = {}
     try:
         result = reader.json(base + "/result.json")
@@ -1191,6 +1255,11 @@ def audit_case(reader, expected, row, host, platform, nonces, export_native):
     except Exception as error:
         errors.append("native state/comparison: " + type(error).__name__ + ": " + str(error)[:1200])
     out["functional_observations_complete"] = out["functional_observations_complete"] and not errors
+    for phase_output in out["phases"].values():
+        phase_output["observed_coverage"] = phase_observed_coverage(phase_output)
+    for control_output in out["negative_controls"].values():
+        control_output["observed_coverage"] = phase_observed_coverage(control_output)
+    out["observed_coverage"] = case_observed_coverage(out["phases"])
     out["audit_consistency_status"] = "FAIL" if errors else "PASS"
     return out
 

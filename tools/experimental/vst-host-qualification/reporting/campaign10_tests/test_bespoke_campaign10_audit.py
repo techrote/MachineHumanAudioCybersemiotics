@@ -211,6 +211,60 @@ class BespokeCampaign10Boundaries(unittest.TestCase):
                     audit.state_setup(reader, "campaign/controlled-case", root, "save", "save",
                                       {"state_setup": changed}, case, "linux-x86_64")
 
+
+    def test_missing_native_evidence_cannot_become_observed_scope(self):
+        empty = audit.phase_observed_coverage({})
+        self.assertFalse(empty["primary_midi_inventory_decoded"])
+        self.assertFalse(empty["pre_primary_native_counters_checked"])
+        self.assertFalse(empty["setup_midi_inventory_decoded"])
+        self.assertIsNone(empty["exact_primary_fixture_match"])
+        case = audit.case_observed_coverage({"save": {"native_status": "NO_REPORT"}})
+        self.assertEqual(case["positive_phases_with_decoded_primary_midi"], [])
+        self.assertFalse(case["both_positive_phases_primary_midi_checked"])
+        self.assertIsNone(case["both_positive_phases_match_exact_primary_fixture"])
+        self.assertIn("checked when available", audit.DECLARED_SCOPE["primary_midi_inventory"])
+        self.assertNotIn("complete_primary_midi_inventory_observed", audit.DECLARED_SCOPE)
+
+    def test_partial_crashed_input_keeps_exact_timing_discrepancy_without_credit(self):
+        report = primary()
+        report["audio"]["native_input_midi_messages"][-1]["frame"] -= 1
+        report["audio"]["native_input_midi_messages"][-1]["sample_offset"] -= 1
+        output = {"native_status": "BLOCKED", "reported_status": "FAIL",
+                  "functional_observations_complete": False}
+        audit.retain_partial_primary_midi(output, report, CASE)
+        decoded = output["partial_primary_native_midi"]
+        self.assertEqual(decoded["messages"][-1]["frame"], 47999)
+        self.assertEqual(decoded["expected_source_and_fixture_sequence"][-1]["frame"], 48000)
+        self.assertFalse(decoded["exact_fixture_bytes_and_times_match"])
+        self.assertFalse(decoded["qualification_credit"])
+        self.assertTrue(output["additional_adverse_findings"])
+        self.assertEqual(output["reported_status"], "FAIL")
+        self.assertFalse(output["functional_observations_complete"])
+        scope = audit.phase_observed_coverage(output)
+        self.assertTrue(scope["primary_midi_inventory_decoded"])
+        self.assertTrue(scope["pre_primary_native_counters_checked"])
+        self.assertFalse(scope["exact_primary_fixture_match"])
+        self.assertFalse(scope["completed_host_phase"])
+        aggregate = audit.case_observed_coverage({"save": output})
+        self.assertEqual(aggregate["positive_phases_with_decoded_primary_midi"], ["save"])
+        self.assertFalse(aggregate["both_positive_phases_primary_midi_checked"])
+
+    def test_complete_scope_requires_both_decoded_phases_and_refuses_bad_partial_counters(self):
+        decoded = audit.primary_midi(primary(), CASE)
+        value = {"primary_native_midi": decoded, "functional_observations_complete": True}
+        scope = audit.case_observed_coverage({"save": value, "restore": copy.deepcopy(value)})
+        self.assertTrue(scope["both_positive_phases_primary_midi_checked"])
+        self.assertTrue(scope["both_positive_phases_match_exact_primary_fixture"])
+        self.assertFalse(scope["qualification_credit"])
+        report = primary()
+        report["pre_primary_native_process_calls"] = 2
+        partial = {"reported_status": "FAIL", "functional_observations_complete": False}
+        with self.assertRaises(audit.frozen.EvidenceError):
+            audit.retain_partial_primary_midi(partial, report, CASE)
+        self.assertNotIn("partial_primary_native_midi", partial)
+        self.assertFalse(audit.phase_observed_coverage(partial)["primary_midi_inventory_decoded"])
+
+
     def test_new_platform_and_copied_source_hashes_do_not_accept_campaign9_substitution(self):
         for platform in ("linux-x86_64", "windows-x64"):
             value = host(platform)

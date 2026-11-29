@@ -60,11 +60,15 @@ class NativeCrashSelectionTests(unittest.TestCase):
 
     def test_orphan_crash_files_and_profiles_are_not_selected(self):
         payload = {"startup/native-crash/"+NAME: b"text",
-                   "startup/isolated/bespoke/"+NAME: b"private",
                    "campaign/foreign/save/native-crash/"+NAME: b"foreign"}
         selected, observed = self.select({}, payload)
         self.assertEqual(selected, [])
         self.assertEqual(observed["selected_file_count"], 0)
+        # The unchanged archive boundary refuses excluded profiles even before
+        # the narrower crash-text selector receives an authenticated inventory.
+        payload["startup/isolated/bespoke/"+NAME] = b"private"
+        with self.assertRaisesRegex(ValueError, "isolated profile unexpectedly present"):
+            self.select({}, payload)
 
     def test_tampered_hash_size_or_absent_member_is_refused(self):
         original, payload = document()

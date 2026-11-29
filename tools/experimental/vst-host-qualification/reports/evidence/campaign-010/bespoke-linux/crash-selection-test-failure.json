@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "scope": "Read-only crash-selection test failure; no artifact acquisition or native execution",
+  "implementation_sha": "6cbe45c0f16f89c11c55cb057c85ce369fcc7ec5",
+  "workflow_run_id": 46309829872,
+  "job_id": 141493470872,
+  "suites": {
+    "admission": {
+      "methods": 10,
+      "status": "PASS"
+    },
+    "completed_lane": {
+      "methods": 21,
+      "errors": 1,
+      "failures": 0,
+      "status": "FAIL"
+    }
+  },
+  "cause": "A new synthetic test placed an excluded isolated profile in a ZIP and expected later selection to ignore it. The unchanged outer archive validator correctly rejected the profile before selection.",
+  "correction": "Existing test now verifies orphan/foreign files remain unselected and separately requires the stronger isolated-profile refusal. Production code, bounds and qualification criteria are unchanged.",
+  "corrected_test_git_blob": "3336f49d33e3faf909056ec883b7875715adcc10",
+  "qualification_credit": false,
+  "promotion_authorized": false
+}
