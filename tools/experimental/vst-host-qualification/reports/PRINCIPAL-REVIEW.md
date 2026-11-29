@@ -50,6 +50,10 @@ receipts, compiler logs and their origin/digest inventories are retained in
 | Reusable workflows could check out the caller's plugin commit as infrastructure. | Tested gate code and distribution source could be conflated. | Require a literal infrastructure SHA, fix the principal repository and record its actual commit/tree independently. |
 | Build/runtime inputs extend beyond an executable hash. | Changed resources or source could escape a narrow cache receipt. | Include helper/build policy identity, complete Bespoke resource inventory, recursive source pins and corresponding-source verification. |
 | Original flags understated binaries retained by build caches. | Licensing/provenance reporting could be misleading. | Distinguish cached binaries from published binary delivery, and preserve full corresponding build source/notices with the cache. No binary-only modified-host artifact is published. |
+| JUCE runtime descriptions can name the VST3 bundle's exact inner module binary. | A valid native instance failed a bundle-path-only identity assertion. | Accept only the exact declared bundle or exact declared binary, retaining the raw observed path and its kind. Parent, prefix, sibling and arbitrary descendant paths remain invalid. Campaign 004 reached real processing after this correction. |
+| Evidence checkout could normalize Windows JSON/XML/log line endings. | Retained bytes would no longer match their recorded artifact hashes. | Preserve raw downloaded evidence with a scoped `reports/evidence/.gitattributes`; publish and audit original bytes, including native project/audio/editor files. |
+| Bespoke's adjacent Franklin Gothic fonts lack an identified redistribution grant in this mission's inventory. | Publishing reusable binary caches required unresolved licensing evidence. | Hold Bespoke cache publication, continue owner-local source builds, and retire only this mission's two exact earlier cache IDs. Actual campaign 005 before/delete/after receipts verify removal and preservation of Element caches. This is an evidence gap, not an allegation about upstream rights. |
+| Bespoke wrote an initial BLOCKED receipt, then crashed with Windows exit `0xC0000005`. | The case summary inherited BLOCKED even though the process crashed. | Preserve the original receipt and classify any exit outside the adapter's normal protocol as FAIL. The new regression reproduces the actual exit and also preserves legitimate Bespoke exit-2 BLOCKED behavior. Startup diagnostics already classified the original crash correctly. |
 
 Corrections implemented after a campaign are not retroactively attributed to
 that campaign. The final campaign matrix must identify its exact implementation
@@ -74,8 +78,59 @@ under the deliberately disabled Python option. Traditional MSVC preprocessing
 misread a Python comment as a preprocessor directive (`CodeEntry.cpp:655`, C1021).
 The original failure belongs to
 [campaign 46277624655](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46277624655)
-on `99f6f3a47ff976f34ec5f17659ecc44c96b68d40`; any conforming-preprocessor
-correction requires a later actual Windows build before it is credited.
+on `99f6f3a47ff976f34ec5f17659ecc44c96b68d40`. Campaign 004 proved that
+`/Zc:preprocessor` alone did not correct it. Campaign 005 therefore changes only
+the embedded Python comment `#else:` to non-directive wording; the embedded
+Python AST is unchanged. The full failed flag-only hypothesis remains in the
+Bespoke review and compiler log. Campaign 005's actual Windows MSVC build passed
+after this correction.
+
+That build success did not establish application hosting. The startup probe and
+both native SAVE launches exited `3221225477` (`0xC0000005`, access violation)
+in 0.766, 0.422 and 0.407 seconds respectively, before a native startup/graphics
+receipt. No plugin was qualified. The original logs were empty and do not
+establish a graphics cause. Unmodified compiler, startup and case evidence is
+retained in [campaign-005 Bespoke Windows evidence](evidence/campaign-005/bespoke-windows/).
+The candidate adds opt-in startup breadcrumbs/exception evidence to locate the
+actual boundary; a possible software-rendering dependency is not presented as
+a proven remedy.
+
+## Actual Element Windows processing and stopped-state failure
+
+[Campaign 004](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46279982341)
+on `788efad88aa16aa5a325c426a811249ebc7f8263` built Element and executed both
+authentic frozen distributions. Both SAVE phases passed actual runtime processor
+and controller CIDs, all parameter IDs/names, native topology, 375 actual plugin
+callbacks covering 96,000 stereo frames at 48 kHz, finite signal bounds,
+parameter changes, native `.els` serialization and the actual generic editor's
+slider callback. The plugins expose no custom editor, which remains SKIP.
+
+The principal agent inspected the native editor screenshots and all adapter
+reports. The orchestration specialist independently recomputed both actual
+WAV files and matched their hashes, frame counts, RMS and peaks to the receipts.
+Golden Receipt RMS is `0.006726826942893022`, peak `0.03938128426671028`;
+Freeze Socket RMS is `0.0621681984595399`, peak `0.10000000149011612`.
+Both immutable `.els` hashes match the native SAVE receipts. Original selected
+bytes, including the projects and specimens, are preserved with provenance in
+[campaign-004 Element evidence](evidence/campaign-004/element-windows/).
+
+Both fresh RESTORE processes loaded the exact expected classes, then failed
+`Configured/restored parameter value mismatch`. The native serialized component
+state establishes why: Golden Receipt contains processor defaults
+`[0, 0, 0.399999976, 0.5, 0.699999988]`, although its observed controller values
+before saving were `[0, 0, 0.5, 0.5, 0.5]`. Freeze Socket likewise contains its
+default component values rather than the declared edited values. Neither saved
+VST3 blob includes controller state. Exact frozen source confirms that component
+snapshots are published after processing parameter queues; the controllers do
+not override `getState`. This identifies a stopped-before-first-callback
+integration failure. It does not establish that every normal stock application
+save fails or authorize changes to the frozen plugins.
+
+[Campaign 005](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46282067556)
+on `908215dea7a91f42fcee6fdedc298b58b16c5e4f` independently reproduced both
+failures using a verified exact Element build cache. Its two primary WAV files
+are byte-identical to campaign 004. Full case results correctly remain FAIL;
+negative controls receive no credit from these failed round trips.
 
 ## Findings that remain qualification boundaries
 
@@ -90,11 +145,12 @@ Custom speech-editor text interaction and stopped speech-text persistence remain
 separate unqualified witnesses.
 
 Saving a nondefault parameter configuration while no audio callbacks occur is
-a deliberately strong state test. Source inspection identified a potential
-controller/processor queue issue in the frozen plugins: controller changes may
-not yet be represented by the processor state snapshot. A real failure of that
-test must be retained. The adapter must not silently render, reset or reapply
-requested parameters merely to turn the state comparison green.
+a deliberately strong state test. The actual stopped-state failure above must
+remain visible. The adapter must not silently render, reset or reapply requested
+parameters merely to turn that comparison green. A separately named active-state
+case, if implemented, must declare every setup callback and verify restored
+parameters before any such callback. Its result cannot supersede the stopped
+case or claim full DSP-history continuation.
 
 Single-plugin cases, even if they pass, do not establish serial/parallel chains,
 multiple instances, broad channel layouts, latency compensation, bypass, all

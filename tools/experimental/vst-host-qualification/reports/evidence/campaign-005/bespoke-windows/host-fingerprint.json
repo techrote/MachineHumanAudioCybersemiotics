@@ -1,0 +1,109 @@
+{
+  "adapter_source_sha256": "77afe924ef480a08ea3f4438f1b9c28ca49a6073eab54a98068f1dd5bbbe4bd3",
+  "build_helpers": {
+    "acquire.py": "a72bd3e75a392d98c504bdc2e0af2df536e2af2c23849e00526faeee49c107ff",
+    "build_host.py": "a936cea35203b675c83cfee312929edfabc55d633fe8c5ffffaecefcce624a34",
+    "campaign.py": "a3bbe8cc928384f9ea704e4bec34b9ffb128c6980094fc59a656296d1f2534f9",
+    "common.py": "6af9dda75b5543a85f463003d97aaab8b44755510e7fb2fd564b3bca3e4a0427",
+    "infrastructure_receipt.py": "06e9f0a59c9b0b6adce7bf6919602f02ff86b7efdbb8fb71c3fd4a945c12d6dd",
+    "run.py": "a9e7f5bcdc0e9cdaaae1a0be15c033ca5cb496b8c886e3a10d89c60a2fc73cbb",
+    "startup_probe.py": "303605a960d7e2647c665987b1b6e3718d4f70e89adb994cd8a066b32a9ecc21",
+    "windows_boost.py": "2f171afdbbaac7ddd2f3ce89a0ca35ff89dfca13fb212900617f620391fb65ca"
+  },
+  "build_helpers_sha256": "6345d993026ea992f558764fcadfc1916384e28e13164cdefe928d83f8150b66",
+  "cache_key": "16c2cd5a5c89eede4ab8a3f8e7aaba2300720e8308a4a8b03bd00ae823565dd7",
+  "host": "bespoke",
+  "host_lock": {
+    "actions_cache_policy": {
+      "publication_allowed": false,
+      "reason": "A redistribution grant has not yet been identified for resource/frabk.ttf and resource/frabk_m.ttf. This is a mission evidence gap, not a claim that upstream lacks rights. Hosted binary cache restore/save is held; local source builds and reuse remain allowed.",
+      "status": "BLOCKED"
+    },
+    "build_options_policy": {
+      "asio": false,
+      "automatic_updater": false,
+      "configuration": "Release",
+      "physical_audio_device": false,
+      "vst2_hosting": false,
+      "vst3_hosting": true
+    },
+    "build_script": "adapters/bespoke/build.py",
+    "dependencies": {
+      "libs/JUCE": {
+        "sha": "4f43011b96eb0636104cb3e433894cda98243626",
+        "tree": "e7a184600e6fd3c1dd258ebed7b98ba3a9756805",
+        "url": "https://github.com/juce-framework/JUCE"
+      },
+      "libs/ableton-link": {
+        "sha": "a4e4c2f3e598e28e5bea90002f954b997b8c8c53",
+        "tree": "b888ad15a23163441ef40ec0047840440f37a1b0",
+        "url": "https://github.com/Ableton/link.git"
+      },
+      "libs/ableton-link/modules/asio-standalone": {
+        "sha": "01b4e87c04abd4daec58e40463bcdc150085b269",
+        "tree": "a537b6b462ba97b797bd7bbf037f96b6e5bc9574",
+        "url": "https://github.com/chriskohlhoff/asio.git"
+      },
+      "libs/exprtk": {
+        "sha": "ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc",
+        "tree": "f13781d7b0acf9da679891956b34eefe7cc0d129",
+        "url": "https://github.com/ArashPartow/exprtk.git"
+      },
+      "libs/json/jsoncpp": {
+        "sha": "5defb4ed1a4293b8e2bf641e16b156fb9de498cc",
+        "tree": "39cf2691e2a8bd5329890d04c717071812c7aa9f",
+        "url": "https://github.com/open-source-parsers/jsoncpp.git"
+      },
+      "libs/oddsound-mts/MTS-ESP": {
+        "sha": "fcfaa59a043d515d288c9d587bf61a0a7d7571a8",
+        "tree": "78f8cf575d096ccfebfbfb3ba949173f14f13335",
+        "url": "https://github.com/ODDSound/MTS-ESP"
+      },
+      "libs/pybind11": {
+        "sha": "d6ae0e163a6fb414c81c7f4a98291460e5a18bfe",
+        "tree": "0da641b9643690d40efd9f53befc3b50e4218a55",
+        "url": "https://github.com/pybind/pybind11"
+      },
+      "libs/readerwriterqueue": {
+        "sha": "8e7627d18c2108aca178888d88514179899a044f",
+        "tree": "16d597c36cd62f2b82098709348e3d4301ee4fc9",
+        "url": "https://github.com/cameron314/readerwriterqueue.git"
+      },
+      "libs/tuning-library": {
+        "sha": "eb8617be49ac3c2436cf54de6bff94a1b1c94acf",
+        "tree": "12eb1f5bc158b17d4cb692055816f1db5a2528c3",
+        "url": "https://github.com/surge-synthesizer/tuning-library"
+      }
+    },
+    "qualification_kind": "instrumented-application",
+    "repository": "https://github.com/BespokeSynth/BespokeSynth.git",
+    "sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+    "stock_application_required_separately": true,
+    "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
+  },
+  "schema_version": 1,
+  "toolchain": {
+    "boost_headers_sha256": null,
+    "boost_version": null,
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nusage: cl [ option... ] filename... [ /link linkoption... ]",
+    "compiler_environment": {
+      "CC": null,
+      "CFLAGS": null,
+      "CXX": null,
+      "CXXFLAGS": null,
+      "LDFLAGS": null,
+      "VCToolsVersion": "14.44.35207",
+      "WindowsSDKVersion": "10.0.26100.0\\"
+    },
+    "installed_packages_hash_format": "canonical-json-string-utf8",
+    "installed_packages_sha256": "429bececbda5e6a8165fb5a17f800693ca82143d57fc80be8ec2565ac4c55fce",
+    "installed_packages_text": "Windows image and MSVC identity recorded",
+    "machine": "AMD64",
+    "ninja": "1.11.1.git.kitware.jobserver-1",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "runner_image": "win22",
+    "runner_image_version": "20261123.376.1",
+    "system": "Windows-2022Server-10.0.20348-SP0"
+  }
+}

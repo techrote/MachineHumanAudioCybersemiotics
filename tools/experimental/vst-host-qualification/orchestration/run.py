@@ -18,6 +18,7 @@ from acquire import acquire
 from common import (QualificationError, STATUSES, bounded_process, canonical_hash,
                     confined, load_json, require, sha256, validate_manifest,
                     verify_payload, write_json)
+from diagnostics import collect_bespoke_crash_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +74,63 @@ def check_status(report, check):
     require(isinstance(item, dict) and isinstance(item.get("status"), str) and item["status"] in STATUSES and isinstance(item.get("detail"), str),
             f"missing or malformed check: {check}")
     return item["status"]
+
+
+def require_adapter_exit(host, status, returncode, phase):
+    """An initial BLOCKED receipt cannot conceal a later native crash."""
+    expected = 0 if status == "PASS" else {"element": 1, "bespoke": 2}[host]
+    require(returncode == expected,
+            f"{phase} host abnormal or contradictory exit {returncode} "
+            f"(expected {expected} for {host} {status}); preserved report cannot override process failure")
+
+
+def validate_state_setup(report, case, phase, output, primary_wave):
+    setup = report.get("state_setup")
+    if case.get("state_setup") is None:
+        require(setup is None, "stopped-state fixture reported an undeclared processing prelude")
+        return None
+    require(isinstance(setup, dict) and setup.get("mode") == "one_silent_processing_block",
+            "active-state setup evidence missing or mode mismatch")
+    timing = "before_native_save" if phase == "save" else "after_native_restore_and_parameter_verification"
+    order = (["initial_parameters_verified", "silent_native_callback", "native_session_saved", "primary_render"]
+             if phase == "save" else
+             ["native_session_loaded", "restored_parameters_verified", "silent_native_callback", "primary_render"])
+    require(setup.get("timing") == timing and setup.get("order") == order, "native-state setup operation order mismatch")
+    for key, value in (("native_process_calls_before", 0), ("native_process_calls_after", 1),
+                       ("midi_event_count", 0), ("stimulus_parameter_event_count", 0)):
+        require(type(setup.get(key)) is int and setup[key] == value, f"native-state setup {key} mismatch")
+    require(type(setup.get("input_peak")) in (int, float) and setup["input_peak"] == 0,
+            "native-state setup input was not silent")
+    parameters = setup.get("parameters_before")
+    require(isinstance(parameters, list) and all(isinstance(p, dict) for p in parameters),
+            "pre-callback parameter observation missing")
+    require([{key: p.get(key) for key in ("id", "name")} for p in parameters] == case["plugin"]["parameters"],
+            "pre-callback parameter identities/order mismatch")
+    require(all(type(p.get("value")) in (int, float) and math.isfinite(p["value"]) and 0 <= p["value"] <= 1
+                for p in parameters), "invalid pre-callback normalized parameter observation")
+    observed = {p["id"]: p["value"] for p in parameters}
+    for requested in case.get("parameters", []):
+        require(abs(observed[requested["id"]] - requested["value"]) <= case["expected"].get("parameter_tolerance", 1e-6),
+                "native state parameter mismatch before any setup callback")
+    audio = setup.get("audio")
+    require(isinstance(audio, dict) and isinstance(audio.get("wav_path"), str), "native-state setup WAV evidence missing")
+    wav = Path(audio["wav_path"])
+    require(wav.is_absolute() and not wav.is_symlink() and wav.resolve().is_relative_to(Path(output).resolve()) and
+            wav.resolve() != Path(primary_wave).resolve(), "native-state setup specimen is reused or outside its phase")
+    measured, _ = read_wave(wav)
+    for key, value in (("frames", case["block_size"]), ("channels", case["channels"]["output"]),
+                       ("sample_rate", case["sample_rate"])):
+        require(audio.get(key) == value and measured[key] == value, f"native-state setup reported/measured {key} mismatch")
+    require(audio.get("finite") is True and type(audio.get("native_process_calls")) is int and audio["native_process_calls"] == 1 and
+            type(audio.get("native_processed_frames")) is int and audio["native_processed_frames"] == case["block_size"],
+            "native-state setup callback/frame/finite witness mismatch")
+    for key in ("rms", "peak"):
+        require(type(audio.get(key)) in (int, float) and math.isfinite(audio[key]) and
+                abs(audio[key] - measured[key]) <= max(1e-5, measured[key] * 1e-4),
+                f"native-state setup {key} disagrees with specimen")
+    return {"status": "PASS", "mode": setup["mode"], "timing": timing, "order": order,
+            "parameters_observed_before_any_callback": parameters, "measured_audio": measured,
+            "native_process_calls_before": 0, "native_process_calls_after": 1}
 
 
 def validate_report(report, case, host, phase, output):
@@ -154,8 +212,10 @@ def validate_report(report, case, host, phase, output):
         require(measured["rms"] <= expectations["rms_max"], "audio above case-specific RMS ceiling")
     if "peak_max" in expectations:
         require(measured["peak"] <= expectations["peak_max"], "audio above case-specific peak bound")
+    state_setup = validate_state_setup(report, case, phase, output, wav)
     return {"status": "PASS", "checks": statuses, "measured_audio": measured,
             "loaded_module_path": str(loaded_path), "loaded_path_kind": loaded_path_kind,
+            "state_setup": state_setup,
             "native_session_sha256": sha256(session), "topology_sha256": canonical_hash(report["topology"]),
             "parameters": actual_parameters}, samples
 
@@ -284,6 +344,8 @@ def negative_controls(case, host, receipt, output, timeout):
         process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", phase],
                                   cwd=receipt.get("working_directory", str(executable.parent)),
                                   log_path=directory / "process.log", timeout=timeout, env=environment)
+        if host == "bespoke":
+            process["native_crash_diagnostics"] = collect_bespoke_crash_text(environment, directory)
         item = {"status": "FAIL", "process": process, "expected_rejection_check": blocked_check, "policy": policy,
                 "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
         try:
@@ -294,6 +356,7 @@ def negative_controls(case, host, receipt, output, timeout):
                     report.get("host") == host and report.get("phase") == phase, "stale/substituted negative report")
             require(report.get("status") == "FAIL" and process["returncode"] != 0 and
                     bool(report.get("error") or report.get("reason")), "negative control was not a structured failing refusal")
+            require_adapter_exit(host, "FAIL", process["returncode"], "negative " + name)
             require(check_status(report, blocked_check) != "PASS", "negative control passed its rejection stage")
             require(all(check_status(report, check) == "PASS" for check in prior_checks), "negative failed before reaching its intended stage")
             require(check_status(report, "processing") != "PASS", "negative control nevertheless passed processing")
@@ -341,6 +404,7 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
               "status": "FAIL", "qualification_kind": "instrumented-application",
               "required_checks": manifest["required_checks"],
               "qualification_scope": "Declared functional checks for this single-plugin fixture",
+              "state_qualification_mode": "active-save-after-one-silent-block" if manifest.get("state_setup") else "stopped-save",
               "milestone_m1_status": "BLOCKED",
               "stock_application": {"status": "BLOCKED", "reason": "Separate stock application witness required"},
               "physical_owner_audition": {"status": "BLOCKED", "reason": "No human listening acceptance"},
@@ -370,6 +434,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", phase],
                                       cwd=host_receipt.get("working_directory", str(executable.parent)),
                                       log_path=phase_dir / "process.log", timeout=timeout, env=environment)
+            if host == "bespoke":
+                process["native_crash_diagnostics"] = collect_bespoke_crash_text(environment, phase_dir)
             result["phases"][phase] = {"status": "FAIL", "process": process,
                                         "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
             require(not process["timed_out"], f"{phase} host exceeded timeout")
@@ -377,10 +443,11 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             report = load_json(report_path)
             # A fresh nonce is insufficient if restore can reuse save's WAV.
             verified, samples = validate_report(report, runtime_case, host, phase, phase_dir)
+            result["phases"][phase].update(adapter_report_status=verified["status"], checks=verified["checks"])
+            require_adapter_exit(host, verified["status"], process["returncode"], phase)
             verified["process"] = process
             verified["isolation_root"] = environment["MHAC_QUALIFICATION_ROOT"]
             result["phases"][phase] = verified
-            require(process["returncode"] == 0 if verified["status"] == "PASS" else True, f"{phase} process exit contradicts PASS")
             verify_payload(acquisition["module_path"], manifest["payload"])
             reports[phase], samples_by_phase[phase] = report, samples
             if verified["status"] != "PASS":

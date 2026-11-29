@@ -19,6 +19,7 @@ authority for their own platform results.
 | Xvfb graphical facilities | BLOCKED: `socket(AF_UNIX, SOCK_STREAM)` returned `EPERM` | [Blocker receipt](xvfb-blocked.json), [server log](xvfb-blocked.log) |
 | Untracked compilable host source | Correct refusal before CMake configure; probe removed and pristine source rechecked | [Source provenance negative](untracked-source-refusal.json) |
 | Exact runtime-path correction | Adapter API compilation PASS; subsequent full local receipt refresh was OOM-killed in unchanged generated graphbuilder code. No newer complete local binary claimed. | [Later refresh outcome](path-fix-local-refresh-oom.json), [compiler excerpt](path-fix-local-refresh-oom.log) |
+| Explicit active-state scenario and native MIDI-input observer | Native main translation unit compiled with Release flags; regenerated graph seam passed syntax/API compilation. This is not a full updated binary or runtime result. | [API receipt](mhac-active-state-api-check.json), [compiler/configure log](mhac-active-state-api-check.log) |
 
 The successful native build receipt pins Element
 `b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac`, its source tree, all recursive
@@ -88,3 +89,28 @@ Absolute paths in these local receipts identify the original diagnostic
 workspace. They are provenance records, not portable owner project paths. The
 normal owner workflow regenerates projects and specimens from the same reviewed
 artifact in a new local qualification directory.
+
+## Windows stopped-state diagnosis
+
+[The decoded campaign-4 receipt](campaign4-stopped-state-diagnosis.json) records
+an independent inspection of actual hosted Windows evidence from artifact
+`15317584837`. Both native save phases passed identity, parameter manipulation,
+375 actual processing callbacks, 96,000 rendered frames and generic editor
+interaction. Both fresh-process restores failed before rendering.
+
+The saved `.els` state contains only an `IComponent` section. Decoding the
+component bytes reveals the frozen processor defaults, which differ from the
+successfully observed controller edits for Golden Receipt parameters 202/204
+and Freeze Socket parameters 101/102/105/106/108. The exact frozen sources
+consume queued edits and publish their state bridge during `process()`, while
+`getState()` saves that bridge. Their controllers supply no separate state
+payload. The receipt preserves the native project, XML, reports and WAV hashes,
+decoded parameter values, source authorities and the limits of this diagnosis.
+
+The original stopped-save fixtures remain unchanged and failing. Separately
+named active-state fixtures declare exactly one silent callback before saving,
+with a separate waveform, observed native MIDI count, callback/frame counters
+and operation order. A fresh restore must verify parameters before its own
+declared callback. The current local API check does not establish that those
+new runtime cases pass; their hosted campaign and independent audio comparison
+remain decisive.

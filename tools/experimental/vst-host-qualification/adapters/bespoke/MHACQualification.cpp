@@ -14,7 +14,17 @@
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include <atomic>
 #include <cmath>
+#include <cstdio>
+#include <cstdint>
+#include <cstring>
+#include <mutex>
 #include <stdexcept>
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 namespace MHACQualification {
 namespace {
 using juce::var;
@@ -25,17 +35,66 @@ std::string Str(const var& o, const char* k) { return Get(o,k).toString().toStdS
 void Require(bool c, const std::string& m) { if (!c) throw std::runtime_error(m); }
 struct Context {
  var test, report, checks;
- juce::File result, session, prefs;
+ juce::File result, session, prefs, startupTrace;
  juce::String phase;
  juce::PluginDescription description;
+ juce::Array<var> stateSetupOrder;
  VSTPlugin* module = nullptr;
  KeyboardDisplay* keyboard = nullptr;
  double started = 0;
  int stage = 0, ticks = 0;
- bool done = false;
+ std::atomic<bool> done{false}, graphicsRejected{false};
+ std::atomic<unsigned> startupEvents{0};
  std::atomic<bool> prepared{false};
 };
 std::unique_ptr<Context> context;
+std::mutex startupTraceMutex;
+std::atomic<const char*> lastStartupStage{"qualification_configure"};
+#if defined(_WIN32)
+HANDLE exceptionTrace = INVALID_HANDLE_VALUE;
+volatile LONG exceptionSequence = 0, exceptionWriting = 0;
+char exceptionBuffer[16384];
+std::size_t AppendModuleAddress(char* text,std::size_t capacity,const void* address) {
+ HMODULE module=nullptr;char path[MAX_PATH]{};
+ GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCSTR>(address),&module);
+ if(module)GetModuleFileNameA(module,path,MAX_PATH-1);
+ const char* name=std::strrchr(path,'\\');name=name?name+1:path;
+ char safeName[MAX_PATH]{};std::size_t i=0;
+ for(;name[i]&&i<MAX_PATH-1;++i){const auto c=(unsigned char)name[i];safeName[i]=(c<32||c>126||c=='"'||c=='\\')?'_':(char)c;}
+ const auto offset=module?(std::uintptr_t)address-(std::uintptr_t)module:0;
+ const int written=std::snprintf(text,capacity,"{\"address\":\"%p\",\"module\":\"%s\",\"module_base\":\"%p\",\"module_offset\":\"0x%llx\"}",address,safeName,module,(unsigned long long)offset);
+ return written>0?std::min((std::size_t)written,capacity-1):0;
+}
+LONG CALLBACK ObserveWindowsException(EXCEPTION_POINTERS* pointers) {
+ if(!pointers||!pointers->ExceptionRecord||exceptionTrace==INVALID_HANDLE_VALUE)return EXCEPTION_CONTINUE_SEARCH;
+ const DWORD code=pointers->ExceptionRecord->ExceptionCode;
+ if(code!=EXCEPTION_ACCESS_VIOLATION&&code!=EXCEPTION_ILLEGAL_INSTRUCTION&&code!=EXCEPTION_IN_PAGE_ERROR&&code!=EXCEPTION_INT_DIVIDE_BY_ZERO)return EXCEPTION_CONTINUE_SEARCH;
+ const LONG sequence=InterlockedIncrement(&exceptionSequence);
+ if(sequence>4||InterlockedCompareExchange(&exceptionWriting,1,0)!=0)return EXCEPTION_CONTINUE_SEARCH;
+ std::size_t used=(std::size_t)std::snprintf(exceptionBuffer,sizeof(exceptionBuffer),"{\"schema_version\":1,\"observation\":\"first-chance; handling decision unchanged\",\"sequence\":%ld,\"thread_id\":%lu,\"exception_code\":\"0x%08lx\",\"startup_stage\":\"%s\",\"exception_location\":",sequence,GetCurrentThreadId(),code,lastStartupStage.load());
+ used+=AppendModuleAddress(exceptionBuffer+used,sizeof(exceptionBuffer)-used,pointers->ExceptionRecord->ExceptionAddress);
+ used+=(std::size_t)std::snprintf(exceptionBuffer+used,sizeof(exceptionBuffer)-used,",\"access_kind\":%llu,\"access_address\":\"0x%llx\",\"stack_kind\":\"CaptureStackBackTrace inside observer\",\"stack\":[",(unsigned long long)(pointers->ExceptionRecord->NumberParameters>0?pointers->ExceptionRecord->ExceptionInformation[0]:0),(unsigned long long)(pointers->ExceptionRecord->NumberParameters>1?pointers->ExceptionRecord->ExceptionInformation[1]:0));
+ void* frames[24]{};const auto count=CaptureStackBackTrace(0,24,frames,nullptr);
+ for(USHORT i=0;i<count&&used+1024<sizeof(exceptionBuffer);++i){if(i)exceptionBuffer[used++]=',';used+=AppendModuleAddress(exceptionBuffer+used,sizeof(exceptionBuffer)-used,frames[i]);}
+ used+=(std::size_t)std::snprintf(exceptionBuffer+used,sizeof(exceptionBuffer)-used,"]}\n");DWORD written=0;
+ WriteFile(exceptionTrace,exceptionBuffer,(DWORD)used,&written,nullptr);FlushFileBuffers(exceptionTrace);
+ InterlockedExchange(&exceptionWriting,0);return EXCEPTION_CONTINUE_SEARCH;
+}
+void EnableWindowsExceptionTrace() {
+ const auto path=context->result.getSiblingFile(context->phase+"-windows-exceptions.jsonl");
+ exceptionTrace=CreateFileW(path.getFullPathName().toWideCharPointer(),GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
+ Require(exceptionTrace!=INVALID_HANDLE_VALUE,"cannot create bounded Windows exception metadata file");
+ Require(AddVectoredExceptionHandler(1,ObserveWindowsException)!=nullptr,"cannot install observing Windows exception handler");
+ Put(context->report,"windows_exception_trace_path",path.getFullPathName());
+}
+#endif
+bool HasStateSetup() { return Str(context->test,"state_setup")=="one_silent_processing_block"; }
+void StateSetupStage(const char* stage) {
+ if(!HasStateSetup())return;
+ context->stateSetupOrder.add(stage);
+ auto setup=Get(context->report,"state_setup");if(!setup.isObject())setup=Object();
+ Put(setup,"mode","one_silent_processing_block");Put(setup,"order",context->stateSetupOrder);Put(context->report,"state_setup",setup);
+}
 void Check(const char* name, const char* status, const juce::String& detail) {
  var item = Object(); Put(item,"status",status); Put(item,"detail",detail); Put(context->checks,name,item);
 }
@@ -45,8 +104,8 @@ void Persist() {
  Require(context->result.replaceWithText(juce::JSON::toString(context->report,false)),"cannot write result");
 }
 void Finish(const char* status, const juce::String& detail = {}) {
- if (context->done) return;
- context->done=true; Put(context->report,"status",status);
+ if (context->done.exchange(true)) return;
+ Put(context->report,"status",status);
  if (detail.isNotEmpty()) { Put(context->report,"detail",detail); Put(context->report,"error",detail); }
  Persist();
  juce::JUCEApplication::getInstance()->setApplicationReturnValue(juce::String(status)=="PASS" ? 0 : 2);
@@ -141,6 +200,7 @@ void ScanAndLoad(ModularSynth& synth) {
  Check("discovery","PASS","Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle");
  if(context->phase=="restore") {
   Require(context->session.existsAsFile(),"native .bsk missing"); synth.LoadState(context->session.getFullPathName().toStdString());
+  StateSetupStage("native_session_loaded");
  } else {
   ofxJSONElement patch; patch["modules"]=Json::Value(Json::arrayValue);
   ofxJSONElement output; output["type"]="output"; output["name"]="mhac_output"; output["position"][0]=650; output["position"][1]=180; output["channels"]=2; output["limit"]=0; patch["modules"].append(output);
@@ -168,6 +228,40 @@ void SetHostParameter(const juce::String& id, float target) {
  parameter->beginChangeGesture();control->SetValue(target,gTime,true);parameter->endChangeGesture();
  Require(std::abs(parameter->getValue()-target)<=1e-6f,"native parameter slider did not apply requested value");
 }
+void RunDeclaredStateSetup(ModularSynth& synth) {
+ if(!HasStateSetup())return;
+ // This is a separately declared active-save case. The stopped path never calls it.
+ // Restore parameters have already been observed, without reapplication or processing.
+ CaptureIdentity();auto setup=Get(context->report,"state_setup");
+ Put(setup,"timing",context->phase=="save"?"before_native_save":"after_native_restore_and_parameter_verification");
+ Put(setup,"parameters_before",Get(Get(context->report,"plugin"),"parameters"));
+ const auto callsBefore=context->module->MHACProcessCalls();const auto framesBefore=context->module->MHACProcessedFrames();const auto midiBefore=context->module->MHACInputMidiEvents();
+ Put(setup,"native_process_calls_before",(juce::int64)callsBefore);Put(context->report,"state_setup",setup);
+ Require(callsBefore==0&&framesBefore==0,"declared state setup requires zero preceding native plugin callbacks");
+ const int block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
+ juce::AudioBuffer<float> input(2,block),output(2,block);input.clear();output.clear();
+ Put(setup,"input_peak",input.getMagnitude(0,block));Put(setup,"stimulus_parameter_event_count",0);
+ gTime=0;if(context->keyboard)context->keyboard->SetEnabled(false);synth.SetAudioPaused(false);
+ synth.AudioIn(input.getArrayOfReadPointers(),block,2);synth.AudioOut(output.getArrayOfWritePointers(),block,2);
+ synth.SetAudioPaused(true);if(context->keyboard)context->keyboard->SetEnabled(true);
+ const auto callsAfter=context->module->MHACProcessCalls(),framesAfter=context->module->MHACProcessedFrames();
+ Put(setup,"native_process_calls_after",(juce::int64)callsAfter);
+ const auto midiAfter=context->module->MHACInputMidiEvents();Put(setup,"midi_event_count",(juce::int64)(midiAfter-midiBefore));
+ Put(setup,"native_input_midi_events_before",(juce::int64)midiBefore);Put(setup,"native_input_midi_events_after",(juce::int64)midiAfter);
+ double energy=0,peak=0;bool finite=true;
+ for(int ch=0;ch<2;++ch)for(int n=0;n<block;++n){const double v=output.getSample(ch,n);finite=finite&&std::isfinite(v);if(std::isfinite(v)){energy+=v*v;peak=std::max(peak,std::abs(v));}}
+ const auto wavPath=context->result.getSiblingFile(context->phase+"-state-setup.wav");wavPath.deleteFile();
+ juce::WavAudioFormat wav;auto stream=wavPath.createOutputStream();Require(stream!=nullptr,"cannot create declared state-setup WAV");
+ std::unique_ptr<juce::AudioFormatWriter> writer(wav.createWriterFor(stream.release(),rate,2,32,{},0));
+ Require(writer&&writer->writeFromAudioSampleBuffer(output,0,block),"cannot encode declared state-setup audio");writer.reset();
+ var audio=Object();Put(audio,"frames",block);Put(audio,"channels",2);Put(audio,"sample_rate",rate);Put(audio,"finite",finite);
+ Put(audio,"rms",std::sqrt(energy/(block*2.0)));Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());
+ Put(audio,"native_process_calls",(juce::int64)(callsAfter-callsBefore));Put(audio,"native_processed_frames",(juce::int64)(framesAfter-framesBefore));
+ Put(setup,"audio",audio);Put(context->report,"state_setup",setup);StateSetupStage("silent_native_callback");Persist();
+ Require(callsAfter-callsBefore==1&&framesAfter-framesBefore==(std::uint64_t)block,"declared state-setup callback/frame count mismatch");
+ Require(finite,"declared state-setup audio contains non-finite values");
+ Require(midiAfter==midiBefore,"declared silent state setup received native MIDI input");
+}
 void PrepareParametersAndState(ModularSynth& synth) {
  CaptureIdentity(); auto& instance=Instance(); auto values=Get(context->test,"parameters");
  if(values.isArray()) for(const auto& v:*values.getArray()) {
@@ -176,11 +270,13 @@ void PrepareParametersAndState(ModularSynth& synth) {
   if(context->phase=="save") SetHostParameter(Get(v,"id").toString(),target);
   Require(std::abs(p->getValue()-target)<=1e-6f,"parameter value not restored/accepted: "+Str(v,"id"));
  }
- Check("parameters","PASS",context->phase=="save"?"Stopped-host Bespoke parameter-slider gestures accepted before native save":"Native project restored parameter values before rendering or reassignment");
+ Check("parameters","PASS",context->phase=="save"?(HasStateSetup()?"Native parameter-slider values verified before the explicitly declared silent callback":"Stopped-host Bespoke parameter-slider gestures accepted before native save"):"Native project restored parameter values before rendering or reassignment");
+ StateSetupStage(context->phase=="save"?"initial_parameters_verified":"restored_parameters_verified");RunDeclaredStateSetup(synth);
  if(context->phase=="save") {
   synth.MHACSaveQualificationState(context->session.getFullPathName().toStdString()); Require(context->session.getSize()>32,"native .bsk serializer produced no project");
+  StateSetupStage("native_session_saved");
  }
- Check("state","PASS",context->phase=="save"?"Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin before processing":"Fresh application used native LoadState and VSTPlugin pending-state restoration");
+ Check("state","PASS",context->phase=="save"?(HasStateSetup()?"Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin after the declared silent callback":"Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin before processing"):"Fresh application used native LoadState and VSTPlugin pending-state restoration");
  auto layout=synth.GetLayout(); auto layoutPath=context->result.getSiblingFile(context->phase+"-native-layout.json");
  Require(layoutPath.replaceWithText(layout.getRawString(true)),"cannot retain layout witness"); juce::Array<var> topology;
  for(const auto& m:layout["modules"]) {
@@ -317,6 +413,7 @@ void Render(ModularSynth& synth) {
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
  Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");
+ StateSetupStage("primary_render");
  auto before=Get(context->report,"plugin");CaptureIdentity();Put(context->report,"post_render_plugin",Get(context->report,"plugin"));Put(context->report,"plugin",before);Put(context->report,"parameter_observation_phase","before_render");Put(context->report,"automation",automation);context->stage=4;Persist();
 }
 }
@@ -333,6 +430,7 @@ bool Configure(const juce::StringArray& args) {
       context->phase=args[phase+1];Require(context->phase=="save"||context->phase=="restore","phase must be save or restore");
   auto parse=juce::JSON::parse(juce::File(args[index+1]).loadFileAsString(),context->test);Require(parse.wasOk()&&context->test.isObject(),"invalid case JSON");
   Require((int)Get(context->test,"schema_version")==1,"unsupported case schema");
+  Require(Get(context->test,"state_setup").isVoid()||HasStateSetup(),"unsupported declared state setup");
   int frames=(int)Get(context->test,"frame_count"),block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
   Require(rate>=8000&&rate<=192000,"unsupported sample rate");
   Require(block>=16&&block<=4096&&frames>0&&frames<=rate*120&&frames%block==0,"unbounded/unsupported frame or block count");
@@ -360,13 +458,35 @@ bool Configure(const juce::StringArray& args) {
   Put(context->report,"host","bespoke");Put(context->report,"host_source_sha","e5195c38fdb2a7de5372a5e6d86fc63a0e433450");Put(context->report,"phase",context->phase);Put(context->report,"status","BLOCKED");Put(context->report,"native_session_path",context->session.getFullPathName());
   Put(context->report,"qualification_kind","instrumented-application");Put(context->report,"physical_audio_device",false);
   for(auto key:{"discovery","identity","processing","parameters","state","topology","editor"})Check(key,"BLOCKED","not yet executed");Persist();
+  context->startupTrace=context->result.getSiblingFile(context->phase+"-startup-trace.jsonl");context->startupTrace.deleteFile();Put(context->report,"startup_trace_path",context->startupTrace.getFullPathName());
+#if defined(_WIN32)
+  EnableWindowsExceptionTrace();
+#endif
+  Persist();StartupCheckpoint("qualification_configured");
   context->prefs=context->result.getSiblingFile(context->phase+"-userprefs.json");var prefs=Object();Put(prefs,"samplerate",rate);Put(prefs,"buffersize",block);Put(prefs,"oversampling",1);Put(prefs,"autosave",false);Put(prefs,"record_buffer_length_minutes",1);Put(prefs,"width",1024);Put(prefs,"height",640);Put(prefs,"max_input_channels",2);Put(prefs,"max_output_channels",2);
   Require(context->prefs.replaceWithText(juce::JSON::toString(prefs,false)),"cannot write isolated preferences");context->started=juce::Time::getMillisecondCounterHiRes();startupWatchdog=std::make_unique<StartupWatchdog>();startupWatchdog->startTimer(500);return true;
  }catch(const std::exception& error){std::cerr<<"MHAC qualification: "<<error.what()<<std::endl;if(context->report.isObject())Finish("FAIL",error.what());return false;}
 }
 bool Enabled(){return context!=nullptr;}
 std::string PrefsPath(){return context?context->prefs.getFullPathName().toStdString():std::string();}
+void StartupCheckpoint(const char* stage,const juce::String& detail){
+ if(!context||context->startupTrace==juce::File())return;
+ lastStartupStage.store(stage);if(context->startupEvents.fetch_add(1)>=64)return;
+ const std::lock_guard<std::mutex> lock(startupTraceMutex);
+ var event=Object();Put(event,"stage",stage);Put(event,"detail",detail.substring(0,512));Put(event,"monotonic_ms",juce::Time::getMillisecondCounterHiRes());
+ context->startupTrace.appendText(juce::JSON::toString(event,false)+"\n",false,false,"\n");
+}
+bool VerifyGraphics(const juce::String& version,const juce::String& renderer,const juce::String& vendor){
+ if(!context)return true;
+ StartupCheckpoint("opengl_context_observed",version+" | "+renderer+" | "+vendor);
+ var graphics=Object();Put(graphics,"opengl_version",version);Put(graphics,"renderer",renderer);Put(graphics,"vendor",vendor);Put(context->report,"startup_graphics",graphics);Persist();
+ int major=0,minor=0;const bool supported=std::sscanf(version.toRawUTF8(),"%d.%d",&major,&minor)==2&&(major>3||(major==3&&minor>=2));
+ if(!supported){context->graphicsRejected.store(true);Finish("BLOCKED","Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: "+version);}
+ return supported;
+}
+bool GraphicsRejected(){return context&&context->graphicsRejected.load();}
 void Start(ModularSynth& synth,const juce::String& version,const juce::String& renderer){
+ StartupCheckpoint("native_qualification_ready");
  synth.MHACPrepareQualification();var graphics=Object();Put(graphics,"opengl_version",version);Put(graphics,"renderer",renderer);Put(context->report,"graphics",graphics);context->prepared.store(true);
 }
 void Tick(ModularSynth& synth){

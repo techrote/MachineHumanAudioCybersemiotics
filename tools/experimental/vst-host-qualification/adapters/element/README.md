@@ -111,7 +111,8 @@ is part of the build receipt. Measured WAV files and metrics are retained before
 case-specific signal bounds are enforced, including deliberate no-signal
 negative controls.
 
-The save phase edits parameters while stopped and writes `.els` before rendering.
+The original stopped-save cases edit parameters and write `.els` before any
+processing callback.
 The restore phase reads the saved session, reconstructs the native graph and
 checks parameters without reapplying case settings. The common runner starts a
 new OS process, supplies a unique invocation ID, and compares topology,
@@ -120,6 +121,30 @@ fidelity. Optional editor-control interaction runs only after native saving and
 all audio/parameter observations in each process. This ordering prevents a UI
 edit from resetting hidden plugin state before both renders and masking a
 restoration defect; the native session is not rewritten by the editor witness.
+
+An additional, explicitly requested `state_setup: one_silent_processing_block`
+scenario has a narrower parameter-state purpose. It observes the complete
+parameter inventory before any callback, processes exactly one declared block
+of silent input with no MIDI or stimulus automation, and saves the native
+session after that callback. Restore loads the native session and verifies the
+parameters **before** executing the same declared block. The setup block has
+its own WAV, actual callback/frame counters and ordered lifecycle receipt;
+primary rendering still accounts for its own declared frames independently.
+Counters are armed at actual instance creation and are not reset between the
+setup and primary renders. Original cases without this field still save before
+any processing and retain their stopped-state failures.
+
+This policy is motivated by the actual frozen Golden Receipt and Freeze Socket
+source: their state formats persist parameters, not transient voices or clock/
+capture history, and their linear gain slews settle within the selected
+256-frame/48-kHz block. The campaign's actual waveform comparison must still
+establish equivalence. This is not an arbitrary DSP-state continuation test,
+and the policy is not assumed appropriate for other plugins. See the exact
+[Golden Receipt engine](https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/instrument-foundry/golden-receipt/engine.hpp)
+and [Freeze Socket engine](https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/signal-foundry/freeze-socket/freeze.hpp).
+Neither the policy nor improved failure diagnostics alter the frozen plugins.
+Failed parameter verification retains the observed full inventory and the exact
+mismatching ID, name, expected value and actual value before returning FAIL.
 
 The first implemented graph is one instrument or effect between native MIDI/
 audio inputs and stereo audio outputs. It supports zero/stereo input and stereo
@@ -188,6 +213,7 @@ mhac_element --mhac-case /absolute/fresh-case.json \
 Set `MHAC_QUALIFICATION_ROOT` to a fresh absolute directory for each process.
 Linux GUI runs should be wrapped in `xvfb-run -a`. The case must declare
 `schema_version`, `case_id`, `invocation_id`, `module_path`, `native_session_path`,
+`module_binary` (the exact relative payload binary),
 `plugin` (name, processor class ID, type and parameter IDs/names), sample rate,
 block size, frame count, input/output channel counts, input signal and stimuli.
 Optional `parameters` contains normalized settings; `exercise_editor` requests

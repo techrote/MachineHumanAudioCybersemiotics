@@ -43,6 +43,11 @@ The actual first manifests are
 [`golden-receipt-windows-48k-256.json`](fixtures/instruments/golden-receipt-windows-48k-256.json)
 and [`freeze-socket-windows-48k-256.json`](fixtures/effects/freeze-socket-windows-48k-256.json).
 They are complete reviewed records, not templates containing placeholder hashes.
+These original manifests retain the stopped-save scenario. Separate
+[`Golden Receipt active-state`](fixtures/instruments/golden-receipt-windows-48k-256-active-state.json)
+and [`Freeze Socket active-state`](fixtures/effects/freeze-socket-windows-48k-256-active-state.json)
+manifests explicitly declare the additional one-block setup below; they do not
+replace the originals or erase their observed restoration failures.
 
 | Field | Rule |
 |---|---|
@@ -61,6 +66,7 @@ They are complete reviewed records, not templates containing placeholder hashes.
 | `required_checks` | Explicit required checks; discovery, identity and actual processing cannot be removed to turn a scanner into a host qualification. |
 | `negative_controls` | Nonempty explicit case policy naming each mutation, its expected FAIL stage and rationale. A no-signal control is optional and requires this case's positive RMS floor; self-generating effects must choose appropriate controls. |
 | `processing_witness` | `native-instance-callback-count`; the real application's callback observer must witness the exact block and frame count for the loaded plugin. |
+| `state_setup`, `state_setup_rationale` | Optional exact mode `one_silent_processing_block` with a source-appropriate rationale. Omission means stopped save before any callback. Declaring this mode creates a separate active-save scenario with its own mandatory ordering, parameter and audio evidence. |
 
 Acquisition verifies the live Actions metadata: the successful completed producer
 run and artifact must name the literal source commit, and GitHub's commit tree
@@ -101,9 +107,9 @@ The runner adds `module_path`, `native_session_path`, and a fresh random
 directory. The output must echo the case and invocation identities and identify
 the actual host and phase. A stale report with a different nonce is rejected.
 
-The save process constructs a real native graph, configures the actual plugin,
-saves the host's native project before processing, and renders deterministic
-stimuli. It terminates completely. A newly started restore process reads that
+By default, the save process constructs a real native graph, configures the
+actual plugin, saves the host's native project before processing, and renders
+deterministic stimuli. It terminates completely. A newly started restore process reads that
 native project, reconstructs the graph and plugin state, verifies parameter
 values without reapplying them, and renders the same stimuli.
 Save, restore and every negative control receive distinct empty settings and
@@ -141,6 +147,46 @@ that the plugin actually processed audio. Seeded noise uses xorshift32 with
 shifts 13/17/5, seed zero remapped to one, and identical sample conversion in
 both adapters.
 
+### Explicit active-save state setup
+
+The optional `one_silent_processing_block` scenario runs one declared native
+graph callback before save. Fresh restoration must already recover the requested
+parameters **before any callback or reassignment**, then runs the identical
+declared setup before its primary render. This is a distinct active-save
+qualification; it cannot establish stopped-edit state fidelity. The original
+stopped cases remain in the campaign and keep their own FAIL evidence.
+
+The actual frozen Golden Receipt and Freeze Socket implementations publish
+controller parameter changes to their component state snapshot during processing.
+Their native saved state contains parameters rather than transient DSP phase.
+The separate case rationale is restricted to those exact sources and their
+48 kHz, 256-frame layout; it is not a universal warmup policy. The source-based
+diagnosis and saved-component observations are retained in the
+[independent state review](reports/bespoke/element-stopped-state-independent-review.json).
+The primary fresh-process sample comparison remains decisive.
+
+Every successful active-state phase requires a `state_setup` object with:
+
+| Evidence | Mandatory value or observation |
+|---|---|
+| `mode` | `one_silent_processing_block`. |
+| `timing` | Save: `before_native_save`; restore: `after_native_restore_and_parameter_verification`. |
+| `native_process_calls_before`, `native_process_calls_after` | Absolute observations `0` and `1` for the actual instance; the observer is not reset before this assertion. |
+| `parameters_before` | Full actual ordered ID/name/value inventory observed before the setup callback. Initial requested values must already agree within the declared tolerance, including in the fresh restore process. |
+| `input_peak`, `midi_event_count`, `stimulus_parameter_event_count` | All zero: silent input, no MIDI delivered to the plugin and no fixture parameter events during setup. Queued initial host parameter edits may be delivered by the native callback. |
+| `audio` | A separate finite WAV of exactly `block_size` frames, expected output channels and sample rate, and actual callback/frame deltas `1` / `block_size`. Reported RMS/peak must agree with independently read samples. |
+| `order` | Exact sequence below, appended at the corresponding actual operations. Extra stages such as reapplying restored parameters fail. |
+
+Save order is `initial_parameters_verified`, `silent_native_callback`,
+`native_session_saved`, `primary_render`. Restore order is
+`native_session_loaded`, `restored_parameters_verified`, `silent_native_callback`,
+`primary_render`. The setup specimen must be inside its fresh process's output
+directory and distinct from the main WAV. A save specimen cannot supply restore
+evidence. Primary audio and native callback counts exclude the separately
+observed setup: the initial fixtures still require 375 calls and 96,000 frames
+for their main render. The result labels `state_qualification_mode` as
+`active-save-after-one-silent-block` or `stopped-save`.
+
 Processes receive a minimal environment with isolated settings/temp paths and
 no GitHub tokens. Host-specific settings hooks are still required where native
 OS APIs ignore environment variables. POSIX process groups are killed after
@@ -149,6 +195,22 @@ suspended, assigns it to the job, then resumes the documented initial thread.
 An expired timeout explicitly terminates the job with a nonzero exit code.
 Timeouts and surviving descendants cannot silently contaminate the next phase.
 This is process-lifetime containment, not a sandbox against a hostile plugin.
+The actual exit must also match the adapter protocol: successful phases exit 0,
+Element's structured refusal exits 1, and Bespoke's structured refusal or
+completed startup BLOCKED result exits 2. An access violation, signal or other
+unexpected exit is FAIL even when the application left an initial BLOCKED JSON
+receipt. The same check applies to deliberate negative controls.
+
+After every Bespoke startup, phase or negative process, the runner separately
+collects the native handler's exact `crash_YYYY-MM-DD_HH-MM.txt` names from that
+process's `BESPOKE_DATA_DIR`. Only regular UTF-8 text is retained: at most eight
+files, 1 MiB per file and 4 MiB total, with a 1,024-entry scan limit and a
+two-second collection deadline. Links, reparse points, directories, binary NUL
+data and unrelated filenames are refused. The receipt identifies truncated
+prefixes and their digest scope; complete files retain their original byte
+digest. These text diagnostics are copied outside the excluded isolated profile.
+The collector never copies bundled examples, resources or dumps and cannot
+change the process or qualification status.
 
 ## Negative controls and review gates
 

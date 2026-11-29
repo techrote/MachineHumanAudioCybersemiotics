@@ -388,6 +388,11 @@ def bounded_process(command, *, cwd, log_path, timeout, env=None):
 def validate_manifest(manifest):
     require(isinstance(manifest, dict), "manifest must be an object")
     require(manifest.get("schema_version") == 1, "manifest schema_version must be 1")
+    setup = manifest.get("state_setup")
+    require(setup is None or setup == "one_silent_processing_block", "unsupported explicit native-state setup")
+    if setup is not None:
+        require(isinstance(manifest.get("state_setup_rationale"), str) and manifest["state_setup_rationale"],
+                "active-state fixture requires a source-appropriate setup rationale")
     require(isinstance(manifest.get("case_id"), str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}", manifest["case_id"]), "invalid case_id")
     for key in ("source", "artifact", "plugin", "channels", "expected", "input_signal", "payload"):
         require(isinstance(manifest.get(key), dict), f"manifest {key} must be an object")

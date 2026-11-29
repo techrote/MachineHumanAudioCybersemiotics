@@ -26,16 +26,18 @@ using namespace element;
 namespace {
 std::atomic<const void*> observedProcessor { nullptr };
 std::atomic<uint64_t> observedProcessCalls { 0 }, observedProcessFrames { 0 };
+std::atomic<uint64_t> observedInputMidiEvents { 0 };
 }
 
 // Called only after the pinned native Element graphbuilder processBlock returns.
 // Bypassed processing and other graph processors cannot increment this witness.
-extern "C" void mhac_element_processed (const void* processor, int frames)
+extern "C" void mhac_element_processed (const void* processor, int frames, int inputMidiEvents)
 {
     if (processor == observedProcessor.load (std::memory_order_relaxed))
     {
         observedProcessCalls.fetch_add (1, std::memory_order_relaxed);
         observedProcessFrames.fetch_add ((uint64_t) frames, std::memory_order_relaxed);
+        observedInputMidiEvents.fetch_add ((uint64_t) inputMidiEvents, std::memory_order_relaxed);
     }
 }
 
@@ -111,7 +113,7 @@ var parameters (AudioPluginInstance& instance)
     }
     return var (values);
 }
-void verifyParameters (AudioPluginInstance& instance, const var& spec, bool restore)
+void verifyParameters (AudioPluginInstance& instance, const var& spec, bool restore, var& report)
 {
     const auto expected = array (field (field (spec, "plugin"), "parameters"));
     require (! expected.isEmpty(), "Case must declare actual expected parameter identities");
@@ -132,7 +134,17 @@ void verifyParameters (AudioPluginInstance& instance, const var& spec, bool rest
         {
             p->beginChangeGesture(); p->setValueNotifyingHost ((float) value); p->endChangeGesture();
         }
-        require (std::abs (p->getValue() - value) < 1.0e-5, "Configured/restored parameter value mismatch");
+        const double observed = p->getValue();
+        if (! std::isfinite (observed) || std::abs (observed - value) >= 1.0e-5)
+        {
+            auto mismatch = object(); put (mismatch, "id", parameterId (p)); put (mismatch, "name", p->getName (256));
+            put (mismatch, "expected", value); put (mismatch, "actual", observed); put (report, "parameter_mismatch", mismatch);
+            auto actualPlugin = field (report, "plugin"); put (actualPlugin, "parameters", parameters (instance));
+            const auto detail = "Configured/restored parameter value mismatch: " + parameterId (p) + " (" + p->getName (256)
+                              + ") expected " + String (value, 9) + " actual " + String (observed, 9);
+            auto checks = field (report, "checks"); put (checks, "parameters", check ("FAIL", detail));
+            require (false, detail);
+        }
     }
 }
 var topology (GraphNode& graph)
@@ -280,9 +292,9 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
         else throw std::runtime_error ("Unsupported deterministic stimulus type");
     }
     AudioBuffer<float> audio (2, blockSize), cv (2, blockSize), rendered (2, frameCount);
-    rendered.clear(); double sumSquares = 0, peak = 0; bool finite = true;
-    observedProcessCalls.store (0); observedProcessFrames.store (0);
-    observedProcessor.store (static_cast<AudioProcessor*> (&instance));
+    rendered.clear(); double sumSquares = 0, peak = 0, inputPeak = 0; bool finite = true;
+    const auto callsBefore = observedProcessCalls.load(), framesBefore = observedProcessFrames.load();
+    const auto midiEventsBefore = observedInputMidiEvents.load();
     for (int start = 0; start < frameCount; start += blockSize)
     {
         const int count = jmin (blockSize, frameCount - start); audio.clear(); cv.clear(); MidiBuffer midi;
@@ -313,6 +325,7 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
             }
             else throw std::runtime_error ("Unsupported deterministic stimulus type");
         }
+        inputPeak = jmax (inputPeak, (double) audio.getMagnitude (0, count));
         RenderContext context (audio, cv, midi, count); graph.render (context);
         for (int c = 0; c < 2; ++c) for (int j = 0; j < count; ++j)
         {
@@ -320,8 +333,8 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
             sumSquares += value * value; peak = jmax (peak, std::abs (value)); rendered.setSample (c, start + j, (float) value);
         }
     }
-    observedProcessor.store (nullptr);
-    const auto nativeCalls = observedProcessCalls.load(), nativeFrames = observedProcessFrames.load();
+    const auto nativeCalls = observedProcessCalls.load() - callsBefore;
+    const auto nativeFrames = observedProcessFrames.load() - framesBefore;
     const double rms = std::sqrt (sumSquares / (frameCount * 2));
     const auto wav = outDir.getChildFile ("render.wav"); wav.deleteFile();
     std::unique_ptr<OutputStream> stream = wav.createOutputStream(); require (stream != nullptr, "Cannot create audio specimen");
@@ -333,6 +346,8 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     writer.reset();
     auto result = object(); put (result, "frames", frameCount); put (result, "channels", 2);
     put (result, "native_process_calls", (int64) nativeCalls); put (result, "native_processed_frames", (int64) nativeFrames);
+    put (result, "native_input_midi_events", (int64) (observedInputMidiEvents.load() - midiEventsBefore));
+    put (result, "input_peak", inputPeak);
     put (result, "sample_rate", sampleRate); put (result, "finite", finite);
     put (result, "rms", std::isfinite (rms) ? var (rms) : var());
     put (result, "peak", std::isfinite (peak) ? var (peak) : var());
@@ -351,6 +366,20 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     require (sessionFile.hasFileExtension ("els"), "Element native session must use .els extension");
     const double sampleRate = field (spec, "sample_rate"); const int blockSize = field (spec, "block_size");
     require (sampleRate >= 8000 && sampleRate <= 192000 && blockSize > 0 && blockSize <= 8192, "Unsupported play configuration");
+    const auto setupMode = text (spec, "state_setup");
+    require (setupMode.isEmpty() || setupMode == "one_silent_processing_block", "Unsupported explicit state setup policy");
+    const bool activeStateSetup = setupMode.isNotEmpty();
+    auto setupEvidence = object(); Array<var> setupOrder;
+    if (activeStateSetup)
+    {
+        put (setupEvidence, "mode", setupMode);
+        put (setupEvidence, "timing", phase == "save" ? "before_native_save" : "after_native_restore_and_parameter_verification");
+        put (report, "state_setup", setupEvidence);
+    }
+    const auto recordSetupStage = [&] (const char* stage)
+    {
+        if (activeStateSetup) { setupOrder.add (stage); put (setupEvidence, "order", var (setupOrder)); }
+    };
     const auto channels = field (spec, "channels"); const int inputs = field (channels, "input"), outputs = field (channels, "output");
     require ((inputs == 0 || inputs == 2) && outputs == 2, "Element first slice accepts zero/stereo input and stereo output only");
 
@@ -384,6 +413,7 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         require (data.isValid() && context.session()->loadData (data), "Malformed or incompatible native Element session");
         require (context.session()->getNumGraphs() == 1, "Native session graph count mismatch");
         model = context.session()->getGraph (0);
+        recordSetupStage ("native_session_loaded");
     }
     else
     {
@@ -395,6 +425,10 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     auto* node = graph.getNodeForId (pluginNodeId);
     require (node != nullptr && ! manager.getNodeModelForId (pluginNodeId).isMissing(), "Element substituted a missing-plugin placeholder");
     auto* instance = node->getAudioPluginInstance(); require (instance != nullptr, "Element graph node is not a real audio plugin instance");
+    // Observe continuously from the actual instance, including any unexpected
+    // graph callback before the declared setup. Each render reports deltas.
+    observedProcessor.store (static_cast<AudioProcessor*> (instance));
+    struct ResetObservedProcessor { ~ResetObservedProcessor() { observedProcessor.store (nullptr); } } resetObservedProcessor;
     PluginDescription actual; instance->fillInPluginDescription (actual);
     // JUCE's runtime description names the actual module file: Windows searches
     // the bundle recursively and Linux resolves Contents/<arch>-linux/*.so.
@@ -426,10 +460,15 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     put (pluginReport, "controller_id", controller); put (pluginReport, "type", type);
     put (pluginReport, "latency_samples", instance->getLatencySamples()); put (pluginReport, "tail_seconds", instance->getTailLengthSeconds());
     pass (report, "identity", "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified");
-    verifyParameters (*instance, spec, phase == "restore"); pump();
+    // Preserve actual identity and the full inventory even when restoration
+    // fails before the later success assertions.
+    put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
+    if (phase == "restore") put (report, "topology", topology (graph));
+    verifyParameters (*instance, spec, phase == "restore", report); pump();
     put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
     put (report, "parameter_observation_phase", "before_render");
     pass (report, "parameters", phase == "restore" ? "Stable parameter IDs/names and values restored without applying case settings" : "Stable parameter IDs/names and normalized configuration verified");
+    recordSetupStage (phase == "save" ? "initial_parameters_verified" : "restored_parameters_verified");
     if (phase == "save")
     {
         auto* audioIn = graph.getNodeForId (1); auto* audioOut = graph.getNodeForId (2); auto* midiIn = graph.getNodeForId (3);
@@ -447,17 +486,55 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     require (graph.getNumNodes() == 5 && graph.getNumConnections() == expectedArcs, "Native graph topology mismatch");
     for (int i = 0; i < model.getNumNodes(); ++i) require (! model.getNode (i).isMissing(), "Session contains a placeholder");
     put (report, "topology", topology (graph)); pass (report, "topology", "Actual Element model/engine node and routing counts verified");
+    if (activeStateSetup)
+    {
+        put (setupEvidence, "parameters_before", parameters (*instance));
+        put (setupEvidence, "native_process_calls_before", (int64) observedProcessCalls.load());
+        require (observedProcessCalls.load() == 0 && observedProcessFrames.load() == 0,
+                 "Undeclared native graph processing occurred before explicit state setup");
+        put (setupEvidence, "stimulus_parameter_event_count", 0);
+        auto silent = object(); put (silent, "type", "silence"); put (silent, "amplitude", 0.0);
+        auto setupCase = object(); put (setupCase, "sample_rate", sampleRate);
+        put (setupCase, "block_size", blockSize); put (setupCase, "frame_count", blockSize);
+        put (setupCase, "input_signal", silent); put (setupCase, "stimuli", var (Array<var>()));
+        const auto setupDirectory = outputDir.getChildFile ("state-setup");
+        require (setupDirectory.createDirectory().wasOk(), "Cannot create explicit state-setup specimen directory");
+        const auto setupAudio = render (graph, *instance, setupCase, setupDirectory);
+        put (setupEvidence, "audio", setupAudio);
+        put (setupEvidence, "input_peak", field (setupAudio, "input_peak"));
+        put (setupEvidence, "midi_event_count", field (setupAudio, "native_input_midi_events"));
+        put (setupEvidence, "native_process_calls_after", (int64) observedProcessCalls.load());
+        recordSetupStage ("silent_native_callback");
+        require (observedProcessCalls.load() == 1 && observedProcessFrames.load() == (uint64_t) blockSize
+                     && (int64) field (setupAudio, "native_process_calls") == 1
+                     && (int64) field (setupAudio, "native_processed_frames") == blockSize
+                     && (bool) field (setupAudio, "finite"),
+                 "Explicit state setup did not complete exactly one finite native plugin callback");
+        require ((double) field (setupAudio, "input_peak") == 0.0 && (int64) field (setupAudio, "native_input_midi_events") == 0,
+                 "Explicit silent state setup received audio or MIDI input");
+        pass (report, "state_setup", "One declared silent/no-MIDI native callback observed separately from primary rendering");
+    }
+    else
+    {
+        require (observedProcessCalls.load() == 0 && observedProcessFrames.load() == 0,
+                 "Stopped-state scenario performed undeclared native graph processing before saving or primary rendering");
+    }
     if (phase == "save")
     {
-        // Save while stopped, before any graph processing; fresh-process restore
-        // must reproduce this native state rather than receiving the parameters again.
+        // Original cases save before any callback. Explicit active-state cases
+        // save after their separately witnessed silent block. Fresh restore
+        // must reproduce the native parameters without receiving them again.
         manager.savePluginStates(); require (sessionFile.getParentDirectory().createDirectory().wasOk(), "Cannot create session directory");
         require (context.session()->writeToFile (sessionFile), "Element native session save failed");
         require (context.session()->createXml()->writeTo (outputDir.getChildFile ("session-inspect.xml")), "Native state inspection output failed");
+        recordSetupStage ("native_session_saved");
     }
     put (report, "native_session_path", sessionFile.getFullPathName());
-    pass (report, "state", phase == "save" ? "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator" : "Native .els decoded and graph/state reconstructed in this fresh process");
+    pass (report, "state", phase == "save" ? (activeStateSetup ? "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate"
+                                                                              : "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator")
+                                             : "Native .els decoded and graph/state reconstructed in this fresh process");
     put (report, "audio", render (graph, *instance, spec, outputDir));
+    recordSetupStage ("primary_render");
     // Preserve the measured waveform and metrics even when a deliberate
     // processing negative is refused. The observer is independent of signal
     // limits, so nonzero host passthrough cannot count as a successful callback.

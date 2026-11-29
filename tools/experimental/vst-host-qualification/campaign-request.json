@@ -1,13 +1,15 @@
 {
   "schema_version": 1,
   "campaign_id": "independent-hosts-001-first-vertical-slice",
-  "sequence": 5,
+  "sequence": 6,
   "disposition": "Draft/HOLD infrastructure qualification only",
   "platforms": {
     "windows-x64": {
       "cases": [
         "fixtures/instruments/golden-receipt-windows-48k-256.json",
-        "fixtures/effects/freeze-socket-windows-48k-256.json"
+        "fixtures/effects/freeze-socket-windows-48k-256.json",
+        "fixtures/instruments/golden-receipt-windows-48k-256-active-state.json",
+        "fixtures/effects/freeze-socket-windows-48k-256-active-state.json"
       ]
     },
     "linux-x86_64": {

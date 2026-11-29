@@ -14,6 +14,7 @@ import sys
 import uuid
 
 from common import QualificationError, bounded_process, load_json, require, write_json
+from diagnostics import collect_bespoke_crash_text
 from run import (check_status, isolated_environment, validate_report,
                  verify_host_receipt, write_junit)
 
@@ -81,6 +82,8 @@ def probe(host, receipt, output, *, timeout=90):
             log_path=output / "process.log", timeout=timeout, env=environment,
         )
         result["process"] = process
+        if host == "bespoke":
+            process["native_crash_diagnostics"] = collect_bespoke_crash_text(environment, output)
         report = load_json(report_path) if report_path.is_file() else None
         if report is not None:
             result["adapter_report"] = report

@@ -1,0 +1,381 @@
+{
+  "acquisition": {
+    "case_id": "golden-receipt-windows-48k-256",
+    "disposition": "infrastructure-witness-only",
+    "identity": {
+      "artifact_id": 15268920483,
+      "github_digest": "sha256:8c09f5de1dbafd403c95c88b253164202f023e4f45f909f6b5a85399068809ad",
+      "producer_conclusion": "success",
+      "producer_status": "completed",
+      "run_id": 46157580690,
+      "source_sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+      "source_tree": "0bcde274891e2f7c4b2e28ee795376e418866d96"
+    },
+    "inner_archive": {
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\outer\\MHAC-VST3-Windows-x64.zip",
+      "sha256": "d7861c8f4aefa01ab24158fcbb3ebcf54925688278919091f749cbd5495cb2d5"
+    },
+    "metadata_mode": "live-github-api",
+    "module_binary": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+    "module_binary_sha256": "95f3026379f6f4b0ce1e3b92a64dea7dc9613556d80ed6659e581fe8495f723b",
+    "module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3",
+    "moduleinfo": {
+      "cids": [
+        "AF04645CE81D4ABEAB751C90FFAD9163",
+        "5EB67EEA974E44209D678B3003E153F2"
+      ],
+      "limit": "Packaging identity only. The adapter must also interrogate the actual instantiated component.",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\Resources\\moduleinfo.json",
+      "sdk_trailing_commas": 7,
+      "sha256": "70176dee3e8d9d0cc7d98e0f385bdccc9f7a7d5067508cdbdffb41771b1989d4"
+    },
+    "outer_archive": {
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\actions-artifact.zip",
+      "sha256": "8c09f5de1dbafd403c95c88b253164202f023e4f45f909f6b5a85399068809ad"
+    },
+    "payload": {
+      "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+      "Contents/Resources/moduleinfo.json": "70176dee3e8d9d0cc7d98e0f385bdccc9f7a7d5067508cdbdffb41771b1989d4",
+      "Contents/x86_64-win/MHACGoldenReceipt.vst3": "95f3026379f6f4b0ce1e3b92a64dea7dc9613556d80ed6659e581fe8495f723b",
+      "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+      "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+    },
+    "promotion_authorized": false,
+    "schema_version": 1,
+    "status": "PASS"
+  },
+  "case_id": "golden-receipt-windows-48k-256",
+  "disposition": "infrastructure-witness-only",
+  "host": "element",
+  "host_provenance": {
+    "actions_cache_policy": {
+      "publication_allowed": true,
+      "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published.",
+      "status": "ALLOWED"
+    },
+    "actions_cache_publication_allowed": true,
+    "adapter_files": {
+      "README.md": "087b249b86d18d019668fa97d2a8dcb3723dbe07dc36a2b78bd2bf9e3731119c",
+      "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+      "inject.cmake": "f7cb270bce79a6710a4a4cbdd4f3e1d240f13fceea18849cdc737178a4b6b841",
+      "main.cpp": "a9f1f95c36c38bdaea7eb19ea64275616d2dd37cf2213b1957de7ce183a2c135",
+      "target.cmake": "03decd0acd64df1d97dda3378b48f05fbe30babf0e12c685e455de5b18b42d2f"
+    },
+    "adapter_source_sha256": "a4ebabc3953041e40a03a99c4e62048b3acf3517301662f1ec9239c7dd37fb11",
+    "architecture": "AMD64",
+    "build_log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac-element-build.log",
+    "build_options": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DELEMENT_BUILD_TESTS=OFF",
+      "-DELEMENT_BUILD_PLUGINS=OFF",
+      "-DELEMENT_ENABLE_ASIO=OFF",
+      "-DELEMENT_ENABLE_UPDATER=OFF",
+      "-DELEMENT_ENABLE_VST2=OFF",
+      "-DELEMENT_ENABLE_LTO=OFF",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE",
+      "-DFETCHCONTENT_SOURCE_DIR_JUCE=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\dependencies\\juce",
+      "-DFETCHCONTENT_SOURCE_DIR_SOL2=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\dependencies\\sol2",
+      "-DCMAKE_PROJECT_element_INCLUDE=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\tools\\experimental\\vst-host-qualification\\adapters\\element\\inject.cmake",
+      "-DMHAC_ELEMENT_ADAPTER_CMAKE=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\tools\\experimental\\vst-host-qualification\\adapters\\element\\target.cmake"
+    ],
+    "build_process": {
+      "command": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+        "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\tools\\experimental\\vst-host-qualification\\adapters\\element\\build.py",
+        "--source",
+        "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source",
+        "--build",
+        "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build",
+        "--output",
+        "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\adapter-build.json",
+        "--jobs",
+        "3"
+      ],
+      "elapsed_seconds": 744.032,
+      "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\host-build.log",
+      "pid": 5340,
+      "returncode": 0,
+      "timed_out": false
+    },
+    "cache_key": "eff944c401f7c4991dbf6feb396d2f462d374b7e4a7b5e5cbd395ad0ae1f3766",
+    "cache_reused": false,
+    "cmake": "cmake version 3.31.6",
+    "corresponding_source": {
+      "adapter_source_sha256": "a4ebabc3953041e40a03a99c4e62048b3acf3517301662f1ec9239c7dd37fb11",
+      "auxiliary_source_archive": {
+        "sha256": "f367a218d27b23b568956bacf56d08d2c1d9647211337136be8cac5cb2ff0828",
+        "source_archive": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\corresponding-source\\boost_1_87_0.zip"
+      },
+      "host_recursive_dependencies": {
+        "deps/clap-juce-extensions": {
+          "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+          "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+          "url": "https://github.com/free-audio/clap-juce-extensions"
+        },
+        "deps/clap-juce-extensions/clap-libs/clap": {
+          "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+          "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+          "url": "https://github.com/free-audio/clap.git"
+        },
+        "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+          "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+          "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+          "url": "https://github.com/free-audio/clap-helpers.git"
+        },
+        "juce": {
+          "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+          "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+          "url": "https://github.com/juce-framework/JUCE.git"
+        },
+        "sol2": {
+          "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+          "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+          "url": "https://github.com/ThePhD/sol2.git"
+        }
+      },
+      "host_source": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source",
+      "infrastructure_commit": "788efad88aa16aa5a325c426a811249ebc7f8263",
+      "out_of_tree_adapter_and_build_scripts": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\corresponding-source",
+      "scope": "Corresponding build source retained with cache; no standalone binary delivery publication or MHAC plugin relicensing."
+    },
+    "dependencies": {
+      "deps/clap-juce-extensions": {
+        "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+        "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+        "url": "https://github.com/free-audio/clap-juce-extensions"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap": {
+        "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+        "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+        "url": "https://github.com/free-audio/clap.git"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+        "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+        "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+        "url": "https://github.com/free-audio/clap-helpers.git"
+      },
+      "juce": {
+        "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+        "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+        "url": "https://github.com/juce-framework/JUCE.git"
+      },
+      "sol2": {
+        "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+        "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+        "url": "https://github.com/ThePhD/sol2.git"
+      }
+    },
+    "executable": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+    "executable_sha256": "c0b5bc1431961ae22c64434254b3651eb4a5c90a0a1b65098ad1c6d94ed32e22",
+    "generated_overrides": {
+      "mhac-overrides\\datapath.cpp": "f09ba54bda377fde7cd2778e5d655e05ce58d8c6a65b724fd79a52938a85d23e",
+      "mhac-overrides\\graphbuilder.cpp": "6e4140c3162568628dbf8b3aadba54c754ec8a5c9389ce2c9bcaedad275ec247",
+      "mhac-overrides\\graphmanager.cpp": "d89c453b48039706c33c39975312c5b32a62158e9a9778cc46a40e318cf273f7"
+    },
+    "host": "element",
+    "host_binary_delivery_artifact_published": false,
+    "local_build_tree_contains_host_binaries": true,
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "qualification_kind": "instrumented-application",
+    "schema_version": 1,
+    "source_checkout_verification": {
+      "dependencies": {
+        "deps/clap-juce-extensions": {
+          "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source\\deps\\clap-juce-extensions",
+          "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+          "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+          "untracked_payload": {}
+        },
+        "deps/clap-juce-extensions/clap-libs/clap": {
+          "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source\\deps\\clap-juce-extensions\\clap-libs\\clap",
+          "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+          "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+          "untracked_payload": {}
+        },
+        "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+          "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source\\deps\\clap-juce-extensions\\clap-libs\\clap-helpers",
+          "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+          "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+          "untracked_payload": {}
+        },
+        "juce": {
+          "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\dependencies\\juce",
+          "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+          "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+          "untracked_payload": {}
+        },
+        "sol2": {
+          "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\dependencies\\sol2",
+          "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+          "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+          "untracked_payload": {}
+        }
+      },
+      "host": {
+        "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\source",
+        "sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+        "tracked_diff_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164",
+        "untracked_payload": {}
+      }
+    },
+    "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164",
+    "status": "PASS",
+    "stock_application_built": false,
+    "toolchain": {
+      "boost_headers_sha256": "5eaa107f4b933c4bcdd4e06f3843391d7c921555a65a426696e75299a2a5c1e6",
+      "boost_version": "108700",
+      "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+      "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nusage: cl [ option... ] filename... [ /link linkoption... ]",
+      "compiler_environment": {
+        "CC": null,
+        "CFLAGS": null,
+        "CXX": null,
+        "CXXFLAGS": null,
+        "LDFLAGS": null,
+        "VCToolsVersion": "14.44.35207",
+        "WindowsSDKVersion": "10.0.26100.0\\"
+      },
+      "installed_packages_hash_format": "canonical-json-string-utf8",
+      "installed_packages_sha256": "429bececbda5e6a8165fb5a17f800693ca82143d57fc80be8ec2565ac4c55fce",
+      "installed_packages_text": "Windows image and MSVC identity recorded",
+      "machine": "AMD64",
+      "ninja": "1.11.1.git.kitware.jobserver-1",
+      "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+      "runner_image": "win22",
+      "runner_image_version": "20261123.376.1",
+      "system": "Windows-2022Server-10.0.20348-SP0"
+    }
+  },
+  "milestone_m1_status": "BLOCKED",
+  "phases": {
+    "restore": {
+      "checks": {
+        "discovery": "PASS",
+        "editor": "BLOCKED",
+        "identity": "PASS",
+        "parameters": "BLOCKED",
+        "processing": "BLOCKED",
+        "state": "BLOCKED",
+        "topology": "BLOCKED"
+      },
+      "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\isolated",
+      "process": {
+        "command": [
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+          "--mhac-case",
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\case.json",
+          "--mhac-output",
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\adapter.json",
+          "--mhac-phase",
+          "restore"
+        ],
+        "elapsed_seconds": 0.07799999999997453,
+        "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\process.log",
+        "pid": 6364,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "status": "FAIL"
+    },
+    "save": {
+      "checks": {
+        "discovery": "PASS",
+        "editor": "PASS",
+        "identity": "PASS",
+        "parameters": "PASS",
+        "processing": "PASS",
+        "state": "PASS",
+        "topology": "PASS"
+      },
+      "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\isolated",
+      "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+      "loaded_path_kind": "declared_binary",
+      "measured_audio": {
+        "channels": 2,
+        "finite": true,
+        "frames": 96000,
+        "peak": 0.03938128426671028,
+        "rms": 0.006726826942893022,
+        "sample_rate": 48000,
+        "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+      },
+      "native_session_sha256": "fbfc130a7fd41ba761029bb23b99ccf6d4eb7922f677ea71609a195ffe09ac7b",
+      "parameters": [
+        {
+          "id": "200",
+          "name": "Motif shape",
+          "value": 0.0
+        },
+        {
+          "id": "201",
+          "name": "Missing onset",
+          "value": 0.0
+        },
+        {
+          "id": "202",
+          "name": "Span (0.2-1.5 s)",
+          "value": 0.5
+        },
+        {
+          "id": "203",
+          "name": "Pulse width (15-80 ms)",
+          "value": 0.5
+        },
+        {
+          "id": "204",
+          "name": "Gain",
+          "value": 0.5
+        }
+      ],
+      "process": {
+        "command": [
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+          "--mhac-case",
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\case.json",
+          "--mhac-output",
+          "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\adapter.json",
+          "--mhac-phase",
+          "save"
+        ],
+        "elapsed_seconds": 0.7029999999999745,
+        "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\process.log",
+        "pid": 4780,
+        "returncode": 0,
+        "timed_out": false
+      },
+      "status": "PASS",
+      "topology_sha256": "0a900dc7466093d9f0bbce80080a3ba391ddcf07890998c07ff4a7484f99f4cd"
+    }
+  },
+  "physical_owner_audition": {
+    "reason": "No human listening acceptance",
+    "status": "BLOCKED"
+  },
+  "platform": "windows-x64",
+  "promotion_authorized": false,
+  "qualification_kind": "instrumented-application",
+  "qualification_scope": "Declared functional checks for this single-plugin fixture",
+  "reason": "restore application integration is FAIL",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "schema_version": 1,
+  "status": "FAIL",
+  "stock_application": {
+    "reason": "Separate stock application witness required",
+    "status": "BLOCKED"
+  }
+}

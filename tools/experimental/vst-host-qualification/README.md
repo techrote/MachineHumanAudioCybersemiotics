@@ -59,6 +59,7 @@ change during restoration, and executes declared negative controls.
 | [Campaign request](campaign-request.json) | Reviewed explicit request; change its sequence to request a new PR campaign. |
 | [Workflow](../../../.github/workflows/vst-independent-hosts.yml) | Four independent hosted lanes with failure-preserving evidence. |
 | [Initial reconciliation](reports/RECONCILIATION-20261129.md) | Repository/programme ownership, admission decisions and independent byte audit. |
+| [Principal review](reports/PRINCIPAL-REVIEW.md) | Independent checks, actual native processing, stopped-state failure, Windows startup crash and retained evidence. |
 
 Both applications use JUCE VST3 hosting. They supply distinct application graphs,
 settings, parameter surfaces and project systems, rather than two wholly
@@ -169,8 +170,10 @@ architecture, stale adapter reports and substituted module paths.
 
 ## Native audition projects and evidence
 
-A successful case emits `audition.els` or `audition.bsk` through the actual native
-host serializer. It also retains `save/` and `restore/` reports/logs/WAV files,
+A completed native SAVE phase emits `audition.els` or `audition.bsk` through the
+actual native host serializer. A project can therefore exist even when its later
+restoration fails; file existence is not qualification. The case also retains
+`save/` and `restore/` reports/logs/WAV files,
 actual parameter and graph observations, acquisition/build receipts, deliberate
 negative controls, `result.json` and `junit.xml`. The campaign adds its own summary
 and JUnit. Editor evidence distinguishes a native host generic parameter editor
@@ -192,6 +195,17 @@ performing an explicitly separate stock-host rescan/relink witness). CI absolute
 paths are not presented as portable owner installations. Keep the original
 project immutable for qualification; work from a copy for creative exploration.
 
+The authentic Element Windows campaign-004 projects and specimens are already
+retained under [native evidence](reports/evidence/campaign-004/element-windows/campaign/).
+Both saved single-plugin graphs produced audio and actual generic-editor
+interaction, but their stopped-before-first-callback parameter restoration
+failed. Treat them as inspectable adverse witnesses. Separately named
+`*-active-state` fixtures declare one silent processing block before saving;
+fresh restoration must show the saved parameters before any setup callback.
+Their setup audio and exact native callback/MIDI counts are measured separately
+from the 96,000-frame primary render. These cases never replace the original
+stopped cases and do not establish continuation of transient DSP history.
+
 ## Hosted campaigns and adoption
 
 The workflow defines Element/Linux, Element/Windows, Bespoke/Linux and
@@ -205,8 +219,9 @@ executables. Element build caches retain source, recursive dependencies, notices
 the exact external adapter/build recipes alongside cached executables. Bespoke
 cache publication is BLOCKED pending clarification of redistribution rights for
 its bundled Franklin Gothic fonts; owner-local source builds and execution
-remain available. Earlier internal caches predate this finding and remain
-recorded as historical evidence. Build caches are not binary audition downloads. Source-linked licensing inventories are in the
+remain available. Campaign 005's [scoped retirement receipt](reports/evidence/campaign-005/cache-retirement/)
+verified removal of this mission's two earlier Bespoke caches while preserving
+the Element caches. Build caches are not binary audition downloads. Source-linked licensing inventories are in the
 adapter documents: Element's JUCE 8 pin uses the AGPLv3 route, Bespoke's JUCE 7
 pin the GPLv3 route, with separate dependency notices. Any future modified-host
 binary delivery needs a complete corresponding-source and licensing package.

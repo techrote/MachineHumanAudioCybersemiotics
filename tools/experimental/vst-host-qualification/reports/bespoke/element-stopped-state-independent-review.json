@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "evidence_class": "independent-cross-adapter-state-decoding",
+  "reviewer": "Bespoke specialist",
+  "reviewed_infrastructure_sha": "788efad88aa16aa5a325c426a811249ebc7f8263",
+  "reviewed_artifact_id": 15317584837,
+  "plugin_source_sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+  "observations": [
+    {
+      "case_id": "freeze-socket-windows-48k-256",
+      "host": "element",
+      "save_status": "PASS",
+      "restore_status": "FAIL",
+      "restore_error": "Configured/restored parameter value mismatch",
+      "native_state_sections": [
+        "IComponent"
+      ],
+      "component_state_magic": "MHFZ",
+      "component_state_sha256": "b17bf8e2385e1cab8b6c556051b91caa0d93a27e01a9393a16a57917ce048076",
+      "component_parameter_ids": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109"
+      ],
+      "decoded_component_values": [
+        0.5,
+        0.8,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.25,
+        0.75,
+        0.1,
+        0.0
+      ],
+      "observed_save_controller_values": [
+        0.5,
+        0.5,
+        0.5,
+        0.0,
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        0.0
+      ],
+      "mismatched_parameter_ids": [
+        "101",
+        "102",
+        "105",
+        "106",
+        "108"
+      ],
+      "native_session_sha256": "903706f9798332436bfef30c7823fe87732822440176dbd6b6b506b5c54c432c",
+      "session_xml_sha256": "6608decabdfba298c3fea47bf61606f361e14ab79b7ee5a2db67d67554f42ce7",
+      "save_report_sha256": "b5b12b44edefb77f93b0847ff3dc377f17837d75b9ff043a691b65be5e4fdb38",
+      "restore_report_sha256": "bdca9ef01e77c69e1dc62090c879dc47156f026f641e493ddf8b5c3d7ba6efc2",
+      "audio": {
+        "frames": 96000,
+        "channels": 2,
+        "native_process_calls": 375,
+        "native_processed_frames": 96000,
+        "sample_rate": 48000.0,
+        "finite": true,
+        "rms": 0.062168198459543,
+        "peak": 0.100000001490116,
+        "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\render.wav"
+      }
+    },
+    {
+      "case_id": "golden-receipt-windows-48k-256",
+      "host": "element",
+      "save_status": "PASS",
+      "restore_status": "FAIL",
+      "restore_error": "Configured/restored parameter value mismatch",
+      "native_state_sections": [
+        "IComponent"
+      ],
+      "component_state_magic": "GR01",
+      "component_state_sha256": "73ab9725ded3c0077ce03a796c5422f24566780bca56195feb4bf87b337f12f4",
+      "component_parameter_ids": [
+        "200",
+        "201",
+        "202",
+        "203",
+        "204"
+      ],
+      "decoded_component_values": [
+        0.0,
+        0.0,
+        0.3999999761581421,
+        0.5,
+        0.699999988079071
+      ],
+      "observed_save_controller_values": [
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "mismatched_parameter_ids": [
+        "202",
+        "204"
+      ],
+      "native_session_sha256": "fbfc130a7fd41ba761029bb23b99ccf6d4eb7922f677ea71609a195ffe09ac7b",
+      "session_xml_sha256": "bea884bf9393e0f6451847d5129077e826104b52a9db794cf8d1c0b48513c948",
+      "save_report_sha256": "ab784b92c4318af19f4826c18663abf797ca20d3e97aa71529d7439c1fb3be06",
+      "restore_report_sha256": "728e84018b5fc85168cfb127d7580f31e3db2d2661838da9e3d80af5d03b2b14",
+      "audio": {
+        "frames": 96000,
+        "channels": 2,
+        "native_process_calls": 375,
+        "native_processed_frames": 96000,
+        "sample_rate": 48000.0,
+        "finite": true,
+        "rms": 0.006726826942893,
+        "peak": 0.03938128426671,
+        "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\render.wav"
+      }
+    }
+  ],
+  "finding": "Stopped native Element snapshots contain IComponent processor defaults rather than the observed controller edits. No IEditController state section is present. The frozen source publishes queued parameter edits from process(), supporting component/controller divergence before the first native callback.",
+  "bespoke_runtime_inference": "Bespoke uses the same stopped-save sequence, but this receipt does not claim that Bespoke has already reproduced this runtime failure.",
+  "successor_scope": "Separately named explicit silent-prelude cases may exercise active-save settings restoration. Original stopped cases and failures must remain unchanged. Restore values must be observed before any processing or parameter reassignment.",
+  "source_authorities": [
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/instrument-foundry/golden-receipt/plugin.cpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/instrument-foundry/golden-receipt/engine.hpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/signal-foundry/freeze-socket/plugin.cpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/signal-foundry/freeze-socket/freeze.hpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/vst-mainline/state_bridge.hpp"
+  ]
+}

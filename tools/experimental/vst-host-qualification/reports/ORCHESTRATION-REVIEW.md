@@ -9,9 +9,12 @@ not independent human acceptance. The reviewed published baseline was
 `99f6f3a47ff976f34ec5f17659ecc44c96b68d40`; corrections described below are part
 of the commit containing this report. The principal campaign report retains
 authority over live per-platform outcomes.
-The integrated runtime-correction candidate is
-`788efad88aa16aa5a325c426a811249ebc7f8263` (campaign 4); subsequent edits to this
-review do not retroactively change evidence produced by earlier campaigns.
+Runtime evidence below identifies
+`788efad88aa16aa5a325c426a811249ebc7f8263` (campaign 4) and
+`908215dea7a91f42fcee6fdedc298b58b16c5e4f` (campaign 5) separately. The additional
+explicit active-state cases and crash-classification correction are prepared
+for campaign 6; source review and synthetic tests do not establish their actual
+host results. Subsequent edits do not change earlier evidence retroactively.
 
 ## Integration boundary inspected
 
@@ -44,7 +47,7 @@ instance callback observer was added to close that specific gap.
 | Restore WAV confined only to the whole case | A restore report could point at the save WAV and pass sample comparison despite producing no new specimen. | Successful reports must name a WAV inside their own process phase. A synthetic end-to-end runner regression deliberately reuses the save WAV and requires preserved JSON/JUnit FAIL. |
 | Malformed JSON container types | Valid JSON such as `[]` could raise `AttributeError` before producing structured evidence. | Manifest and report object/list shapes are checked before field access. Concrete array/scalar/nested-array regressions now raise `QualificationError`, rather than an uncaught attribute failure. |
 | Host process surviving its parent | Timeout-only cleanup could allow a child to contaminate another phase. | POSIX process groups are always cleaned up. Windows creates a suspended process, assigns it to a kill-on-close Job Object, then resumes it. A deliberate background child must not leave its later sentinel. |
-| Windows timeout exit was zero | Actual Windows campaign 2 exposed a job-close timeout receipt with `returncode == 0`. | Timeout now calls `TerminateJobObject` with exit code 124 before closing the job. The test continues to require both `timed_out` and an actual nonzero exit; it was not weakened to accept success. Windows re-execution is required to establish the correction on that platform. |
+| Windows timeout exit was zero | Actual Windows campaign 2 exposed a job-close timeout receipt with `returncode == 0`. | Timeout now calls `TerminateJobObject` with exit code 124 before closing the job. The test continues to require both `timed_out` and an actual nonzero exit; it was not weakened to accept success. Campaign 4's actual Windows test run passed this correction. |
 | Windows short/long path spelling | The environment confinement test compared a resolved child with an unresolved temporary directory alias. | The test resolves both sides, retaining the same required containment relation. This corrects a path-representation assertion, not the isolation policy. |
 | Native project regeneration during restore | An adapter might replace the saved project instead of restoring its original bytes. | The runner hashes the native file after each phase and requires equality. Both adapters save only during the save phase. |
 | Windows runtime path identifies the inner binary | A real loaded instance could be rejected because JUCE names its exact VST3 binary while the request names its enclosing bundle. | Both adapters and the common checker accept only the verified bundle or its exact declared binary, retaining raw observed path and derived kind. The regression rejects sibling files, parent directories and suffix substitutions. No path-prefix acceptance was added. |
@@ -57,12 +60,15 @@ instance callback observer was added to close that specific gap.
 | Initial Windows Boost assumption | The first campaign failed before building because the runner had no qualifying installed Boost headers; Bespoke was unnecessarily gated too. | Windows Element uses the exact official Boost 1.87.0 source archive/digest. Only headers and license are extracted for compilation, the full source archive is retained, and Bespoke skips this dependency. |
 | Cache saving depended on final job success | A successful Linux host build followed by the truthful missing-distribution BLOCKED outcome was not cached. | Separate exact-key cache restore/save steps preserve a verified host build and corresponding source before plugin qualification. No approximate key fallback is used. |
 | Reusable gate could check out caller plugin source | `workflow_call` could select a producer commit instead of the intended gate implementation. | A literal `infrastructure_sha` is mandatory for reusable invocation, checkout is fixed to the infrastructure repository, and the actual source/tree are recorded independently of plugin source provenance. |
+| Startup crash inherited initial BLOCKED status | Campaign 5 Bespoke/Windows wrote its initial BLOCKED receipt and then exited with access violation `3221225477` (`0xC0000005`). The main case runner kept BLOCKED, although the separate startup probe correctly failed. | The runner now requires the adapter's exact normal exit code before accepting any reported status. An unexpected exit remains phase and aggregate FAIL, retaining the initial reported status separately. A focused synthetic regression covers the observed code, POSIX signal exit, another unexpected exit and the legitimate Bespoke BLOCKED exit 2. Deliberate negatives use the same exit check. |
+| An implicit prelude could hide stopped-state loss | Processing before save can publish queued parameter changes that the frozen plugins otherwise omit from their stopped component state. Reapplying requested values after load could hide restoration failure. | Original stopped fixtures remain byte-identical and in the campaign. Separate active-state manifests explicitly request one silent native block; their checker requires restored parameters observed before any callback, exact absolute callback count 0→1, actual empty native MIDI input, a separate phase-local 256-frame WAV and exact operation order. Main rendering still requires 375 calls/96,000 frames and fresh-process sample comparison. |
 
 ## Verification recorded by this workstream
 
-The standard-library test suite passed **32 tests on Linux** after the fresh-root,
-phase-WAV, malformed-container, cached-source, exact inner-binary path and scoped
-cache-retirement corrections. The tests use
+The standard-library test suite passed **39 tests on Linux** after the fresh-root,
+phase-WAV, malformed-container, cached-source, exact inner-binary path, scoped
+cache-retirement, explicit active-state, abnormal-exit and bounded native crash
+text preservation corrections. The tests use
 explicitly synthetic files, temporary Git repositories and ordinary child
 processes. They are evidence about the checker and process controls, not MHAC
 application hosting. Run the same suite locally with:
@@ -88,12 +94,92 @@ because no eligible Linux distribution was admitted. Successful host builds
 must not be summarized as successful MHAC hosting. Later campaign records may
 establish additional evidence only at their stated implementation revisions.
 
+## Independent inspection of actual campaign bytes
+
+Specialist C independently downloaded and verified these GitHub evidence archives,
+then read the actual audio samples and rehashed the saved native Element projects:
+
+| Campaign | Exact implementation | Run / artifact | Evidence archive SHA-256 |
+|---|---|---|---|
+| 4, Element/Windows | `788efad88aa16aa5a325c426a811249ebc7f8263` | [46279982341](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46279982341) / `15317584837` | `15986f67867b47c001248f03b32a44841dd8a40404305abd9e636687a2029fc2` |
+| 5, Element/Windows | `908215dea7a91f42fcee6fdedc298b58b16c5e4f` | [46282067556](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46282067556) / `15318711649` | `a05830d19701324b6488b713dceea7305f08bef2aa59d800d7f949941578b075` |
+
+Both campaigns consumed the exact frozen #819 distribution from source
+`df0175aa80487423d3dc9048e98b5de3c2bb1ad5`, tree
+`0bcde274891e2f7c4b2e28ee795376e418866d96`, producer run `46157580690`, artifact
+`15268920483`. Their save phases executed actual native processing and parameter
+automation, saved native projects and interacted with the genuine generic host
+parameter editor. Each main render contains exactly 375 actual callbacks and
+96,000 frames. Independent measurements agreed with the receipts:
+
+| Saved specimen | RMS | Peak | WAV SHA-256, identical in campaigns 4 and 5 |
+|---|---:|---:|---|
+| Golden Receipt | 0.006726826942893022 | 0.03938128426671028 | `910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024` |
+| Freeze Socket | 0.0621681984595399 | 0.10000000149011612 | `a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a` |
+
+Both fresh restores failed with `Configured/restored parameter value mismatch`
+after successful discovery and runtime identity checks. The overall cases are
+**FAIL**, and no deliberate negative control receives credit without a successful
+positive round trip. Campaign 5 reproduced campaign 4's failure with a verified
+Element cache hit; its executable SHA-256 was
+`c0b5bc1431961ae22c64434254b3651eb4a5c90a0a1b65098ad1c6d94ed32e22`.
+The preserved [campaign 4 evidence](evidence/campaign-004/element-windows/)
+contains the actual native projects, audio, editor observations and failure
+reports. The [separate component-state review](bespoke/element-stopped-state-independent-review.json)
+connects the observed default parameter blobs to the frozen source. The new
+active-state cases do not relabel these failures.
+
+The original stopped manifests remain byte-identical to campaign 5:
+Golden Receipt SHA-256
+`f9e215ddbe475871a9f7c6806e27bd8524420c90af0713ecfd0712be8bee3d07` and
+Freeze Socket SHA-256
+`082c0cfb8ffe371da2bb645c6ead9c2df7f090a4acda3d03111e1a1423b565ad`.
+Source review of both active-state implementations confirms that only save
+applies requested parameters; restore verifies actual values before the declared
+native callback. Continuous callback observers and render deltas keep setup and
+primary evidence separate. Synthetic regressions reject parameter reapplication
+order, a nonzero pre-callback count, extra callbacks, MIDI, reused or out-of-phase
+specimens, and a hidden prelude in an original stopped case. Actual campaign 6
+results remain necessary to establish that scenario.
+
+Read-only inspection of Bespoke's pinned startup clarified a diagnostic limit:
+Release `ofLog` messages use a disabled `DBG` path, so an empty process log does
+not prove that graphics initialization never began. The Windows native handler
+writes `crash_YYYY-MM-DD_HH-MM.txt` beneath `BESPOKE_DATA_DIR`, which the workflow
+correctly excludes as a whole profile. A narrowly bounded collector now preserves
+only those regular text files after each process, with complete or explicitly
+truncated-prefix SHA-256 receipts. Synthetic tests demonstrate filename scope,
+link/special/binary refusal, byte/count limits and unchanged crash FAIL outcomes.
+No actual native stack from the forthcoming campaign is asserted here.
+
+## Actual retirement of this mission's old Bespoke caches
+
+Campaign 5's separate [maintenance job](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46282067556/job/141406261028)
+completed successfully at exact implementation `908215dea7a91f42fcee6fdedc298b58b16c5e4f`.
+Specialist C independently checked the original
+[retirement receipt](evidence/campaign-005/cache-retirement/retirement.json)
+and its [origin and digest record](evidence/campaign-005/cache-retirement/EVIDENCE-ORIGIN.json).
+Artifact `15318786204` has archive SHA-256
+`9cd38f9e3c9d2e68abe7880e9b4fe386b1e2886919a1d4b123343ca83bc6c062`;
+the unmodified `retirement.json` has SHA-256
+`615c69ee0d30ee4781d850d2eecf273c009dcf63df8328286064bdb258d8f98e`.
+
+The initial inventory selected exactly two matching Bespoke/Linux cache IDs,
+`11275172007` and `11275292441`, both on `refs/pull/832/merge`. Each deletion
+returned HTTP 204. The final inventory contained no matching Bespoke cache and
+preserved all five Element entries unchanged. The selected/deleted ID sets and
+before/after inventory difference agree exactly. This proves the narrow actual
+retirement at the receipt's timestamp; it does not resolve the font permission
+gap or permit new Bespoke binary-cache publication.
+
 ## Remaining limits and successor requirements
 
 - **No four-lane M0 completion from build receipts.** Each platform/host needs an
   eligible native distribution and actual loaded-instance evidence. Linux still
-  needs an admitted distribution. Windows corrections need their actual runner
-  results; local Linux tests cannot stand in for them.
+  needs an admitted distribution. Element/Windows has actual save processing but
+  fails stopped restoration; Bespoke/Windows campaign 5 builds successfully but
+  crashes before native startup. Local Linux tests cannot stand in for either
+  missing runtime witness.
 - **No full M1 closure from the initial two fixtures.** They exercise one
   instrument or one effect, a fixed stereo path, stopped parameter state,
   deterministic stimuli and fresh restoration. Instrument-to-effect chains,
@@ -138,10 +224,10 @@ establish additional evidence only at their stated implementation revisions.
   directories still contain their executables, and earlier internal caches
   remain historical facts. This is an unresolved evidence gap rather than an
   assertion about upstream's rights; Element's exact cache remains enabled.
-  A separate exact-ref/exact-key maintenance job implements retirement of this
-  mission's old Bespoke caches with before/after evidence. Its code or synthetic
-  tests do not establish that any live cache has actually been removed; that
-  requires the successful real maintenance receipt.
+  The exact-ref/exact-key maintenance job actually retired this mission's two
+  matching legacy caches in campaign 5, as independently checked above. Earlier
+  publication remains historical evidence; verified cleanup does not establish
+  permission to publish these resources again.
 
 The candidate remains independently inspectable infrastructure under
 [Draft PR #832](https://github.com/techrote/MachineHumanAudioCybersemiotics/pull/832).

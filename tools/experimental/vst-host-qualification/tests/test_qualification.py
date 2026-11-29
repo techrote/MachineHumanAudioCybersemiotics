@@ -240,6 +240,75 @@ class GateTests(unittest.TestCase):
             with self.subTest(path=wrong), self.assertRaises(QualificationError):
                 validate_report(report, case, "element", "save", self.root)
 
+    def synthetic_active_setup(self, phase):
+        case, report = self.synthetic_report()
+        case["state_setup"] = "one_silent_processing_block"
+        case["state_setup_rationale"] = "Synthetic checker test only; no native host is qualified."
+        report["phase"] = phase
+        wav = self.root / "synthetic-setup.wav"
+        with wave.open(str(wav), "wb") as output:
+            output.setnchannels(2)
+            output.setsampwidth(2)
+            output.setframerate(48000)
+            output.writeframes(b"\0" * (case["block_size"] * 4))
+        measured, _ = read_wave(wav)
+        report["state_setup"] = {
+            "mode": case["state_setup"],
+            "timing": "before_native_save" if phase == "save" else "after_native_restore_and_parameter_verification",
+            "native_process_calls_before": 0, "native_process_calls_after": 1,
+            "parameters_before": copy.deepcopy(report["plugin"]["parameters"]),
+            "input_peak": 0, "midi_event_count": 0, "stimulus_parameter_event_count": 0,
+            "audio": {**measured, "wav_path": str(wav), "native_process_calls": 1,
+                      "native_processed_frames": case["block_size"]},
+            "order": (["initial_parameters_verified", "silent_native_callback", "native_session_saved", "primary_render"]
+                      if phase == "save" else ["native_session_loaded", "restored_parameters_verified", "silent_native_callback", "primary_render"])}
+        return case, report
+
+    def test_active_state_setup_is_separate_measured_block(self):
+        for phase in ("save", "restore"):
+            case, report = self.synthetic_active_setup(phase)
+            validate_manifest(case)
+            checked, _ = validate_report(report, case, "element", phase, self.root)
+            self.assertEqual(checked["state_setup"]["measured_audio"]["frames"], 256)
+            self.assertEqual(checked["measured_audio"]["frames"], 96000)
+
+    def test_setup_cannot_mask_pre_callback_restore_failure_or_wrong_order(self):
+        case, report = self.synthetic_active_setup("restore")
+        mutations = (("native_process_calls_before", 1), ("native_process_calls_after", 2),
+                     ("midi_event_count", 1), ("stimulus_parameter_event_count", 1), ("input_peak", .1),
+                     ("timing", "before_native_save"),
+                     ("order", ["native_session_loaded", "silent_native_callback", "restored_parameters_verified", "primary_render"]),
+                     ("order", ["native_session_loaded", "parameters_reapplied", "restored_parameters_verified", "silent_native_callback", "primary_render"]))
+        for field, value in mutations:
+            bad = copy.deepcopy(report)
+            bad["state_setup"][field] = value
+            with self.subTest(field=field), self.assertRaises(QualificationError):
+                validate_report(bad, case, "element", "restore", self.root)
+        bad = copy.deepcopy(report)
+        bad["state_setup"]["parameters_before"][-1]["value"] = .1
+        self.assertRefused(validate_report, bad, case, "element", "restore", self.root)
+        bad = copy.deepcopy(report)
+        bad["state_setup"]["audio"]["native_processed_frames"] = 512
+        self.assertRefused(validate_report, bad, case, "element", "restore", self.root)
+
+    def test_setup_cannot_reuse_main_audio_or_enter_a_stopped_fixture(self):
+        case, report = self.synthetic_active_setup("save")
+        bad = copy.deepcopy(report)
+        bad["state_setup"]["audio"]["wav_path"] = bad["audio"]["wav_path"]
+        self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        del case["state_setup"]
+        self.assertRefused(validate_report, report, case, "element", "save", self.root)
+
+    def test_setup_audio_must_belong_to_its_fresh_process_phase(self):
+        case, report = self.synthetic_active_setup("restore")
+        phase = self.root / "restore"
+        phase.mkdir()
+        primary = phase / "audio.wav"
+        primary.write_bytes(Path(report["audio"]["wav_path"]).read_bytes())
+        report["audio"]["wav_path"] = str(primary)
+        with self.assertRaisesRegex(QualificationError, "setup specimen is reused or outside its phase"):
+            validate_report(report, case, "element", "restore", phase)
+
     def test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio(self):
         """Synthetic process fixture attacks the real orchestration boundary.
 
@@ -295,6 +364,45 @@ class GateTests(unittest.TestCase):
             output.writeframes(b"\0" * (case["frame_count"] * 4))
         bad["audio"]["rms"] = bad["audio"]["peak"] = 0
         self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+
+    def test_initial_blocked_report_cannot_conceal_native_crash(self):
+        """Reproduce the observed Bespoke Windows 0xC0000005 classification bug."""
+        _, template = self.synthetic_report()
+        manifest = copy.deepcopy(self.manifest)
+        manifest["case_id"] = "SYNTHETIC-initial-blocked-then-crash"
+        manifest["platform"] = "windows-x64" if sys.platform == "win32" else "linux-x86_64"
+        for index, returncode in enumerate((3221225477, -11, 7, 2)):
+            def simulated_process(command, *, cwd, log_path, timeout, env):
+                case = load_json(command[command.index("--mhac-case") + 1])
+                report = {"schema_version": 1, "case_id": case["case_id"],
+                          "invocation_id": case["invocation_id"], "host": "bespoke",
+                          "phase": "save", "status": "BLOCKED", "detail": "SYNTHETIC startup not completed",
+                          "checks": {name: {"status": "BLOCKED", "detail": "not yet executed"}
+                                     for name in host_run.REQUIRED_CHECKS + ("editor",)}}
+                write_json(command[command.index("--mhac-output") + 1], report)
+                native_data = Path(env["BESPOKE_DATA_DIR"])
+                native_data.mkdir(parents=True, exist_ok=True)
+                (native_data / "crash_2026-11-29_16-44.txt").write_text("SYNTHETIC crash diagnostic")
+                return {"returncode": returncode, "timed_out": False, "pid": 123, "elapsed_seconds": .5}
+
+            output = self.root / f"crash-{index}"
+            with self.subTest(returncode=returncode), \
+                 mock.patch.object(host_run, "verify_host_receipt", return_value=Path(sys.executable)), \
+                 mock.patch.object(host_run, "acquire", return_value={"module_path": template["loaded_module_path"]}), \
+                 mock.patch.object(host_run, "verify_payload"), \
+                 mock.patch.object(host_run, "bounded_process", side_effect=simulated_process):
+                result = host_run.run_case(manifest, "bespoke", {}, output)
+            expected = "BLOCKED" if returncode == 2 else "FAIL"
+            self.assertEqual(result["status"], expected)
+            self.assertEqual(result["phases"]["save"]["status"], expected)
+            self.assertEqual(result["phases"]["save"]["process"]["returncode"], returncode)
+            retained = result["phases"]["save"]["process"]["native_crash_diagnostics"]
+            self.assertEqual(retained["files"][0]["status"], "RETAINED")
+            self.assertTrue(Path(retained["files"][0]["path"]).resolve().is_relative_to((output / "save" / "native-crash").resolve()))
+            if expected == "FAIL":
+                self.assertIn("abnormal or contradictory exit", result["reason"])
+                self.assertEqual(result["phases"]["save"]["adapter_report_status"], "BLOCKED")
+                self.assertIn('failures="1"', (output / "junit.xml").read_text())
 
     def test_editor_optional_status_is_preserved_and_required_editor_blocks(self):
         case, report = self.synthetic_report()

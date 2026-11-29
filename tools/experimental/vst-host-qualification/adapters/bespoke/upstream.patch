@@ -43,7 +43,7 @@ index 365744d..ab90530 100644
                elif isPython3 and token.type == 54:
                    # OPS
 diff --git a/Source/Main.cpp b/Source/Main.cpp
-index 14dfbfc..98e13bb 100644
+index 14dfbfc..ef952db 100644
 --- a/Source/Main.cpp
 +++ b/Source/Main.cpp
 @@ -11,6 +11,7 @@
@@ -67,7 +67,15 @@ index 14dfbfc..98e13bb 100644
        for (int i = 0; i < cliArgv.size(); ++i)
        {
           bool should_exit = false;
-@@ -111,6 +118,8 @@ public:
+@@ -105,12 +112,16 @@ public:
+          return;
+       }
+ 
++      MHACQualification::StartupCheckpoint("main_window_begin");
+       mainWindow = std::make_unique<MainWindow>("bespoke synth");
++      MHACQualification::StartupCheckpoint("main_window_complete");
+ 
+       juce::PropertiesFile::Options options;
        options.applicationName = "Bespoke Synth";
        options.filenameSuffix = "settings";
        options.osxLibrarySubFolder = "Preferences";
@@ -77,7 +85,7 @@ index 14dfbfc..98e13bb 100644
        appProperties = std::make_unique<juce::ApplicationProperties>();
        appProperties->setStorageParameters(options);
 diff --git a/Source/MainComponent.cpp b/Source/MainComponent.cpp
-index ee6b803..d77ffae 100644
+index ee6b803..405ad07 100644
 --- a/Source/MainComponent.cpp
 +++ b/Source/MainComponent.cpp
 @@ -10,6 +10,7 @@ using namespace juce;
@@ -88,7 +96,35 @@ index ee6b803..d77ffae 100644
  #include "SynthGlobals.h"
  #include "Push2Control.h" //TODO(Ryan) remove
  #include "SpaceMouseControl.h"
-@@ -144,6 +145,11 @@ public:
+@@ -53,6 +54,7 @@ public:
+    , mFrameCountAccum(0)
+    , mPixelRatio(1)
+    {
++      MHACQualification::StartupCheckpoint("main_component_constructor_begin");
+       ofLog() << "bespoke synth " << GetBuildInfoString();
+ 
+       // sigh ofLog isn't a stream so std::hex doesn't work so
+@@ -79,7 +81,9 @@ public:
+       SystemStats::setApplicationCrashHandler(ModularSynth::CrashHandler);
+ #endif
+ 
++      MHACQualification::StartupCheckpoint("preferences_begin");
+       UserPrefs.Init();
++      MHACQualification::StartupCheckpoint("preferences_complete");
+ 
+       int screenWidth, screenHeight;
+       {
+@@ -114,7 +118,9 @@ public:
+       setSize(width, height);
+       setWantsKeyboardFocus(true);
+       Desktop::setScreenSaverEnabled(false);
++      MHACQualification::StartupCheckpoint("audio_device_type_scan_begin");
+       mGlobalManagers.mDeviceManager.getAvailableDeviceTypes(); //scans for device types ("Windows Audio", "DirectSound", etc)
++      MHACQualification::StartupCheckpoint("main_component_constructor_complete");
+ 
+ #if BESPOKE_ANDROID
+       AndroidSupport::StartAudioService(); //keeps the audio going while bespoke isn't in front
+@@ -144,6 +150,11 @@ public:
        }
  
        mSynth.Poll();
@@ -100,15 +136,60 @@ index ee6b803..d77ffae 100644
  
  #if BESPOKE_IOS
        if (auto* peer = getPeer())
-@@ -376,6 +382,15 @@ public:
-       SetGlobalSampleRateAndBufferSize(UserPrefs.samplerate.Get(), UserPrefs.buffersize.Get());
+@@ -338,21 +349,34 @@ public:
  
+    void initialise() override
+    {
++      MHACQualification::StartupCheckpoint("opengl_initialise_enter");
++      if (MHACQualification::Enabled() && !MHACQualification::VerifyGraphics(
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_VERSION))),
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_RENDERER))),
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_VENDOR)))))
++         return;
+ #ifdef JUCE_WINDOWS
+       // glewInit();
+ #endif
+ 
++      MHACQualification::StartupCheckpoint("nanovg_contexts_begin");
+       for (int i = 0; i < (int)NanoVGRenderContext::Num; ++i)
+       {
+          gNanoVGRenderContexts[i] = nvgCreateGLES2(NVG_ANTIALIAS | NVG_STENCIL_STROKES);
++         MHACQualification::StartupCheckpoint("nanovg_context_result", juce::String(i) + (gNanoVGRenderContexts[i] != nullptr ? ":created" : ":null"));
+          if (gNanoVGRenderContexts[i] == nullptr)
+             printf("Could not init nanovg.\n");
+       }
+       gNanoVG = gNanoVGRenderContexts[(int)NanoVGRenderContext::Main];
+       ++gNanoVGContextGeneration;
++      MHACQualification::StartupCheckpoint("nanovg_contexts_complete");
+ 
++      MHACQualification::StartupCheckpoint("native_resources_begin");
+       mSynth.LoadResources();
++      MHACQualification::StartupCheckpoint("native_resources_complete");
++      MHACQualification::StartupCheckpoint("push2_framebuffer_begin");
+       Push2Control::CreateStaticFramebuffer();
++      MHACQualification::StartupCheckpoint("push2_framebuffer_complete");
+ 
+       //the GL context can be destroyed and recreated while the app runs (android does this every time the app goes to
+       //the background and comes back). when that happens, only the GL resources above need to be recreated
+@@ -373,9 +397,25 @@ public:
+       if (UserPrefs.devicetype.Get() != kAutoDevice)
+          mGlobalManagers.mDeviceManager.setCurrentAudioDeviceType(UserPrefs.devicetype.Get(), true);
+ 
++      MHACQualification::StartupCheckpoint("native_audio_constants_begin");
+       SetGlobalSampleRateAndBufferSize(UserPrefs.samplerate.Get(), UserPrefs.buffersize.Get());
++      MHACQualification::StartupCheckpoint("native_audio_constants_complete");
+ 
++      MHACQualification::StartupCheckpoint("native_synth_setup_begin");
        mSynth.Setup(&mGlobalManagers.mDeviceManager, &mGlobalManagers.mAudioFormatManager, this, &openGLContext);
++      MHACQualification::StartupCheckpoint("native_synth_setup_complete");
 +      if (MHACQualification::Enabled())
 +      {
 +         // Hardware-free callbacks run on the message thread through AudioIn/AudioOut.
++         MHACQualification::StartupCheckpoint("qualification_buffers_begin");
 +         mSynth.InitIOBuffers(2, 2);
++         MHACQualification::StartupCheckpoint("qualification_layout_reset_begin");
 +         mSynth.ResetLayout();
++         MHACQualification::StartupCheckpoint("qualification_layout_reset_complete");
 +         MHACQualification::Start(mSynth, juce::String(reinterpret_cast<const char*>(glGetString(GL_VERSION))), juce::String(reinterpret_cast<const char*>(glGetString(GL_RENDERER))));
 +         startTimerHz(60);
 +         return;
@@ -116,8 +197,17 @@ index ee6b803..d77ffae 100644
  
  #ifdef JUCE_WINDOWS
        CoInitializeEx(0, COINIT_MULTITHREADED);
+@@ -707,6 +747,8 @@ public:
+ 
+    void render() override
+    {
++      if (MHACQualification::GraphicsRejected())
++         return;
+       if (mSynth.IsLoadingState())
+          return;
+ 
 diff --git a/Source/ModularSynth.cpp b/Source/ModularSynth.cpp
-index c084992..6bf75ee 100644
+index c084992..6ea9daa 100644
 --- a/Source/ModularSynth.cpp
 +++ b/Source/ModularSynth.cpp
 @@ -30,6 +30,7 @@
@@ -128,7 +218,23 @@ index c084992..6bf75ee 100644
  #include "Prefab.h"
  #include "HelpDisplay.h"
  #include "UserPrefsEditor.h"
-@@ -324,6 +325,8 @@ void ModularSynth::InitIOBuffers(int inputChannelCount, int outputChannelCount)
+@@ -92,6 +93,7 @@ void AtExit()
+ 
+ ModularSynth::ModularSynth()
+ {
++   MHACQualification::StartupCheckpoint("modular_synth_constructor_begin");
+    assert(TheSynth == nullptr);
+    TheSynth = this;
+ 
+@@ -107,6 +109,7 @@ ModularSynth::ModularSynth()
+ #else
+    juce::addDefaultFormatsToManager(*mAudioPluginFormatManager);
+ #endif
++   MHACQualification::StartupCheckpoint("modular_synth_constructor_complete");
+ }
+ 
+ ModularSynth::~ModularSynth()
+@@ -324,6 +327,8 @@ void ModularSynth::InitIOBuffers(int inputChannelCount, int outputChannelCount)
  //static
  std::string ModularSynth::GetUserPrefsPath()
  {
@@ -160,42 +266,49 @@ index 156d4f7..721095f 100644
     void SaveState(std::string file, bool autosave);
     void SaveState(const SaveTarget& target, bool autosave);
 diff --git a/Source/VSTPlugin.cpp b/Source/VSTPlugin.cpp
-index 1603261..9f748a0 100644
+index 1603261..4a965dd 100644
 --- a/Source/VSTPlugin.cpp
 +++ b/Source/VSTPlugin.cpp
-@@ -1473,6 +1473,10 @@ void VSTPlugin::Process(double time)
+@@ -1472,7 +1472,15 @@ void VSTPlugin::Process(double time)
+                mMidiBuffer.addEvent(juce::MidiMessage::allSoundOff(channel), 1);
           }
  
++#if BESPOKE_MHAC_QUALIFICATION
++         const auto mhacInputMidiEvents = mMidiBuffer.getNumEvents();
++#endif
           mPlugin->processBlock(buffer, mMidiBuffer);
 +#if BESPOKE_MHAC_QUALIFICATION
 +         ++mMHACProcessCalls;
 +         mMHACProcessedFrames += buffer.getNumSamples();
++         mMHACInputMidiEvents += mhacInputMidiEvents;
 +#endif
  
  #if BESPOKE_IOS
           if (mPluginMidiOutput != nullptr)
 diff --git a/Source/VSTPlugin.h b/Source/VSTPlugin.h
-index bc209c9..6fdbd8e 100644
+index bc209c9..e44bbf1 100644
 --- a/Source/VSTPlugin.h
 +++ b/Source/VSTPlugin.h
-@@ -92,6 +92,10 @@ public:
+@@ -92,6 +92,11 @@ public:
     void Exit() override;
  
     juce::AudioProcessor* GetAudioProcessor() { return mPlugin.get(); }
 +#if BESPOKE_MHAC_QUALIFICATION
 +   std::uint64_t MHACProcessCalls() const { return mMHACProcessCalls.load(); }
 +   std::uint64_t MHACProcessedFrames() const { return mMHACProcessedFrames.load(); }
++   std::uint64_t MHACInputMidiEvents() const { return mMHACInputMidiEvents.load(); }
 +#endif
  
     void SetVST(juce::PluginDescription pluginDesc);
     void OnVSTWindowClosed();
-@@ -185,6 +189,10 @@ private:
+@@ -185,6 +190,11 @@ private:
     std::atomic<int> mWantRemoveSliderIndex{ -1 };
  
     std::atomic<bool> mPluginReady{ false };
 +#if BESPOKE_MHAC_QUALIFICATION
 +   std::atomic<std::uint64_t> mMHACProcessCalls{ 0 };
 +   std::atomic<std::uint64_t> mMHACProcessedFrames{ 0 };
++   std::atomic<std::uint64_t> mMHACInputMidiEvents{ 0 };
 +#endif
  #if BESPOKE_IOS
     std::unique_ptr<IOSAUMidiOutput::Receiver, IOSAUMidiOutput::Deleter> mPluginMidiOutput; //declared before mPlugin, because it has to outlive it

@@ -6,20 +6,20 @@
 
 The pinned Bespoke source is `e5195c38fdb2a7de5372a5e6d86fc63a0e433450`, original tree `507d53c3a9be38ac6eb246434f8a58feaa76b035`, with JUCE 7.0.12 at `4f43011b96eb0636104cb3e433894cda98243626`. The final build uses Clang 19.1.7, CMake 3.31.10, Ninja 1.13.0.git.kitware.jobserver-pipe-1, `-O1 -DNDEBUG`, and one compiler job. The compiler, CMake and Ninja executable hashes are preserved in [local-toolchain.json](local-toolchain.json).
 
-The latest [raw build receipt](local-clang-campaign4-build-receipt.json) binds all compiled adapter inputs, original host/dependency commits, exact configure options, actual configured dependency-selection policy, resulting executable SHA-256, and the complete 237-file adjacent resource payload. The [commit binding](local-clang-campaign4-binding.json) verifies every compiled adapter input against the committed blob in infrastructure snapshot `788efad88aa16aa5a325c426a811249ebc7f8263`. This is a local host-builder receipt, not a fabricated common-runner campaign receipt. Earlier accepted receipts remain unchanged for their own revisions.
+The latest [raw build receipt](local-clang-campaign5-build-receipt.json) binds all compiled adapter inputs, original host/dependency commits, exact configure options, actual configured dependency-selection policy, resulting executable SHA-256, and the complete 237-file adjacent resource payload. The [commit binding](local-clang-campaign5-binding.json) verifies every compiled adapter input against the committed blob in infrastructure snapshot `908215dea7a91f42fcee6fdedc298b58b16c5e4f`. This is a local host-builder receipt, not a fabricated common-runner campaign receipt. Earlier accepted receipts remain unchanged for their own revisions.
 
-Executable SHA-256: `1d831cce5313cbd09d96fa2811e23d74c4da89cb18d65533523a4358b15b3efa`.
+Executable SHA-256: `3938f5b0d07f1077e61bbcd711e833963666ef481bcf5d587c9fa0b36edf2ae8`.
 
 | Compiled input | SHA-256 |
 |---|---|
-| `upstream.patch` | `933ec6f37757529e12d6fe401ea2d759ed9e1d47ae53583135aeb37cb1fe3534` |
+| `upstream.patch` | `7e915ce19ba1e061f0d26ce7f3cb333ca9228deb7185bdd39e2fe5a107b148a5` |
 | `MHACQualification.h` | `4ccafaa2988c6e2f5fed931b470451e78c81c0d5fc6cba538b85ae6e5990a44e` |
 | `MHACQualification.cpp` | `1099dc9236f8a5a2995cf76e46ae6d804629e2d22d3056c7d3482cbde48929fb` |
 | `build.py` | `d44a73de446dcbc89874824d9244270672b255621c308dc1e4d4b02c5ef0f40b` |
 
-The [campaign-4 build log](local-clang-campaign4-build.log) shows the current qualification source and native application units compiling and linking. The earlier [final-before-policy build log](local-clang-final-build.log) and [receipt](local-clang-final-build-receipt.json) remain historical evidence. The preceding [keyboard revision build log](local-clang-keyboard-build.log) and [receipt](local-clang-keyboard-build-receipt.json) preserve the earlier successful revision. Existing upstream integer-to-float conversion warnings remain visible; no DSP implementation was changed to silence them.
+The [campaign-5 build log](local-clang-campaign5-build.log) shows the current qualification source and native application units compiling and linking. The preceding [campaign-4 receipt](local-clang-campaign4-build-receipt.json) and [binding](local-clang-campaign4-binding.json) remain unchanged. The earlier [final-before-policy build log](local-clang-final-build.log) and [receipt](local-clang-final-build-receipt.json) remain historical evidence. The preceding [keyboard revision build log](local-clang-keyboard-build.log) and [receipt](local-clang-keyboard-build-receipt.json) preserve the earlier successful revision. Existing upstream integer-to-float conversion warnings remain visible; no DSP implementation was changed to silence them.
 
-The supported native `--version` command exited zero in a bounded process, printing Bespoke 1.3.0: [current process receipt](local-campaign4-version-smoke.json), [stdout log](local-campaign4-version-smoke.log). It used the campaign-4 binary and isolated environment with no display. It proves command startup and dynamic linking only.
+The supported native `--version` command exited zero in a bounded process, printing Bespoke 1.3.0: [current process receipt](local-campaign5-version-smoke.json), [stdout log](local-campaign5-version-smoke.log). It used the campaign-5 binary and isolated environment with no display. It proves command startup and dynamic linking only.
 
 ## Retained adverse evidence
 
@@ -68,6 +68,14 @@ The successor correction changes only that Python comment to `# alternative bran
 | JUCE on Windows can describe the exact inner VST3 library instead of its bundle directory. | Retain the raw observed path and accept only the exact extracted bundle or exact existing manifest-declared binary, with a recorded path kind. | The common validator rejects sibling, parent and suffix substitutions; current Windows runtime still needs campaign execution. |
 
 The independent Element source review confirmed that native `GraphManager::setupNode` restores plugin state before deferred preparation, `savePluginStates` delegates to the real node serializer, `.els` uses the native Session codec, and the restore branch observes case values without reapplying settings. Its editor factory creates the editor belonging to the real node processor. The editor-ordering correction above removes a concrete state-test confound. These are source-reviewed properties, not substitutes for the actual hosted campaign.
+
+## Independent stopped-state review
+
+The Bespoke specialist independently decoded the actual Element campaign-4 `.els` snapshots and their JUCE `VST3PluginState` component payloads. The [review receipt](element-stopped-state-independent-review.json) binds the native project, XML and phase-report hashes. Both snapshots contain only `IComponent` state. Golden Receipt retains its default Span/Gain values (approximately 0.4/0.7) despite observed save-controller values 0.5/0.5. Freeze Socket retains defaults for Depth, Mix, Step A, Step B and Step D despite the requested controller edits. The fresh restore reports fail their parameter comparison.
+
+The exact frozen [plugin and engine sources](element-stopped-state-independent-review.json) explain this mechanism: controller edits enter the processor through processing-time parameter queues, and `getState` reads the component's published state bridge. No controller `getState` override persists those stopped edits independently. This is an observed stopped-save fidelity failure; changing the test order must not erase it. Bespoke's current stopped-save sequence is similar, but this review does not claim a Bespoke reproduction before its actual Windows execution.
+
+A separately named active-state case can declare one silent, no-MIDI native callback before save and an identical callback after fresh-load parameter observation, with exact separate callback/frame evidence. For the reviewed 48 kHz/256-frame fixtures, source inspection supports that as a useful active-save comparison; actual processing and sample comparison remain authoritative. It would not prove stopped-host editing, preserve arbitrary transient DSP history, or make the original stopped cases pass.
 
 ## Native keyboard scope
 
