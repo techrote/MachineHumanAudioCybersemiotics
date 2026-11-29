@@ -165,9 +165,13 @@ class GateTests(unittest.TestCase):
                   "host": "element", "phase": "save", "status": "PASS", "loaded_module_path": case["module_path"],
                   "plugin": {**case["plugin"], "parameters": [{**p, "value": configured[p["id"]]} for p in case["plugin"]["parameters"]]},
                   "native_session_path": case["native_session_path"], "topology": {"synthetic_only": True},
-                  "audio": {**measured, "wav_path": str(wav)},
+                  "audio": {**measured, "wav_path": str(wav), "native_process_calls": case["frame_count"] // case["block_size"],
+                            "native_processed_frames": case["frame_count"]},
                   "checks": {name: {"status": "PASS", "detail": "SYNTHETIC checker test"} for name in
                              ("discovery", "identity", "processing", "parameters", "state", "topology", "editor")}}
+        final_values = {**configured, **{event["id"]: event["value"] for event in case["stimuli"] if event["type"] == "parameter"}}
+        report["parameter_observation_phase"] = "before_render"
+        report["post_render_plugin"] = {"parameters": [{**p, "value": final_values[p["id"]]} for p in case["plugin"]["parameters"]]}
         return case, report
 
     def test_report_rejects_scan_only_stale_path_nonce_class_and_parameter(self):
@@ -210,6 +214,19 @@ class GateTests(unittest.TestCase):
         self.assertEqual(checked["checks"]["editor"], "BLOCKED")
         case["required_checks"].append("editor")
         self.assertRefused(validate_report, report, case, "element", "save", self.root)
+
+    def test_native_callback_count_and_active_automation_must_be_witnessed(self):
+        case, report = self.synthetic_report()
+        for key, value in (("native_process_calls", 0), ("native_processed_frames", 0)):
+            bad = copy.deepcopy(report)
+            bad["audio"][key] = value
+            self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        bad = copy.deepcopy(report)
+        bad["post_render_plugin"]["parameters"][-1]["value"] = .1
+        self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+
+    def test_hashing_rejects_special_files(self):
+        self.assertRefused(sha256, Path(os.devnull))
 
     def test_wave_nonfinite_and_truncated_data_fail(self):
         path = self.root / "nonfinite.wav"

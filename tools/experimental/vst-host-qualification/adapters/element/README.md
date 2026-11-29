@@ -84,6 +84,17 @@ is never copied into a report as a runtime observation. The full parameter
 inventory is likewise read from the loaded instance. See the pinned
 [JUCE host implementation](https://github.com/juce-framework/JUCE/blob/7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2/modules/juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h).
 
+The adapter requires the complete parameter count and order, not an expected
+subset. A generated copy of Element's native `graphbuilder.cpp` observes the
+return from each actual plugin `processBlock` call. Only the exact loaded
+instance counts; bypass calls are excluded. Exact block and frame totals are
+required, with the graph and plugin node enabled, unmuted and unsuspended and
+oversampling fixed to one. Effect input passing through a disabled or bypassed
+node therefore cannot establish processing success. The generated source hash
+is part of the build receipt. Measured WAV files and metrics are retained before
+case-specific signal bounds are enforced, including deliberate no-signal
+negative controls.
+
 The save phase edits parameters while stopped and writes `.els` before rendering.
 The restore phase reads the saved session, reconstructs the native graph and
 checks parameters without reapplying case settings. The common runner starts a
@@ -125,7 +136,7 @@ sudo apt-get install build-essential cmake ninja-build pkg-config libboost-dev \
   libxcomposite-dev libxinerama-dev libxrender-dev libxcursor-dev \
   libglu1-mesa-dev mesa-common-dev xvfb
 
-git clone https://github.com/kushview/element.git element
+git -c core.autocrlf=false clone https://github.com/kushview/element.git element
 git -C element checkout --detach b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac
 python tools/experimental/vst-host-qualification/adapters/element/build.py \
   --source element --build build/element --output build/element-build.json --jobs 2

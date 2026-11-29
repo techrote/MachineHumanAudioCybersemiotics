@@ -50,7 +50,8 @@ def main():
  p.add_argument('--parallel','--jobs',dest='parallel',type=int,default=2)
  p.add_argument('--cmake-arg',action='append',default=[])
  a=p.parse_args(); source=a.source.resolve(); build=a.build.resolve()
- os.environ.setdefault('CMAKE_BUILD_PARALLEL_LEVEL',str(a.parallel))
+ if not 1<=a.parallel<=32: p.error('--jobs/--parallel must be between 1 and 32')
+ os.environ['CMAKE_BUILD_PARALLEL_LEVEL']=str(a.parallel)
  sha=run(['git','rev-parse','HEAD'],source,True).strip()
  if sha!=PIN: raise RuntimeError(f'Bespoke pin mismatch: {sha}')
  deps={}
@@ -68,7 +69,7 @@ def main():
   run(['git','apply','--check',str(patch)],source)
   run(['git','apply',str(patch)],source)
  # Reverse-check alone does not establish absence of unrelated changes.
- actual_diff=run(['git','diff','--binary'],source,True)
+ actual_diff=run(['git','diff','--binary','HEAD'],source,True)
  if actual_diff.replace('\r\n','\n')!=patch.read_text().replace('\r\n','\n'):
   raise RuntimeError('upstream diff differs from the exact qualification patch')
  for name in ['MHACQualification.h','MHACQualification.cpp']:
@@ -86,10 +87,24 @@ def main():
  candidates=[x for x in (build/'Source'/'BespokeSynth_artefacts').rglob(name) if x.is_file()]
  if len(candidates)!=1: raise RuntimeError(f'executable not unambiguous: {candidates}')
  exe=candidates[0].resolve()
+ resource=exe.parent/'resource'
+ if not resource.is_dir() or resource.is_symlink(): raise RuntimeError('native adjacent resource directory missing/symlink')
+ payload={}; total=0
+ expected_resources={str(Path(path).relative_to('resource')).replace('\\','/') for path in run(['git','ls-tree','-r','--name-only','HEAD','--','resource/'],source,True).splitlines()}
+ for path in sorted(resource.rglob('*')):
+  if path.is_symlink(): raise RuntimeError(f'native resource symlink: {path}')
+  if not path.is_file(): continue
+  relative=path.relative_to(resource).as_posix(); total+=path.stat().st_size
+  if len(payload)>=4096 or total>512*1024*1024: raise RuntimeError('native resource tree exceeds bound')
+  if relative not in expected_resources: raise RuntimeError(f'unexpected native resource: {relative}')
+  payload[relative]=digest(path)
+  if payload[relative]!=digest(source/'resource'/relative): raise RuntimeError(f'native resource copy differs from pinned source: {relative}')
+ if set(payload)!=expected_resources: raise RuntimeError('native resource copy is incomplete')
  receipt={'schema_version':1,'host':'bespoke','status':'PASS','source_sha':PIN,'source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),'build_options':command[7:],'executable':str(exe),
   'executable_sha256':digest(exe),'host_source_sha':PIN,
   'host_source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),
   'dependencies':deps,'juce_version':'7.0.12',
+  'runtime_resources':[{'root':str(resource),'payload':payload}],
   'adapter_files':{x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py']},
   'configure_command':command,'cmake_version':run([a.cmake,'--version'],capture=True),
   'qualification_kind':'instrumented-application','modified_host_binary_redistribution':'not-authorized-by-this-build-receipt'}

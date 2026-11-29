@@ -85,7 +85,8 @@ def validate_report(report, case, host, phase, output):
     if report["status"] != "PASS":
         return {"status": report["status"], "checks": statuses}, None
     require(all(statuses[name] == "PASS" for name in case["required_checks"]), "PASS report contains unqualified required checks")
-    require(Path(report.get("loaded_module_path", "")).resolve() == Path(case["module_path"]).resolve(), "actual loaded module path differs from extracted module")
+    loaded_path = Path(report.get("loaded_module_path", ""))
+    require(loaded_path.is_absolute() and not loaded_path.is_symlink() and loaded_path.resolve() == Path(case["module_path"]).resolve(), "actual loaded module path differs from extracted module")
     expected = case["plugin"]
     actual = report.get("plugin", {})
     require(actual.get("class_id") == expected["class_id"], "actual instantiated class CID mismatch")
@@ -109,17 +110,20 @@ def validate_report(report, case, host, phase, output):
         for key, value in automated.items():
             require(key in final_values and type(final_values[key]) in (int, float) and math.isfinite(final_values[key]) and
                     abs(final_values[key] - value) <= case["expected"].get("parameter_tolerance", 1e-6), "final automation value not witnessed")
-    session = Path(report.get("native_session_path", "")).resolve()
-    require(session == Path(case["native_session_path"]).resolve() and session.is_file() and
-            not session.is_symlink() and session.stat().st_size > 0, "native host session missing/substituted")
+    session = Path(report.get("native_session_path", ""))
+    require(session.is_absolute() and not session.is_symlink() and session.resolve() == Path(case["native_session_path"]).resolve() and
+            session.is_file() and session.stat().st_size > 0, "native host session missing/substituted")
     require(report.get("topology") not in (None, {}, []), "native graph topology evidence absent")
     audio = report.get("audio", {})
-    wav = Path(audio.get("wav_path", "")).resolve()
-    require(wav.is_relative_to(Path(output).resolve()), "audio specimen escapes output directory")
+    wav = Path(audio.get("wav_path", ""))
+    require(wav.is_absolute() and not wav.is_symlink() and wav.resolve().is_relative_to(Path(output).resolve()), "audio specimen escapes output directory")
     measured, samples = read_wave(wav)
     for key, expected_value in (("frames", case["frame_count"]), ("channels", case["channels"]["output"]), ("sample_rate", case["sample_rate"])):
         require(audio.get(key) == expected_value and measured[key] == expected_value, f"reported/measured audio {key} mismatch")
     require(audio.get("finite") is True, "adapter did not attest finite processing")
+    if case.get("processing_witness") == "native-instance-callback-count":
+        require(audio.get("native_process_calls") == case["frame_count"] // case["block_size"] and
+                audio.get("native_processed_frames") == case["frame_count"], "actual plugin process callback/frame count mismatch")
     for key in ("rms", "peak"):
         require(type(audio.get(key)) in (int, float) and math.isfinite(audio[key]), f"invalid reported {key}")
         require(abs(audio[key] - measured[key]) <= max(1e-5, measured[key] * 1e-4), f"reported {key} disagrees with specimen")
@@ -166,6 +170,11 @@ def verify_host_receipt(receipt, host):
     require(executable.is_file() and not executable.is_symlink(), "host executable missing/symlink")
     require(sha256(executable) == receipt.get("executable_sha256"), "host executable changed since build")
     require(bool(receipt.get("toolchain")) and bool(receipt.get("build_options")), "host toolchain/build options missing")
+    resources = receipt.get("runtime_resources", [])
+    require(isinstance(resources, list) and (host != "bespoke" or resources), "Bespoke runtime resource inventory missing")
+    for resource in resources:
+        require(isinstance(resource, dict) and Path(resource.get("root", "")).is_absolute(), "invalid host runtime resource root")
+        verify_payload(resource["root"], resource.get("payload"))
     return executable.resolve()
 
 
@@ -176,6 +185,36 @@ def hash_adapter(host):
               "__pycache__" not in path.parts and path.suffix not in {".pyc"}}
     require(values, "adapter source absent")
     return canonical_hash(values)
+
+
+def require_specific_negative_refusal(report, host, control):
+    """A failure at the right stage can still have an unrelated cause.
+
+    Match explicit adapter diagnostics, in addition to the nonce, exit code and
+    stage checks below. A settings, graphics, output-file or initialization error
+    must never be credited as proof that a bad identity/state was rejected.
+    These are source-derived diagnostics, not success receipts.
+    """
+    expected = {
+        "element": {
+            "missing-module": ("Exact extracted module path does not exist",),
+            "wrong-class": ("Actual instantiated VST3 processor CID mismatch",),
+            "malformed-state": ("Malformed or incompatible native Element session",),
+            "no-signal": ("Output RMS below case-specific lower bound",),
+        },
+        "bespoke": {
+            "missing-module": ("missing or non-VST3 distribution bundle",),
+            "wrong-class": ("runtime processor CID mismatch",),
+            "malformed-state": ("native patch did not reconstruct VSTPlugin",),
+            "no-signal": ("audio RMS below case-specific lower bound",),
+        },
+    }
+    require(report.get("schema_version") == 1, "negative report schema mismatch")
+    diagnostic = report.get("error") or report.get("reason")
+    require(isinstance(diagnostic, str), "negative refusal diagnostic missing")
+    require(host in expected and control in expected[host], "unknown negative refusal contract")
+    require(any(diagnostic == reason for reason in expected[host][control]),
+            f"negative {control} failed for an unrelated reason: {diagnostic}")
 
 
 def negative_controls(case, host, receipt, output, timeout):
@@ -189,7 +228,8 @@ def negative_controls(case, host, receipt, output, timeout):
     if host == "bespoke":
         environment["BESPOKE_DATA_DIR"] = str(Path(output) / "isolated" / "bespoke")
     results = {}
-    for name in ("missing-module", "wrong-class", "malformed-state", "no-signal"):
+    for policy in case["negative_controls"]:
+        name = policy["kind"]
         negative = copy.deepcopy(case)
         negative["invocation_id"] = str(uuid.uuid4())
         directory = Path(output) / "negative" / name
@@ -222,7 +262,7 @@ def negative_controls(case, host, receipt, output, timeout):
         process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", phase],
                                   cwd=receipt.get("working_directory", str(executable.parent)),
                                   log_path=directory / "process.log", timeout=timeout, env=environment)
-        item = {"status": "FAIL", "process": process, "expected_rejection_check": blocked_check}
+        item = {"status": "FAIL", "process": process, "expected_rejection_check": blocked_check, "policy": policy}
         try:
             require(not process["timed_out"] and report_path.is_file(), "negative control hung/crashed without structured refusal")
             report = load_json(report_path)
@@ -233,6 +273,7 @@ def negative_controls(case, host, receipt, output, timeout):
             require(check_status(report, blocked_check) != "PASS", "negative control passed its rejection stage")
             require(all(check_status(report, check) == "PASS" for check in prior_checks), "negative failed before reaching its intended stage")
             require(check_status(report, "processing") != "PASS", "negative control nevertheless passed processing")
+            require_specific_negative_refusal(report, host, name)
             item.update(status="PASS", reason=report.get("error", report.get("reason")), actual_refusal_status="FAIL")
         except (QualificationError, OSError, ValueError, KeyError) as exc:
             item["reason"] = str(exc)
@@ -318,6 +359,7 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
                 result["reason"] = f"{phase} application integration is {verified['status']}"
                 break
         else:
+            require(result["phases"]["save"]["native_session_sha256"] == result["phases"]["restore"]["native_session_sha256"], "native project bytes changed during restore")
             require(reports["save"]["topology"] == reports["restore"]["topology"], "native graph topology differs after fresh-process restore")
             before_parameters, after_parameters = reports["save"]["plugin"]["parameters"], reports["restore"]["plugin"]["parameters"]
             parameter_tolerance = manifest["expected"].get("parameter_tolerance", 1e-6)

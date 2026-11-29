@@ -1,0 +1,212 @@
+# MHAC independent application hosts
+
+**VST-INDEPENDENT-HOSTS-001 · Draft/HOLD · opt-in infrastructure candidate**
+
+This programme adds actual Element and Bespoke application integration to MHAC's
+existing native, sanitizer, Steinberg SDK, Pedalboard and distribution checks.
+It consumes exact extracted distribution modules. It does not compile replacement
+MHAC plugins or authorize catalogue promotion, mainline merge or listening acceptance.
+
+Principal tracking: [issue #831](https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/831)
+and [Draft PR #832](https://github.com/techrote/MachineHumanAudioCybersemiotics/pull/832).
+The existing [mergedown programme #607](https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/607)
+retains package admission and promotion authority.
+
+## Read this evidence boundary first
+
+The implementation is a qualification candidate, not an assertion that four host
+lanes have passed. A build is distinct from a module load; a load is distinct from
+processing; and an instrumented application is distinct from the stock application.
+Each campaign preserves these distinctions in JSON and JUnit.
+
+The first reviewed input is the actual frozen #819 Windows artifact, retained
+as an **infrastructure witness only** while its programme HOLD remains in force.
+It supplies Golden Receipt, an instrument, and Freeze Socket, an effect. LOGOS
+and ARTICULUM await their corrected eligible distributions. Both Linux host
+builds are attempted, but the campaign explicitly records Linux module hosting
+as BLOCKED until a corresponding admitted Linux artifact is pinned.
+
+| Evidence class | What it can establish |
+|---|---|
+| Acquisition receipt | Exact source/run/archive/bundle identity and safe extraction; no application execution. |
+| Host build receipt | Exact source, dependencies, build recipe, toolchain and executable; no plugin qualification. |
+| Instrumented application case | Declared actual graph, component, callback, parameter, native state and audio witnesses. |
+| Stock application witness | Separate unmodified application opening and exercising the generated project. |
+| Physical owner audition | Owner listening and creative judgement; never inferred from CI. |
+
+A PASS applies to the declared case and its required checks. Optional graphical
+checks retain their own status. The broad M0–M3 milestones remain open wherever
+their coverage is incomplete. No new mandatory promotion gate is installed.
+
+## Architecture and source map
+
+The common runner verifies the distribution, constructs an isolated runtime case,
+launches a bounded save process, waits for it to terminate, and launches a fresh
+restore process. It independently reads the WAV specimens, compares native
+topology and parameter observations, verifies that saved project bytes did not
+change during restoration, and executes declared negative controls.
+
+| Component | Responsibility |
+|---|---|
+| [CONTRACT.md](CONTRACT.md) | Versioned input, output, status, identity, processing and negative-control rules. |
+| [HOST-LOCK.json](HOST-LOCK.json) | Literal upstream commit/tree, recursive dependency and build-policy pins. |
+| [Element adapter](adapters/element/README.md) | Real `kv::element`, plugin manager, graph nodes/routing and native `.els` serialization. |
+| [Bespoke adapter](adapters/bespoke/README.md) | Opt-in instrumented application, actual `VSTPlugin`, `ModularSynth` audio pipeline and native `.bsk` serialization. |
+| [Acquisition](orchestration/acquire.py) | Live producer metadata, archive hashes, bounded safe extraction, complete payload and architecture checks. |
+| [Host builder](orchestration/build_host.py) | Source checkout, complete cache identity, dependency/build receipts and corresponding-source preservation. |
+| [Case runner](orchestration/run.py) | Separate processes, actual reports/specimens, fresh-state comparisons and application-level refusal controls. |
+| [Campaign runner](orchestration/campaign.py) | Explicit platform admission, optional single-case targeting and campaign JSON/JUnit. |
+| [Campaign request](campaign-request.json) | Reviewed explicit request; change its sequence to request a new PR campaign. |
+| [Workflow](../../../.github/workflows/vst-independent-hosts.yml) | Four independent hosted lanes with failure-preserving evidence. |
+| [Initial reconciliation](reports/RECONCILIATION-20261129.md) | Repository/programme ownership, admission decisions and independent byte audit. |
+
+Both applications use JUCE VST3 hosting. They supply distinct application graphs,
+settings, parameter surfaces and project systems, rather than two wholly
+independent low-level VST3 implementations. Their adapter READMEs provide the
+source-linked architectural investigation and exact automation boundaries.
+
+## Pinned hosts and build prerequisites
+
+| Host | Commit | JUCE | Qualification extension |
+|---|---|---|---|
+| Element | `b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac` | 8.0.13, `7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2` | Separate console target using the same native library as `test_element`; generated source copies isolate settings and observe actual callbacks. |
+| Bespoke | `e5195c38fdb2a7de5372a5e6d86fc63a0e433450` | 7.0.12, `4f43011b96eb0636104cb3e433894cda98243626` | Compile-gated `BESPOKE_MHAC_QUALIFICATION`, default OFF; normal application/module setup with deterministic callbacks instead of hardware audio. |
+
+Use Git with recursive-submodule access, Python 3.12, CMake and Ninja. The hosted
+workflow pins CMake 3.31.6 and Ninja 1.11.1.3; receipts record actual local versions.
+Live artifact acquisition additionally requires the GitHub CLI authenticated for
+repository Actions read access. Credentials are used by acquisition, then removed
+from the plugin process environment.
+
+Windows requires an x64 Visual Studio C++ developer shell and Windows SDK.
+The shared Element builder provisions the hash-pinned official Boost 1.87.0
+source archive; it does not run an unpinned binary installer. Bespoke does not
+need Boost. Both omit proprietary VST2/ASIO SDK integration in this first slice.
+Bespoke additionally needs an actual OpenGL 3.2 context for its current native
+initialization path; an unavailable context produces BLOCKED evidence.
+
+On Ubuntu, install the source-build and virtual-display dependencies:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends build-essential pkg-config \
+  libboost-dev libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
+  libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+  libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
+  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth
+python -m pip install cmake==3.31.6 ninja==1.11.1.3
+```
+
+Use a fresh checkout of the reviewed infrastructure commit. The original MHAC
+distribution source is specified separately in each manifest and need not equal
+the infrastructure checkout. The host builder verifies upstream source and
+dependencies, and limits nested JUCE bootstrap parallelism as well as the final
+build. Lower `--jobs` for constrained machines; receipts record build outcomes
+and preserve compiler failures.
+
+## Local Windows execution
+
+From the repository root, in an x64 developer PowerShell with GitHub CLI access:
+
+```powershell
+$qualification = 'tools/experimental/vst-host-qualification'
+python -m unittest discover -s "$qualification/tests" -v
+python "$qualification/orchestration/build_host.py" --host element --root .mhac-hosts/element --output host-evidence/element/host-build.json --jobs 2
+python "$qualification/orchestration/campaign.py" --host element --platform windows-x64 --host-receipt host-evidence/element/host-build.json --request campaign-request.json --output host-evidence/element/campaign-001
+
+python "$qualification/orchestration/build_host.py" --host bespoke --root .mhac-hosts/bespoke --output host-evidence/bespoke/host-build.json --jobs 2
+python "$qualification/orchestration/campaign.py" --host bespoke --platform windows-x64 --host-receipt host-evidence/bespoke/host-build.json --request campaign-request.json --output host-evidence/bespoke/campaign-001
+```
+
+Every case output must be a new directory to prevent stale results. Choose
+`campaign-002`, for example, when repeating a local campaign. Add
+`--case golden-receipt-windows-48k-256` or
+`--case freeze-socket-windows-48k-256` to run one reviewed case.
+
+The host cache is reused only when source, dependencies, adapter, build policy,
+toolchain and executable checks agree. A changed adapter rebuilds the host;
+a changed MHAC distribution is a new manifest with new exact provenance.
+
+## Local Linux execution
+
+The same builder runs on Linux. For each host, use Xvfb/software rendering for
+the application stage:
+
+```sh
+qualification=tools/experimental/vst-host-qualification
+python -m unittest discover -s "$qualification/tests" -v
+python "$qualification/orchestration/build_host.py" --host element \
+  --root .mhac-hosts/element --output host-evidence/element/host-build.json --jobs 2
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+  python "$qualification/orchestration/campaign.py" --host element --platform linux-x86_64 \
+  --host-receipt host-evidence/element/host-build.json --request campaign-request.json \
+  --output host-evidence/element/campaign-001
+```
+
+Use `bespoke` in place of `element` for the other host. The current reviewed
+request intentionally returns BLOCKED, exit 2, after a successful Linux host
+build because no Linux distribution is admitted. That result is evidence of a
+missing input, not a reason to reuse Windows payloads or manufacture test plugins.
+The successor distribution worker must supply an eligible Linux run/artifact,
+commit/tree and complete payload manifest before this lane can qualify modules.
+
+## Replaying a preserved artifact
+
+The acquisition and case tools accept `--archive` for the exact original Actions
+ZIP and `--metadata` for the saved GitHub API metadata. An offline replay retains
+all reviewed digest and identity checks but is labelled `saved-api-receipt`;
+it is not described as a fresh server verification.
+
+```powershell
+python tools/experimental/vst-host-qualification/orchestration/run.py --host element --manifest tools/experimental/vst-host-qualification/fixtures/instruments/golden-receipt-windows-48k-256.json --host-receipt host-evidence/element/host-build.json --archive inputs/15268920483.zip --metadata inputs/github-metadata-15268920483.json --output host-evidence/element/offline-001
+```
+
+`inputs/` in this example is an owner-supplied location for the retained original
+artifact and metadata, not a committed substitute binary. The runner rejects
+wrong source, failed producer runs, wrong archive/bundle bytes, wrong native
+architecture, stale adapter reports and substituted module paths.
+
+## Native audition projects and evidence
+
+A successful case emits `audition.els` or `audition.bsk` through the actual native
+host serializer. It also retains `save/` and `restore/` reports/logs/WAV files,
+actual parameter and graph observations, acquisition/build receipts, deliberate
+negative controls, `result.json` and `junit.xml`. The campaign adds its own summary
+and JUnit. Editor evidence distinguishes a native host generic parameter editor
+from a plugin-owned custom editor.
+
+The first audition graphs are Golden Receipt to stereo output and stereo input
+through Freeze Socket to stereo output. Instrument/effect chains, parallel
+paths and multiple instances remain successor coverage. A committed manifest
+is a reproducible recipe; it is not mislabelled as an already saved native
+project. The native projects come from execution and appear in case evidence.
+
+Native projects refer to the authenticated absolute extracted module location.
+For owner use, run locally in a stable directory and open the generated file in
+the matching application revision. Moving a project to another machine requires
+reacquiring the exact distribution and regenerating it at that location (or
+performing an explicitly separate stock-host rescan/relink witness). CI absolute
+paths are not presented as portable owner installations. Keep the original
+project immutable for qualification; work from a copy for creative exploration.
+
+## Hosted campaigns and adoption
+
+The workflow defines Element/Linux, Element/Windows, Bespoke/Linux and
+Bespoke/Windows independently. `fail-fast: false` preserves all lane outcomes.
+On this draft branch, an explicit change to the reviewed request triggers a PR
+campaign. Workflow dispatch and reusable-workflow interfaces are also defined;
+their future default-branch availability is not presumed before merge.
+
+Evidence uploads exclude the downloaded plugin archives/extraction and host
+executables. Build caches retain source, recursive dependencies, notices and
+the exact external adapter/build recipes alongside cached executables. They are
+not binary audition downloads. Source-linked licensing inventories are in the
+adapter documents: Element's JUCE 8 pin uses the AGPLv3 route, Bespoke's JUCE 7
+pin the GPLv3 route, with separate dependency notices. Any future modified-host
+binary delivery needs a complete corresponding-source and licensing package.
+
+Keep the gates opt-in until repeatable real cases, deliberate adverse controls,
+all required platform inputs and independent review demonstrate reliability.
+Neither a green subset nor a successful scanner closes M0–M3. The remaining
+stock-application, graphical speech editing and physical listening witnesses
+must keep their own explicit outcomes.

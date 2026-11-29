@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Opt-in native Element integration target. The upstream files stay intact.
-# Compile one copied source with a narrow settings/data override. Windows JUCE
+# Compile copied sources with narrow settings/data and callback witnesses. Windows JUCE
 # uses CSIDL APIs, so APPDATA environment overrides are not sufficient.
 file(READ "${PROJECT_SOURCE_DIR}/src/datapath.cpp" _mhac_datapath)
 foreach(_method applicationDataDir defaultUserDataPath)
@@ -19,6 +19,25 @@ get_target_property(_mhac_sources element SOURCES)
 list(REMOVE_ITEM _mhac_sources "${PROJECT_SOURCE_DIR}/src/datapath.cpp")
 set_property(TARGET element PROPERTY SOURCES ${_mhac_sources})
 target_sources(element PRIVATE "${CMAKE_BINARY_DIR}/mhac-overrides/datapath.cpp")
+
+# Count only completed, non-bypassed callbacks of the actual loaded instance.
+# Observing here proves that the native graph renderer reached the plugin;
+# nonzero effect input alone must never be accepted as processing evidence.
+file(READ "${PROJECT_SOURCE_DIR}/src/engine/graphbuilder.cpp" _mhac_graphbuilder)
+set(_mhac_process_anchor "processor->processBlock (buffer, *midiPipe.getWriteBuffer (0));")
+string(FIND "${_mhac_graphbuilder}" "${_mhac_process_anchor}" _mhac_process_found)
+if(_mhac_process_found EQUAL -1)
+  message(FATAL_ERROR "Pinned Element native process callback seam changed")
+endif()
+string(REPLACE "${_mhac_process_anchor}"
+  "${_mhac_process_anchor}\n                    mhac_element_processed (processor, buffer.getNumSamples());"
+  _mhac_graphbuilder "${_mhac_graphbuilder}")
+file(WRITE "${CMAKE_BINARY_DIR}/mhac-overrides/graphbuilder.cpp"
+  "extern \"C\" void mhac_element_processed (const void*, int);\n${_mhac_graphbuilder}")
+get_target_property(_mhac_sources element SOURCES)
+list(REMOVE_ITEM _mhac_sources "${PROJECT_SOURCE_DIR}/src/engine/graphbuilder.cpp")
+set_property(TARGET element PROPERTY SOURCES ${_mhac_sources})
+target_sources(element PRIVATE "${CMAKE_BINARY_DIR}/mhac-overrides/graphbuilder.cpp")
 
 juce_add_console_app(mhac_element PRODUCT_NAME "mhac_element")
 target_sources(mhac_element PRIVATE "${CMAKE_CURRENT_LIST_DIR}/main.cpp")

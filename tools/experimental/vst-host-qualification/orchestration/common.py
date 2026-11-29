@@ -117,8 +117,10 @@ def write_json(path, value):
 
 
 def sha256(path):
+    path = Path(path)
+    require(path.is_file() and not path.is_symlink(), f"SHA256 input must be a regular non-symlink file: {path}")
     digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
+    with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
@@ -418,9 +420,20 @@ def validate_manifest(manifest):
     require(type(channels.get("input")) is int and 0 <= channels["input"] <= 16 and
             type(channels.get("output")) is int and 1 <= channels["output"] <= 16, "invalid channel layout")
     require(isinstance(manifest.get("expected"), dict), "explicit signal-specific expectations required")
+    require(manifest.get("processing_witness") == "native-instance-callback-count", "native plugin callback witness must be explicit")
     required_checks = manifest.get("required_checks")
     require(isinstance(required_checks, list) and set(required_checks) >= {"discovery", "identity", "processing", "parameters", "state", "topology"} and
             set(required_checks) <= {"discovery", "identity", "processing", "parameters", "state", "topology", "editor"}, "explicit required functional checks missing/invalid")
+    controls = manifest.get("negative_controls")
+    require(isinstance(controls, list) and controls, "explicit negative-control policy required")
+    require(len({control.get("kind") for control in controls}) == len(controls), "duplicate negative control")
+    stages = {"missing-module": "discovery", "wrong-class": "identity", "malformed-state": "state", "no-signal": "processing"}
+    for control in controls:
+        require(control.get("kind") in stages and control.get("expected_status") == "FAIL" and
+                control.get("expected_stage") == stages[control["kind"]] and bool(control.get("rationale")),
+                "negative control needs known kind, expected failing stage and case-specific rationale")
+        if control["kind"] == "no-signal":
+            require(manifest["expected"].get("rms_min", 0) > 0, "no-signal control requires an explicitly expected nonzero case")
     require(isinstance(manifest.get("stimuli"), list), "explicit MIDI sequence required (may be empty for effects)")
     previous = -1
     for event in manifest["stimuli"]:

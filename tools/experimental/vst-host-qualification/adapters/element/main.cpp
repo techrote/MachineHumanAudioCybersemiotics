@@ -12,6 +12,7 @@
 #include "ui/nodeeditorfactory.hpp"
 #include "pluginterfaces/vst/ivstcomponent.h"
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -21,6 +22,22 @@
 
 using namespace juce;
 using namespace element;
+
+namespace {
+std::atomic<const void*> observedProcessor { nullptr };
+std::atomic<uint64_t> observedProcessCalls { 0 }, observedProcessFrames { 0 };
+}
+
+// Called only after the pinned native Element graphbuilder processBlock returns.
+// Bypassed processing and other graph processors cannot increment this witness.
+extern "C" void mhac_element_processed (const void* processor, int frames)
+{
+    if (processor == observedProcessor.load (std::memory_order_relaxed))
+    {
+        observedProcessCalls.fetch_add (1, std::memory_order_relaxed);
+        observedProcessFrames.fetch_add ((uint64_t) frames, std::memory_order_relaxed);
+    }
+}
 
 namespace {
 var object() { return var (new DynamicObject()); }
@@ -98,11 +115,12 @@ void verifyParameters (AudioPluginInstance& instance, const var& spec, bool rest
 {
     const auto expected = array (field (field (spec, "plugin"), "parameters"));
     require (! expected.isEmpty(), "Case must declare actual expected parameter identities");
-    // Plugin hosts can add format parameters, so compare declared identities
-    // individually and retain the complete runtime inventory in the report.
-    for (const auto& e : expected)
+    require (instance.getParameters().size() == expected.size(), "Complete runtime parameter count differs from contract");
+    for (int i = 0; i < expected.size(); ++i)
     {
-        auto* p = parameter (instance, text (e, "id"));
+        const auto& e = expected.getReference (i);
+        auto* p = instance.getParameters().getUnchecked (i);
+        require (parameterId (p) == text (e, "id"), "Runtime parameter ID/order differs from contract");
         require (p->getName (256) == text (e, "name"), "Parameter name disagrees with expected ID");
     }
     for (const auto& setting : array (field (spec, "parameters")))
@@ -224,11 +242,41 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     const auto signal = field (spec, "input_signal"); const auto signalType = text (signal, "type");
     const double amplitude = field (signal, "amplitude"), frequency = field (signal, "frequency");
     require (signalType == "silence" || signalType == "sine" || signalType == "impulse" || signalType == "noise", "Unsupported input signal");
+    require (std::isfinite (amplitude) && std::abs (amplitude) <= 1, "Invalid bounded input amplitude");
+    if (signalType == "sine") require (std::isfinite (frequency) && frequency > 0 && frequency < sampleRate / 2, "Invalid sine frequency");
     uint32_t randomState = (uint32_t) (int) field (signal, "seed");
     if (randomState == 0) randomState = 1;
     const auto events = array (field (spec, "stimuli"));
+    for (const auto& event : events)
+    {
+        const int frame = field (event, "frame"); const auto type = text (event, "type");
+        require (frame >= 0 && frame < frameCount, "Stimulus lies outside the rendered interval");
+        if (type == "parameter")
+        {
+            const double value = field (event, "value");
+            require (frame % blockSize == 0 && std::isfinite (value) && value >= 0 && value <= 1,
+                     "Parameter stimulus must be normalized and block aligned");
+            parameter (instance, text (event, "id"));
+            continue;
+        }
+        const int channel = field (event, "channel");
+        require (channel >= 1 && channel <= 16, "MIDI channel must be between 1 and 16");
+        if (type == "note_on" || type == "note_off")
+        {
+            const int note = field (event, "note"); const double velocity = field (event, "velocity");
+            require (note >= 0 && note <= 127 && std::isfinite (velocity) && velocity >= 0 && velocity <= 1, "Invalid MIDI note or velocity");
+        }
+        else if (type == "cc")
+        {
+            const int controller = field (event, "controller"), value = field (event, "value");
+            require (controller >= 0 && controller <= 127 && value >= 0 && value <= 127, "Invalid MIDI controller or value");
+        }
+        else throw std::runtime_error ("Unsupported deterministic stimulus type");
+    }
     AudioBuffer<float> audio (2, blockSize), cv (2, blockSize), rendered (2, frameCount);
     rendered.clear(); double sumSquares = 0, peak = 0; bool finite = true;
+    observedProcessCalls.store (0); observedProcessFrames.store (0);
+    observedProcessor.store (static_cast<AudioProcessor*> (&instance));
     for (int start = 0; start < frameCount; start += blockSize)
     {
         const int count = jmin (blockSize, frameCount - start); audio.clear(); cv.clear(); MidiBuffer midi;
@@ -266,11 +314,9 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
             sumSquares += value * value; peak = jmax (peak, std::abs (value)); rendered.setSample (c, start + j, (float) value);
         }
     }
-    require (finite, "Element graph emitted non-finite audio");
+    observedProcessor.store (nullptr);
+    const auto nativeCalls = observedProcessCalls.load(), nativeFrames = observedProcessFrames.load();
     const double rms = std::sqrt (sumSquares / (frameCount * 2));
-    const auto expected = field (spec, "expected");
-    if (! field (expected, "rms_min").isVoid()) require (rms >= (double) field (expected, "rms_min"), "Output RMS below case-specific lower bound");
-    if (! field (expected, "peak_max").isVoid()) require (peak <= (double) field (expected, "peak_max"), "Output peak above case-specific upper bound");
     const auto wav = outDir.getChildFile ("render.wav"); wav.deleteFile();
     std::unique_ptr<OutputStream> stream = wav.createOutputStream(); require (stream != nullptr, "Cannot create audio specimen");
     WavAudioFormat format;
@@ -280,8 +326,11 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     require (writer != nullptr && writer->writeFromAudioSampleBuffer (rendered, 0, frameCount), "Cannot write audio specimen");
     writer.reset();
     auto result = object(); put (result, "frames", frameCount); put (result, "channels", 2);
-    put (result, "sample_rate", sampleRate); put (result, "finite", finite); put (result, "rms", rms);
-    put (result, "peak", peak); put (result, "wav_path", wav.getFullPathName()); return result;
+    put (result, "native_process_calls", (int64) nativeCalls); put (result, "native_processed_frames", (int64) nativeFrames);
+    put (result, "sample_rate", sampleRate); put (result, "finite", finite);
+    put (result, "rms", std::isfinite (rms) ? var (rms) : var());
+    put (result, "peak", std::isfinite (peak) ? var (peak) : var());
+    put (result, "wav_path", wav.getFullPathName()); return result;
 }
 
 void execute (const var& spec, const String& phase, var& report, const File& output)
@@ -366,6 +415,10 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         if (node->getNumPorts (PortType::Midi, true) > 0) connect (manager, *midiIn, *node, PortType::Midi, 0);
     }
     graph.rebuild();
+    require (graph.isEnabled() && ! graph.isSuspended() && ! graph.isMuted(), "Native root graph is disabled, bypassed or muted");
+    require (node->isEnabled() && ! node->isSuspended() && ! node->isMuted()
+                 && ! instance->isSuspended() && node->getOversamplingFactor() == 1,
+             "Actual plugin graph node is disabled, bypassed, muted, suspended or unexpectedly oversampled");
     const int expectedArcs = outputs + inputs + (node->getNumPorts (PortType::Midi, true) > 0 ? 1 : 0);
     require (graph.getNumNodes() == 5 && graph.getNumConnections() == expectedArcs, "Native graph topology mismatch");
     for (int i = 0; i < model.getNumNodes(); ++i) require (! model.getNode (i).isMissing(), "Session contains a placeholder");
@@ -382,14 +435,31 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     put (report, "native_session_path", sessionFile.getFullPathName());
     pass (report, "state", phase == "save" ? "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator" : "Native .els decoded and graph/state reconstructed in this fresh process");
     put (report, "audio", render (graph, *instance, spec, outputDir));
+    // Preserve the measured waveform and metrics even when a deliberate
+    // processing negative is refused. The observer is independent of signal
+    // limits, so nonzero host passthrough cannot count as a successful callback.
+    const auto audioResult = field (report, "audio");
+    const int frameCount = field (spec, "frame_count");
+    require ((int64) field (audioResult, "native_process_calls") == (frameCount + blockSize - 1) / blockSize
+                 && (int64) field (audioResult, "native_processed_frames") == frameCount,
+             "Native Element graph did not complete the expected actual plugin process callbacks");
+    require ((bool) field (audioResult, "finite"), "Element graph emitted non-finite audio");
+    const auto expected = field (spec, "expected");
+    const double rms = field (audioResult, "rms"), peak = field (audioResult, "peak");
+    if (! field (expected, "rms_min").isVoid()) require (rms >= (double) field (expected, "rms_min"), "Output RMS below case-specific lower bound");
+    if (! field (expected, "rms_max").isVoid()) require (rms <= (double) field (expected, "rms_max"), "Output RMS above case-specific upper bound");
+    if (! field (expected, "peak_max").isVoid()) require (peak <= (double) field (expected, "peak_max"), "Output peak above case-specific upper bound");
     auto postRender = object(); put (postRender, "parameters", parameters (*instance));
     put (report, "post_render_plugin", postRender);
-    pass (report, "processing", "Deterministic stimuli processed through actual Element GraphNode render path");
+    pass (report, "processing", "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer");
     auto evidence = object(); put (evidence, "host_source_sha", MHAC_ELEMENT_SOURCE_SHA);
     put (evidence, "mode", "instrumented-host"); put (evidence, "native_engine", "element::GraphNode::render");
     put (evidence, "plugin_factory", "element::PluginManager::createGraphNode via GraphManager");
     put (evidence, "session_codec", "element::Session::writeToFile/readFromFile (gzip ValueTree .els)");
     put (evidence, "identity", "actual AudioPluginInstance VST3Client preset and IComponent");
+    put (evidence, "process_witness", "generated graphbuilder.cpp observer after actual instance processBlock returns; bypass excluded");
+    put (evidence, "graph_enabled", graph.isEnabled()); put (evidence, "node_enabled", node->isEnabled());
+    put (evidence, "node_bypassed", node->isSuspended()); put (evidence, "plugin_suspended", instance->isSuspended());
     put (evidence, "physical_audio_device", false); put (evidence, "stock_application", false); put (report, "evidence", evidence);
     graph.releaseResources(); manager.clear(); graph.clear(); put (report, "status", "PASS");
 }

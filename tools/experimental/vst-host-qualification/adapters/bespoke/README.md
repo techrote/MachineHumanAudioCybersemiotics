@@ -36,7 +36,9 @@ The extension adds `--mhac-case`, `--mhac-output` and `--mhac-phase save|restore
 
 Stock Bespoke and Element both use JUCE; their application graphs and session systems are different, while their low-level VST3 hosting is not fully independent.
 
-## Verified seams and application behavior
+The pinned top-level and application CMake files do not register a native Bespoke application test executable or CTest hosting cases. Vendored JUCE, JSONcpp, pybind11 and tuning-library contain their own tests; those do not establish application integration. The upstream [Azure pipeline](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/azure-pipelines.yml) builds Windows, Linux and macOS and runs a code-quality lane. Its definition is build/package evidence, not a pre-existing automated VST audition contract.
+
+## Source-observed seams and application behavior
 
 | Area | Upstream facility and adapter use |
 |---|---|
@@ -61,7 +63,7 @@ The native `.bsk` is saved while stopped, after parameter edits and **before** t
 Use the common artifact runner for normal qualification. Direct low-level invocation is useful only for debugging:
 
 ```sh
-BESPOKE_DATA_DIR=/absolute/isolated/bespoke \
+MHAC_QUALIFICATION_ROOT=/absolute/isolated BESPOKE_DATA_DIR=/absolute/isolated/bespoke \
   xvfb-run -a /absolute/BespokeSynth \
   --mhac-case /absolute/runtime-case.json \
   --mhac-output /absolute/save-result.json \
@@ -70,11 +72,11 @@ BESPOKE_DATA_DIR=/absolute/isolated/bespoke \
 
 Launch a new process with `--mhac-phase restore`, the native project path retained in the case, and a new invocation nonce. The direct command does not itself perform archive/provenance validation, timeout enforcement or the cross-process audio comparison; those remain the common runner's responsibility. It must never be used to bypass that runner for a promotion gate.
 
-The extension writes an initial BLOCKED receipt before creating the application. Every run must supply a unique `invocation_id`; the report echoes it. The parent enforces a hard timeout; the app also has a 90-second stage timeout. Unsupported formats, absent modules, wrong identities, wrong parameter sets, unexpected channel layouts, absent native projects, broken routing and unsuitable signal values produce failure. Optional editor checks are explicitly PASS/BLOCKED/SKIP. A generic host-generated editor does not count as a custom plugin editor. When Bespoke opens its genuine generic parameter editor, a visible slider is changed and restored and its actual plugin parameter is observed. This is reported as `editor_witness.kind = host-generic` with `plugin_custom_editor = SKIP`; a native plugin-provided editor is recorded separately as `plugin-custom`.
+The extension writes an initial BLOCKED receipt before creating the application. Every run must supply a unique `invocation_id`; the report echoes it. The parent enforces a hard timeout; the app also has a 90-second total stage watchdog. A separate 30-second startup watchdog reports BLOCKED if graphics/resource initialization never completes; this does not replace the outer process timeout for a blocked message loop. Unsupported formats, absent modules, wrong identities, wrong parameter sets, unexpected channel layouts, absent native projects, broken routing and unsuitable signal values produce failure. Optional editor checks are explicitly PASS/BLOCKED/SKIP. A generic host-generated editor does not count as a custom plugin editor. When Bespoke opens its genuine generic parameter editor, a visible slider is changed and restored and its actual plugin parameter is observed. This is reported as `editor_witness.kind = host-generic` with `plugin_custom_editor = SKIP`; a native plugin-provided editor is recorded separately as `plugin-custom`.
 
 ## Initial slice boundaries
 
-This initial adapter supports stereo output, fixed sample-rate/block-size processing, a whole number of blocks, channel-1 note stimuli and block-aligned MIDI CC and native parameter-slider automation. Inputs are silence, sine, impulse or seeded noise. It uses one plugin instance and the application's native input/output modules. It verifies native stopped-host parameter saving; it does **not** yet establish speech text editing through the plugin editor.
+This initial adapter supports stereo output, fixed sample-rate/block-size processing, a whole number of blocks, channel-1 note stimuli and block-aligned MIDI CC and native parameter-slider automation. Inputs are silence, sine, impulse or seeded xorshift32 noise (shifts 13, 17, 5; zero seed maps to 1), shared with the Element adapter. It uses one plugin instance and the application's native input/output modules. It verifies native stopped-host parameter saving; it does **not** yet establish speech text editing through the plugin editor.
 
 Still to qualify or implement: multi-plugin instrument/effect chains, parallel audio paths, multiple simultaneous instances, actual modular MIDI control-source cables, arbitrary modulation-source cable routing, non-stereo configurations, stock-application execution, stock scanner crash isolation, programmatic semantic editor controls, transport-tempo variations, exact note-tail segment expectations, plugin latency compensation, bypass and malformed-state campaigns. These are explicit M1/M3 gaps; a single passing native graph does not complete them.
 

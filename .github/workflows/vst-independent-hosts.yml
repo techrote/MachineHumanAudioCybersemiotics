@@ -18,6 +18,10 @@ on:
         type: string
   workflow_call:
     inputs:
+      infrastructure_sha:
+        description: Literal qualified MHAC infrastructure commit, separate from the plugin distribution source
+        required: true
+        type: string
       request:
         default: campaign-request.json
         required: false
@@ -60,22 +64,37 @@ jobs:
       TARGET_CASE: ${{ inputs.case_id || '' }}
       PYTHONUTF8: '1'
     steps:
+      - name: Validate literal infrastructure checkout identity
+        id: source
+        env:
+          REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'An immutable 40-hex infrastructure SHA is required.' >&2
+            exit 1
+          fi
+          echo "sha=$REQUESTED_INFRASTRUCTURE_SHA" >> "$GITHUB_OUTPUT"
       - name: Exact infrastructure checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; repository pin
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ steps.source.outputs.sha }}
           persist-credentials: false
       - name: Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5, resolved 2026-11-29
         with:
           python-version: '3.12'
+      - name: Record independently pinned gate infrastructure
+        env:
+          EXPECTED_INFRASTRUCTURE_SHA: ${{ steps.source.outputs.sha }}
+        run: python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
       - name: MSVC x64 environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, resolved 2026-11-29
         with:
           arch: x64
-      - name: Locate and fingerprint installed Windows Boost headers
-        if: runner.os == 'Windows'
+      - name: Provision exact official Boost source headers for Element
+        if: runner.os == 'Windows' && matrix.host == 'element'
         run: python tools/experimental/vst-host-qualification/orchestration/windows_boost.py
       - name: Linux build and virtual-display dependencies
         if: runner.os == 'Linux'
@@ -95,17 +114,25 @@ jobs:
         run: |
           python tools/experimental/vst-host-qualification/orchestration/build_host.py \
             --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json
-      - name: Exact host cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4, resolved 2026-11-29
+      - name: Restore exact host cache
+        id: host_cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4, resolved 2026-11-29
         with:
           path: .mhac-hosts/${{ matrix.host }}
           key: mhac-host-v1-${{ matrix.platform }}-${{ matrix.host }}-${{ steps.identity.outputs.cache_key }}
           # No restore-keys: source/adapter/toolchain changes must never reuse a different identity.
       - name: Build pinned actual application adapter
+        id: host_build
         run: |
           python tools/experimental/vst-host-qualification/orchestration/build_host.py \
             --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \
             --output host-evidence/host-build.json --jobs 3
+      - name: Preserve verified host build and corresponding source before plugin qualification
+        if: steps.host_build.outcome == 'success' && steps.host_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # same exact cache implementation
+        with:
+          path: .mhac-hosts/${{ matrix.host }}
+          key: ${{ steps.host_cache.outputs.cache-primary-key }}
       - name: Actual extracted-module hosting and fresh-process restoration
         if: always()
         env:

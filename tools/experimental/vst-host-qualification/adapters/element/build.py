@@ -41,9 +41,11 @@ def checkout(path: Path, url: str, sha: str, log: Path) -> dict[str, str]:
     if not (path / ".git").exists():
         path.mkdir(parents=True, exist_ok=True)
         run(["git", "init", str(path)], log)
+        run(["git", "-C", path, "config", "core.autocrlf", "false"], log)
         run(["git", "-C", path, "remote", "add", "origin", url], log)
         run(["git", "-C", path, "fetch", "--depth=1", "origin", sha], log)
         run(["git", "-C", path, "checkout", "--detach", sha], log)
+    run(["git", "-C", path, "config", "core.autocrlf", "false"], log)
     actual = capture("git", "-C", path, "rev-parse", "HEAD")
     if actual != sha or capture("git", "-C", path, "status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError(f"Dependency differs from clean pin: {path}")
@@ -85,7 +87,7 @@ def main() -> int:
             raise RuntimeError("Element source tree does not match pin")
         if capture("git", "-C", source, "status", "--porcelain", "--untracked-files=no"):
             raise RuntimeError("Element tracked source contains unreviewed modifications")
-        run(["git", "-C", source, "submodule", "update", "--init", "--recursive"], log, 600)
+        run(["git", "-C", source, "-c", "core.autocrlf=false", "submodule", "update", "--init", "--recursive"], log, 600)
         dependencies = {}
         for path, sha in SUBMODULES.items():
             local = source / path

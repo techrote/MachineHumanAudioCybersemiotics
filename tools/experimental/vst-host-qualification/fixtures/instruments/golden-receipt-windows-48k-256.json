@@ -23,7 +23,7 @@
     "stock_application": false
   },
   "disposition": "infrastructure-witness-only",
-  "editor_expectation": "Attempt actual custom-editor lifecycle; these frozen plugins expose no createView. BLOCKED custom-editor status does not count as editor qualification.",
+  "editor_expectation": "Exercise the real host editor and its parameter control when available. These frozen plugins expose no custom createView, so generic host inspection and custom-plugin-editor SKIP must remain distinct.",
   "exercise_editor": true,
   "expected": {
     "audio_abs_tolerance": 1e-05,
@@ -45,6 +45,32 @@
     "type": "silence"
   },
   "module_binary": "Contents/x86_64-win/MHACGoldenReceipt.vst3",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "The literal extracted bundle must exist; another installed plugin cannot substitute."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "The actual instantiated component CID must match the reviewed processor CID."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Invalid native host state must be refused; a default graph must not substitute."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "This explicit tone/MIDI case requires nonzero audio; suppressing its driving stimulus must fail its positive RMS requirement."
+    }
+  ],
   "optional_checks": [
     "editor"
   ],
@@ -106,6 +132,7 @@
     ],
     "type": "instrument"
   },
+  "processing_witness": "native-instance-callback-count",
   "required_checks": [
     "discovery",
     "identity",
@@ -163,6 +190,12 @@
       "note": 67,
       "type": "note_off",
       "velocity": 0
+    },
+    {
+      "frame": 48128,
+      "id": "204",
+      "type": "parameter",
+      "value": 0.6
     }
   ]
 }

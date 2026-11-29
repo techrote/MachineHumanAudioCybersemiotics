@@ -104,9 +104,9 @@ void CaptureIdentity() {
  Require(instance.getTotalNumOutputChannels()==(int)Get(channels,"output"),"plugin output channel mismatch");
  auto params=Get(expected,"parameters");
  Require(params.isArray() && params.size()==parameters.size(),"plugin parameter count mismatch");
- for(const auto& p:*params.getArray()) {
-  auto* actual=Parameter(instance,Get(p,"id").toString());
-  Require(actual && actual->getName(512)==Get(p,"name").toString(),"parameter identity mismatch: "+Str(p,"id"));
+ for(int i=0;i<params.size();++i) {
+  const auto& p=params[i];const auto& actual=parameters[i];
+  Require(Get(actual,"id")==Get(p,"id")&&Get(actual,"name")==Get(p,"name"),"parameter identity/order mismatch: "+Str(p,"id"));
  }
  Check("identity","PASS","Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified");
 }
@@ -164,9 +164,10 @@ void PrepareParametersAndState(ModularSynth& synth) {
  auto layout=synth.GetLayout(); auto layoutPath=context->result.getSiblingFile(context->phase+"-native-layout.json");
  Require(layoutPath.replaceWithText(layout.getRawString(true)),"cannot retain layout witness"); juce::Array<var> topology;
  for(const auto& m:layout["modules"]) {
-  if(m["name"].asString().rfind("mhac_",0)!=0) continue;
+  Require(m["name"].asString().rfind("mhac_",0)==0,"unexpected saved module in native patch");
   var t=Object(); Put(t,"name",juce::String(m["name"].asString()));Put(t,"type",juce::String(m["type"].asString()));Put(t,"target",juce::String(m.get("target","").asString()));topology.add(t);
  }
+ Require(topology.size()==(context->description.isInstrument?2:3),"unexpected native serializable module count");
  Require(synth.FindModule("mhac_output")!=nullptr,"native output missing");
  auto* target=dynamic_cast<IDrawableModule*>(context->module->GetTarget());
  Require(target && std::string(target->Name())=="mhac_output","plugin output routing was not reconstructed");
@@ -174,8 +175,13 @@ void PrepareParametersAndState(ModularSynth& synth) {
   auto* input=dynamic_cast<IAudioSource*>(synth.FindModule("mhac_input"));
   Require(input && input->GetTarget()==dynamic_cast<IAudioReceiver*>(context->module),"effect input routing was not reconstructed");
  }
- Put(context->report,"topology",topology);Put(context->report,"native_layout_path",layoutPath.getFullPathName());
+ std::vector<IDrawableModule*> allModules;synth.GetAllModules(allModules);
+ std::sort(allModules.begin(),allModules.end(),[](auto* a,auto* b){return std::string(a->Name())<std::string(b->Name());});
+ juce::Array<var> inventory;for(auto* item:allModules){var m=Object();Put(m,"name",juce::String(item->Name()));Put(m,"type",juce::String(item->GetTypeName()));Put(m,"saveable",item->IsSaveable());inventory.add(m);}
+ var graph=Object();Put(graph,"modules",topology);Put(graph,"application_modules",inventory);Put(graph,"application_module_count",(int)allModules.size());
+ Put(context->report,"topology",graph);Put(context->report,"native_layout_path",layoutPath.getFullPathName());
  Check("topology","PASS","Native input/VSTPlugin/output patch targets and audio dependency graph inspected");CaptureIdentity();
+ if(!(bool)Get(context->test,"exercise_editor")){Check("editor","SKIP","Case did not request editor interaction");context->stage=3;return;}
  auto* open=dynamic_cast<ClickButton*>(context->module->FindUIControl("open",false));Require(open!=nullptr,"Bespoke editor-open control absent");
  context->module->ButtonClicked(open,gTime);context->module->Poll();context->stage=2;context->ticks=0;
 }
@@ -260,7 +266,7 @@ void Render(ModularSynth& synth) {
  std::unique_ptr<juce::AudioFormatWriter> writer(wav.createWriterFor(stream.release(),rate,2,32,{},0));
  Require(writer&&writer->writeFromAudioSampleBuffer(render,0,frames),"cannot encode audio witness");writer.reset();
  double rms=std::sqrt(energy/(frames*2.0));var audio=Object();Put(audio,"frames",frames);Put(audio,"channels",2);Put(audio,"sample_rate",rate);
- Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
+ Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)(processCalls*block));Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
  Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");
@@ -272,7 +278,12 @@ bool Configure(const juce::StringArray& args) {
  try {
   Require(index+1<args.size(),"--mhac-case needs path");int output=args.indexOf("--mhac-output"),phase=args.indexOf("--mhac-phase");
   Require(output>=0&&output+1<args.size()&&phase>=0&&phase+1<args.size(),"requires --mhac-output and --mhac-phase");
-  context->result=juce::File(args[output+1]);context->phase=args[phase+1];Require(context->phase=="save"||context->phase=="restore","phase must be save or restore");
+  context->result=juce::File(args[output+1]);
+      const auto isolation=juce::SystemStats::getEnvironmentVariable("MHAC_QUALIFICATION_ROOT",{});
+      const auto dataRoot=juce::SystemStats::getEnvironmentVariable("BESPOKE_DATA_DIR",{});
+      Require(juce::File::isAbsolutePath(isolation)&&juce::File::isAbsolutePath(dataRoot),"absolute isolated MHAC_QUALIFICATION_ROOT and BESPOKE_DATA_DIR required");
+      Require(juce::File(dataRoot).isAChildOf(juce::File(isolation)),"BESPOKE_DATA_DIR must be within the isolated qualification root");
+      context->phase=args[phase+1];Require(context->phase=="save"||context->phase=="restore","phase must be save or restore");
   auto parse=juce::JSON::parse(juce::File(args[index+1]).loadFileAsString(),context->test);Require(parse.wasOk()&&context->test.isObject(),"invalid case JSON");
   Require((int)Get(context->test,"schema_version")==1,"unsupported case schema");
   int frames=(int)Get(context->test,"frame_count"),block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");

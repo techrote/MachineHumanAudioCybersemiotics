@@ -59,6 +59,8 @@ They are complete reviewed records, not templates containing placeholder hashes.
 | `input_signal` | Silence, sine, impulse or deterministic seeded noise; bounded amplitude and explicit signal settings. |
 | `expected` | Per-case RMS/peak bounds, sample comparison tolerance and normalized-parameter tolerance. There is no universal experimental-plugin energy criterion. |
 | `required_checks` | Explicit required checks; discovery, identity and actual processing cannot be removed to turn a scanner into a host qualification. |
+| `negative_controls` | Nonempty explicit case policy naming each mutation, its expected FAIL stage and rationale. A no-signal control is optional and requires this case's positive RMS floor; self-generating effects must choose appropriate controls. |
+| `processing_witness` | `native-instance-callback-count`; the real application's callback observer must witness the exact block and frame count for the loaded plugin. |
 
 Acquisition verifies the live Actions metadata: the successful completed producer
 run and artifact must name the literal source commit, and GitHub's commit tree
@@ -124,6 +126,11 @@ the complete bounded WAV, rejects nonfinite/truncated samples, recomputes its
 metrics, checks case-specific bounds, and compares every sample across the
 fresh-process round trip. Native topology and parameter state are compared
 separately, with the declared tolerance for serialized normalized parameters.
+The native project bytes must remain unchanged during restoration. Callback
+counts prevent a bypassed effect's nonzero input from masquerading as evidence
+that the plugin actually processed audio. Seeded noise uses xorshift32 with
+shifts 13/17/5, seed zero remapped to one, and identical sample conversion in
+both adapters.
 
 Processes receive a minimal environment with isolated settings/temp paths and
 no GitHub tokens. Host-specific settings hooks are still required where native
@@ -136,9 +143,12 @@ This is process-lifetime containment, not a sandbox against a hostile plugin.
 ## Negative controls and review gates
 
 After the same binary and case pass the positive save/restore baseline, the
-runner executes missing module, wrong processor CID, malformed native state,
-and no-signal variants. Each control requires a nonzero exit, matching fresh
+runner executes the manifest's declared controls. The first cases declare
+missing module, wrong processor CID, malformed native state, and no-signal
+variants. Each control requires a nonzero exit, matching fresh
 report identity, structured FAIL/error and refusal at its intended stage.
+The refusal must also carry the specific expected error, so an unrelated
+same-stage failure cannot receive credit.
 Crashes, hangs, absent reports or an earlier unrelated failure remain failures
 of the control; they are not credited as correct rejection.
 
@@ -164,10 +174,21 @@ source-only build or synthetic module may substitute for a missing Linux payload
 every recursive dependency, and Element's separately fetched JUCE/sol2 sources.
 The build cache key also includes adapter and build-orchestrator bytes, build
 policy, actual compiler identity/environment, CMake, Ninja, Python, OS runner
-image/version and installed Linux package identity. Windows Boost headers are
-selected from the installed SDK, completely hashed and included in the key.
+image/version and installed Linux package identity. Windows Element uses the
+official [Boost 1.87.0 source ZIP metadata](https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip.json)
+with a literal archive SHA-256 in the lock. The bounded extractor retains only
+source headers and the license for compilation, hashes the complete selected
+tree, and keeps the original complete source archive. It does not assume the
+runner has Boost installed or consume a binary installer. Bespoke has no Boost
+provisioning dependency.
 No approximate restore-key fallback is used. Cached receipts and executable
-hashes are reverified before use.
+hashes are reverified before use. Bespoke's external runtime resource tree is
+also inventoried and rehashed before cache reuse and application execution;
+executable identity alone does not establish resource identity.
+Cache restoration and saving are separate workflow steps. A successfully
+verified host build and matching source are saved before plugin qualification,
+so an unavailable Linux distribution or a genuine plugin failure cannot prevent
+reuse of an otherwise qualified expensive host build.
 
 The four CI lanes build their hosts independently. The first campaign's two
 Windows fixtures consume the audited frozen #819 archive. Both Linux host builds
@@ -177,9 +198,20 @@ distribution mission closes. No MHAC plugin is rebuilt inside this workflow.
 
 The workflow supports explicit pull-request campaign requests,
 `workflow_dispatch` and `workflow_call`, plus an optional exact `case_id` filter.
+Reusable callers must supply a literal `infrastructure_sha`; checkout is fixed
+to the principal infrastructure repository and verifies that exact commit/tree.
+This is separate from the plugin producer SHA/tree in each manifest. Callers
+should pin their reusable `uses: ...@COMMIT` to the same reviewed infrastructure
+revision. A workflow file on a Draft branch is not proof that the default branch
+currently exposes manual dispatch or reusable invocation; those routes require
+their own actual execution witness before adoption.
 It uses free hosted Windows/Linux runners with read-only contents/actions
 permissions, bounded job/process duration and failure-preserving evidence uploads.
 Host binaries are cached for builds, not published as audition downloads.
+The cache retains the original host and recursive dependency sources and
+notices, plus `corresponding-source/` containing the exact external adapter,
+orchestration/build scripts, host lock, contract and any official Boost source
+archive. `SOURCE-INVENTORY.json` names these paths and source identities.
 Any future redistribution of modified GPL hosts must include appropriate notices,
 corresponding source, patches and the full applicable dependency obligations.
 

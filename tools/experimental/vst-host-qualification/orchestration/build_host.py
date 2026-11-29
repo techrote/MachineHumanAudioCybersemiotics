@@ -38,21 +38,66 @@ def toolchain_identity():
 
 
 def fingerprint(host):
+    if host == "element" and os.name == "nt" and not os.environ.get("MHAC_BOOST_SOURCE_RECEIPT"):
+        from windows_boost import prepare
+        os.environ.update(prepare(ROOT.parents[2] / ".mhac-build-deps/boost-1.87.0",
+                                  ROOT.parents[2] / ".mhac-build-deps/boost-source.json"))
     lock = load_json(ROOT / "HOST-LOCK.json")["hosts"][host]
+    build_helpers = {path.relative_to(ROOT / "orchestration").as_posix(): sha256(path)
+                     for path in sorted((ROOT / "orchestration").rglob("*"))
+                     if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"}
     identity = {"schema_version": 1, "host": host, "host_lock": lock,
                 "adapter_source_sha256": hash_adapter(host), "toolchain": toolchain_identity(),
-                "build_orchestrator_sha256": sha256(Path(__file__))}
+                "build_helpers": build_helpers, "build_helpers_sha256": canonical_hash(build_helpers)}
     identity["cache_key"] = canonical_hash(identity)
     return identity
+
+
+def preserve_corresponding_source(root, host, identity):
+    """Keep source/build instructions alongside cached executables.
+
+    The original host and recursive dependencies already live under root/source
+    and root/build/dependencies. This captures the out-of-tree extension too.
+    """
+    capsule = root / "corresponding-source"
+    capsule.mkdir(parents=True, exist_ok=True)
+    for folder in (ROOT / "adapters" / host, ROOT / "orchestration"):
+        target = capsule / ("adapter" if folder.parent.name == "adapters" else "orchestration")
+        for source in folder.rglob("*"):
+            if source.is_file() and "__pycache__" not in source.parts and source.suffix != ".pyc":
+                destination = target / source.relative_to(folder)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+    for filename in ("HOST-LOCK.json", "CONTRACT.md"):
+        shutil.copy2(ROOT / filename, capsule / filename)
+    auxiliary = None
+    if host == "element" and os.environ.get("MHAC_BOOST_SOURCE_RECEIPT"):
+        boost = load_json(os.environ["MHAC_BOOST_SOURCE_RECEIPT"])
+        archive = Path(boost["source_archive"])
+        expected = identity["host_lock"]["source_archives"]["windows-x64"]["boost"]["sha256"]
+        require(sha256(archive) == expected, "Boost source archive changed before cache preservation")
+        target = capsule / archive.name
+        if not target.exists() or sha256(target) != expected:
+            shutil.copy2(archive, target)
+        write_json(capsule / "boost-source-receipt.json", boost)
+        auxiliary = {"source_archive": str(target), "sha256": expected}
+    inventory = {"host_source": str(root / "source"), "host_recursive_dependencies": identity["host_lock"]["dependencies"],
+                 "out_of_tree_adapter_and_build_scripts": str(capsule), "auxiliary_source_archive": auxiliary,
+                 "infrastructure_commit": capture(["git", "-C", str(ROOT), "rev-parse", "HEAD"]),
+                 "adapter_source_sha256": identity["adapter_source_sha256"],
+                 "scope": "Corresponding build source retained with cache; no standalone binary delivery publication or MHAC plugin relicensing."}
+    write_json(capsule / "SOURCE-INVENTORY.json", inventory)
+    return inventory
 
 
 def ensure_source(lock, source, log):
     if not source.exists():
         source.mkdir(parents=True)
-        commands = [["git", "init", str(source)], ["git", "-C", str(source), "remote", "add", "origin", lock["repository"]],
+        commands = [["git", "init", str(source)], ["git", "-C", str(source), "config", "core.autocrlf", "false"],
+                    ["git", "-C", str(source), "remote", "add", "origin", lock["repository"]],
                     ["git", "-C", str(source), "fetch", "--depth=1", "origin", lock["sha"]],
                     ["git", "-C", str(source), "checkout", "--detach", lock["sha"]],
-                    ["git", "-C", str(source), "submodule", "update", "--init", "--recursive", "--depth=1"]]
+                    ["git", "-c", "core.autocrlf=false", "-C", str(source), "submodule", "update", "--init", "--recursive", "--depth=1"]]
         for index, command in enumerate(commands):
             result = bounded_process(command, cwd=source.parent, log_path=log.parent / f"checkout-{index}.log", timeout=600)
             require(result["returncode"] == 0 and not result["timed_out"], f"pinned host checkout failed: {command}")
@@ -84,6 +129,7 @@ def build(host, root, output, jobs=3):
         if cached.get("cache_key") == identity["cache_key"]:
             verify_host_receipt(cached, host)
             cached["cache_reused"] = True
+            cached["corresponding_source"] = preserve_corresponding_source(root, host, identity)
             write_json(output, cached)
             return cached
     source, build_dir = root / "source", root / "build"
@@ -115,7 +161,8 @@ def build(host, root, output, jobs=3):
                "adapter_source_sha256": identity["adapter_source_sha256"], "cache_reused": False,
                "executable": str(executable), "executable_sha256": sha256(executable),
                "build_process": result, "qualification_kind": "instrumented-application",
-               "host_binary_redistributed": False}
+               "host_binary_delivery_artifact_published": False, "build_cache_contains_host_binaries": True,
+               "corresponding_source": preserve_corresponding_source(root, host, identity)}
     verify_host_receipt(receipt, host)
     write_json(receipt_path, receipt)
     write_json(output, receipt)
