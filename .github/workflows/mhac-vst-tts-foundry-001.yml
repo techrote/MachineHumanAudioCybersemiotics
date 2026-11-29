@@ -25,6 +25,8 @@ jobs:
       - name: Verify exact source checkout
         shell: bash
         run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Focused module identity and receipt regressions
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/test_module_identity.py
       - name: Configure native
         shell: bash
         run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-build -DCMAKE_BUILD_TYPE=Release
@@ -71,6 +73,8 @@ jobs:
       - name: Verify exact source checkout
         shell: bash
         run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Focused module identity and receipt regressions
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/test_module_identity.py
       - name: Recover frozen identity checkpoint for comparison
         shell: bash
         run: git fetch --no-tags --depth=1 origin d5bd6a130bb07ab5347f1ca54442b9949fb03b33

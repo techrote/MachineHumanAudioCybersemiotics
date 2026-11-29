@@ -13,6 +13,7 @@ import sys
 import tempfile
 import wave
 import zipfile
+from module_identity import class_roles, verify_factory_receipt
 
 SOURCE = pathlib.Path(__file__).resolve().parent
 MANIFEST = "PAYLOAD-MANIFEST.json"
@@ -130,15 +131,9 @@ def verify_binary(path):
     return data
 
 def verify_moduleinfo(bundle, processor, controller):
-    # Steinberg moduleinfotool derives this metadata from the built module.
-    # Its JSON-like output can contain trailing commas, so extract only exact
-    # CID fields instead of using a strict JSON parser.
     path = bundle / "Contents" / "Resources" / "moduleinfo.json"
     require(path.is_file() and not path.is_symlink(), f"missing moduleinfo: {path}")
-    cids = re.findall(r'"CID"\\s*:\\s*"([0-9A-Fa-f]{32})"',
-                      path.read_text(encoding="utf-8"))
-    require([c.upper() for c in cids] == [processor, controller],
-            f"frozen class identity mismatch in {path}: {cids}")
+    return class_roles(path.read_text(encoding="utf-8"), bundle.stem, processor, controller)
 
 def verify_bundle(bundle, expected):
     files_at(bundle)
@@ -186,11 +181,15 @@ def verify_payload(root, expected, provenance):
                 receipt = root / "Provenance/Validation" / f"{tag}-{name}-{kind}.txt"
                 require(receipt.is_file() and marker in receipt.read_text(encoding="utf-8"),
                         f"missing or failed validation receipt: {receipt}")
+                if kind == "host":
+                    verify_factory_receipt(receipt.read_text(encoding="utf-8"), *BUNDLES[name][2:])
 
-def expect_rejection(label, call):
+def expect_rejection(label, call, reason=None):
     try:
         call()
-    except (ValueError, OSError, zipfile.BadZipFile):
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        require(reason is None or reason in str(exc),
+                f"negative control failed for wrong reason: {label}: {exc}")
         print("NEGATIVE_CONTROL_PASS", label)
         return
     raise ValueError(f"negative control falsely accepted: {label}")
@@ -199,7 +198,7 @@ def controls(root, expected, provenance):
     # Recompute the manifest after deliberately omitting a resource: the
     # per-bundle contract must fail independently of checksum consistency.
     for name in BUNDLES:
-        for resource in ("LICENSE.txt", "SDK-LOCK.txt"):
+        for resource in expected[name]:
             path = root / (name+".vst3") / "Contents/Resources" / resource
             saved = path.read_bytes()
             path.unlink()
@@ -220,6 +219,41 @@ def controls(root, expected, provenance):
         finally:
             binary.write_bytes(saved_binary)
             put_json(root/MANIFEST, manifest(root))
+    # Recompute the manifest so that the semantic gates, not a stale
+    # checksum, must refuse each negative witness.
+    def changed_payload(path, replacement, label, reason):
+        saved = path.read_bytes()
+        try:
+            if replacement is None:
+                path.unlink()
+            else:
+                path.write_bytes(replacement)
+            put_json(root/MANIFEST, manifest(root))
+            expect_rejection(label, lambda: verify_payload(root, expected, provenance), reason)
+        finally:
+            path.write_bytes(saved)
+            put_json(root/MANIFEST, manifest(root))
+    for name in BUNDLES:
+        bundle = root/(name+".vst3")
+        metadata = bundle/"Contents/Resources/moduleinfo.json"
+        other = next(key for key in BUNDLES if key != name)
+        foreign = root/(other+".vst3")/"Contents/Resources/moduleinfo.json"
+        changed_payload(metadata, None, f"{name} missing metadata", "missing moduleinfo")
+        changed_payload(metadata, b'{"Classes":', f"{name} malformed metadata", "Expecting value")
+        changed_payload(metadata, foreign.read_bytes(), f"{name} foreign metadata", "unexpected module name")
+        binary = module_path(bundle)
+        damaged = bytearray(binary.read_bytes())
+        if WINDOWS:
+            offset = struct.unpack_from("<I", damaged, 60)[0]
+            damaged[offset+4:offset+6] = b"\x4c\x01"
+        else:
+            damaged[18:20] = b"\x03\x00"
+        changed_payload(binary, bytes(damaged), f"{name} wrong architecture",
+                        "not AMD64 PE32+" if WINDOWS else "not little-endian ELF64 x86-64")
+        receipt = root/"Provenance/Validation"/f"built-{name}-host.txt"
+        changed_payload(receipt, None, f"{name} missing host receipt", "missing or failed validation receipt")
+        altered = receipt.read_text(encoding="utf-8").replace(BUNDLES[name][2], "0"*32)
+        changed_payload(receipt, altered.encode("utf-8"), f"{name} corrupt factory receipt", "factory/reload receipt mismatch")
     path = root / MANIFEST
     saved = path.read_bytes()
     bad = json.loads(saved)
@@ -327,13 +361,15 @@ def main():
         receipt.write_text(result.stdout,encoding="utf-8")
         require(result.returncode==0 and marker in result.stdout,
                 f"{receipt.name} failed: {result.returncode}\n{result.stdout}")
+        return result.stdout
     def exercise(bundle, tag, utility):
         mode,first,_,_ = BUNDLES[bundle.stem]
         verify_bundle(bundle,expected)
         run([validator,bundle],out/f"{tag}-{bundle.stem}-validator.txt","0 tests failed")
         args=[probe,bundle,first]
         if tag=="built": args.append(build/"module-specimens")
-        run(args,out/f"{tag}-{bundle.stem}-host.txt","VST_TTS_HOST_PASS")
+        host_receipt = run(args,out/f"{tag}-{bundle.stem}-host.txt","VST_TTS_HOST_PASS")
+        verify_factory_receipt(host_receipt, *BUNDLES[bundle.stem][2:])
         run([editor,bundle,first],out/f"{tag}-{bundle.stem}-editor.txt","VST_TTS_EDITOR_PASS")
         if tag=="built":
             dst=build/"module-specimens"/f"{mode}-audition-utility.wav"
