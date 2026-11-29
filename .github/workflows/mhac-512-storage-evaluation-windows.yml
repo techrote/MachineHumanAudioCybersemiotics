@@ -1,0 +1,55 @@
+name: MHAC 512 portable storage corrective evaluation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/storage-evaluation-v79/**'
+      - '.github/workflows/mhac-512-storage-evaluation-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mhac-512-storage-evaluation-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-storage-evaluation:
+    if: github.event.pull_request.number == 513 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage exact evaluator and execute disposable native candidate
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "mhac512-storage-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $script = Join-Path $root 'stage-and-run.py'
+          @'
+          import hashlib, pathlib, subprocess, sys
+          b=subprocess.check_output(['git','show','HEAD:tools/experimental/integration-512-pcm-relay/storage-evaluation-v79/stage-and-run.py'])
+          if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!='0380fb8a01d4c8f0c2b10c66bcb1e5c59083b493':
+              raise SystemExit('Evaluator blob mismatch')
+          pathlib.Path(sys.argv[1]).write_bytes(b)
+          '@ | python - $script
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python $script --git-repo $env:GITHUB_WORKSPACE --output (Join-Path $root 'witness')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve candidate source, actual logs and adverse outcomes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-512-storage-evaluation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac512-storage-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 14
