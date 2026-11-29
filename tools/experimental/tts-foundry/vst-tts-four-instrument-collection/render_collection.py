@@ -60,10 +60,12 @@ def metrics(x):
     return {"frames":FRAMES,"sample_rate":48000,"channels":2,
             "peak":max(abs(v) for v in x),"rms":math.sqrt(math.fsum(v*v for v in x)/len(x))}
 
-def mix(stems):
+def mix(stems, gains=GAINS):
     values={t:read_wav(stems[t]) for t in TRACKS}
-    output=array.array("f",(sum(values[t][i]*GAINS[t] for t in TRACKS) for i in range(FRAMES*2)))
-    require(max(abs(v) for v in output)<=sum(GAINS.values())+1e-6,"mix headroom")
+    bound=sum(max(abs(v) for v in values[t])*gains[t] for t in TRACKS)
+    require(all(math.isfinite(gains[t]) and gains[t]>0 for t in TRACKS) and bound<=0.8,"mix gain/headroom bound")
+    output=array.array("f",(sum(values[t][i]*gains[t] for t in TRACKS) for i in range(FRAMES*2)))
+    require(max(abs(v) for v in output)<=bound+1e-6,"mix headroom")
     require(any(output),"silent mix")
     result_metrics=metrics(output)
     if sys.byteorder!="little":output.byteswap()
@@ -110,6 +112,15 @@ def main():
         stems={t:(composition/"Stems"/(t+".wav")).read_bytes() for t in TRACKS}
         stereo,stats,mix_stats=mix(stems)
         (composition/"reference-mix.wav").write_bytes(stereo)
+        # Separate gain-only audition; no raw stem is altered. Match full-window RMS
+        # and constrain the conservative sum of scaled absolute peaks to 0.8.
+        target=0.015
+        audition_gains={t:target/stats[t]["rms"] for t in TRACKS}
+        bound=sum(stats[t]["peak"]*audition_gains[t] for t in TRACKS)
+        trim=min(1.0,0.799999/bound)
+        audition_gains={t:g*trim for t,g in audition_gains.items()}
+        audition,_,audition_stats=mix(stems,audition_gains)
+        (composition/"level-matched-audition.wav").write_bytes(audition)
         for name in ("folded-light.mid","score.json","session-frames.txt",*(t+".csv" for t in TRACKS)):
             shutil.copyfile(root/SESSION/name,composition/name)
         score=parse((composition/"score.json").read_bytes())
@@ -123,10 +134,15 @@ def main():
                  "authored_state":{t:sha((composition/"AuthoredState"/(t+".bin")).read_bytes()) for t in TRACKS},
                  "stems":{t:{"sha256":sha(stems[t]),**stats[t]} for t in TRACKS},
                  "mix":{"sha256":sha(stereo),"gains":GAINS,**mix_stats},
+                 "level_matched_audition":{"sha256":sha(audition),"gains":audition_gains,
+                    "full_window_target_rms":target,"headroom_trim":trim,
+                    "peak_bound":sum(stats[t]["peak"]*audition_gains[t] for t in TRACKS),**audition_stats},
                  "scope":"initial actual extracted module renders; no independent host or owner claim"}
         (composition/"render-receipt.json").write_bytes(encode(details))
         (composition/"README.md").write_bytes((ROOT/"PERFORMANCE.md").read_bytes())
         result=dict(initial)
+        result["Assembly-README.md"]=result["README.md"]
+        result["README.md"]=(ROOT/"COLLECTION-GUIDE.md").read_bytes()
         for f in composition.rglob("*"):
             if f.is_file():result[f.relative_to(root).as_posix()]=f.read_bytes()
         for t in TRACKS:
@@ -159,12 +175,16 @@ def main():
             require((replay_dir/(t+".wav")).read_bytes()==stems[t],"final raw replay mismatch: "+t)
             require((replay_dir/(t+".bin")).read_bytes()==result["Composition/AuthoredState/"+t+".bin"],
                     "final state replay mismatch: "+t)
+        replay_stems={t:(replay_dir/(t+".wav")).read_bytes() for t in TRACKS}
+        require(mix(replay_stems)[0]==stereo,"reference mix replay mismatch")
+        require(mix(replay_stems,audition_gains)[0]==audition,"level-matched audition replay mismatch")
         for p0,data in final.items():
             require((final_root/p0).read_bytes()==data,"final payload mutated: "+p0)
         output.with_suffix(".receipt.json").write_bytes(encode({
             "status":"FOUR_ENGINE_SDK_RENDER_PASS","source":a.source,"tree":a.tree,
             "platform":a.platform,"sha256":sha(output.read_bytes()),"manifest_sha256":sha(final[MANIFEST]),
             "four_final_validators":"PASS","four_final_exact_stem_state_replays":"PASS",
+            "two_final_mix_replays":"PASS",
             "combined_graphical_editor":"NOT_RUN","independent_application_hosts":"PENDING",
             "owner_listening":"PENDING","catalogue_promotion":"NOT_AUTHORIZED",
             "details":details}))

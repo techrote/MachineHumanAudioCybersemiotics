@@ -22,7 +22,10 @@ are actual standard SDK containers. Event CSVs are the authoritative frame sched
 The four tracks render independently in fresh processes. Original raw stereo
 float32 stems have 1,536,000 frames; no normalization or limiter. Reference
 mix uses fixed gains .20 LOGOS, .15 ARTICULUM, .25 POLYPHONEME and .20
-SEMANTIC VOICES, total .80. Start monitoring at low gain. No DAW latency
+SEMANTIC VOICES, total .80. A separate level-matched-audition.wav equalizes
+full-session RMS to .015 per track before a common headroom trim if needed;
+its per-platform linear gains and peak bound are in render-receipt.json.
+It does not alter the raw stems or reference mix. Start monitoring at low gain. No DAW latency
 compensation added; actual latency and tail appear in per-track SDK receipts.
 This is not a human listening, graphical-editor or independent DAW qualification.
 
