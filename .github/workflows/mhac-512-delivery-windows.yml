@@ -1,0 +1,82 @@
+name: MHAC 512 Windows delivery witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/delivery-qualification/**'
+      - '.github/workflows/mhac-512-delivery-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mhac-512-delivery-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-witness:
+    if: github.event.pull_request.number == 513 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage exact harness and source Git objects
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "mhac512-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          "MHAC_WITNESS=$root" >> $env:GITHUB_ENV
+          $h = Join-Path $root 'harness'
+          $prefix = 'tools/experimental/integration-512-pcm-relay/delivery-qualification/'
+          @'
+          import hashlib, pathlib, subprocess, sys
+          out=pathlib.Path(sys.argv[1]); out.mkdir(exist_ok=False)
+          pins={'pins.tsv':'887f5defa98750a1a23594dd7e78f03bddb37ed4','stage-pinned.py':'cae7705617aadb6a07a86ef7b1b9962f6bc0e9d0','source_pin_gate.py':'773c1a9a035036d9bb5b70e477072d39c61aa50e','qualify-delivery.py':'32977108469aef0f18c80d0479304d9f53028aa9'}
+          for n,sha in pins.items():
+              b=subprocess.check_output(['git','show','HEAD:'+sys.argv[2]+n])
+              if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!=sha: raise SystemExit('Harness blob mismatch: '+n)
+              (out/n).write_bytes(b)
+          print('PASS 4 exact harness blobs; no Windows checkout conversion')
+          '@ | python - $h $prefix
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $revs = @(Get-Content (Join-Path $h 'pins.tsv') | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { ($_ -split "`t")[1] } | Sort-Object -Unique)
+          if ($revs.Count -ne 6 -or @($revs | Where-Object { $_ -notmatch '^[0-9a-f]{40}$' }).Count) { throw 'Unexpected source revision set' }
+          git fetch --no-tags --depth=1 origin @revs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $changed = @(git diff --name-only 074e148d2344759b2a49aa19216dc7c8b550f49f HEAD)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (@($changed | Where-Object { $_ -ne '.github/workflows/mhac-512-delivery-windows.yml' -and -not $_.StartsWith($prefix) }).Count) { throw 'Runtime candidate or unrelated paths changed; require fresh review and pins' }
+          python (Join-Path $h 'stage-pinned.py') --git-repo $env:GITHUB_WORKSPACE --output (Join-Path $root 'clean source stage')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git rev-parse HEAD | Out-File (Join-Path $root 'workflow-head.txt') -Encoding utf8
+          node --version | Out-File (Join-Path $root 'runtime.txt') -Encoding utf8
+          python --version | Out-File (Join-Path $root 'runtime.txt') -Append -Encoding utf8
+      - name: Install pinned Playwright and ordinary Chromium
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip freeze | Out-File (Join-Path $env:MHAC_WITNESS 'python-packages.txt') -Encoding utf8
+      - name: Strict native and ordinary browser qualification
+        run: |
+          $root = $env:MHAC_WITNESS
+          python (Join-Path $root 'harness/qualify-delivery.py') --integration (Join-Path $root 'clean source stage/Integration v79') --interaction (Join-Path $root 'clean source stage/Interaction 072') --output (Join-Path $root 'qualification')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve actual witness and negative evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-512-windows-witness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac512-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 14
