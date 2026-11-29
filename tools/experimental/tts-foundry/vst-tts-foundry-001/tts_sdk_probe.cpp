@@ -6,6 +6,7 @@
 #include "public.sdk/source/common/memorystream.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/vstspeaker.h"
 #include <algorithm>
 #include <array>
@@ -16,6 +17,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 #include <vector>
 using namespace Steinberg;
@@ -113,7 +115,25 @@ void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double r
 }
 void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir){
     auto host=owned(new HostApplication);std::string err;auto module=VST3::Hosting::Module::create(path,err);if(!module)throw std::runtime_error(err);const auto& factory=module->getFactory();factory.setHostContext(host.get());bool found=false;
-    for(const auto& info:factory.classInfos())if(info.category()==kVstAudioEffectClass){
+    require(first==2100||first==2200,"unknown instrument parameter base");
+    const std::string expectedProcessor=first==2100?"E3B14C6F32DA44F1A221D9836F4AC587":"5F86D4A1C7284A91B8C12F7DE09A6354";
+    const std::string expectedController=first==2100?"8D4750C2B91E4F36A3F7C0125EDE2B9A":"D21A8E9063CF4B109A287E5B4471C2DF";
+    const auto infos=factory.classInfos();require(infos.size()==2,"exact factory population");
+    unsigned controllers=0,processors=0;
+    for(const auto& info:infos){
+        if(info.category()==kVstComponentControllerClass){
+            require(++controllers==1&&info.ID().toString()==expectedController,"controller role/CID");
+            auto ctrl=factory.createInstance<IEditController>(info.ID());require(bool(ctrl),"controller instantiate");
+            ok(ctrl->initialize(host.get()),"controller initialize");require(ctrl->getParameterCount()==7,"parameter count");
+            for(int32 i=0;i<7;++i){ParameterInfo param{};ok(ctrl->getParameterInfo(i,param),"param info");require(param.id==first+static_cast<ParamID>(i),"parameter identity");}
+            ok(ctrl->terminate(),"controller terminate");
+        }else if(info.category()==kVstAudioEffectClass){
+            require(++processors==1&&info.ID().toString()==expectedProcessor,"processor role/CID");
+        }else require(false,"unexpected factory category");
+    }
+    require(controllers==1&&processors==1,"exact factory roles");
+    for(const auto& info:infos)if(info.category()==kVstAudioEffectClass){
+        std::cout<<"FACTORY_CIDS "<<expectedProcessor<<" "<<expectedController<<"\n";
         found=true;auto c=factory.createInstance<IComponent>(info.ID());require(bool(c),"component");FUnknownPtr<IAudioProcessor> proc(c.get());require(proc.getInterface()!=nullptr,"processor");ok(c->initialize(host.get()),"initialize");require(c->getBusCount(kAudio,kInput)==0,"unexpected audio input");require(c->getBusCount(kAudio,kOutput)==1,"output count");require(c->getBusCount(kEvent,kInput)==1,"event input");SpeakerArrangement out=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&out,1),"arrangement");ok(c->activateBus(kAudio,kOutput,0,true),"activate audio");ok(c->activateBus(kEvent,kInput,0,true),"activate events");
         const std::array<std::pair<double,int32>,4> configs{{{44100.,1},{48000.,64},{88200.,128},{96000.,511}}};for(const auto& cfg:configs)exercise_session(c.get(),proc.getInterface(),first,cfg.first,cfg.second);
         const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());ok(c->terminate(),"terminate");std::cout<<"VST_TTS_HOST_PASS name="<<info.name()<<" reload_pass="<<pass<<" configs="<<configs.size()<<" tail="<<tail<<" latency="<<latency<<"\n";break;
