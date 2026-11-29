@@ -246,6 +246,17 @@ def main():
             result["independent_audit_status"] = audit.get("audit_consistency_status")
             # Diagnostic success only means authenticated data were retained.
             # A failed or incomplete independent audit remains adverse evidence.
+        elif selected["host"] == "bespoke":
+            from audit_bespoke_campaign9 import audit_bespoke_campaign9
+            audit = audit_bespoke_campaign9(archive, platform=selected["platform"],
+                                           infrastructure_sha=expected["head_sha"],
+                                           campaign_sequence=expected["campaign_sequence"],
+                                           export_native_projects=selected["platform"] == "windows-x64")
+            core.write_json(core.OUT / "independent-bespoke-audit.json", audit)
+            core.record({"type": "independent_bespoke_audit", "lane": lane, "audit": audit})
+            result["independent_audit_status"] = audit.get("audit_consistency_status")
+            # Explicit bounded native-project export is archived evidence; neither
+            # export nor diagnostic consistency grants promotion or stock-host credit.
         result["diagnostic_status"] = "PASS"
     core.write_json(core.OUT / "diagnostic-summary.json", result)
     core.record({"type": "completed_lane_summary", "summary": result})

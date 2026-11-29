@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "case_id": "freeze-socket-windows-48k-256",
+  "invocation_id": "afe09325-e7b5-4083-b28f-3e8a6d6d92cd",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "restore",
+  "status": "PASS",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\audition.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "PASS",
+      "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified"
+    },
+    "processing": {
+      "status": "PASS",
+      "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process"
+    },
+    "parameters": {
+      "status": "PASS",
+      "detail": "Native project restored parameter values before rendering or reassignment"
+    },
+    "state": {
+      "status": "PASS",
+      "detail": "Fresh application used native LoadState and VSTPlugin pending-state restoration"
+    },
+    "topology": {
+      "status": "PASS",
+      "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected"
+    },
+    "editor": {
+      "status": "PASS",
+      "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter"
+    },
+    "plugin_custom_editor": {
+      "status": "SKIP",
+      "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\restore-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\restore-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "plugin": {
+    "name": "MHAC Freeze Socket",
+    "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+    "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+    "type": "effect",
+    "juce_unique_id": "851e53ad",
+    "category": "Fx|Modulation",
+    "input_channels": 2,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "100",
+        "name": "Rate (log)",
+        "value": 0.5
+      },
+      {
+        "id": "101",
+        "name": "Depth",
+        "value": 0.5
+      },
+      {
+        "id": "102",
+        "name": "Mix",
+        "value": 0.5
+      },
+      {
+        "id": "103",
+        "name": "Freeze contract",
+        "value": 0.0
+      },
+      {
+        "id": "104",
+        "name": "Hold",
+        "value": 0.0
+      },
+      {
+        "id": "105",
+        "name": "Step A",
+        "value": 0.25
+      },
+      {
+        "id": "106",
+        "name": "Step B",
+        "value": 0.5
+      },
+      {
+        "id": "107",
+        "name": "Step C",
+        "value": 0.75
+      },
+      {
+        "id": "108",
+        "name": "Step D",
+        "value": 1.0
+      },
+      {
+        "id": "109",
+        "name": "Bypass",
+        "value": 0.0
+      }
+    ]
+  },
+  "topology": {
+    "modules": [
+      {
+        "name": "mhac_input",
+        "type": "input",
+        "target": "mhac_plugin"
+      },
+      {
+        "name": "mhac_output",
+        "type": "output",
+        "target": ""
+      },
+      {
+        "name": "mhac_plugin",
+        "type": "plugin",
+        "target": "mhac_output"
+      }
+    ],
+    "application_root_modules": [
+      {
+        "name": "mhac_input",
+        "type": "input",
+        "saveable": true
+      },
+      {
+        "name": "mhac_output",
+        "type": "output",
+        "saveable": true
+      },
+      {
+        "name": "mhac_plugin",
+        "type": "plugin",
+        "saveable": true
+      },
+      {
+        "name": "quickspawnfollower",
+        "type": "",
+        "saveable": false
+      },
+      {
+        "name": "savepanel",
+        "type": "",
+        "saveable": false
+      },
+      {
+        "name": "settings",
+        "type": "userprefseditor",
+        "saveable": false
+      }
+    ],
+    "application_root_module_count": 6,
+    "ui_serializable_module_count": 0
+  },
+  "native_layout_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\restore-native-layout.json",
+  "audio": {
+    "frames": 96000,
+    "channels": 2,
+    "sample_rate": 48000,
+    "process_calls": 375,
+    "native_process_calls": 375,
+    "native_processed_frames": 96000,
+    "noise_algorithm": "xorshift32:13,17,5;zero-seed=1",
+    "finite": true,
+    "rms": 0.06216819845954266,
+    "peak": 0.1000000014901161,
+    "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\restore-audio.wav"
+  },
+  "post_render_plugin": {
+    "name": "MHAC Freeze Socket",
+    "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+    "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+    "type": "effect",
+    "juce_unique_id": "851e53ad",
+    "category": "Fx|Modulation",
+    "input_channels": 2,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "100",
+        "name": "Rate (log)",
+        "value": 0.699999988079071
+      },
+      {
+        "id": "101",
+        "name": "Depth",
+        "value": 0.5
+      },
+      {
+        "id": "102",
+        "name": "Mix",
+        "value": 0.5
+      },
+      {
+        "id": "103",
+        "name": "Freeze contract",
+        "value": 0.0
+      },
+      {
+        "id": "104",
+        "name": "Hold",
+        "value": 0.0
+      },
+      {
+        "id": "105",
+        "name": "Step A",
+        "value": 0.25
+      },
+      {
+        "id": "106",
+        "name": "Step B",
+        "value": 0.5
+      },
+      {
+        "id": "107",
+        "name": "Step C",
+        "value": 0.75
+      },
+      {
+        "id": "108",
+        "name": "Step D",
+        "value": 1.0
+      },
+      {
+        "id": "109",
+        "name": "Bypass",
+        "value": 0.0
+      }
+    ]
+  },
+  "parameter_observation_phase": "before_render",
+  "automation": [
+    {
+      "frame": 48128,
+      "id": "100",
+      "value": 0.699999988079071
+    }
+  ],
+  "editor_witness": {
+    "width": 428,
+    "height": 400,
+    "kind": "host-generic",
+    "parameter_id": "100",
+    "value_before": 0.699999988079071,
+    "value_changed": 0.25,
+    "value_restored": 0.699999988079071,
+    "closed_through_native_window": true
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "case_id": "golden-receipt-windows-48k-256-active-state",
+  "invocation_id": "bb139f6d-5568-4b54-ae1b-492dfb907f22",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "save",
+  "status": "FAIL",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\audition.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "PASS",
+      "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified"
+    },
+    "processing": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "parameters": {
+      "status": "PASS",
+      "detail": "Native parameter-slider values verified before the explicitly declared silent callback"
+    },
+    "state": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "topology": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "editor": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "execution": {
+      "status": "FAIL",
+      "detail": "declared silent state setup received native MIDI input"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\save-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\save-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "plugin": {
+    "name": "MHAC Golden Receipt",
+    "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+    "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+    "type": "instrument",
+    "juce_unique_id": "8ec8835",
+    "category": "Instrument|Synth",
+    "input_channels": 0,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "200",
+        "name": "Motif shape",
+        "value": 0.0
+      },
+      {
+        "id": "201",
+        "name": "Missing onset",
+        "value": 0.0
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)",
+        "value": 0.5
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)",
+        "value": 0.5
+      },
+      {
+        "id": "204",
+        "name": "Gain",
+        "value": 0.5
+      }
+    ]
+  },
+  "state_setup": {
+    "mode": "one_silent_processing_block",
+    "order": [
+      "initial_parameters_verified",
+      "silent_native_callback"
+    ],
+    "timing": "before_native_save",
+    "parameters_before": [
+      {
+        "id": "200",
+        "name": "Motif shape",
+        "value": 0.0
+      },
+      {
+        "id": "201",
+        "name": "Missing onset",
+        "value": 0.0
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)",
+        "value": 0.5
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)",
+        "value": 0.5
+      },
+      {
+        "id": "204",
+        "name": "Gain",
+        "value": 0.5
+      }
+    ],
+    "native_process_calls_before": 0,
+    "input_peak": 0.0,
+    "stimulus_parameter_event_count": 0,
+    "native_process_calls_after": 1,
+    "midi_event_count": 17,
+    "native_input_midi_events_before": 0,
+    "native_input_midi_events_after": 17,
+    "audio": {
+      "frames": 256,
+      "channels": 2,
+      "sample_rate": 48000,
+      "finite": true,
+      "rms": 0.0,
+      "peak": 0.0,
+      "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\save-state-setup.wav",
+      "native_process_calls": 1,
+      "native_processed_frames": 256
+    }
+  },
+  "detail": "declared silent state setup received native MIDI input",
+  "error": "declared silent state setup received native MIDI input"
+}

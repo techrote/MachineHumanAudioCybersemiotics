@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "case_id": "freeze-socket-windows-48k-256-active-state",
+  "invocation_id": "f98c8916-6ff3-4462-89ee-892afc875c19",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "save",
+  "status": "FAIL",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\audition.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "PASS",
+      "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified"
+    },
+    "processing": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "parameters": {
+      "status": "PASS",
+      "detail": "Native parameter-slider values verified before the explicitly declared silent callback"
+    },
+    "state": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "topology": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "editor": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "execution": {
+      "status": "FAIL",
+      "detail": "declared silent state setup received native MIDI input"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\save-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\save-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "plugin": {
+    "name": "MHAC Freeze Socket",
+    "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+    "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+    "type": "effect",
+    "juce_unique_id": "851e53ad",
+    "category": "Fx|Modulation",
+    "input_channels": 2,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "100",
+        "name": "Rate (log)",
+        "value": 0.5
+      },
+      {
+        "id": "101",
+        "name": "Depth",
+        "value": 0.5
+      },
+      {
+        "id": "102",
+        "name": "Mix",
+        "value": 0.5
+      },
+      {
+        "id": "103",
+        "name": "Freeze contract",
+        "value": 0.0
+      },
+      {
+        "id": "104",
+        "name": "Hold",
+        "value": 0.0
+      },
+      {
+        "id": "105",
+        "name": "Step A",
+        "value": 0.25
+      },
+      {
+        "id": "106",
+        "name": "Step B",
+        "value": 0.5
+      },
+      {
+        "id": "107",
+        "name": "Step C",
+        "value": 0.75
+      },
+      {
+        "id": "108",
+        "name": "Step D",
+        "value": 1.0
+      },
+      {
+        "id": "109",
+        "name": "Bypass",
+        "value": 0.0
+      }
+    ]
+  },
+  "state_setup": {
+    "mode": "one_silent_processing_block",
+    "order": [
+      "initial_parameters_verified",
+      "silent_native_callback"
+    ],
+    "timing": "before_native_save",
+    "parameters_before": [
+      {
+        "id": "100",
+        "name": "Rate (log)",
+        "value": 0.5
+      },
+      {
+        "id": "101",
+        "name": "Depth",
+        "value": 0.5
+      },
+      {
+        "id": "102",
+        "name": "Mix",
+        "value": 0.5
+      },
+      {
+        "id": "103",
+        "name": "Freeze contract",
+        "value": 0.0
+      },
+      {
+        "id": "104",
+        "name": "Hold",
+        "value": 0.0
+      },
+      {
+        "id": "105",
+        "name": "Step A",
+        "value": 0.25
+      },
+      {
+        "id": "106",
+        "name": "Step B",
+        "value": 0.5
+      },
+      {
+        "id": "107",
+        "name": "Step C",
+        "value": 0.75
+      },
+      {
+        "id": "108",
+        "name": "Step D",
+        "value": 1.0
+      },
+      {
+        "id": "109",
+        "name": "Bypass",
+        "value": 0.0
+      }
+    ],
+    "native_process_calls_before": 0,
+    "input_peak": 0.0,
+    "stimulus_parameter_event_count": 0,
+    "native_process_calls_after": 1,
+    "midi_event_count": 17,
+    "native_input_midi_events_before": 0,
+    "native_input_midi_events_after": 17,
+    "audio": {
+      "frames": 256,
+      "channels": 2,
+      "sample_rate": 48000,
+      "finite": true,
+      "rms": 0.0,
+      "peak": 0.0,
+      "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\save-state-setup.wav",
+      "native_process_calls": 1,
+      "native_processed_frames": 256
+    }
+  },
+  "detail": "declared silent state setup received native MIDI input",
+  "error": "declared silent state setup received native MIDI input"
+}

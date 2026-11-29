@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "case_id": "freeze-socket-windows-48k-256",
+  "invocation_id": "521eef6d-d908-40af-a113-c9440435f0a4",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "save",
+  "status": "FAIL",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\missing-module\\negative.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "identity": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "processing": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "parameters": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "state": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "topology": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "editor": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "execution": {
+      "status": "FAIL",
+      "detail": "missing or non-VST3 distribution bundle"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\missing-module\\save-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\missing-module\\save-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "detail": "missing or non-VST3 distribution bundle",
+  "error": "missing or non-VST3 distribution bundle"
+}

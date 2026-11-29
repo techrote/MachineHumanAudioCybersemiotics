@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "case_id": "golden-receipt-windows-48k-256",
+  "invocation_id": "b23840b8-f190-4d60-a4b6-ea16198eb843",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "save",
+  "status": "FAIL",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\negative\\wrong-class\\negative.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "processing": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "parameters": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "state": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "topology": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "editor": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "execution": {
+      "status": "FAIL",
+      "detail": "runtime processor CID mismatch"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\negative\\wrong-class\\save-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\negative\\wrong-class\\save-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "plugin": {
+    "name": "MHAC Golden Receipt",
+    "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+    "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+    "type": "instrument",
+    "juce_unique_id": "8ec8835",
+    "category": "Instrument|Synth",
+    "input_channels": 0,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "200",
+        "name": "Motif shape",
+        "value": 0.0
+      },
+      {
+        "id": "201",
+        "name": "Missing onset",
+        "value": 0.0
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)",
+        "value": 0.3999999761581421
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)",
+        "value": 0.5
+      },
+      {
+        "id": "204",
+        "name": "Gain",
+        "value": 0.699999988079071
+      }
+    ]
+  },
+  "detail": "runtime processor CID mismatch",
+  "error": "runtime processor CID mismatch"
+}

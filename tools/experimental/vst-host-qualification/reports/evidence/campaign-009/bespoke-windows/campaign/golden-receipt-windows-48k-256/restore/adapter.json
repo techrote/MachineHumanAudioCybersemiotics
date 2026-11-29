@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "case_id": "golden-receipt-windows-48k-256",
+  "invocation_id": "bb46c085-c8be-466a-aa20-51a101fe8022",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "restore",
+  "status": "PASS",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\audition.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "PASS",
+      "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified"
+    },
+    "processing": {
+      "status": "PASS",
+      "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process"
+    },
+    "parameters": {
+      "status": "PASS",
+      "detail": "Native project restored parameter values before rendering or reassignment"
+    },
+    "state": {
+      "status": "PASS",
+      "detail": "Fresh application used native LoadState and VSTPlugin pending-state restoration"
+    },
+    "topology": {
+      "status": "PASS",
+      "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected"
+    },
+    "editor": {
+      "status": "PASS",
+      "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter"
+    },
+    "plugin_custom_editor": {
+      "status": "SKIP",
+      "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\restore-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\restore-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3\\Contents\\x86_64-win\\MHACGoldenReceipt.vst3",
+  "plugin": {
+    "name": "MHAC Golden Receipt",
+    "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+    "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+    "type": "instrument",
+    "juce_unique_id": "8ec8835",
+    "category": "Instrument|Synth",
+    "input_channels": 0,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "200",
+        "name": "Motif shape",
+        "value": 0.0
+      },
+      {
+        "id": "201",
+        "name": "Missing onset",
+        "value": 0.0
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)",
+        "value": 0.5
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)",
+        "value": 0.5
+      },
+      {
+        "id": "204",
+        "name": "Gain",
+        "value": 0.5
+      }
+    ]
+  },
+  "midi_routing": {
+    "source": "mhac_keyboard",
+    "destination": "mhac_plugin",
+    "receiver_count": 1,
+    "path": "KeyboardDisplay inherited INoteSource::PlayNoteOutput(scheduled) -> NoteOutput -> native patch cable -> VSTPlugin",
+    "physical_key_click_exercised": false,
+    "fixture_note_events_dispatched": 6,
+    "fixture_cc_events_dispatched": 0,
+    "keyboard_ui_enabled_during_render": false
+  },
+  "topology": {
+    "modules": [
+      {
+        "name": "mhac_keyboard",
+        "type": "keyboarddisplay",
+        "target": "mhac_plugin"
+      },
+      {
+        "name": "mhac_output",
+        "type": "output",
+        "target": ""
+      },
+      {
+        "name": "mhac_plugin",
+        "type": "plugin",
+        "target": "mhac_output"
+      }
+    ],
+    "application_root_modules": [
+      {
+        "name": "mhac_keyboard",
+        "type": "keyboarddisplay",
+        "saveable": true
+      },
+      {
+        "name": "mhac_output",
+        "type": "output",
+        "saveable": true
+      },
+      {
+        "name": "mhac_plugin",
+        "type": "plugin",
+        "saveable": true
+      },
+      {
+        "name": "quickspawnfollower",
+        "type": "",
+        "saveable": false
+      },
+      {
+        "name": "savepanel",
+        "type": "",
+        "saveable": false
+      },
+      {
+        "name": "settings",
+        "type": "userprefseditor",
+        "saveable": false
+      }
+    ],
+    "application_root_module_count": 6,
+    "ui_serializable_module_count": 0
+  },
+  "native_layout_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\restore-native-layout.json",
+  "audio": {
+    "frames": 96000,
+    "channels": 2,
+    "sample_rate": 48000,
+    "process_calls": 375,
+    "native_process_calls": 375,
+    "native_processed_frames": 96000,
+    "noise_algorithm": "xorshift32:13,17,5;zero-seed=1",
+    "finite": true,
+    "rms": 0.006726826942893126,
+    "peak": 0.03938128426671028,
+    "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\restore-audio.wav"
+  },
+  "post_render_plugin": {
+    "name": "MHAC Golden Receipt",
+    "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+    "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+    "type": "instrument",
+    "juce_unique_id": "8ec8835",
+    "category": "Instrument|Synth",
+    "input_channels": 0,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "200",
+        "name": "Motif shape",
+        "value": 0.0
+      },
+      {
+        "id": "201",
+        "name": "Missing onset",
+        "value": 0.0
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)",
+        "value": 0.5
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)",
+        "value": 0.5
+      },
+      {
+        "id": "204",
+        "name": "Gain",
+        "value": 0.6000000238418579
+      }
+    ]
+  },
+  "parameter_observation_phase": "before_render",
+  "automation": [
+    {
+      "frame": 48128,
+      "id": "204",
+      "value": 0.6000000238418579
+    }
+  ],
+  "editor_witness": {
+    "width": 428,
+    "height": 220,
+    "kind": "host-generic",
+    "parameter_id": "201",
+    "value_before": 0.0,
+    "value_changed": 0.75,
+    "value_restored": 0.0,
+    "closed_through_native_window": true
+  }
+}
