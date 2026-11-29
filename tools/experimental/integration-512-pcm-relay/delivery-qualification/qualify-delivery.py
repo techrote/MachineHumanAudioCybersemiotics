@@ -2,7 +2,7 @@
 Use only on a machine where the chosen browser permits localhost/file navigation.
 Synthetic fixtures only; browser playback is muted, not physical audition.
 """
-import argparse, contextlib, hashlib, json, platform, queue, subprocess, tempfile, threading, traceback
+import argparse, contextlib, hashlib, json, platform, queue, subprocess, tempfile, threading, traceback, time
 from pathlib import Path
 import sys
 sys.dont_write_bytecode = True
@@ -56,11 +56,47 @@ def server(cwd, entry, session):
                 except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=5)
             proc.stdout.close()
 
+def eventually(read, description, timeout=30):
+    # Poll observable DOM properties from Python: no string eval or CSP relaxation.
+    deadline=time.monotonic()+timeout
+    while True:
+        if read(): return
+        if time.monotonic()>=deadline: raise AssertionError('Timed out: '+description)
+        time.sleep(.05)
+
+def text_is(page, selector, value):
+    eventually(lambda:page.locator(selector).text_content()==value,selector+' == '+value)
+
+def media_ready(page, selector):
+    eventually(lambda:page.locator(selector).evaluate('(a)=>a.readyState')>=1,selector+' media ready')
+
+def storage_diagnostic():
+    # Diagnostic only. Do not alter, bypass or weaken the frozen persistence path.
+    code=r"""
+const fs=require('node:fs'), path=require('node:path');
+const root=process.argv[2], journal=process.argv[1];
+fs.mkdirSync(root);
+const result={platform:process.platform,node:process.version};
+function attempt(name,fn){try{fn();result[name]={status:'PASS'};}catch(e){result[name]={status:'FAIL',code:e.code||null,syscall:e.syscall||null,message:e.message,stack:e.stack};}}
+attempt('directory_open',()=>{const fd=fs.openSync(root,'r');fs.closeSync(fd);});
+attempt('directory_fsync',()=>{const fd=fs.openSync(root,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}});
+attempt('exact_v67_provision',()=>require(journal).provision(path.join(root,'requester'),path.join(root,'witness'),'shared'));
+result.current_exists=fs.existsSync(path.join(root,'requester','current'));
+result.witness_exists=fs.existsSync(path.join(root,'witness'));
+console.log(JSON.stringify(result));
+"""
+    run=subprocess.run([a.node,'-e',code,str(I/'journal-delivery-v67.cjs'),str(O/'storage diagnostic')],capture_output=True,text=True,timeout=30)
+    (O/'storage-diagnostic.log').write_text(run.stdout+'\nSTDERR:\n'+run.stderr,encoding='utf-8')
+    run.check_returncode()
+    details=json.loads(run.stdout)
+    (O/'storage-diagnostic.json').write_text(json.dumps(details,indent=2)+'\n',encoding='utf-8')
+    return details
+
 def playback(page, selector):
     player=page.locator(selector)
     assert player.evaluate('(a)=>a.volume')==.12
     player.evaluate('(a)=>{a.muted=true;return a.play()}')
-    page.wait_for_function('(s)=>document.querySelector(s).currentTime>0.1',arg=selector,timeout=10000)
+    eventually(lambda:player.evaluate('(a)=>a.currentTime')>0.1,selector+' muted playback',10)
 
 def download(page, selector):
     with page.expect_download(timeout=10000) as d: page.locator(selector).click()
@@ -78,22 +114,22 @@ def ordinary_page(browser, url):
 
 def integration(browser):
     with server(I,'live-v78.cjs',O/'browser integration session') as url, ordinary_page(browser,url) as page:
-        page.wait_for_function("document.querySelector('#status').textContent==='Ready'")
+        text_is(page,'#status','Ready')
         def click(id):
-            page.locator('#'+id).click();page.wait_for_function("document.querySelector('#status').textContent!=='Working…'");assert not page.locator('#error').inner_text()
+            page.locator('#'+id).click();eventually(lambda:page.locator('#status').text_content()!='Working…','command completion: '+id);assert not page.locator('#error').inner_text(),page.locator('#error').inner_text()
         page.select_option('#preset','repair');click('presetStart');click('step');click('step')
         page.select_option('#offer','1:1');page.select_option('#action','query');click('enqueue');click('step')
         assert 'buffered' in page.locator('#evidence').inner_text()
         def ack():
-            page.locator('#deliveries button').click();page.wait_for_function("document.querySelector('#evidence').textContent==='[]'")
+            page.locator('#deliveries button').click();text_is(page,'#evidence','[]')
         ack();click('repairPreview');assert 'inspect-prerequisite' in page.locator('#repairView').inner_text()
         click('repairEnqueue');click('step');assert 'no-exact-retained-record' in page.locator('#evidence').inner_text();ack()
         click('repairPreview');assert 'bounded-replay-after-absence' in page.locator('#repairView').inner_text();click('repairEnqueue');click('step')
         assert json.loads(page.locator('#reporter').inner_text())['world']['floor']==2
         click('confirmPreview');assert 'refresh-dependent-after-replay-dispatch' in page.locator('#confirmView').inner_text();click('confirmEnqueue');click('step')
         assert '"status": "applied"' in page.locator('#evidence').inner_text();ack()
-        page.select_option('#recording','8');click('loadAudio');page.wait_for_function("document.querySelector('#audio').readyState>=1")
-        assert page.evaluate("document.querySelector('#wave').getContext('2d').getImageData(0,0,1000,100).data.some(x=>x!==0)")
+        page.select_option('#recording','8');click('loadAudio');media_ready(page,'#audio')
+        assert page.locator('#wave').evaluate("(c)=>c.getContext('2d').getImageData(0,0,1000,100).data.some(x=>x!==0)")
         playback(page,'#audio'); page.locator('#audio').evaluate('(a)=>a.pause()')
         state=download(page,'#export');assert state['scheduler']['spent']==739968 and len(state['recordings'])==9
         (O/'browser-integration-export.json').write_text(json.dumps(state,indent=2)+'\n',encoding='utf-8')
@@ -106,13 +142,13 @@ def integration(browser):
         try:
             file.unlink()
             page.click('#loadAudio')
-            page.wait_for_function("document.querySelector('#status').textContent==='Command refused'")
+            text_is(page,'#status','Command refused')
             assert page.locator('#audio').get_attribute('src') is None
             assert page.locator('#error').inner_text()
         finally:
             file.write_bytes(original)
         click('loadAudio')
-        page.wait_for_function("document.querySelector('#audio').readyState>=1")
+        media_ready(page,'#audio')
         assert state['recordings'][8]['sha256'] in page.locator('#waveInfo').inner_text()
         playback(page,'#audio'); page.locator('#audio').evaluate('(a)=>a.pause()')
         return {'wire_budget_samples':739968,'recordings':9,'muted_playback':True,'export':True,'selection_clears':True,'missing_recording_refused':True,'restored_replay':True}
@@ -130,20 +166,20 @@ def comparison(browser):
 
 def interaction(browser):
     with server(J,'dialogue-072.cjs',O/'browser interaction session') as url, ordinary_page(browser,url) as page:
-        page.wait_for_function('document.querySelector("#status").textContent==="Session ready"')
+        text_is(page,'#status','Session ready')
         def click(op, expected, id=23, loss='clean'):
-            page.fill('#id',str(id));page.select_option('#loss',loss);page.click('[data-op="'+op+'"]');page.wait_for_function('(s)=>document.querySelector("#status").textContent===s',arg=expected)
+            page.fill('#id',str(id));page.select_option('#loss',loss);page.click('[data-op="'+op+'"]');text_is(page,'#status',expected)
         click('observe','observed');click('apply','unknown: no authenticated reply',loss='reply');click('skip','skipped',24);click('skip','window',25);click('intent','applied')
         for op,expected in [('commit','committed'),('ack','acknowledged')]:
-            page.click('[data-local="'+op+'"]');page.wait_for_function('(s)=>document.querySelector("#status").textContent===s',arg=expected)
+            page.click('[data-local="'+op+'"]');text_is(page,'#status',expected)
         click('release','unknown: no authenticated reply',loss='reply');click('release','released');click('skip','skipped',25)
-        page.select_option('#record','9');page.select_option('#sound','cue');page.click('#listen');page.wait_for_function('Number(document.querySelector("#wave").dataset.samples)>0')
+        page.select_option('#record','9');page.select_option('#sound','cue');page.click('#listen');eventually(lambda:int(page.locator('#wave').get_attribute('data-samples') or 0)>0,'waveform sample count')
         assert page.locator('#wave').evaluate('(c)=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)')
         playback(page,'#player');state=download(page,'#export');assert state['requester']['releaseConfirmed']==23 and state['evaluator']['floor']==25 and len(state['trace'])==10
         (O/'browser-interaction-export.json').write_text(json.dumps(state,indent=2)+'\n',encoding='utf-8')
         # Local-only action has no captured PCM; selecting it must invalidate old audio.
         page.select_option('#record','6'); page.select_option('#sound','rx'); page.click('#listen')
-        page.wait_for_function("document.querySelector('#status').textContent==='No such recording for this action'")
+        text_is(page,'#status','No such recording for this action')
         assert page.locator('#player').get_attribute('src') is None
         assert page.locator('#wave').get_attribute('data-samples')=='0'
         # Missing persisted recording must refuse through the real HTTP server.
@@ -151,20 +187,22 @@ def interaction(browser):
         try:
             file.unlink()
             page.select_option('#record','9');page.select_option('#sound','cue');page.click('#listen')
-            page.wait_for_function("document.querySelector('#status').textContent==='Recording unavailable or failed integrity check'")
+            text_is(page,'#status','Recording unavailable or failed integrity check')
             assert page.locator('#player').get_attribute('src') is None
         finally:
             file.write_bytes(original)
         # Two actual DOM button activations in one turn; the selected recording must win.
         # No claimed deterministic response reversal: the native VM test covers that control.
         page.evaluate("""()=>{const r=document.querySelector('#record'), b=document.querySelector('#listen');r.value='10';b.click();r.value='9';b.click()}""")
-        page.wait_for_function("document.querySelector('#status').textContent==='Loaded recording 9 cue'")
-        page.wait_for_function("document.querySelector('#player').readyState>=1")
+        text_is(page,'#status','Loaded recording 9 cue')
+        media_ready(page,'#player')
         assert page.locator('#player').get_attribute('src')=='/audio/9/cue'
         playback(page,'#player')
         return {'confirmed_release':23,'reporter_floor':25,'trace_actions':10,'muted_playback':True,'export':True,'missing_selection_clears':True,'missing_recording_refused':True,'rapid_reselection':True}
 
 if record('source_pins',pins):
+    if record('storage_diagnostic',storage_diagnostic):
+        print('Storage diagnostic: '+json.dumps(report['results']['storage_diagnostic']['details']))
     if record('native_build',lambda:native('build',I,'build-live-v78.cjs')):
         if record('native_v78',lambda:native('v78',I,'test-scenarios-v78.cjs',O/'fixtures')):
             record('native_v79',lambda:native('v79',I,'test-compare-v79.cjs',O/'fixtures',O/'comparisons'))
