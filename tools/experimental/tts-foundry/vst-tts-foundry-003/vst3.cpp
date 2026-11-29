@@ -153,12 +153,12 @@ template<class T> class ProcessorT final:public AudioEffect {
     bool transport_=false,positionValid_=false,transportSuppressed_=false;
     int64 expectedPosition_=0;
     int midiTranspose_=0;
-    bool publish_locked(const PluginState<T>& proposed,Action action,bool restore,std::uint32_t* superseded=nullptr) {
+    bool publish_locked(const PluginState<T>& proposed,Action action,bool restore,std::uint32_t* superseded=nullptr,unsigned auditionLane=capacity) {
         if(epoch_==std::numeric_limits<std::uint32_t>::max())return false;
         auto packet=std::make_unique<Packet<Prepared>>();
         if(!T::compile(proposed.author,sampleRate_.load(std::memory_order_relaxed),packet->plan))return false;
         packet->epoch=++epoch_;
-        packet->action=action;
+        packet->action=action;packet->auditionLane=auditionLane;
         if(restore)restoreEpoch_=packet->epoch;
         packet->restoreEpoch=restoreEpoch_;
         packet->params=proposed.params;
@@ -185,10 +185,10 @@ template<class T> class ProcessorT final:public AudioEffect {
         (void)engine_.set_tempo(tempo_,runtime_[2]>=.5);
         if constexpr(!poly)(void)engine_.set_transpose(std::clamp(24*runtime_[1]+midiTranspose_,-48.,48.));
     }
-    void start_score() noexcept {
+    void start_score(unsigned auditionLane=capacity) noexcept {
         reset_runtime();set_expression();
         if constexpr(poly) {
-            for(unsigned i=0;i<engine_.lane_count();++i)
+            for(unsigned i=0;i<engine_.lane_count();++i)if(auditionLane==capacity||auditionLane==i)
                 (void)engine_.note_on({static_cast<std::int32_t>(i+2000000000u),15,static_cast<std::uint8_t>(55+i*3),true},i,.82);
         } else engine_.play();
     }
@@ -203,6 +203,7 @@ template<class T> class ProcessorT final:public AudioEffect {
         set_expression();
         transportSuppressed_=p->action==Action::Cancel;
         if(p->action==Action::Audition)start_score();
+        if(p->action==Action::PreviewLane){start_score(p->auditionLane);transportSuppressed_=true;}
         // The coherent save snapshot is published at block/flush completion.
     }
     void transport_context(const ProcessData& d) noexcept {
@@ -334,7 +335,7 @@ public:
         if(std::strcmp(msg->getMessageID(),commandID)!=0)return AudioEffect::notify(msg);
         auto* a=msg->getAttributes();int64 kind=-1,request=0;
         if(a)(void)a->getInt("Request",request);
-        if(!a||a->getInt("Action",kind)!=kResultOk||kind<0||kind>2){receipt(1,0,0,request);return kResultOk;}
+        if(!a||a->getInt("Action",kind)!=kResultOk||kind<0||kind>3){receipt(1,0,0,request);return kResultOk;}
         int64 status=1;std::uint32_t gen=0,superseded=0;
         {
             std::lock_guard<std::mutex> lock(authorMutex_);
@@ -342,6 +343,15 @@ public:
             if(kind==static_cast<int64>(Action::Cancel)) {
                 gen=s.author.generation;
                 if(publish_locked(s,Action::Cancel,false))status=3;
+            } else if(kind==static_cast<int64>(Action::PreviewLane)) {
+                gen=s.author.generation;
+                if constexpr(poly) {
+                    int64 lane=-1,expected=-1;
+                    if(a->getInt("Lane",lane)==kResultOk&&a->getInt("Generation",expected)==kResultOk&&
+                       expected==gen&&lane>=0&&lane<static_cast<int64>(s.author.count)&&
+                       publish_locked(s,Action::PreviewLane,false,&superseded,static_cast<unsigned>(lane)))
+                        status=superseded?2:0;
+                }
             } else {
                 const void* data=nullptr;uint32 size=0;Author candidate{};
                 if(a->getBinary("Author",data,size)==kResultOk&&data&&size<=maxStateBytes) {
@@ -409,18 +419,21 @@ template<class T> class ControllerT final:public EditControllerEx1,public VSTGUI
     std::string status_="Ready: edit, then Apply or Audition";
     std::vector<EditorUI<T>*> editors_;
     void sync() {for(auto* e:editors_)if(e)e->sync();}
-    bool submit(Action action,const Author& candidate,HistoryStep history) {
+    bool submit(Action action,const Author& candidate,HistoryStep history,unsigned auditionLane=capacity) {
         if(waiting_){status_="Previous edit awaiting processor receipt";sync();return false;}
         if(nextRequest_==std::numeric_limits<int64>::max()){status_="Request identity exhausted";sync();return false;}
         if(auto msg=owned(allocateMessage())) {
             msg->setMessageID(commandID);auto* a=msg->getAttributes();
             if(!a)return false;
-            auto bytes=T::encode(candidate);
-            if(action!=Action::Cancel&&bytes.empty()){status_="State encoding refused";sync();return false;}
+            const bool hasAuthor=action==Action::Apply||action==Action::Audition;
+            auto bytes=hasAuthor?T::encode(candidate):Bytes{};
+            if(hasAuthor&&bytes.empty()){status_="State encoding refused";sync();return false;}
             const auto request=++nextRequest_;
             if(a->setInt("Action",static_cast<int64>(action))!=kResultOk||
                a->setInt("Request",request)!=kResultOk||
-               (action!=Action::Cancel&&a->setBinary("Author",bytes.data(),static_cast<uint32>(bytes.size()))!=kResultOk)){
+               (hasAuthor&&a->setBinary("Author",bytes.data(),static_cast<uint32>(bytes.size()))!=kResultOk)||
+               (action==Action::PreviewLane&&(a->setInt("Lane",auditionLane)!=kResultOk||
+                a->setInt("Generation",candidate.generation)!=kResultOk))){
                 status_="Controller message refused";sync();return false;
             }
             pending_=candidate;pendingAction_=action;pendingHistory_=history;pendingRequest_=request;waiting_=true;
@@ -441,6 +454,27 @@ template<class T> class ControllerT final:public EditControllerEx1,public VSTGUI
             } else if(!edit_command(candidate,command,status_)){sync();return false;}
         }
         return submit(action,candidate,action!=Action::Cancel&&!command.empty()?HistoryStep::Record:HistoryStep::None);
+    }
+    void preview_lane(unsigned lane) {
+        if constexpr(poly) {
+            if(lane>=current_.count){status_="Invalid lane";sync();return;}
+            (void)submit(Action::PreviewLane,current_,HistoryStep::None,lane);
+        }
+    }
+    void route_lane(unsigned lane) {
+        if constexpr(poly) {
+            if(waiting_||lane>=current_.count){status_="Lane route unavailable";sync();return;}
+            const double value=current_.count>1?double(lane)/double(current_.count-1):0.;
+            const auto id=firstID+1;
+            if(beginEdit(id)!=kResultOk){status_="Host does not accept routing automation";sync();return;}
+            const auto previous=getParamNormalized(id);
+            const auto local=setParamNormalized(id,value);
+            const auto sent=local==kResultOk?performEdit(id,value):kResultFalse;
+            const auto ended=endEdit(id);
+            if(sent==kResultOk&&ended==kResultOk)status_="Requested MIDI ch 1 -> lane "+std::to_string(lane+1);
+            else {if(sent!=kResultOk)setParamNormalized(id,previous);status_="Host routing automation not confirmed";}
+            sync();
+        }
     }
     void history_step(HistoryStep step) {
         if(waiting_){status_="Previous edit awaiting processor receipt";sync();return;}
@@ -477,7 +511,8 @@ public:
         if(!waiting_||request!=pendingRequest_)return kResultOk;
         if((status==0||status==2)&&pendingAction_!=Action::Cancel&&gen==pending_.generation) {
             history_.accept(pendingHistory_,current_);
-            current_=pending_;++viewRevision_;status_="Accepted generation "+std::to_string(gen);
+            if(pendingAction_==Action::PreviewLane)status_="Selected lane audition accepted";
+            else {current_=pending_;++viewRevision_;status_="Accepted generation "+std::to_string(gen);}
             if(status==2)status_+="; superseded pending epoch "+std::to_string(old);
         } else if(status==3&&pendingAction_==Action::Cancel&&gen==current_.generation)status_="Cancellation accepted";
         else status_="Processor rejected edit";
@@ -751,6 +786,8 @@ public:
         if constexpr(poly) {
             if(tag==9410){phrase_command("lanephrase "+std::to_string(lane_),0,1);return;}
             if(tag==9411){workshop_command("lanepatch "+std::to_string(lane_)+join(2,9));return;}
+            if(tag==9421){owner_->preview_lane(lane_);return;}
+            if(tag==9422){owner_->route_lane(lane_);return;}
         } else {
             if(tag==9410){phrase_command("eventphrase "+std::to_string(eventID_),0,1);return;}
             if(tag==9411){workshop_command("eventmeta "+std::to_string(eventID_)+join(2,6));return;}

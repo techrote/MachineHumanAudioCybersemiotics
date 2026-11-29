@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 import zipfile
+import workshop_session
 
 SOURCE=pathlib.Path(__file__).resolve().parent
 PREDECESSOR=SOURCE.parent/"vst-tts-foundry-001"
@@ -65,6 +66,7 @@ def main():
     editor=find_exec("mhac_tts003_editor_probe")
     built={p.stem:p for p in build.rglob("*.vst3") if p.is_dir() and p.stem in BUNDLES}
     need(set(built)==set(BUNDLES),"two plugin bundles required")
+    workshop_session.build(SOURCE/"workshop-score.json",build/"WorkshopSession")
     def verify(bundle):
         first,ui,processor,controller=BUNDLES[bundle.stem]
         resources=bundle/"Contents"/"Resources"
@@ -103,10 +105,23 @@ def main():
         result=run(args,out/f"{tag}-{bundle.stem}-host.txt","VST_TTS_HOST_PASS")
         need(result.count("VST_TTS_HOST_PASS")==2 and f"FACTORY_CIDS {processor} {controller}" in result,"factory/reload qualification")
         need(result.count("WORKSHOP_VSTPRESET_PASS")==4,"four real standard preset round trips")
-        editor_result=run([editor,bundle,first],out/f"{tag}-{bundle.stem}-editor.txt","VST_TTS003_EDITOR_PASS")
+        need(result.count("WORKSHOP_RAW_MODULE_PASS")==4,"four actual stereo module renders or exact extracted replay")
+        need(result.count("WORKSHOP_SESSION_STEM_PASS")==1,"actual composition stem or exact extracted replay")
+        editor_args=[editor,bundle,first]
+        if WINDOWS and tag=="built":
+            editor_args.append(build/"Screenshots")
+        editor_result=run(editor_args,out/f"{tag}-{bundle.stem}-editor.txt","VST_TTS003_EDITOR_PASS")
         if WINDOWS:
             need(f"WORKSHOP_GUI_PASS {first}" in editor_result,"actual workshop GUI interaction")
             need(f"WORKSHOP_M2_GUI_PASS {first}" in editor_result,"actual proportional editor gesture and form qualification")
+            if first==2300:
+                need("WORKSHOP_M3_LANE_PASS" in editor_result,"selected-only audition and routing")
+            if tag=="built":
+                screenshot=build/"Screenshots"/("POLYPHONEME.bmp" if first==2300 else "SEMANTIC-VOICES.bmp")
+                if f"WORKSHOP_SCREENSHOT_PASS {first}" in editor_result:
+                    need(screenshot.is_file() and screenshot.stat().st_size>100000 and screenshot.read_bytes()[:2]==b"BM","actual screenshot receipt")
+                else:
+                    need("WORKSHOP_SCREENSHOT_UNAVAILABLE" in editor_result,"screenshot disposition")
     for bundle in built.values():
         exercise(bundle,"built")
     stage=build/"distribution-staging"
@@ -117,10 +132,17 @@ def main():
         need(files(build/name),f"missing {name}")
         shutil.copytree(build/name,stage/target)
     need(len(list((stage/"ModuleSpecimens"/"Presets").glob("*.vstpreset")))==8,"eight standard workshop presets")
+    need(len(list((stage/"ModuleSpecimens"/"WorkshopRaw").glob("*.wav")))==8,"eight actual raw stereo module renders")
+    shutil.copytree(build/"WorkshopSession",stage/"WorkshopSession")
+    workshop_session.verify(stage/"WorkshopSession")
+    need({p.stem for p in (stage/"WorkshopSession"/"Stems").glob("*.wav")}=={"polyphoneme","semantic-voices"},"exact two supported actual composition stems")
     (stage/"Documentation").mkdir()
+    if (build/"Screenshots").is_dir():
+        shutil.copytree(build/"Screenshots",stage/"Documentation"/"Screenshots")
     shutil.copy2(SOURCE/"README.md",stage/"Documentation"/"README.md")
     shutil.copy2(SOURCE/"WORKSHOP-004.md",stage/"Documentation"/"WORKSHOP-004.md")
     shutil.copy2(SOURCE/"WORKSHOP-M2.md",stage/"Documentation"/"WORKSHOP-M2.md")
+    shutil.copy2(SOURCE/"WORKSHOP-M3.md",stage/"Documentation"/"WORKSHOP-M3.md")
     shutil.copy2(SOURCE/"WORKSHOP-RECONCILIATION.md",stage/"Documentation"/"WORKSHOP-RECONCILIATION.md")
     (stage/"Provenance").mkdir()
     shutil.copytree(out,stage/"Provenance"/"BuiltValidation")
@@ -132,6 +154,7 @@ def main():
     archive(stage,package)
     final=build/"final extracted package"
     extract(package,final)
+    workshop_session.verify(final/"WorkshopSession")
     for name in BUNDLES:
         exercise(final/(name+".vst3"),"extracted")
     need(json.loads((final/"manifest.json").read_text())==manifest(final),"extracted payload changed")

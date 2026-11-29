@@ -8,7 +8,7 @@ workflow is changed.
 
 ## Workshop successor
 
-[PHONETIC COMPOSITION WORKSHOP — 004](WORKSHOP-004.md) describes the stacked
+[PHONETIC COMPOSITION WORKSHOP — 004](WORKSHOP-004.md), [M2 graphical authoring](WORKSHOP-M2.md), and [M3 performance/session delivery](WORKSHOP-M3.md) describe the stacked
 workshop extension, its editable scores, GUI actions and actual SDK preset
 qualification contract. Review F3-R01–R06 corrective source and tests are
 carried from #836; consult the exact workshop campaign before claiming PASS.

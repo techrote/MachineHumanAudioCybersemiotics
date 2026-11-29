@@ -9,13 +9,14 @@
 #include <utility>
 
 namespace mhac::tts::foundry3 {
-enum class Action : std::uint8_t { Apply, Audition, Cancel };
+enum class Action : std::uint8_t { Apply, Audition, Cancel, PreviewLane };
 template<class Plan> struct Packet {
     Plan plan{};
     std::array<double,4> params{{.8,0,0,0}};
     std::uint32_t epoch=0;
     Action action=Action::Apply;
     std::uint32_t restoreEpoch=0;
+    unsigned auditionLane=capacity; // transient; never serialized
 };
 // SPSC triple buffer: producer and consumer each own one slot. Multiple
 // controller/host producers must serialize externally, never on audio thread.

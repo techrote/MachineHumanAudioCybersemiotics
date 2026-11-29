@@ -19,6 +19,7 @@
 #include <iostream>
 #include <limits>
 #include <iterator>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -141,6 +142,98 @@ void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double r
 // Actual SDK-standard preset containers: authored state is entirely component
 // state in FV01, and the controller restores it through setComponentState.
 // There is deliberately no fictitious controller-only chunk.
+struct ScheduledNote {
+    std::uint32_t frame=0;
+    unsigned on=0,channel=0,pitch=0,velocity=0,id=0;
+};
+std::vector<ScheduledNote> load_schedule(const std::filesystem::path& path,std::uint32_t frames) {
+    std::ifstream in(path);
+    std::string line;
+    require(bool(std::getline(in,line))&&line=="frame,on,channel,pitch,velocity,id","session CSV header");
+    std::vector<ScheduledNote> result;
+    while(std::getline(in,line)) {
+        std::replace(line.begin(),line.end(),',',' ');
+        std::istringstream fields(line);ScheduledNote e{};
+        require(bool(fields>>e.frame>>e.on>>e.channel>>e.pitch>>e.velocity>>e.id),"session CSV fields");
+        fields>>std::ws;
+        require(fields.eof()&&e.frame<=frames&&e.on<=1&&e.channel<16&&e.pitch<128&&
+                e.velocity<128&&e.id>0&&e.id<=1024&&(!e.on||e.velocity>0)&&
+                (result.empty()||result.back().frame<=e.frame)&&result.size()<2048,"session CSV bounds/order");
+        result.push_back(e);
+    }
+    require(!result.empty(),"empty session schedule");
+    return result;
+}
+std::vector<ScheduledNote> preset_schedule(bool poly) {
+    std::vector<ScheduledNote> result;
+    for(unsigned i=0;i<(poly?8u:1u);++i)result.push_back({0,1,i,poly?48+3*i:60,108,i+1});
+    for(unsigned i=0;i<(poly?8u:1u);++i)result.push_back({48000*8,0,i,poly?48+3*i:60,0,i+1});
+    return result;
+}
+void raw_u16(std::vector<std::uint8_t>& b,std::uint16_t x){b.push_back(static_cast<std::uint8_t>(x));b.push_back(static_cast<std::uint8_t>(x>>8));}
+void raw_u32(std::vector<std::uint8_t>& b,std::uint32_t x){raw_u16(b,static_cast<std::uint16_t>(x));raw_u16(b,static_cast<std::uint16_t>(x>>16));}
+void raw_tag(std::vector<std::uint8_t>& b,const char* s){for(unsigned i=0;i<4;++i)b.push_back(static_cast<std::uint8_t>(s[i]));}
+std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc,
+        const std::vector<ScheduledNote>& notes,std::uint32_t frames) {
+    constexpr int32 block=128;constexpr unsigned rate=48000;
+    require(frames>0&&frames<=120u*rate,"raw render frame bound");
+    std::vector<std::uint8_t> wav;wav.reserve(44u+frames*8u);
+    raw_tag(wav,"RIFF");raw_u32(wav,36u+frames*8u);raw_tag(wav,"WAVE");raw_tag(wav,"fmt ");
+    raw_u32(wav,16);raw_u16(wav,3);raw_u16(wav,2);raw_u32(wav,rate);raw_u32(wav,rate*8);
+    raw_u16(wav,8);raw_u16(wav,32);raw_tag(wav,"data");raw_u32(wav,frames*8u);
+    ProcessSetup setup{kRealtime,kSample32,block,static_cast<double>(rate)};
+    ok(proc->setupProcessing(setup),"raw module setup");
+    ok(c->setActive(true),"raw module active");ok(proc->setProcessing(true),"raw module processing");
+    std::array<float,block> l{},r{};float* buffers[]{l.data(),r.data()};
+    AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers32=buffers;
+    EventList events;events.setMaxSize(64);
+    ProcessData data{};data.processMode=kRealtime;data.symbolicSampleSize=kSample32;
+    data.numOutputs=1;data.outputs=&bus;data.inputEvents=&events;
+    std::size_t next=0;double energy=0,peak=0;
+    for(std::uint32_t frame=0;frame<frames;) {
+        const auto n=std::min<std::uint32_t>(block,frames-frame);
+        data.numSamples=static_cast<int32>(n);events.clear();l.fill(0);r.fill(0);bus.silenceFlags=0;
+        while(next<notes.size()&&notes[next].frame<frame+n) {
+            const auto& x=notes[next++];require(x.frame>=frame,"late scheduled event");
+            Event e{};e.sampleOffset=static_cast<int32>(x.frame-frame);e.busIndex=0;
+            if(x.on) {
+                e.type=Event::kNoteOnEvent;e.noteOn.channel=static_cast<int16>(x.channel);
+                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=static_cast<float>(x.velocity)/127.f;
+                e.noteOn.noteId=static_cast<int32>(x.id);e.noteOn.tuning=0;
+            } else {
+                e.type=Event::kNoteOffEvent;e.noteOff.channel=static_cast<int16>(x.channel);
+                e.noteOff.pitch=static_cast<int16>(x.pitch);e.noteOff.velocity=0;
+                e.noteOff.noteId=static_cast<int32>(x.id);e.noteOff.tuning=0;
+            }
+            ok(events.addEvent(e),"raw scheduled MIDI event");
+        }
+        ok(proc->process(data),"raw actual module render");
+        for(unsigned j=0;j<n;++j)for(float sample:{l[j],r[j]}) {
+            require(std::isfinite(sample)&&std::abs(sample)<=1.f,"raw module sample bounds");
+            peak=std::max(peak,std::abs(static_cast<double>(sample)));energy+=double(sample)*sample;
+            std::uint32_t bits=0;std::memcpy(&bits,&sample,sizeof(bits));raw_u32(wav,bits);
+        }
+        frame+=n;
+    }
+    while(next<notes.size()&&notes[next].frame==frames&&!notes[next].on)++next;
+    require(next==notes.size()&&energy>1e-8&&wav.size()==44u+frames*8u,"complete nontrivial raw module capture");
+    ok(proc->setProcessing(false),"raw module stop");ok(c->setActive(false),"raw module deactivate");
+    std::cout<<"RAW_STEREO frames="<<frames<<" peak="<<peak<<" rms="<<std::sqrt(energy/(2.*frames))<<"\n";
+    return wav;
+}
+void write_or_verify_wave(const std::filesystem::path& path,const std::vector<std::uint8_t>& wave,bool create) {
+    if(create) {
+        std::filesystem::create_directories(path.parent_path());
+        std::ofstream out(path,std::ios::binary);
+        out.write(reinterpret_cast<const char*>(wave.data()),static_cast<std::streamsize>(wave.size()));
+        require(bool(out),"raw module wave write");
+    } else {
+        require(std::filesystem::file_size(path)==wave.size(),"extracted raw WAV size");
+        std::ifstream in(path,std::ios::binary);
+        const std::vector<std::uint8_t> expected{std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>()};
+        require(expected==wave,"extracted actual module stereo render differs");
+    }
+}
 void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditController* ctrl,
                           ParamID first,const std::filesystem::path& dir,bool create) {
     using namespace mhac::tts::foundry3;
@@ -206,6 +299,22 @@ void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditContr
             require(save(component)==edited,"edited actual module state retained");
             auto b=capture_specimen(component,proc,false);
             require(a.size()==b.size()&&a!=b,"authored edit changes actual module render");
+        }
+        restore(component,expected);
+        const auto wave=capture_raw_module(component,proc,preset_schedule(first==2300),48000u*9);
+        write_or_verify_wave(dir.parent_path()/"WorkshopRaw"/(name+".wav"),wave,create);
+        require(save(component)==expected,"raw render retains exact preset state");
+        std::cout<<"WORKSHOP_RAW_MODULE_PASS "<<name<<" original stereo float PCM"<<(create?" written":" exact extracted replay")<<"\n";
+        if((first==2300&&i==0)||(first==2400&&i==2)) {
+            const auto session=dir.parent_path().parent_path()/"WorkshopSession";
+            std::ifstream frameFile(session/"session-frames.txt");std::uint32_t frames=0;
+            require(bool(frameFile>>frames)&&frames>0&&frames<=48000u*120,"session frame count");
+            const std::string track=first==2300?"polyphoneme":"semantic-voices";
+            const auto notes=load_schedule(session/(track+".csv"),frames);
+            restore(component,expected);
+            const auto stem=capture_raw_module(component,proc,notes,frames);
+            write_or_verify_wave(session/"Stems"/(track+".wav"),stem,create);
+            std::cout<<"WORKSHOP_SESSION_STEM_PASS "<<track<<" "<<frames<<" frames\n";
         }
         std::cout<<"WORKSHOP_VSTPRESET_PASS "<<name<<" exact component/controller adoption\n";
     }
