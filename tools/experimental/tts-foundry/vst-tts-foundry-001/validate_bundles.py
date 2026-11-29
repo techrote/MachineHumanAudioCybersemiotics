@@ -11,7 +11,6 @@ import struct
 import subprocess
 import sys
 import tempfile
-import uuid
 import wave
 import zipfile
 
@@ -130,19 +129,23 @@ def verify_binary(path):
                 f"not little-endian ELF64 x86-64: {path}")
     return data
 
-def identity_bytes(cid):
-    u = uuid.UUID(hex=cid)
-    return (u.bytes, u.bytes_le, struct.pack("<IIII", *(
-        int(cid[i:i+8], 16) for i in range(0,32,8))))
+def verify_moduleinfo(bundle, processor, controller):
+    # Steinberg moduleinfotool derives this metadata from the built module.
+    # Its JSON-like output can contain trailing commas, so extract only exact
+    # CID fields instead of using a strict JSON parser.
+    path = bundle / "Contents" / "Resources" / "moduleinfo.json"
+    require(path.is_file() and not path.is_symlink(), f"missing moduleinfo: {path}")
+    cids = re.findall(r'"CID"\\s*:\\s*"([0-9A-Fa-f]{32})"',
+                      path.read_text(encoding="utf-8"))
+    require([c.upper() for c in cids] == [processor, controller],
+            f"frozen class identity mismatch in {path}: {cids}")
 
 def verify_bundle(bundle, expected):
     files_at(bundle)
     name = bundle.stem
     mode, first, processor, controller = BUNDLES[name]
-    data = verify_binary(module_path(bundle))
-    for cid in (processor, controller):
-        require(any(raw in data for raw in identity_bytes(cid)),
-                f"missing frozen class identity {cid} in {bundle}")
+    verify_binary(module_path(bundle))
+    verify_moduleinfo(bundle, processor, controller)
     for filename, authentic in expected[name].items():
         path = bundle / "Contents" / "Resources" / filename
         require(path.is_file() and path.read_bytes() == authentic,
