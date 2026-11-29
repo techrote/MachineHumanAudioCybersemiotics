@@ -45,7 +45,12 @@ bool read_bytes(IBStream* s,Bytes& b) {
     std::uint32_t size=0;for(unsigned i=0;i<4;++i)size|=std::uint32_t(header[4+i])<<(8*i);
     if(size<32||size>maxStateBytes-8)return false;
     b.assign(header.begin(),header.end());b.resize(8+size);
-    return read_exact(s,b.data()+8,static_cast<int32>(size));
+    if(!read_exact(s,b.data()+8,static_cast<int32>(size)))return false;
+    // The host supplies the component-state chunk, not an enclosing preset.
+    // MemoryStream and EOF-capable host streams may report false at EOF.
+    std::uint8_t trailing=0;int32 got=0;
+    (void)s->read(&trailing,1,&got);
+    return got==0;
 }
 tresult write_bytes(IBStream* s,const Bytes& b) {
     if(!s||b.empty()||b.size()>maxStateBytes)return kResultFalse;
@@ -132,9 +137,9 @@ template<class T> class ProcessorT final:public AudioEffect {
     std::mutex authorMutex_;
     PluginState<T> authored_{};
     PlanMailbox<Packet<Prepared>> mailbox_{};
-    std::atomic<std::uint32_t> applied_{0};
     std::uint32_t epoch_=0,restoreEpoch_=0;
-    std::array<std::atomic<double>,paramCount> saved_{};
+    std::uint32_t restoredEpoch_=0; // audio-owned
+    ParameterSnapshot saved_{};
     std::array<double,paramCount> runtime_{{.8,0,0,0}};
     std::atomic<double> sampleRate_{48000};
     double tempo_=120;
@@ -142,28 +147,29 @@ template<class T> class ProcessorT final:public AudioEffect {
     bool transport_=false,positionValid_=false,transportSuppressed_=false;
     int64 expectedPosition_=0;
     int midiTranspose_=0;
-    bool publish_locked(const PluginState<T>& proposed,Action action,bool restore) {
+    bool publish_locked(const PluginState<T>& proposed,Action action,bool restore,std::uint32_t* superseded=nullptr) {
         if(epoch_==std::numeric_limits<std::uint32_t>::max())return false;
         auto packet=std::make_unique<Packet<Prepared>>();
         if(!T::compile(proposed.author,sampleRate_.load(std::memory_order_relaxed),packet->plan))return false;
         packet->epoch=++epoch_;
         packet->action=action;
-        packet->restoreParams=restore||restoreEpoch_>applied_.load(std::memory_order_acquire);
+        if(restore)restoreEpoch_=packet->epoch;
+        packet->restoreEpoch=restoreEpoch_;
         packet->params=proposed.params;
-        if(packet->restoreParams)restoreEpoch_=packet->epoch;
         authored_=proposed;
-        mailbox_.publish(*packet);
+        const auto* displaced=mailbox_.publish(*packet);
+        if(superseded)*superseded=displaced?displaced->epoch:0;
         return true;
     }
     PluginState<T> snapshot_locked() {
         auto s=authored_;
-        if(applied_.load(std::memory_order_acquire)>=restoreEpoch_)
-            for(unsigned i=0;i<paramCount;++i)s.params[i]=saved_[i].load(std::memory_order_acquire);
+        const auto saved=saved_.read();
+        if(saved.restoreEpoch>=restoreEpoch_)s.params=saved.params;
         return s;
     }
     void reset_runtime() noexcept {
         if constexpr(poly)engine_.reset();else engine_.cancel();
-        notes_.clear();midiTranspose_=0;transport_=false;positionValid_=false;
+        notes_.clear();midiTranspose_=0;transport_=false;positionValid_=false;transportSuppressed_=false;
     }
     void stop_notes() noexcept {
         if constexpr(poly)engine_.all_notes_off();else engine_.cancel();
@@ -177,21 +183,21 @@ template<class T> class ProcessorT final:public AudioEffect {
         reset_runtime();set_expression();
         if constexpr(poly) {
             for(unsigned i=0;i<engine_.lane_count();++i)
-                (void)engine_.note_on({static_cast<std::int32_t>(i+2000000000u),15,static_cast<std::uint8_t>(55+i*3)},i,.82);
+                (void)engine_.note_on({static_cast<std::int32_t>(i+2000000000u),15,static_cast<std::uint8_t>(55+i*3),true},i,.82);
         } else engine_.play();
     }
     void adopt() noexcept {
         const auto* p=mailbox_.consume();
         if(!p)return;
         reset_runtime();engine_.replace_prepared(p->plan);
-        if(p->restoreParams) {
+        if(p->restoreEpoch>restoredEpoch_) {
             runtime_=p->params;
-            for(unsigned i=0;i<paramCount;++i)saved_[i].store(runtime_[i],std::memory_order_release);
+            restoredEpoch_=p->restoreEpoch;
         }
         set_expression();
         transportSuppressed_=p->action==Action::Cancel;
         if(p->action==Action::Audition)start_score();
-        applied_.store(p->epoch,std::memory_order_release);
+        // The coherent save snapshot is published at block/flush completion.
     }
     void transport_context(const ProcessData& d) noexcept {
         auto* c=d.processContext;
@@ -235,7 +241,7 @@ template<class T> class ProcessorT final:public AudioEffect {
         for(unsigned i=0;i<paramCount;++i) {
             auto& c=cursors[i];
             while(c.pending&&c.offset<=frame) {
-                runtime_[i]=c.value;saved_[i].store(c.value,std::memory_order_release);
+                runtime_[i]=c.value;
                 if(!c.next())return false;
                 if(i==1||i==2)set_expression();
             }
@@ -278,7 +284,6 @@ public:
     ProcessorT() {
         setControllerClass(controllerID);
         processContextRequirements.needTempo().needTransportState().needProjectTimeMusic();
-        for(unsigned i=0;i<paramCount;++i)saved_[i].store(runtime_[i],std::memory_order_relaxed);
         (void)publish_locked(authored_,Action::Apply,true);
     }
     static FUnknown* create(void*){return static_cast<IAudioProcessor*>(new ProcessorT);}
@@ -339,11 +344,8 @@ public:
                         gen=candidate.generation;
                         if(gen>s.author.generation) {
                             s.author=std::move(candidate);
-                            const auto before=epoch_;
-                            if(publish_locked(s,static_cast<Action>(kind),false)) {
-                                if(before>applied_.load(std::memory_order_acquire)){status=2;superseded=before;}
-                                else status=0;
-                            }
+                            if(publish_locked(s,static_cast<Action>(kind),false,&superseded))
+                                status=superseded?2:0;
                         }
                     }
                 }
@@ -369,13 +371,18 @@ public:
         }
         EventRead events{};if(!events.init(d.inputEvents,d.numSamples))return kResultFalse;
         adopt();
-        if(!d.numSamples)return automate(cursors,0)?kResultOk:kResultFalse;
+        tresult result=kResultFalse;
         // Sample-zero transport automation applies to this block; later
         // transport toggles take effect at the next block boundary.
-        if(!automate(cursors,0))return kResultFalse;
-        transport_context(d);
-        if(d.symbolicSampleSize==kSample32)return audio<Sample32>(d,cursors,events);
-        return audio<Sample64>(d,cursors,events);
+        if(automate(cursors,0)) {
+            if(!d.numSamples)result=kResultOk;
+            else {
+                transport_context(d);
+                result=d.symbolicSampleSize==kSample32?audio<Sample32>(d,cursors,events):audio<Sample64>(d,cursors,events);
+            }
+        }
+        saved_.publish({runtime_,restoredEpoch_});
+        return result;
     }
 };
 using Processor=ProcessorT<Traits>;

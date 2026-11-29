@@ -24,10 +24,11 @@ struct Stereo { double l=0,r=0; };
 struct Identity {
     std::int32_t id=-1;
     std::uint8_t channel=0,pitch=60;
+    bool internal=false; // audition/transport identities never alias host MIDI IDs
     bool valid() const noexcept { return id>=-1&&channel<16&&pitch<128; }
 };
 inline bool same(Identity a,Identity b) noexcept {
-    return a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
+    return a.internal==b.internal && a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
 }
 enum class Excitation : std::uint8_t { Harmonic, Breath, Hybrid };
 struct Patch {

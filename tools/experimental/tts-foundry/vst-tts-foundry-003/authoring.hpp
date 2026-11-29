@@ -14,7 +14,7 @@ template<class Plan> struct Packet {
     std::array<double,4> params{{.8,0,0,0}};
     std::uint32_t epoch=0;
     Action action=Action::Apply;
-    bool restoreParams=false;
+    std::uint32_t restoreEpoch=0;
 };
 // SPSC triple buffer: producer and consumer each own one slot. Multiple
 // controller/host producers must serialize externally, never on audio thread.
@@ -26,14 +26,53 @@ template<class T> class PlanMailbox {
     unsigned back_=2,front_=0;
     static constexpr unsigned dirty=4;
 public:
-    void publish(const T& value) noexcept {
+    // The producer owns the returned displaced slot until its next publish.
+    // A dirty displaced slot was actually superseded, not consumed.
+    const T* publish(const T& value) noexcept {
         slots_[back_]=value;
-        back_=middle_.exchange(back_|dirty,std::memory_order_acq_rel)&3u;
+        const auto previous=middle_.exchange(back_|dirty,std::memory_order_acq_rel);
+        back_=previous&3u;
+        return (previous&dirty)?&slots_[back_]:nullptr;
     }
     const T* consume() noexcept {
         if(!(middle_.load(std::memory_order_acquire)&dirty))return nullptr;
         front_=middle_.exchange(front_,std::memory_order_acq_rel)&3u;
         return &slots_[front_];
+    }
+};
+// One audio writer, non-audio readers. Publish a coherent completed-block
+// parameter snapshot including the last restore applied by that writer.
+// All fields are atomic; sequential consistency deliberately avoids a
+// weak-memory seqlock proof. Only readers retry, never the process callback.
+struct SavedParameters {
+    std::array<double,4> params{{.8,0,0,0}};
+    std::uint32_t restoreEpoch=0;
+};
+class ParameterSnapshot {
+    static_assert(std::atomic<std::uint64_t>::is_always_lock_free,"lock-free sequence required");
+    static_assert(std::atomic<double>::is_always_lock_free,"lock-free parameters required");
+    std::atomic<std::uint64_t> sequence_{0};
+    std::array<std::atomic<double>,4> params_{};
+    std::atomic<std::uint32_t> restoreEpoch_{0};
+public:
+    ParameterSnapshot() noexcept {
+        for(unsigned i=0;i<4;++i)params_[i].store(i==0?.8:0.);
+    }
+    void publish(const SavedParameters& s) noexcept {
+        sequence_.fetch_add(1);
+        for(unsigned i=0;i<4;++i)params_[i].store(s.params[i]);
+        restoreEpoch_.store(s.restoreEpoch);
+        sequence_.fetch_add(1);
+    }
+    SavedParameters read() const noexcept {
+        for(;;) {
+            const auto before=sequence_.load();
+            if(before&1u)continue;
+            SavedParameters s{};
+            for(unsigned i=0;i<4;++i)s.params[i]=params_[i].load();
+            s.restoreEpoch=restoreEpoch_.load();
+            if(before==sequence_.load())return s;
+        }
     }
 };
 inline Score poly_preset(unsigned preset) {
