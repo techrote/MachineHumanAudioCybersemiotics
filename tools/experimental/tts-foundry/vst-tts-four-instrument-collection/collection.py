@@ -80,14 +80,15 @@ def unzip(data):
         infos = z.infolist()
         require(len(infos) <= 10000 and sum(i.file_size for i in infos) <= LIMIT,
                 "archive expansion limit")
-        check_names([(i.filename.rstrip("/") if i.is_dir() else i.filename,
+        require(all(i.orig_filename == i.filename for i in infos), "normalized/truncated ZIP name")
+        check_names([(i.orig_filename.rstrip("/") if i.is_dir() else i.orig_filename,
                       i.is_dir()) for i in infos])
         for i in infos:
             mode = stat.S_IFMT(i.external_attr >> 16)
             require(mode in ((0, stat.S_IFDIR) if i.is_dir() else (0, stat.S_IFREG))
                     and not i.flag_bits & 1, "nonregular/encrypted member: " + i.filename)
         # ZipFile.read checks CRC; do not extract untrusted member paths.
-        return {i.filename: z.read(i) for i in infos if not i.is_dir()}
+        return {i.orig_filename: z.read(i) for i in infos if not i.is_dir()}
 
 def payload_manifest(files, manifest=MANIFEST, sizes=True):
     return {p: ({"bytes":len(data), "sha256":sha(data)} if sizes else sha(data))

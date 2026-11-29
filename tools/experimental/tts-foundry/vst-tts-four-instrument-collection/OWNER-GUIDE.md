@@ -23,8 +23,9 @@ Follow the original first-wave Distribution Guide for MSVC and Linux libraries.
   explicitly fictional role/event ledger and event timing; disable transport
   restart and tempo sync. No claim of actual semantic understanding.
 
-The first-wave bank format is retained as supplied; no unverified standard
-VST preset conversion is claimed. Consult original editor guides for import.
+The first-wave bank contains eight genuine standard .vstpreset files (four per
+instrument); load the matching preset from Upstream/first-wave/Presets/LOGOS or
+ARTICULUM. No new authored session preset has yet been qualified in this branch.
 Use low monitor gain. The first-wave fixed 0.5 gain audition copies are
 separate from the originals. The M3 two raw stems and all existing authoring
 files are preserved unchanged; LOGOS/ARTICULUM composition stems and the four-track

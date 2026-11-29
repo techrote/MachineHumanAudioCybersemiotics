@@ -40,3 +40,5 @@ Next corrective tranche:
    until separate review and owner approval; attach verified collection pins then.
 
 No specialist subagent or physical hardware access was available in this session.
+
+Initial assembly run 46313216597: Linux assembly and upload PASS (artifact 15331070202); Windows negative fixture FAIL because zipfile.writestr normalized the test backslash before serializing. Repair checks orig_filename before any normalization and creates the malformed archive by replacing the literal filename bytes in local and central headers. Preserve the failed run; no security gate weakened. The first-wave preset bank is authentic standard VST3 (verified preset_bank.cpp), not a proprietary-only format.

@@ -19,9 +19,13 @@ class Tests(unittest.TestCase):
     def test_round_trip_and_directories(self):
         self.assertEqual(c.unzip(archive([("A/",b""),("A/hi",b"x")])),{"A/hi":b"x"})
     def test_unsafe_paths(self):
-        for path in ("../escape","/absolute","a\\b","a:ads","a/../b","NUL.txt","a."):
+        for path in ("../escape","/absolute","a:ads","a/../b","NUL.txt","a."):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 c.unzip(archive([(path,b"x")]))
+    def test_literal_backslash_in_archive(self):
+        raw = archive([("a/b",b"x")]).replace(b"a/b", bytes([97,92,98]))
+        with self.assertRaises(ValueError):
+            c.unzip(raw)
     def test_collisions(self):
         for entries in ([("A",b"a"),("a",b"b")],[("x/A",b"a"),("X/B",b"b")],
                         [("a",b"x"),("a/b",b"x")],[("x",b"a"),("x",b"b")]):
