@@ -213,6 +213,16 @@ def controls(root, expected, provenance):
             finally:
                 path.write_bytes(saved)
                 put_json(root/MANIFEST, manifest(root))
+    for name in BUNDLES:
+        binary = module_path(root/(name+".vst3"))
+        saved_binary = binary.read_bytes()
+        binary.unlink()
+        try:
+            put_json(root/MANIFEST, manifest(root))
+            expect_rejection(f"{name} missing binary", lambda: verify_payload(root, expected, provenance))
+        finally:
+            binary.write_bytes(saved_binary)
+            put_json(root/MANIFEST, manifest(root))
     path = root / MANIFEST
     saved = path.read_bytes()
     bad = json.loads(saved)
@@ -340,8 +350,15 @@ def main():
             exe=pathlib.Path("Utilities")/utility.name
             exe_arg=(".\\" if WINDOWS else "./")+str(exe)
             dst=out/f"{tag}-{mode}-audition.wav"
-            run([exe_arg,bundle.name,mode,"the word grows a mouth",dst,57,3],
-                out/f"{tag}-{bundle.stem}-audition.txt","VST_TTS_AUDITION_PASS",cwd=root)
+            previous = pathlib.Path.cwd()
+            try:
+                # Windows CreateProcess resolves a relative executable against
+                # the parent's cwd, not necessarily subprocess cwd.
+                os.chdir(root)
+                run([exe_arg,("." + os.sep + bundle.name),mode,"the word grows a mouth",dst,57,3],
+                    out/f"{tag}-{bundle.stem}-audition.txt","VST_TTS_AUDITION_PASS",cwd=root)
+            finally:
+                os.chdir(previous)
     for bundle in original:
         stage_resources(bundle,expected)
         exercise(bundle,"built",audition)
