@@ -74,9 +74,11 @@ source-linked architectural investigation and exact automation boundaries.
 | Element | `b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac` | 8.0.13, `7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2` | Separate console target using the same native library as `test_element`; generated source copies isolate settings and observe actual callbacks. |
 | Bespoke | `e5195c38fdb2a7de5372a5e6d86fc63a0e433450` | 7.0.12, `4f43011b96eb0636104cb3e433894cda98243626` | Compile-gated `BESPOKE_MHAC_QUALIFICATION`, default OFF; normal application/module setup with deterministic callbacks instead of hardware audio. |
 
-Use Git with recursive-submodule access, Python 3.12, CMake and Ninja. The hosted
-workflow pins Python 3.12.10 on Windows and 3.12.16 on Linux, CMake 3.31.6 and
-Ninja 1.11.1.3; receipts record actual local versions.
+Use Git with recursive-submodule access, Python 3.12, CMake and Ninja. **Windows
+Bespoke builds require exactly x64 CPython 3.12.10** for the locked software
+OpenGL provider and its pinned wheels. The hosted workflow uses that Windows
+version and Python 3.12.16 on Linux, CMake 3.31.6 and Ninja 1.11.1.3; receipts
+record actual local versions.
 Live artifact acquisition additionally requires the GitHub CLI authenticated for
 repository Actions read access. Credentials are used by acquisition, then removed
 from the plugin process environment.
@@ -86,7 +88,13 @@ The shared Element builder provisions the hash-pinned official Boost 1.87.0
 source archive; it does not run an unpinned binary installer. Bespoke does not
 need Boost. Both omit proprietary VST2/ASIO SDK integration in this first slice.
 Bespoke additionally needs an actual OpenGL 3.2 context for its current native
-initialization path; an unavailable context produces BLOCKED evidence.
+initialization path. On Windows, the shared builder automatically builds the
+[pinned Mesa softpipe provider](adapters/bespoke/windows-opengl-lock.json) from
+source and installs its two runtime DLLs beside the instrumented executable.
+This leaves the system OpenGL installation unchanged. The runner verifies the
+actual loaded DLL paths and bytes and the native context; an unavailable context
+produces BLOCKED evidence. The source build and its context checks must succeed
+before this configuration can supply an application qualification result.
 
 On Ubuntu, install the source-build and virtual-display dependencies:
 
@@ -123,8 +131,13 @@ python "$qualification/orchestration/campaign.py" --host bespoke --platform wind
 
 Every case output must be a new directory to prevent stale results. Choose
 `campaign-002`, for example, when repeating a local campaign. Add
-`--case golden-receipt-windows-48k-256` or
-`--case freeze-socket-windows-48k-256` to run one reviewed case.
+`--case golden-receipt-windows-48k-256-active-state` or
+`--case freeze-socket-windows-48k-256-active-state` to run one of the declared
+one-block state scenarios used by the accepted Element campaign-006 collection.
+The original `--case golden-receipt-windows-48k-256` and
+`--case freeze-socket-windows-48k-256` selectors retain the stopped-save scenarios;
+both currently expose the actual Element parameter-restoration failure. A new
+local result must independently establish its outcome.
 
 An allowed host cache is reused only when source, dependencies, adapter, build policy,
 toolchain and executable checks agree. A changed adapter rebuilds the host;
@@ -141,15 +154,22 @@ python -m unittest discover -s "$qualification/tests" -v
 python "$qualification/orchestration/build_host.py" --host element \
   --root .mhac-hosts/element --output host-evidence/element/host-build.json --jobs 2
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+  python "$qualification/orchestration/startup_probe.py" --host element \
+  --host-receipt host-evidence/element/host-build.json --output host-evidence/element/startup-001
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
   python "$qualification/orchestration/campaign.py" --host element --platform linux-x86_64 \
   --host-receipt host-evidence/element/host-build.json --request campaign-request.json \
   --output host-evidence/element/campaign-001
 ```
 
-Use `bespoke` in place of `element` for the other host. The current reviewed
-request intentionally returns BLOCKED, exit 2, after a successful Linux host
-build because no Linux distribution is admitted. That result is evidence of a
-missing input, not a reason to reuse Windows payloads or manufacture test plugins.
+Use `bespoke` in place of `element` for the other host, and use new startup and
+campaign output directories for each run. The startup probe actually launches
+the built application and checks its specific refusal of a deliberately missing
+module. It consumes no MHAC distribution and earns no module-qualification or
+negative-control credit. The following campaign command intentionally returns
+BLOCKED, exit 2, because no Linux distribution is admitted; that command does
+not itself launch plugin cases. Preserve both outcomes separately. The missing
+input is not a reason to reuse Windows payloads or manufacture test plugins.
 The successor distribution worker must supply an eligible Linux run/artifact,
 commit/tree and complete payload manifest before this lane can qualify modules.
 
@@ -196,7 +216,14 @@ performing an explicitly separate stock-host rescan/relink witness). CI absolute
 paths are not presented as portable owner installations. Keep the original
 project immutable for qualification; work from a copy for creative exploration.
 
-The authentic Element Windows campaign-004 projects and specimens are already
+The [Element campaign-006 native collection](projects/element/README.md) contains
+the two actual saved projects whose declared active-state cases passed fresh
+restoration, exact primary sample comparison and all four negative controls.
+Its [complete execution evidence](reports/evidence/campaign-006/element-windows/campaign/)
+also retains the original stopped-save failures. These are instrumented-host
+results; stock-application opening and physical owner audition remain separate.
+
+The earlier authentic Element Windows campaign-004 projects and specimens are
 retained under [native evidence](reports/evidence/campaign-004/element-windows/campaign/).
 Both saved single-plugin graphs produced audio and actual generic-editor
 interaction, but their stopped-before-first-callback parameter restoration
