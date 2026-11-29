@@ -1,0 +1,265 @@
+"""Synthetic adversarial tests for the gate, never application-host evidence."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import stat
+import struct
+import sys
+import tempfile
+import time
+import unittest
+import wave
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "orchestration"))
+from acquire import verify_metadata
+from common import (QualificationError, bounded_process, hash_tree, load_json,
+                    load_sdk_json, safe_extract, sha256, validate_manifest,
+                    verify_payload, write_json)
+from run import isolated_environment, read_wave, validate_report, write_junit
+
+
+class GateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.manifest = load_json(ROOT / "fixtures/instruments/golden-receipt-windows-48k-256.json")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def assertRefused(self, operation, *args, **kwargs):
+        with self.assertRaises((QualificationError, ValueError, OSError)):
+            operation(*args, **kwargs)
+
+    def test_strict_json_rejects_duplicate_overflow_nonfinite(self):
+        path = self.root / "case.json"
+        for text in ('{"a":1,"a":2}', '{"a":NaN}', '{"a":1e9999}', '{"a":1,}'):
+            with self.subTest(text=text):
+                path.write_text(text)
+                self.assertRefused(load_json, path)
+
+    def test_sdk_trailing_comma_extension_does_not_rewrite_strings(self):
+        path = self.root / "moduleinfo.json"
+        path.write_text('{"name":"literal ,] and ,} with \\\" quotes", "Classes":[{"CID":"X",},],}')
+        data, removed = load_sdk_json(path)
+        self.assertEqual(data["name"], 'literal ,] and ,} with " quotes')
+        self.assertEqual(data["Classes"], [{"CID": "X"}])
+        self.assertEqual(removed, 3)
+        for text in ('{"a":1,"a":2,}', '{"a":1,// comment\n}', '{"a":,}', '{,"a":1}'):
+            path.write_text(text)
+            self.assertRefused(load_sdk_json, path)
+
+    def make_zip(self, entries, name="payload.zip"):
+        path = self.root / name
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for key, data in entries:
+                archive.writestr(key, data)
+        return path
+
+    def test_archive_traversal_platform_aliases_and_device_names(self):
+        attacks = ("../escape", "/absolute", "C:/absolute", "a\\..\\escape", "a/../../escape",
+                   "a//file", "a/./file", "CON.txt", "sub/nul", "trailing. ", "a\x01b")
+        for index, path in enumerate(attacks):
+            with self.subTest(path=path):
+                archive = self.make_zip([(path, b"test")], f"bad{index}.zip")
+                self.assertRefused(safe_extract, archive, self.root / f"extracted{index}")
+                self.assertFalse((self.root / f"extracted{index}").exists())
+
+    def test_archive_symlinks_case_collisions_and_prefix_collisions(self):
+        symlink = zipfile.ZipInfo("target")
+        symlink.create_system = 3
+        symlink.external_attr = (stat.S_IFLNK | 0o777) << 16
+        for index, entries in enumerate([[(symlink, b"outside")], [("A.txt", b"a"), ("a.txt", b"b")],
+                                         [("node", b"file"), ("node/child", b"child")], [("dup", b"a"), ("dup", b"b")]]):
+            with self.subTest(index=index):
+                archive = self.make_zip(entries, f"bad{index}.zip")
+                self.assertRefused(safe_extract, archive, self.root / f"out{index}")
+
+    def test_archive_expansion_limits_and_existing_root(self):
+        archive = self.make_zip([("large", b"0" * 10000)])
+        self.assertRefused(safe_extract, archive, self.root / "file-limit", max_file_bytes=99)
+        self.assertRefused(safe_extract, archive, self.root / "total-limit", max_bytes=99)
+        self.assertRefused(safe_extract, archive, self.root / "ratio-limit", max_ratio=2)
+        self.assertRefused(safe_extract, archive, self.root)
+
+    def test_positive_archive_and_exact_payload_tampering(self):
+        archive = self.make_zip([("bundle/Contents/module", b"authentic bytes"), ("bundle/license", b"notice")])
+        extracted = safe_extract(archive, self.root / "out")
+        bundle = extracted / "bundle"
+        hashes = hash_tree(bundle)
+        self.assertEqual(verify_payload(bundle, hashes), hashes)
+        (bundle / "license").write_bytes(b"changed")
+        self.assertRefused(verify_payload, bundle, hashes)
+        (bundle / "license").write_bytes(b"notice")
+        (bundle / "extra").write_bytes(b"unreviewed")
+        self.assertRefused(verify_payload, bundle, hashes)
+        (bundle / "extra").unlink()
+        (bundle / "license").unlink()
+        self.assertRefused(verify_payload, bundle, hashes)
+
+    def metadata(self):
+        m = self.manifest
+        return {"artifact": {"id": m["artifact"]["id"], "name": m["artifact"]["name"], "expired": False,
+                             "digest": "sha256:" + m["artifact"]["sha256"],
+                             "workflow_run": {"id": m["artifact"]["run_id"], "head_sha": m["source"]["sha"]}},
+                "run": {"id": m["artifact"]["run_id"], "head_sha": m["source"]["sha"], "status": "completed", "conclusion": "success",
+                        "repository": {"full_name": m["source"]["repository"]}},
+                "commit": {"sha": m["source"]["sha"], "tree": {"sha": m["source"]["tree"]}}}
+
+    def test_producer_identity_rejects_stale_failed_expired_substituted(self):
+        self.assertEqual(verify_metadata(self.manifest, self.metadata())["producer_conclusion"], "success")
+        changes = [("artifact", "id", 1), ("artifact", "name", "other"), ("artifact", "expired", True),
+                   ("artifact", "digest", "sha256:" + "0" * 64), ("run", "head_sha", "0" * 40),
+                   ("run", "conclusion", "failure"), ("run", "status", "in_progress")]
+        for object_name, key, value in changes:
+            data = self.metadata()
+            data[object_name][key] = value
+            self.assertRefused(verify_metadata, self.manifest, data)
+        data = self.metadata()
+        data["commit"]["tree"]["sha"] = "0" * 40
+        self.assertRefused(verify_metadata, self.manifest, data)
+
+    def test_case_contract_rejects_unpinned_and_invalid_stimuli(self):
+        validate_manifest(self.manifest)
+        mutations = [("source", "sha", "main"), ("artifact", "sha256", ""), ("plugin", "class_id", "123"),
+                     ("expected", "audio_abs_tolerance", -1), ("input_signal", "amplitude", float("nan"))]
+        for object_name, key, value in mutations:
+            case = copy.deepcopy(self.manifest)
+            case[object_name][key] = value
+            self.assertRefused(validate_manifest, case)
+        for frame in (-1, self.manifest["frame_count"]):
+            case = copy.deepcopy(self.manifest)
+            case["stimuli"][0]["frame"] = frame
+            self.assertRefused(validate_manifest, case)
+        case = copy.deepcopy(self.manifest)
+        case["stimuli"] = [{"frame": 256, "type": "parameter", "id": "204", "value": .25}]
+        validate_manifest(case)
+        case["stimuli"][0]["frame"] = 257
+        self.assertRefused(validate_manifest, case)
+
+    def synthetic_report(self):
+        case = copy.deepcopy(self.manifest)
+        case["case_id"] = "SYNTHETIC-unit-test-only"
+        case["invocation_id"] = "fresh-invocation"
+        case["module_path"] = str(self.root / "actual.vst3")
+        case["native_session_path"] = str(self.root / "session.els")
+        Path(case["module_path"]).mkdir(exist_ok=True)
+        Path(case["native_session_path"]).write_bytes(b"SYNTHETIC native-session placeholder for verifier unit test")
+        wav = self.root / "audio.wav"
+        with wave.open(str(wav), "wb") as output:
+            output.setnchannels(2)
+            output.setsampwidth(2)
+            output.setframerate(48000)
+            output.writeframes(b"".join(struct.pack("<hh", value, value) for value in
+                                         (int(1000 * math.sin(i * .1)) for i in range(case["frame_count"])) ))
+        measured, _ = read_wave(wav)
+        configured = {p["id"]: p["value"] for p in case["parameters"]}
+        report = {"schema_version": 1, "case_id": case["case_id"], "invocation_id": case["invocation_id"],
+                  "host": "element", "phase": "save", "status": "PASS", "loaded_module_path": case["module_path"],
+                  "plugin": {**case["plugin"], "parameters": [{**p, "value": configured[p["id"]]} for p in case["plugin"]["parameters"]]},
+                  "native_session_path": case["native_session_path"], "topology": {"synthetic_only": True},
+                  "audio": {**measured, "wav_path": str(wav)},
+                  "checks": {name: {"status": "PASS", "detail": "SYNTHETIC checker test"} for name in
+                             ("discovery", "identity", "processing", "parameters", "state", "topology", "editor")}}
+        return case, report
+
+    def test_report_rejects_scan_only_stale_path_nonce_class_and_parameter(self):
+        case, report = self.synthetic_report()
+        checked, _ = validate_report(report, case, "element", "save", self.root)
+        self.assertEqual(checked["status"], "PASS")
+        mutations = [("invocation_id", "stale"), ("loaded_module_path", str(self.root / "different.vst3")),
+                     ("topology", None), ("native_session_path", str(self.root / "absent.els"))]
+        for key, value in mutations:
+            bad = copy.deepcopy(report)
+            bad[key] = value
+            self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        for key in ("processing", "state", "topology"):
+            bad = copy.deepcopy(report)
+            bad["checks"][key]["status"] = "SKIP"
+            self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        for key in ("class_id", "controller_id", "name"):
+            bad = copy.deepcopy(report)
+            bad["plugin"][key] = "substitute"
+            self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        bad = copy.deepcopy(report)
+        bad["plugin"]["parameters"][0]["id"] = "999"
+        self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+
+    def test_report_metrics_are_recomputed_from_actual_audio(self):
+        case, report = self.synthetic_report()
+        bad = copy.deepcopy(report)
+        bad["audio"]["rms"] = .9
+        self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+        with wave.open(report["audio"]["wav_path"], "wb") as output:
+            output.setnchannels(2); output.setsampwidth(2); output.setframerate(48000)
+            output.writeframes(b"\0" * (case["frame_count"] * 4))
+        bad["audio"]["rms"] = bad["audio"]["peak"] = 0
+        self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+
+    def test_editor_optional_status_is_preserved_and_required_editor_blocks(self):
+        case, report = self.synthetic_report()
+        report["checks"]["editor"] = {"status": "BLOCKED", "detail": "No custom editor"}
+        checked, _ = validate_report(report, case, "element", "save", self.root)
+        self.assertEqual(checked["checks"]["editor"], "BLOCKED")
+        case["required_checks"].append("editor")
+        self.assertRefused(validate_report, report, case, "element", "save", self.root)
+
+    def test_wave_nonfinite_and_truncated_data_fail(self):
+        path = self.root / "nonfinite.wav"
+        fmt = struct.pack("<HHIIHH", 3, 1, 48000, 192000, 4, 32)
+        payload = struct.pack("<f", float("nan"))
+        body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(payload)) + payload
+        path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
+        self.assertRefused(read_wave, path)
+        path.write_bytes(path.read_bytes()[:-1])
+        self.assertRefused(read_wave, path)
+
+    def test_runtime_environment_does_not_expose_tokens_or_user_settings(self):
+        os.environ["GH_TOKEN"] = "synthetic-sentinel"
+        try:
+            environment = isolated_environment(self.root / "settings")
+        finally:
+            del os.environ["GH_TOKEN"]
+        self.assertNotIn("GH_TOKEN", environment)
+        self.assertTrue(Path(environment["HOME"]).is_relative_to(self.root))
+        self.assertTrue(Path(environment["APPDATA"]).is_relative_to(self.root))
+        self.assertRefused(isolated_environment, self.root / "evil", {"GH_TOKEN": "sentinel"})
+
+    def test_bounded_process_timeout_and_crash_have_adverse_receipts(self):
+        result = bounded_process([sys.executable, "-c", "import time; time.sleep(30)"], cwd=self.root,
+                                 log_path=self.root / "hang.log", timeout=.15)
+        self.assertTrue(result["timed_out"])
+        self.assertNotEqual(result["returncode"], 0)
+        self.assertLess(result["elapsed_seconds"], 5)
+        crash = bounded_process([sys.executable, "-c", "import os; os._exit(7)"], cwd=self.root,
+                                log_path=self.root / "crash.log", timeout=5)
+        self.assertFalse(crash["timed_out"])
+        self.assertEqual(crash["returncode"], 7)
+
+    def test_successful_parent_cannot_leave_background_child(self):
+        marker = self.root / "escaped-child.txt"
+        child = f"import time,pathlib; time.sleep(1); pathlib.Path({str(marker)!r}).write_text('escaped')"
+        parent = "import subprocess,sys; subprocess.Popen([sys.executable, '-c', " + repr(child) + "]); print('parent exit')"
+        result = bounded_process([sys.executable, "-c", parent], cwd=self.root,
+                                 log_path=self.root / "children.log", timeout=5)
+        self.assertEqual(result["returncode"], 0)
+        time.sleep(1.25)
+        self.assertFalse(marker.exists(), "background child survived process containment")
+
+    def test_junit_cannot_hide_aggregate_failure(self):
+        path = self.root / "junit.xml"
+        write_junit(path, {"host": "synthetic", "case_id": "test", "status": "FAIL", "reason": "state differs",
+                           "phases": {"save": {"status": "PASS"}, "restore": {"status": "PASS"}}})
+        self.assertIn('failures="1"', path.read_text())
+        self.assertIn("state differs", path.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

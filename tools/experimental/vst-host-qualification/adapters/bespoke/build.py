@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Build the pinned real Bespoke application with the opt-in qualification patch.
+
+Only an isolated checkout at PIN is accepted. This is not a replacement plugin
+build. The source archive/licence receipt must accompany any binary distribution.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+PIN = 'e5195c38fdb2a7de5372a5e6d86fc63a0e433450'
+HERE = Path(__file__).resolve().parent
+DEPENDENCIES = {
+ 'libs/JUCE': '4f43011b96eb0636104cb3e433894cda98243626',
+ 'libs/ableton-link': 'a4e4c2f3e598e28e5bea90002f954b997b8c8c53',
+ 'libs/ableton-link/modules/asio-standalone': '01b4e87c04abd4daec58e40463bcdc150085b269',
+ 'libs/exprtk': 'ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc',
+ 'libs/json/jsoncpp': '5defb4ed1a4293b8e2bf641e16b156fb9de498cc',
+ 'libs/oddsound-mts/MTS-ESP': 'fcfaa59a043d515d288c9d587bf61a0a7d7571a8',
+ 'libs/pybind11': 'd6ae0e163a6fb414c81c7f4a98291460e5a18bfe',
+ 'libs/readerwriterqueue': '8e7627d18c2108aca178888d88514179899a044f',
+ 'libs/tuning-library': 'eb8617be49ac3c2436cf54de6bff94a1b1c94acf',
+}
+
+def run(cmd, cwd=None, capture=False):
+ return subprocess.run(cmd, cwd=cwd, check=True, text=True,
+                       stdout=subprocess.PIPE if capture else None,
+                       stderr=subprocess.STDOUT if capture else None,
+                       timeout=3600).stdout
+
+def digest(path):
+ h=hashlib.sha256()
+ with open(path,'rb') as f:
+  for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
+ return h.hexdigest()
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument('--source',required=True,type=Path)
+ p.add_argument('--build',required=True,type=Path)
+ p.add_argument('--output',required=True,type=Path)
+ p.add_argument('--cmake',default=os.environ.get('CMAKE_COMMAND','cmake'))
+ p.add_argument('--generator',default='Ninja')
+ p.add_argument('--parallel','--jobs',dest='parallel',type=int,default=2)
+ p.add_argument('--cmake-arg',action='append',default=[])
+ a=p.parse_args(); source=a.source.resolve(); build=a.build.resolve()
+ os.environ.setdefault('CMAKE_BUILD_PARALLEL_LEVEL',str(a.parallel))
+ sha=run(['git','rev-parse','HEAD'],source,True).strip()
+ if sha!=PIN: raise RuntimeError(f'Bespoke pin mismatch: {sha}')
+ deps={}
+ for path,expected in DEPENDENCIES.items():
+  actual=run(['git','rev-parse','HEAD'],source/path,True).strip()
+  if actual!=expected: raise RuntimeError(f'submodule mismatch: {path} {actual}')
+  if run(['git','status','--porcelain','--untracked-files=no'],source/path,True).strip():
+   raise RuntimeError(f'dirty submodule: {path}')
+  deps[path]=actual
+ patch=HERE/'upstream.patch'
+ applied=subprocess.run(['git','apply','--reverse','--check',str(patch)],cwd=source,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+ if not applied:
+  if run(['git','status','--porcelain','--untracked-files=no'],source,True).strip():
+   raise RuntimeError('upstream has unrecognised tracked modifications')
+  run(['git','apply','--check',str(patch)],source)
+  run(['git','apply',str(patch)],source)
+ # Reverse-check alone does not establish absence of unrelated changes.
+ actual_diff=run(['git','diff','--binary'],source,True)
+ if actual_diff.replace('\r\n','\n')!=patch.read_text().replace('\r\n','\n'):
+  raise RuntimeError('upstream diff differs from the exact qualification patch')
+ for name in ['MHACQualification.h','MHACQualification.cpp']:
+  shutil.copyfile(HERE/name,source/'Source'/name)
+ build.mkdir(parents=True,exist_ok=True)
+ command=[a.cmake,'-S',str(source),'-B',str(build),'-G',a.generator,
+  '-DCMAKE_BUILD_TYPE=Release','-DBESPOKE_MHAC_QUALIFICATION=ON',
+  '-DBESPOKE_ENABLE_PYTHON=OFF','-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON',
+  '-DBESPOKE_PORTABLE=OFF','-DBESPOKE_USE_CCACHE=OFF',
+  '-DBESPOKE_VST2_SDK_LOCATION=','-DBESPOKE_ASIO_SDK_LOCATION=',
+  '-DBESPOKE_SPACEMOUSE_SDK_LOCATION=',*a.cmake_arg]
+ run(command)
+ run([a.cmake,'--build',str(build),'--config','Release','--target','BespokeSynth','--parallel',str(a.parallel)])
+ name='BespokeSynth.exe' if os.name=='nt' else 'BespokeSynth'
+ candidates=[x for x in (build/'Source'/'BespokeSynth_artefacts').rglob(name) if x.is_file()]
+ if len(candidates)!=1: raise RuntimeError(f'executable not unambiguous: {candidates}')
+ exe=candidates[0].resolve()
+ receipt={'schema_version':1,'host':'bespoke','status':'PASS','source_sha':PIN,'source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),'build_options':command[7:],'executable':str(exe),
+  'executable_sha256':digest(exe),'host_source_sha':PIN,
+  'host_source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),
+  'dependencies':deps,'juce_version':'7.0.12',
+  'adapter_files':{x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py']},
+  'configure_command':command,'cmake_version':run([a.cmake,'--version'],capture=True),
+  'qualification_kind':'instrumented-application','modified_host_binary_redistribution':'not-authorized-by-this-build-receipt'}
+ a.output.parent.mkdir(parents=True,exist_ok=True)
+ a.output.write_text(json.dumps(receipt,indent=2)+'\n')
+ print(json.dumps({'executable':str(exe),'receipt':str(a.output)}))
+if __name__=='__main__':
+ try:
+  main()
+ except Exception as error:
+  if '--output' in sys.argv:
+   output=Path(sys.argv[sys.argv.index('--output')+1])
+   output.parent.mkdir(parents=True,exist_ok=True)
+   output.write_text(json.dumps({'schema_version':1,'host':'bespoke','status':'FAIL','source_sha':PIN,'error':str(error)},indent=2)+'\n')
+  raise

@@ -1,0 +1,152 @@
+"""Pin, fingerprint, cache-verify and build one genuine application adapter."""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+
+from common import QualificationError, bounded_process, canonical_hash, load_json, require, sha256, write_json
+from run import ROOT, hash_adapter, verify_host_receipt
+
+
+def capture(args, *, cwd=None, required=True):
+    try:
+        completed = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, timeout=120, check=False)
+        if required:
+            require(completed.returncode == 0, f"command failed: {args[0]}: {completed.stdout[-2000:]}")
+        return completed.stdout.strip()
+    except FileNotFoundError:
+        if required:
+            raise
+        return "unavailable"
+
+
+def toolchain_identity():
+    compiler = ["cl"] if os.name == "nt" else [os.environ.get("CXX", "c++"), "--version"]
+    packages = capture(["dpkg-query", "-W", "-f=${binary:Package}=${Version}\n"], required=False) if sys.platform.startswith("linux") else "Windows image and MSVC identity recorded"
+    return {"system": platform.platform(), "machine": platform.machine(), "python": sys.version,
+            "runner_image": os.environ.get("ImageOS", "local"), "runner_image_version": os.environ.get("ImageVersion", "local"),
+            "compiler": capture(compiler, required=False), "cmake": capture(["cmake", "--version"]),
+            "ninja": capture(["ninja", "--version"]), "installed_packages_sha256": canonical_hash(packages),
+            "boost_version": os.environ.get("MHAC_BOOST_VERSION"), "boost_headers_sha256": os.environ.get("MHAC_BOOST_HEADERS_SHA256"),
+            "compiler_environment": {key: os.environ.get(key) for key in ("CC", "CXX", "CFLAGS", "CXXFLAGS", "LDFLAGS", "VCToolsVersion", "WindowsSDKVersion")}}
+
+
+def fingerprint(host):
+    lock = load_json(ROOT / "HOST-LOCK.json")["hosts"][host]
+    identity = {"schema_version": 1, "host": host, "host_lock": lock,
+                "adapter_source_sha256": hash_adapter(host), "toolchain": toolchain_identity(),
+                "build_orchestrator_sha256": sha256(Path(__file__))}
+    identity["cache_key"] = canonical_hash(identity)
+    return identity
+
+
+def ensure_source(lock, source, log):
+    if not source.exists():
+        source.mkdir(parents=True)
+        commands = [["git", "init", str(source)], ["git", "-C", str(source), "remote", "add", "origin", lock["repository"]],
+                    ["git", "-C", str(source), "fetch", "--depth=1", "origin", lock["sha"]],
+                    ["git", "-C", str(source), "checkout", "--detach", lock["sha"]],
+                    ["git", "-C", str(source), "submodule", "update", "--init", "--recursive", "--depth=1"]]
+        for index, command in enumerate(commands):
+            result = bounded_process(command, cwd=source.parent, log_path=log.parent / f"checkout-{index}.log", timeout=600)
+            require(result["returncode"] == 0 and not result["timed_out"], f"pinned host checkout failed: {command}")
+    require(capture(["git", "-C", str(source), "rev-parse", "HEAD"]) == lock["sha"], "cached host HEAD differs from lock")
+    require(capture(["git", "-C", str(source), "rev-parse", "HEAD^{tree}"]) == lock["tree"], "cached host tree differs from lock")
+
+
+def normalize_dependencies(actual, expected):
+    require(isinstance(actual, dict) and set(actual) == set(expected), "build dependency set differs from lock")
+    for name, pin in expected.items():
+        found = actual[name]
+        if isinstance(found, str):
+            require(found == pin["sha"], f"dependency SHA mismatch: {name}")
+        else:
+            require(found.get("sha") == pin["sha"], f"dependency SHA mismatch: {name}")
+            if "tree" in found:
+                require(found["tree"] == pin["tree"], f"dependency tree mismatch: {name}")
+    return expected
+
+
+def build(host, root, output, jobs=3):
+    root, output = Path(root).resolve(), Path(output).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    identity = fingerprint(host)
+    write_json(output.parent / "host-fingerprint.json", identity)
+    receipt_path = root / "host-build.json"
+    if receipt_path.exists():
+        cached = load_json(receipt_path)
+        if cached.get("cache_key") == identity["cache_key"]:
+            verify_host_receipt(cached, host)
+            cached["cache_reused"] = True
+            write_json(output, cached)
+            return cached
+    source, build_dir = root / "source", root / "build"
+    lock = identity["host_lock"]
+    ensure_source(lock, source, root / "checkout.log")
+    raw_path = root / "adapter-build.json"
+    command = [sys.executable, str(ROOT / lock["build_script"]), "--source", str(source), "--build", str(build_dir),
+               "--output", str(raw_path), "--jobs", str(jobs)]
+    result = bounded_process(command, cwd=ROOT, log_path=output.parent / "host-build.log", timeout=7200)
+    require(raw_path.is_file(), "adapter build produced no receipt")
+    raw = load_json(raw_path)
+    write_json(output.parent / "adapter-build-receipt.json", raw)
+    for log_candidate in (raw.get("build_log"), str(build_dir / "mhac-element-build.log")):
+        if log_candidate and Path(log_candidate).is_file():
+            shutil.copyfile(log_candidate, output.parent / "host-compiler.log")
+            break
+    if result["returncode"] or result["timed_out"] or raw.get("status") != "PASS":
+        failure = {"schema_version": 1, "host": host, "status": "FAIL", "reason": raw.get("error", raw.get("reason", "host build failed")),
+                   "process": result, "raw_adapter_receipt": raw, "cache_key": identity["cache_key"], "toolchain": identity["toolchain"]}
+        write_json(output, failure)
+        return failure
+    require(raw.get("source_sha") == lock["sha"] and raw.get("source_tree") == lock["tree"], "adapter build source receipt mismatch")
+    for name, pin in lock["dependencies"].items():
+        if (source / name).is_dir():
+            require(capture(["git", "-C", str(source / name), "rev-parse", "HEAD^{tree}"]) == pin["tree"], f"dependency tree differs from lock: {name}")
+    executable = Path(raw["executable"]).resolve()
+    receipt = {**raw, "dependencies": normalize_dependencies(raw["dependencies"], lock["dependencies"]),
+               "toolchain": identity["toolchain"], "cache_key": identity["cache_key"],
+               "adapter_source_sha256": identity["adapter_source_sha256"], "cache_reused": False,
+               "executable": str(executable), "executable_sha256": sha256(executable),
+               "build_process": result, "qualification_kind": "instrumented-application",
+               "host_binary_redistributed": False}
+    verify_host_receipt(receipt, host)
+    write_json(receipt_path, receipt)
+    write_json(output, receipt)
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", required=True, choices=("element", "bespoke"))
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--fingerprint-only", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.fingerprint_only:
+            identity = fingerprint(args.host)
+            write_json(args.output, identity)
+            if os.environ.get("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                    stream.write(f"cache_key={identity['cache_key']}\n")
+            print(identity["cache_key"])
+            return 0
+        require(args.root is not None, "--root is required to build")
+        result = build(args.host, args.root, args.output, args.jobs)
+        return 0 if result["status"] == "PASS" else 1
+    except (QualificationError, OSError, ValueError, subprocess.SubprocessError) as exc:
+        write_json(args.output, {"status": "FAIL", "host": args.host, "reason": str(exc)})
+        print(exc, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,422 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Opt-in qualification extension for pinned Element. This deliberately uses
+// Element's plugin factory, model/engine binding, graph renderer and .els codec.
+#include <element/context.hpp>
+#include <element/plugins.hpp>
+#include <element/session.hpp>
+#include <element/settings.hpp>
+#include <element/node.hpp>
+#include "engine/graphmanager.hpp"
+#include "engine/graphnode.hpp"
+#include "engine/ionode.hpp"
+#include "ui/nodeeditorfactory.hpp"
+#include "pluginterfaces/vst/ivstcomponent.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+using namespace juce;
+using namespace element;
+
+namespace {
+var object() { return var (new DynamicObject()); }
+var field (const var& v, const char* name) { return v.getProperty (name, var()); }
+void put (var& v, const char* key, const var& value) { v.getDynamicObject()->setProperty (key, value); }
+void require (bool ok, const String& why) { if (! ok) throw std::runtime_error (why.toStdString()); }
+String text (const var& v, const char* key) { return field (v, key).toString(); }
+var check (const char* status, const String& detail)
+{
+    auto v = object(); put (v, "status", status); put (v, "detail", detail); return v;
+}
+void pass (var& report, const char* name, const String& detail)
+{
+    auto checks = field (report, "checks"); put (checks, name, check ("PASS", detail));
+}
+Array<var> array (const var& v)
+{
+    return v.isArray() ? *v.getArray() : Array<var>();
+}
+String argument (int argc, char** argv, const String& name)
+{
+    for (int i = 1; i + 1 < argc; ++i) if (String (argv[i]) == name) return argv[i + 1];
+    return {};
+}
+void pump (int milliseconds = 30)
+{
+    MessageManager::getInstance()->runDispatchLoopUntil (milliseconds);
+}
+String parameterId (AudioProcessorParameter* p)
+{
+    auto* hosted = dynamic_cast<HostedAudioProcessorParameter*> (p);
+    require (hosted != nullptr, "Hosted parameter has no stable format parameter identity");
+    return hosted->getParameterID();
+}
+AudioProcessorParameter* parameter (AudioPluginInstance& instance, const String& id)
+{
+    for (auto* p : instance.getParameters()) if (parameterId (p) == id) return p;
+    throw std::runtime_error (("Parameter ID absent from loaded plugin: " + id).toStdString());
+}
+String componentId (AudioPluginInstance& instance)
+{
+    const auto* vst3 = instance.getVST3Client();
+    require (vst3 != nullptr, "Loaded instance is not a VST3 client");
+    // The preset is produced by JUCE's actual held component, using its CID.
+    // VST3 preset header: magic[4], little-endian version[4], ASCII CID[32].
+    const auto preset = vst3->getPreset();
+    require (preset.getSize() >= 48, "Actual component did not provide a VST3 preset header");
+    const auto* bytes = static_cast<const char*> (preset.getData());
+    require (std::memcmp (bytes, "VST3", 4) == 0, "Invalid runtime VST3 preset magic");
+    auto cid = String::fromUTF8 (bytes + 8, 32).toUpperCase();
+    require (cid.length() == 32 && cid.containsOnly ("0123456789ABCDEF"), "Invalid runtime component CID");
+    return cid;
+}
+String controllerId (AudioPluginInstance& instance)
+{
+    auto* vst3 = instance.getVST3Client();
+    if (vst3 == nullptr || vst3->getIComponentPtr() == nullptr) return {};
+    Steinberg::TUID id {};
+    if (vst3->getIComponentPtr()->getControllerClassId (id) != Steinberg::kResultOk) return {};
+    char out[33] {};
+    Steinberg::FUID (id).toString (out);
+    return String (out).toUpperCase();
+}
+var parameters (AudioPluginInstance& instance)
+{
+    Array<var> values;
+    for (auto* p : instance.getParameters())
+    {
+        auto v = object(); put (v, "id", parameterId (p));
+        put (v, "name", p->getName (256)); put (v, "value", p->getValue()); values.add (v);
+    }
+    return var (values);
+}
+void verifyParameters (AudioPluginInstance& instance, const var& spec, bool restore)
+{
+    const auto expected = array (field (field (spec, "plugin"), "parameters"));
+    require (! expected.isEmpty(), "Case must declare actual expected parameter identities");
+    // Plugin hosts can add format parameters, so compare declared identities
+    // individually and retain the complete runtime inventory in the report.
+    for (const auto& e : expected)
+    {
+        auto* p = parameter (instance, text (e, "id"));
+        require (p->getName (256) == text (e, "name"), "Parameter name disagrees with expected ID");
+    }
+    for (const auto& setting : array (field (spec, "parameters")))
+    {
+        auto* p = parameter (instance, text (setting, "id"));
+        const double value = field (setting, "value");
+        require (std::isfinite (value) && value >= 0 && value <= 1, "Invalid normalized parameter value");
+        if (! restore)
+        {
+            p->beginChangeGesture(); p->setValueNotifyingHost ((float) value); p->endChangeGesture();
+        }
+        require (std::abs (p->getValue() - value) < 1.0e-5, "Configured/restored parameter value mismatch");
+    }
+}
+var topology (GraphNode& graph)
+{
+    auto result = object(); Array<var> nodes, arcs;
+    for (int i = 0; i < graph.getNumNodes(); ++i)
+    {
+        auto* node = graph.getNode (i); auto n = object();
+        put (n, "id", (int64) node->nodeId); put (n, "name", node->getName());
+        put (n, "audio_inputs", node->getNumAudioInputs()); put (n, "audio_outputs", node->getNumAudioOutputs());
+        put (n, "midi_inputs", node->getNumPorts (PortType::Midi, true));
+        put (n, "midi_outputs", node->getNumPorts (PortType::Midi, false)); nodes.add (n);
+    }
+    for (int i = 0; i < graph.getNumConnections(); ++i)
+    {
+        const auto* arc = graph.getConnection (i); auto a = object();
+        put (a, "source_node", (int64) arc->sourceNode); put (a, "source_port", (int) arc->sourcePort);
+        put (a, "destination_node", (int64) arc->destNode); put (a, "destination_port", (int) arc->destPort); arcs.add (a);
+    }
+    put (result, "nodes", var (nodes)); put (result, "arcs", var (arcs)); return result;
+}
+void connect (GraphManager& manager, Processor& from, Processor& to, PortType type, int channel)
+{
+    require (manager.addConnection (from.nodeId, from.getPortForChannel (type, channel, false),
+                                    to.nodeId, to.getPortForChannel (type, channel, true)),
+             "Element refused required graph connection");
+}
+Slider* findSlider (Component& component)
+{
+    if (auto* slider = dynamic_cast<Slider*> (&component)) return slider;
+    for (auto* child : component.getChildren()) if (auto* slider = findSlider (*child)) return slider;
+    return nullptr;
+}
+Slider* namedParameterSlider (Component& component, const String& name)
+{
+    if (auto* label = dynamic_cast<Label*> (&component))
+        if (label->getText() == name && label->getParentComponent() != nullptr)
+            if (auto* slider = findSlider (*label->getParentComponent())) return slider;
+    for (auto* child : component.getChildren())
+        if (auto* slider = namedParameterSlider (*child, name)) return slider;
+    return nullptr;
+}
+var exerciseParameterEditor (AudioProcessorEditor& editor, AudioPluginInstance& instance)
+{
+    for (auto* p : instance.getParameters())
+    {
+        auto* slider = namedParameterSlider (editor, p->getName (128));
+        if (slider == nullptr || slider->getMinimum() != 0.0 || slider->getMaximum() != 1.0) continue;
+        const double old = p->getValue();
+        require (std::abs (slider->getValue() - old) < 1.0e-5, "Host editor slider initial binding mismatch");
+        slider->setValue (old < 0.5 ? 0.75 : 0.25, sendNotificationSync); pump();
+        const double edited = slider->getValue(), observed = p->getValue();
+        require (std::abs (edited - old) > 0.01 && std::abs (edited - observed) < 1.0e-5,
+                 "Host editor control failed to update actual plugin parameter");
+        slider->setValue (old, sendNotificationSync); pump();
+        require (std::abs (p->getValue() - old) < 1.0e-5, "Host editor control failed to restore initial value");
+        auto witness = object(); put (witness, "id", parameterId (p)); put (witness, "name", p->getName (256));
+        put (witness, "before", old); put (witness, "edited", edited); put (witness, "observed", observed);
+        put (witness, "restored", p->getValue());
+        put (witness, "method", "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter");
+        return witness;
+    }
+    return {};
+}
+void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& spec, var& report, const File& outDir)
+{
+    auto checks = field (report, "checks");
+    if (! (bool) field (spec, "exercise_editor"))
+    {
+        put (checks, "editor", check ("SKIP", "Case did not request actual editor lifecycle")); return;
+    }
+    const bool custom = instance.hasEditor();
+    auto editor = NodeEditorFactory::createAudioProcessorEditor (node);
+    require (editor != nullptr, "Element's actual node editor factory failed");
+    DocumentWindow window ("MHAC Element qualification", Colours::darkgrey, DocumentWindow::allButtons);
+    window.setUsingNativeTitleBar (true); window.setContentNonOwned (editor.get(), true);
+    window.centreWithSize (jmax (320, editor->getWidth()), jmax (200, editor->getHeight()));
+    window.setVisible (true); pump (100);
+    require (editor->isShowing(), "Created plugin editor is not showing");
+    const auto initial = editor->getBounds();
+    // Exercise attachment, sizing, focus, repaint and removal, without pretending
+    // this enters text or clicks a plugin-owned control.
+    editor->grabKeyboardFocus(); editor->repaint(); pump (60);
+    const auto interaction = custom ? var() : exerciseParameterEditor (*editor, instance);
+    const auto shot = editor->createComponentSnapshot (editor->getLocalBounds());
+    auto png = outDir.getChildFile ("editor.png").createOutputStream();
+    require (png != nullptr && PNGImageFormat().writeImageToStream (shot, *png), "Editor screenshot write failed");
+    png.reset(); window.setVisible (false); window.clearContentComponent(); editor.reset(); pump();
+    auto witness = object(); put (witness, "custom", custom); put (witness, "width", initial.getWidth());
+    put (witness, "kind", custom ? "custom_plugin_editor" : "element_generic_parameter_editor");
+    put (witness, "height", initial.getHeight()); put (witness, "screenshot", outDir.getChildFile ("editor.png").getFullPathName());
+    put (witness, "interaction", interaction.isVoid() ? var ("attachment/focus/repaint/close; plugin control editing not exercised") : interaction);
+    put (witness, "creation_path", "element::NodeEditorFactory::createAudioProcessorEditor");
+    put (witness, "capture_limit", "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion");
+    put (report, "editor", witness);
+    pass (report, "editor", custom ? "Actual custom plugin editor attached/shown/focused/closed through Element node-editor factory"
+                                   : "Actual Element generic parameter editor attached/shown/focused/closed");
+    put (checks, "custom_plugin_editor", check (custom ? "PASS" : "SKIP", custom ? "Actual custom editor lifecycle exercised" : "Plugin does not provide a custom editor; native host inspector is separate"));
+    put (checks, "editor_control_interaction", interaction.isVoid() ? check ("BLOCKED", "No applicable plugin-control interaction recipe")
+                                                                    : check ("PASS", "Actual host editor slider changed the observed plugin parameter, then restored it"));
+}
+var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, const File& outDir)
+{
+    const int frameCount = field (spec, "frame_count"), blockSize = field (spec, "block_size");
+    const double sampleRate = field (spec, "sample_rate");
+    require (frameCount > 0 && frameCount <= 4800000 && blockSize > 0 && blockSize <= 8192, "Invalid bounded render dimensions");
+    const auto signal = field (spec, "input_signal"); const auto signalType = text (signal, "type");
+    const double amplitude = field (signal, "amplitude"), frequency = field (signal, "frequency");
+    require (signalType == "silence" || signalType == "sine" || signalType == "impulse" || signalType == "noise", "Unsupported input signal");
+    uint32_t randomState = (uint32_t) (int) field (signal, "seed");
+    if (randomState == 0) randomState = 1;
+    const auto events = array (field (spec, "stimuli"));
+    AudioBuffer<float> audio (2, blockSize), cv (2, blockSize), rendered (2, frameCount);
+    rendered.clear(); double sumSquares = 0, peak = 0; bool finite = true;
+    for (int start = 0; start < frameCount; start += blockSize)
+    {
+        const int count = jmin (blockSize, frameCount - start); audio.clear(); cv.clear(); MidiBuffer midi;
+        for (int j = 0; j < count; ++j)
+        {
+            double value = 0;
+            if (signalType == "sine") value = amplitude * std::sin (MathConstants<double>::twoPi * frequency * (start + j) / sampleRate);
+            else if (signalType == "impulse" && start + j == 0) value = amplitude;
+            else if (signalType == "noise")
+            {
+                randomState ^= randomState << 13; randomState ^= randomState >> 17; randomState ^= randomState << 5;
+                value = amplitude * ((double) randomState / 2147483648.0 - 1.0);
+            }
+            audio.setSample (0, j, (float) value); audio.setSample (1, j, (float) value);
+        }
+        for (const auto& e : events)
+        {
+            const int frame = field (e, "frame"); if (frame < start || frame >= start + count) continue;
+            const auto type = text (e, "type"); const int channel = field (e, "channel"), note = field (e, "note");
+            if (type == "note_on") midi.addEvent (MidiMessage::noteOn (channel, note, (float) (double) field (e, "velocity")), frame - start);
+            else if (type == "note_off") midi.addEvent (MidiMessage::noteOff (channel, note), frame - start);
+            else if (type == "cc") midi.addEvent (MidiMessage::controllerEvent (channel, (int) field (e, "controller"), (int) field (e, "value")), frame - start);
+            else if (type == "parameter")
+            {
+                require (frame == start, "Element v1 parameter automation requires a processing-block boundary");
+                auto* p = parameter (instance, text (e, "id")); p->beginChangeGesture();
+                p->setValueNotifyingHost ((float) (double) field (e, "value")); p->endChangeGesture();
+            }
+            else throw std::runtime_error ("Unsupported deterministic stimulus type");
+        }
+        RenderContext context (audio, cv, midi, count); graph.render (context);
+        for (int c = 0; c < 2; ++c) for (int j = 0; j < count; ++j)
+        {
+            const double value = audio.getSample (c, j); finite &= std::isfinite (value);
+            sumSquares += value * value; peak = jmax (peak, std::abs (value)); rendered.setSample (c, start + j, (float) value);
+        }
+    }
+    require (finite, "Element graph emitted non-finite audio");
+    const double rms = std::sqrt (sumSquares / (frameCount * 2));
+    const auto expected = field (spec, "expected");
+    if (! field (expected, "rms_min").isVoid()) require (rms >= (double) field (expected, "rms_min"), "Output RMS below case-specific lower bound");
+    if (! field (expected, "peak_max").isVoid()) require (peak <= (double) field (expected, "peak_max"), "Output peak above case-specific upper bound");
+    const auto wav = outDir.getChildFile ("render.wav"); wav.deleteFile();
+    std::unique_ptr<OutputStream> stream = wav.createOutputStream(); require (stream != nullptr, "Cannot create audio specimen");
+    WavAudioFormat format;
+    auto options = AudioFormatWriterOptions().withSampleRate (sampleRate).withNumChannels (2).withBitsPerSample (32)
+                       .withSampleFormat (AudioFormatWriterOptions::SampleFormat::floatingPoint);
+    auto writer = format.createWriterFor (stream, options);
+    require (writer != nullptr && writer->writeFromAudioSampleBuffer (rendered, 0, frameCount), "Cannot write audio specimen");
+    writer.reset();
+    auto result = object(); put (result, "frames", frameCount); put (result, "channels", 2);
+    put (result, "sample_rate", sampleRate); put (result, "finite", finite); put (result, "rms", rms);
+    put (result, "peak", peak); put (result, "wav_path", wav.getFullPathName()); return result;
+}
+
+void execute (const var& spec, const String& phase, var& report, const File& output)
+{
+    require (phase == "save" || phase == "restore", "Phase must be save or restore");
+    require ((int) field (spec, "schema_version") == 1, "Unsupported case schema");
+    require (text (spec, "invocation_id").isNotEmpty(), "Unique invocation_id is required");
+    const auto module = File (text (spec, "module_path"));
+    require (module.exists(), "Exact extracted module path does not exist");
+    const auto outputDir = output.getParentDirectory(); require (outputDir.createDirectory().wasOk(), "Cannot create output directory");
+    const auto sessionFile = File (text (spec, "native_session_path"));
+    require (sessionFile.hasFileExtension ("els"), "Element native session must use .els extension");
+    const double sampleRate = field (spec, "sample_rate"); const int blockSize = field (spec, "block_size");
+    require (sampleRate >= 8000 && sampleRate <= 192000 && blockSize > 0 && blockSize <= 8192, "Unsupported play configuration");
+    const auto channels = field (spec, "channels"); const int inputs = field (channels, "input"), outputs = field (channels, "output");
+    require ((inputs == 0 || inputs == 2) && outputs == 2, "Element first slice accepts zero/stereo input and stereo output only");
+
+    const auto isolatedRoot = SystemStats::getEnvironmentVariable ("MHAC_QUALIFICATION_ROOT", {});
+    require (File::isAbsolutePath (isolatedRoot), "Absolute MHAC_QUALIFICATION_ROOT required for native settings isolation");
+    Context context (RunMode::Standalone); // No services activation or hardware audio device.
+    PropertiesFile::Options settingsOptions;
+    settingsOptions.applicationName = "Element-MHAC"; settingsOptions.filenameSuffix = "conf";
+    settingsOptions.folderName = File (isolatedRoot).getChildFile ("settings").getFullPathName();
+    settingsOptions.storageFormat = PropertiesFile::storeAsXML;
+    context.settings().setStorageParameters (settingsOptions);
+    auto& plugins = context.plugins(); plugins.setPlayConfig (sampleRate, blockSize);
+    auto* format = plugins.getAudioPluginFormat ("VST3"); require (format != nullptr, "Element has no VST3 format");
+    OwnedArray<PluginDescription> found; format->findAllTypesForFile (found, module.getFullPathName());
+    const auto wanted = field (spec, "plugin"); PluginDescription selected; int matches = 0;
+    for (const auto* description : found)
+    {
+        if (description->name == text (wanted, "name")) { selected = *description; ++matches; }
+    }
+    require (matches == 1, "Exact module discovery did not yield exactly one expected named class");
+    require (File (selected.fileOrIdentifier) == module, "Scanner returned a different module path");
+    plugins.addToKnownPlugins (selected);
+    pass (report, "discovery", "Element PluginManager VST3 format scanned only the exact extracted bundle");
+    ProcessorPtr owner (new GraphNode (context)); auto& graph = *static_cast<GraphNode*> (owner.get());
+    graph.prepareToRender (sampleRate, blockSize); GraphManager manager (graph, plugins);
+    Node model;
+    if (phase == "restore")
+    {
+        require (sessionFile.existsAsFile(), "Native session absent in fresh restore process");
+        const auto data = Session::readFromFile (sessionFile);
+        require (data.isValid() && context.session()->loadData (data), "Malformed or incompatible native Element session");
+        require (context.session()->getNumGraphs() == 1, "Native session graph count mismatch");
+        model = context.session()->getGraph (0);
+    }
+    else
+    {
+        model = Node::createDefaultGraph ("MHAC " + text (spec, "case_id"));
+        context.session()->setName ("MHAC " + text (spec, "case_id")); context.session()->addGraph (model, true);
+    }
+    manager.setNodeModel (model);
+    const uint32 pluginNodeId = phase == "save" ? manager.addNode (&selected, 0.5, 0.5, 100) : 100;
+    auto* node = graph.getNodeForId (pluginNodeId);
+    require (node != nullptr && ! manager.getNodeModelForId (pluginNodeId).isMissing(), "Element substituted a missing-plugin placeholder");
+    auto* instance = node->getAudioPluginInstance(); require (instance != nullptr, "Element graph node is not a real audio plugin instance");
+    PluginDescription actual; instance->fillInPluginDescription (actual);
+    require (File (actual.fileOrIdentifier) == module, "Instantiated plugin path differs from extracted distribution module");
+    const auto cid = componentId (*instance), controller = controllerId (*instance);
+    require (cid == text (wanted, "class_id").toUpperCase(), "Actual instantiated VST3 processor CID mismatch");
+    if (text (wanted, "controller_id").isNotEmpty()) require (controller == text (wanted, "controller_id").toUpperCase(), "Actual controller CID mismatch");
+    const auto type = actual.isInstrument ? String ("instrument") : String ("effect");
+    require (type == text (wanted, "type"), "Instantiated plugin category mismatch");
+    require (instance->getTotalNumInputChannels() == inputs && instance->getTotalNumOutputChannels() == outputs, "Actual loaded audio layout differs from contract");
+    put (report, "loaded_module_path", actual.fileOrIdentifier);
+    auto pluginReport = object(); put (pluginReport, "name", actual.name); put (pluginReport, "class_id", cid);
+    put (pluginReport, "controller_id", controller); put (pluginReport, "type", type);
+    put (pluginReport, "latency_samples", instance->getLatencySamples()); put (pluginReport, "tail_seconds", instance->getTailLengthSeconds());
+    pass (report, "identity", "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified");
+    verifyParameters (*instance, spec, phase == "restore"); pump();
+    put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
+    put (report, "parameter_observation_phase", "before_render");
+    pass (report, "parameters", phase == "restore" ? "Stable parameter IDs/names and values restored without applying case settings" : "Stable parameter IDs/names and normalized configuration verified");
+    if (phase == "save")
+    {
+        auto* audioIn = graph.getNodeForId (1); auto* audioOut = graph.getNodeForId (2); auto* midiIn = graph.getNodeForId (3);
+        require (audioIn && audioOut && midiIn, "Element default graph has missing IO nodes");
+        if (inputs == 2) for (int c = 0; c < 2; ++c) connect (manager, *audioIn, *node, PortType::Audio, c);
+        for (int c = 0; c < 2; ++c) connect (manager, *node, *audioOut, PortType::Audio, c);
+        if (node->getNumPorts (PortType::Midi, true) > 0) connect (manager, *midiIn, *node, PortType::Midi, 0);
+    }
+    graph.rebuild();
+    const int expectedArcs = outputs + inputs + (node->getNumPorts (PortType::Midi, true) > 0 ? 1 : 0);
+    require (graph.getNumNodes() == 5 && graph.getNumConnections() == expectedArcs, "Native graph topology mismatch");
+    for (int i = 0; i < model.getNumNodes(); ++i) require (! model.getNode (i).isMissing(), "Session contains a placeholder");
+    put (report, "topology", topology (graph)); pass (report, "topology", "Actual Element model/engine node and routing counts verified");
+    editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir);
+    if (phase == "save")
+    {
+        // Save while stopped, before any graph processing; fresh-process restore
+        // must reproduce this native state rather than receiving the parameters again.
+        manager.savePluginStates(); require (sessionFile.getParentDirectory().createDirectory().wasOk(), "Cannot create session directory");
+        require (context.session()->writeToFile (sessionFile), "Element native session save failed");
+        require (context.session()->createXml()->writeTo (outputDir.getChildFile ("session-inspect.xml")), "Native state inspection output failed");
+    }
+    put (report, "native_session_path", sessionFile.getFullPathName());
+    pass (report, "state", phase == "save" ? "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator" : "Native .els decoded and graph/state reconstructed in this fresh process");
+    put (report, "audio", render (graph, *instance, spec, outputDir));
+    auto postRender = object(); put (postRender, "parameters", parameters (*instance));
+    put (report, "post_render_plugin", postRender);
+    pass (report, "processing", "Deterministic stimuli processed through actual Element GraphNode render path");
+    auto evidence = object(); put (evidence, "host_source_sha", MHAC_ELEMENT_SOURCE_SHA);
+    put (evidence, "mode", "instrumented-host"); put (evidence, "native_engine", "element::GraphNode::render");
+    put (evidence, "plugin_factory", "element::PluginManager::createGraphNode via GraphManager");
+    put (evidence, "session_codec", "element::Session::writeToFile/readFromFile (gzip ValueTree .els)");
+    put (evidence, "identity", "actual AudioPluginInstance VST3Client preset and IComponent");
+    put (evidence, "physical_audio_device", false); put (evidence, "stock_application", false); put (report, "evidence", evidence);
+    graph.releaseResources(); manager.clear(); graph.clear(); put (report, "status", "PASS");
+}
+} // namespace
+
+int main (int argc, char** argv)
+{
+    const auto casePath = argument (argc, argv, "--mhac-case"), resultPath = argument (argc, argv, "--mhac-output");
+    const auto phase = argument (argc, argv, "--mhac-phase");
+    if (casePath.isEmpty() || resultPath.isEmpty() || phase.isEmpty())
+    {
+        std::cerr << "Usage: mhac_element --mhac-case case.json --mhac-output result.json --mhac-phase save|restore\n"; return 2;
+    }
+    auto report = object(); put (report, "schema_version", 1); put (report, "host", "element");
+    put (report, "phase", phase); put (report, "status", "FAIL"); auto checks = object();
+    for (const auto* name : { "discovery", "identity", "parameters", "topology", "state", "processing", "editor" })
+        put (checks, name, check ("BLOCKED", "Not reached"));
+    put (report, "checks", checks); const auto started = Time::getMillisecondCounterHiRes(); int exitCode = 1;
+    try
+    {
+        var spec; const auto parse = JSON::parse (File (casePath).loadFileAsString(), spec); require (parse.wasOk() && spec.isObject(), "Case JSON parse failed");
+        put (report, "case_id", field (spec, "case_id")); put (report, "invocation_id", field (spec, "invocation_id"));
+        ScopedJuceInitialiser_GUI gui; execute (spec, phase, report, File (resultPath)); exitCode = 0;
+    }
+    catch (const std::exception& error) { put (report, "error", String (error.what())); std::cerr << error.what() << "\n"; }
+    put (report, "elapsed_seconds", (Time::getMillisecondCounterHiRes() - started) / 1000.0);
+    const auto result = File (resultPath); result.getParentDirectory().createDirectory();
+    if (! result.replaceWithText (JSON::toString (report, true))) return 3;
+    return exitCode;
+}

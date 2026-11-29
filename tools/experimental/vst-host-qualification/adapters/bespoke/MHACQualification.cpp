@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Opt-in instrumentation: real Bespoke app graph, VSTPlugin and serializers.
+#include "MHACQualification.h"
+#include "ModularSynth.h"
+#include "VSTPlugin.h"
+#include "VSTWindow.h"
+#include "ClickButton.h"
+#include "ofxJSONElement.h"
+#include "SynthGlobals.h"
+#include "UserPrefs.h"
+#include "juce_audio_formats/juce_audio_formats.h"
+#include "pluginterfaces/vst/ivstcomponent.h"
+#include <atomic>
+#include <cmath>
+#include <stdexcept>
+namespace MHACQualification {
+namespace {
+using juce::var;
+var Object() { return var(new juce::DynamicObject()); }
+void Put(var& o, const char* k, const var& v) { o.getDynamicObject()->setProperty(k, v); }
+var Get(const var& o, const char* k) { return o.getProperty(k, {}); }
+std::string Str(const var& o, const char* k) { return Get(o,k).toString().toStdString(); }
+void Require(bool c, const std::string& m) { if (!c) throw std::runtime_error(m); }
+struct Context {
+ var test, report, checks;
+ juce::File result, session, prefs;
+ juce::String phase;
+ juce::PluginDescription description;
+ VSTPlugin* module = nullptr;
+ double started = 0;
+ int stage = 0, ticks = 0;
+ bool done = false;
+ std::atomic<bool> prepared{false};
+};
+std::unique_ptr<Context> context;
+void Check(const char* name, const char* status, const juce::String& detail) {
+ var item = Object(); Put(item,"status",status); Put(item,"detail",detail); Put(context->checks,name,item);
+}
+void Persist() {
+ Put(context->report,"checks",context->checks);
+ context->result.getParentDirectory().createDirectory();
+ Require(context->result.replaceWithText(juce::JSON::toString(context->report,false)),"cannot write result");
+}
+void Finish(const char* status, const juce::String& detail = {}) {
+ if (context->done) return;
+ context->done=true; Put(context->report,"status",status);
+ if (detail.isNotEmpty()) { Put(context->report,"detail",detail); Put(context->report,"error",detail); }
+ Persist();
+ juce::JUCEApplication::getInstance()->setApplicationReturnValue(juce::String(status)=="PASS" ? 0 : 2);
+ juce::JUCEApplication::quit();
+}
+struct StartupWatchdog : juce::Timer {
+ void timerCallback() override {
+  if(!context||context->done){stopTimer();return;}
+  if(!context->prepared.load()&&juce::Time::getMillisecondCounterHiRes()-context->started>30000){
+   stopTimer();Finish("BLOCKED","Bespoke graphics/resource initialization did not complete within 30 seconds; a working OpenGL 3.2 context is required");
+  }
+ }
+};
+std::unique_ptr<StartupWatchdog> startupWatchdog;
+struct VSTIdentity : juce::ExtensionsVisitor {
+ juce::String processor, controller;
+ void visitVST3Client(const VST3Client& client) override {
+  auto preset=client.getPreset();
+  if (preset.getSize()>=40 && std::memcmp(preset.getData(),"VST3",4)==0)
+   processor=juce::String::fromUTF8(static_cast<const char*>(preset.getData())+8,32).toUpperCase();
+  Steinberg::TUID cid{};
+  if (client.getIComponentPtr() && client.getIComponentPtr()->getControllerClassId(cid)==Steinberg::kResultOk) {
+   Steinberg::FUID uid(cid); char text[33]{}; uid.toString(text); controller=text;
+  }
+ }
+};
+juce::AudioPluginInstance& Instance() {
+ auto* p=dynamic_cast<juce::AudioPluginInstance*>(context->module->GetAudioProcessor());
+ Require(p!=nullptr,"VSTPlugin has no real AudioPluginInstance"); return *p;
+}
+juce::AudioProcessorParameter* Parameter(juce::AudioProcessor& p,const juce::String& id) {
+ for(auto* v:p.getParameters()) if(auto* h=dynamic_cast<juce::HostedAudioProcessorParameter*>(v)) if(h->getParameterID()==id) return v;
+ return nullptr;
+}
+void CaptureIdentity() {
+ auto& instance=Instance(); auto desc=instance.getPluginDescription();
+ Require(desc.pluginFormatName=="VST3","loaded instance is not VST3");
+ Require(juce::File(desc.fileOrIdentifier).getLinkedTarget()==juce::File(Get(context->test,"module_path").toString()).getLinkedTarget(),"loaded module path differs from request");
+ Put(context->report,"loaded_module_path",juce::File(desc.fileOrIdentifier).getLinkedTarget().getFullPathName());
+ VSTIdentity id; instance.getExtensions(id);
+ auto expected=Get(context->test,"plugin"); var plugin=Object();
+ Put(plugin,"name",desc.name); Put(plugin,"class_id",id.processor); Put(plugin,"controller_id",id.controller.toUpperCase());
+ Put(plugin,"type",desc.isInstrument?"instrument":"effect"); Put(plugin,"juce_unique_id",juce::String::toHexString(desc.uniqueId)); Put(plugin,"category",desc.category);
+ Put(plugin,"input_channels",instance.getTotalNumInputChannels()); Put(plugin,"output_channels",instance.getTotalNumOutputChannels());
+ juce::Array<var> parameters;
+ for(auto* v:instance.getParameters()) {
+  auto* h=dynamic_cast<juce::HostedAudioProcessorParameter*>(v); Require(h!=nullptr,"parameter without hosted identity");
+  var p=Object(); Put(p,"id",h->getParameterID()); Put(p,"name",v->getName(512)); Put(p,"value",v->getValue()); parameters.add(p);
+ }
+ Put(plugin,"parameters",parameters); Put(context->report,"plugin",plugin);
+ Require(id.processor.length()==32,"runtime processor CID unavailable");
+ Require(id.processor.equalsIgnoreCase(Get(expected,"class_id").toString()),"runtime processor CID mismatch");
+ Require(id.controller.equalsIgnoreCase(Get(expected,"controller_id").toString()),"runtime controller CID mismatch");
+ Require(desc.name==Get(expected,"name").toString(),"plugin name mismatch");
+ Require((desc.isInstrument?"instrument":"effect")==Str(expected,"type"),"instrument/effect category mismatch");
+ auto channels=Get(context->test,"channels");
+ Require(instance.getTotalNumInputChannels()==(int)Get(channels,"input"),"plugin input channel mismatch");
+ Require(instance.getTotalNumOutputChannels()==(int)Get(channels,"output"),"plugin output channel mismatch");
+ auto params=Get(expected,"parameters");
+ Require(params.isArray() && params.size()==parameters.size(),"plugin parameter count mismatch");
+ for(const auto& p:*params.getArray()) {
+  auto* actual=Parameter(instance,Get(p,"id").toString());
+  Require(actual && actual->getName(512)==Get(p,"name").toString(),"parameter identity mismatch: "+Str(p,"id"));
+ }
+ Check("identity","PASS","Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified");
+}
+void ScanAndLoad(ModularSynth& synth) {
+ auto& formats=synth.GetAudioPluginFormatManager(); juce::AudioPluginFormat* vst3=nullptr;
+ for(int i=0;i<formats.getNumFormats();++i) if(formats.getFormat(i)->getName()=="VST3") vst3=formats.getFormat(i);
+ Require(vst3!=nullptr,"host build has no VST3 format");
+ juce::File module(Get(context->test,"module_path").toString());
+ Require(module.exists() && module.getFileExtension()==".vst3","missing or non-VST3 distribution bundle");
+ auto& known=synth.GetKnownPluginList(); known.clear();
+ // The parent process bounds this explicit-file in-process application scan.
+ juce::OwnedArray<juce::PluginDescription> found; known.scanAndAddFile(module.getFullPathName(),true,found,*vst3);
+ Require(found.size()>0,"host scan found no plugin classes"); int matches=0;
+ for(auto* d:found) if(d->name==Get(Get(context->test,"plugin"),"name").toString()) {context->description=*d;++matches;}
+ Require(matches==1,"scan must find one named class; actual CID is checked after loading");
+ if(auto xml=known.createXml()) Require(xml->writeTo(juce::File(ofToDataPath("vst/found_vsts.xml"))),"cannot save isolated scan database");
+ Check("discovery","PASS","Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle");
+ if(context->phase=="restore") {
+  Require(context->session.existsAsFile(),"native .bsk missing"); synth.LoadState(context->session.getFullPathName().toStdString());
+ } else {
+  ofxJSONElement patch; patch["modules"]=Json::Value(Json::arrayValue);
+  ofxJSONElement output; output["type"]="output"; output["name"]="mhac_output"; output["position"][0]=650; output["position"][1]=180; output["channels"]=2; output["limit"]=0; patch["modules"].append(output);
+  ofxJSONElement plugin; plugin["type"]="vstplugin"; plugin["name"]="mhac_plugin"; plugin["position"][0]=320; plugin["position"][1]=180;
+  plugin["pluginId"]=context->description.createIdentifierString().toStdString(); plugin["target"]="mhac_output"; plugin["parameterversion"]=1; patch["modules"].append(plugin);
+  if(!context->description.isInstrument) {
+   ofxJSONElement input; input["type"]="input"; input["name"]="mhac_input"; input["position"][0]=80; input["position"][1]=180; input["channels"]=2; input["target"]="mhac_plugin"; patch["modules"].append(input);
+  }
+  synth.LoadLayout(patch);
+ }
+ context->module=dynamic_cast<VSTPlugin*>(synth.FindModule("mhac_plugin"));
+ Require(context->module!=nullptr,"native patch did not reconstruct VSTPlugin"); context->stage=1;
+}
+void SetHostParameter(const juce::String& id, float target) {
+ auto& instance=Instance();auto* parameter=Parameter(instance,id);
+ Require(parameter!=nullptr,"requested parameter absent");
+ Require(std::isfinite(target)&&target>=0&&target<=1,"invalid normalized parameter");
+ auto controlName="paramid_"+id.toStdString();context->module->OnUIControlRequested(controlName.c_str());
+ auto* control=context->module->FindUIControl(controlName.c_str(),false);Require(control!=nullptr,"Bespoke parameter slider absent");
+ parameter->beginChangeGesture();control->SetValue(target,gTime,true);parameter->endChangeGesture();
+ Require(std::abs(parameter->getValue()-target)<=1e-6f,"native parameter slider did not apply requested value");
+}
+void PrepareParametersAndState(ModularSynth& synth) {
+ CaptureIdentity(); auto& instance=Instance(); auto values=Get(context->test,"parameters");
+ if(values.isArray()) for(const auto& v:*values.getArray()) {
+  auto* p=Parameter(instance,Get(v,"id").toString()); Require(p!=nullptr,"requested parameter absent");
+  float target=(float)(double)Get(v,"value"); Require(std::isfinite(target)&&target>=0&&target<=1,"invalid normalized value");
+  if(context->phase=="save") SetHostParameter(Get(v,"id").toString(),target);
+  Require(std::abs(p->getValue()-target)<=1e-6f,"parameter value not restored/accepted: "+Str(v,"id"));
+ }
+ Check("parameters","PASS",context->phase=="save"?"Stopped-host Bespoke parameter-slider gestures accepted before native save":"Native project restored parameter values before rendering or reassignment");
+ if(context->phase=="save") {
+  synth.MHACSaveQualificationState(context->session.getFullPathName().toStdString()); Require(context->session.getSize()>32,"native .bsk serializer produced no project");
+ }
+ Check("state","PASS",context->phase=="save"?"Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin before processing":"Fresh application used native LoadState and VSTPlugin pending-state restoration");
+ auto layout=synth.GetLayout(); auto layoutPath=context->result.getSiblingFile(context->phase+"-native-layout.json");
+ Require(layoutPath.replaceWithText(layout.getRawString(true)),"cannot retain layout witness"); juce::Array<var> topology;
+ for(const auto& m:layout["modules"]) {
+  if(m["name"].asString().rfind("mhac_",0)!=0) continue;
+  var t=Object(); Put(t,"name",juce::String(m["name"].asString()));Put(t,"type",juce::String(m["type"].asString()));Put(t,"target",juce::String(m.get("target","").asString()));topology.add(t);
+ }
+ Require(synth.FindModule("mhac_output")!=nullptr,"native output missing");
+ auto* target=dynamic_cast<IDrawableModule*>(context->module->GetTarget());
+ Require(target && std::string(target->Name())=="mhac_output","plugin output routing was not reconstructed");
+ if(!context->description.isInstrument) {
+  auto* input=dynamic_cast<IAudioSource*>(synth.FindModule("mhac_input"));
+  Require(input && input->GetTarget()==dynamic_cast<IAudioReceiver*>(context->module),"effect input routing was not reconstructed");
+ }
+ Put(context->report,"topology",topology);Put(context->report,"native_layout_path",layoutPath.getFullPathName());
+ Check("topology","PASS","Native input/VSTPlugin/output patch targets and audio dependency graph inspected");CaptureIdentity();
+ auto* open=dynamic_cast<ClickButton*>(context->module->FindUIControl("open",false));Require(open!=nullptr,"Bespoke editor-open control absent");
+ context->module->ButtonClicked(open,gTime);context->module->Poll();context->stage=2;context->ticks=0;
+}
+juce::Slider* FindSlider(juce::Component* component) {
+ if(auto* slider=dynamic_cast<juce::Slider*>(component))return slider;
+ for(auto* child:component->getChildren())if(auto* slider=FindSlider(child))return slider;
+ return nullptr;
+}
+juce::Slider* FindNamedSlider(juce::Component* component,const juce::String& name) {
+ if(auto* label=dynamic_cast<juce::Label*>(component))
+  if(label->getText()==name)if(auto* slider=FindSlider(label->getParentComponent()))return slider;
+ for(auto* child:component->getChildren())if(auto* slider=FindNamedSlider(child,name))return slider;
+ return nullptr;
+}
+void EditorWitness() {
+ juce::AudioProcessorEditor* editor=nullptr;VSTWindow* window=nullptr;
+ auto& desktop=juce::Desktop::getInstance();
+ for(int i=0;i<desktop.getNumComponents();++i)if(auto* w=dynamic_cast<VSTWindow*>(desktop.getComponent(i)))
+  if(auto* e=dynamic_cast<juce::AudioProcessorEditor*>(w->getContentComponent()))if(&e->processor==&Instance()){editor=e;window=w;break;}
+ if(!editor||!window||!editor->isShowing()){Check("editor","BLOCKED","Editor did not become visible in real Bespoke VSTWindow");return;}
+ Require(editor->getWidth()>0&&editor->getHeight()>0,"editor size invalid");window->toFront(true);editor->setSize(editor->getWidth(),editor->getHeight());editor->repaint();
+ bool generic=dynamic_cast<juce::GenericAudioProcessorEditor*>(editor)!=nullptr;
+ var witness=Object();Put(witness,"width",editor->getWidth());Put(witness,"height",editor->getHeight());Put(witness,"kind",generic?"host-generic":"plugin-custom");
+ if(generic){
+  Check("plugin_custom_editor","SKIP","Plugin has no custom view; Bespoke's real generic editor is separately exercised");
+  bool changed=false;
+  for(auto* parameter:Instance().getParameters()){
+   if(!parameter->isAutomatable()||parameter->isBoolean()||parameter->getNumSteps()<=2||!parameter->getAllValueStrings().isEmpty())continue;
+   auto* hosted=dynamic_cast<juce::HostedAudioProcessorParameter*>(parameter);if(!hosted)continue;
+   auto* slider=FindNamedSlider(editor,parameter->getName(128));if(!slider)continue;
+   float before=parameter->getValue();double desired=before<0.5?0.75:0.25;
+   slider->setValue(desired,juce::sendNotificationSync);float after=parameter->getValue();
+   Require(std::abs(after-before)>1e-6f&&std::abs(after-(float)slider->getValue())<=1e-6f,"generic editor control did not reach actual plugin parameter");
+   slider->setValue(before,juce::sendNotificationSync);Require(std::abs(parameter->getValue()-before)<=1e-6f,"generic editor did not restore original parameter");
+   Put(witness,"parameter_id",hosted->getParameterID());Put(witness,"value_before",before);Put(witness,"value_changed",after);Put(witness,"value_restored",parameter->getValue());changed=true;break;
+  }
+  Put(context->report,"editor_witness",witness);
+  Check("editor",changed?"PASS":"BLOCKED",changed?"Actual Bespoke generic editor control changed and restored an observed plugin parameter":"Generic editor exists but no automatable slider witness was available");
+ }else{
+  Require(Instance().hasEditor()&&Instance().getActiveEditor()==editor,"custom editor identity mismatch");
+  Check("plugin_custom_editor","PASS","Actual plugin custom view is attached to Bespoke VSTWindow");Put(context->report,"editor_witness",witness);
+  Check("editor","PASS","Actual custom plugin editor opened through Bespoke with focus/size/repaint; semantic text edits not tested");
+ }
+}
+
+void Render(ModularSynth& synth) {
+ int frames=(int)Get(context->test,"frame_count"),block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
+ juce::AudioBuffer<float> input(2,block),output(2,block),render(2,frames);input.clear();output.clear();render.clear();
+ auto signal=Get(context->test,"input_signal");auto signalType=Str(signal,"type");
+ double amplitude=(double)Get(signal,"amplitude"),frequency=(double)Get(signal,"frequency");
+ std::uint32_t rng=(std::uint32_t)(int)Get(signal,"seed");if(rng==0)rng=1;
+ auto stimuli=Get(context->test,"stimuli");juce::Array<var> automation;double energy=0,peak=0;bool finite=true;
+ Require(context->module->IsEnabled(),"native VSTPlugin is bypassed");
+ auto callsBefore=context->module->MHACProcessCalls();gTime=0;synth.SetAudioPaused(false);
+ for(int frame=0;frame<frames;frame+=block) {
+  input.clear();output.clear();
+  for(int n=0;n<block;++n) {
+   float v=0;
+   if(signalType=="sine")v=(float)(amplitude*std::sin(2*juce::MathConstants<double>::pi*frequency*(frame+n)/rate));
+   else if(signalType=="impulse")v=frame+n==0?(float)amplitude:0;
+   else if(signalType=="noise"){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;v=(float)(amplitude*((double)rng/2147483648.0-1.0));}
+   input.setSample(0,n,v);input.setSample(1,n,v);
+  }
+  if(stimuli.isArray())for(const auto& event:*stimuli.getArray()) {
+   int f=(int)Get(event,"frame");if(f<frame||f>=frame+block)continue;auto type=Str(event,"type");
+   if(type=="parameter") {
+    SetHostParameter(Get(event,"id").toString(),(float)(double)Get(event,"value"));
+    var witness=Object();Put(witness,"frame",f);Put(witness,"id",Get(event,"id"));Put(witness,"value",Parameter(Instance(),Get(event,"id").toString())->getValue());automation.add(witness);
+   } else if(type=="note_on"||type=="note_off") {
+    int velocity=type=="note_off"?0:juce::roundToInt(127*(double)Get(event,"velocity"));
+    NoteMessage note(gTime+(f-frame)*1000.0/rate,(int)Get(event,"note"),velocity);context->module->PlayNote(note);
+   } else if(type=="cc") context->module->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);
+  }
+  synth.AudioIn(input.getArrayOfReadPointers(),block,2);synth.AudioOut(output.getArrayOfWritePointers(),block,2);
+  for(int ch=0;ch<2;++ch) {
+   render.copyFrom(ch,frame,output,ch,0,block);
+   for(int n=0;n<block;++n){double v=output.getSample(ch,n);finite=finite&&std::isfinite(v);if(std::isfinite(v)){energy+=v*v;peak=std::max(peak,std::abs(v));}}
+  }
+ }
+ synth.SetAudioPaused(true);auto processCalls=context->module->MHACProcessCalls()-callsBefore;Require(processCalls==(std::uint64_t)(frames/block),"native VSTPlugin processBlock callback count mismatch");auto wavPath=context->result.getSiblingFile(context->phase+"-audio.wav");wavPath.deleteFile();
+ juce::WavAudioFormat wav;auto stream=wavPath.createOutputStream();Require(stream!=nullptr,"cannot create WAV");
+ std::unique_ptr<juce::AudioFormatWriter> writer(wav.createWriterFor(stream.release(),rate,2,32,{},0));
+ Require(writer&&writer->writeFromAudioSampleBuffer(render,0,frames),"cannot encode audio witness");writer.reset();
+ double rms=std::sqrt(energy/(frames*2.0));var audio=Object();Put(audio,"frames",frames);Put(audio,"channels",2);Put(audio,"sample_rate",rate);
+ Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
+ auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
+ if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
+ Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");
+ auto before=Get(context->report,"plugin");CaptureIdentity();Put(context->report,"post_render_plugin",Get(context->report,"plugin"));Put(context->report,"plugin",before);Put(context->report,"parameter_observation_phase","before_render");Put(context->report,"automation",automation);Finish("PASS");
+}
+}
+bool Configure(const juce::StringArray& args) {
+ int index=args.indexOf("--mhac-case");if(index<0)return true;context=std::make_unique<Context>();
+ try {
+  Require(index+1<args.size(),"--mhac-case needs path");int output=args.indexOf("--mhac-output"),phase=args.indexOf("--mhac-phase");
+  Require(output>=0&&output+1<args.size()&&phase>=0&&phase+1<args.size(),"requires --mhac-output and --mhac-phase");
+  context->result=juce::File(args[output+1]);context->phase=args[phase+1];Require(context->phase=="save"||context->phase=="restore","phase must be save or restore");
+  auto parse=juce::JSON::parse(juce::File(args[index+1]).loadFileAsString(),context->test);Require(parse.wasOk()&&context->test.isObject(),"invalid case JSON");
+  Require((int)Get(context->test,"schema_version")==1,"unsupported case schema");
+  int frames=(int)Get(context->test,"frame_count"),block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
+  Require(rate>=8000&&rate<=192000,"unsupported sample rate");
+  Require(block>=16&&block<=4096&&frames>0&&frames<=rate*120&&frames%block==0,"unbounded/unsupported frame or block count");
+  Require((int)Get(Get(context->test,"channels"),"output")==2,"initial Bespoke slice requires stereo output");
+  Require((int)Get(Get(context->test,"channels"),"input")==0||(int)Get(Get(context->test,"channels"),"input")==2,"initial Bespoke slice supports zero or stereo input");
+  Require(!Str(context->test,"invocation_id").empty(),"missing invocation nonce");
+  auto signal=Get(context->test,"input_signal");auto type=Str(signal,"type");Require(type=="silence"||type=="sine"||type=="impulse"||type=="noise","unsupported input signal");
+  Require(std::isfinite((double)Get(signal,"amplitude"))&&std::abs((double)Get(signal,"amplitude"))<=1,"invalid input amplitude");
+  auto events=Get(context->test,"stimuli");Require(events.isArray(),"stimuli must be an array");
+  for(const auto& event:*events.getArray()) {
+   int frame=(int)Get(event,"frame");auto eventType=Str(event,"type");
+   Require(frame>=0&&frame<frames,"event outside rendered range");
+   if(eventType=="parameter") {
+    Require(frame%block==0,"parameter automation must be block aligned");
+    Require(!Str(event,"id").empty()&&std::isfinite((double)Get(event,"value"))&&(double)Get(event,"value")>=0&&(double)Get(event,"value")<=1,"invalid parameter automation");continue;
+   }
+   Require((int)Get(event,"channel")==1,"initial Bespoke fixture supports MIDI channel 1 only");
+   Require(eventType=="note_on"||eventType=="note_off"||eventType=="cc","unsupported MIDI event type");
+   if(eventType=="cc")Require(frame%block==0&&(int)Get(event,"controller")>=0&&(int)Get(event,"controller")<=127&&(int)Get(event,"value")>=0&&(int)Get(event,"value")<=127,"CC must be bounded and block aligned");
+   else Require((int)Get(event,"note")>=0&&(int)Get(event,"note")<=127&&(double)Get(event,"velocity")>=0&&(double)Get(event,"velocity")<=1,"invalid MIDI note/velocity");
+  }
+  Require(std::isfinite((double)Get(Get(context->test,"expected"),"peak_max"))&&(double)Get(Get(context->test,"expected"),"peak_max")>0,"invalid peak bound");
+  context->session=juce::File(Get(context->test,"native_session_path").toString());Require(context->session.hasFileExtension("bsk"),"native project must be .bsk");context->session.getParentDirectory().createDirectory();
+  context->report=Object();context->checks=Object();Put(context->report,"schema_version",1);Put(context->report,"case_id",Get(context->test,"case_id"));Put(context->report,"invocation_id",Get(context->test,"invocation_id"));
+  Put(context->report,"host","bespoke");Put(context->report,"host_source_sha","e5195c38fdb2a7de5372a5e6d86fc63a0e433450");Put(context->report,"phase",context->phase);Put(context->report,"status","BLOCKED");Put(context->report,"native_session_path",context->session.getFullPathName());
+  Put(context->report,"qualification_kind","instrumented-application");Put(context->report,"physical_audio_device",false);
+  for(auto key:{"discovery","identity","processing","parameters","state","topology","editor"})Check(key,"BLOCKED","not yet executed");Persist();
+  context->prefs=context->result.getSiblingFile(context->phase+"-userprefs.json");var prefs=Object();Put(prefs,"samplerate",rate);Put(prefs,"buffersize",block);Put(prefs,"oversampling",1);Put(prefs,"autosave",false);Put(prefs,"record_buffer_length_minutes",1);Put(prefs,"width",1024);Put(prefs,"height",640);Put(prefs,"max_input_channels",2);Put(prefs,"max_output_channels",2);
+  Require(context->prefs.replaceWithText(juce::JSON::toString(prefs,false)),"cannot write isolated preferences");context->started=juce::Time::getMillisecondCounterHiRes();startupWatchdog=std::make_unique<StartupWatchdog>();startupWatchdog->startTimer(500);return true;
+ }catch(const std::exception& error){std::cerr<<"MHAC qualification: "<<error.what()<<std::endl;if(context->report.isObject())Finish("FAIL",error.what());return false;}
+}
+bool Enabled(){return context!=nullptr;}
+std::string PrefsPath(){return context?context->prefs.getFullPathName().toStdString():std::string();}
+void Start(ModularSynth& synth,const juce::String& version,const juce::String& renderer){
+ synth.MHACPrepareQualification();var graphics=Object();Put(graphics,"opengl_version",version);Put(graphics,"renderer",renderer);Put(context->report,"graphics",graphics);context->prepared.store(true);
+}
+void Tick(ModularSynth& synth){
+ if(!context||!context->prepared||context->done)return;
+ try{
+  Require(juce::Time::getMillisecondCounterHiRes()-context->started<90000,"bounded qualification timed out");Require(!synth.HasFatalError(),"Bespoke startup fatal error");
+  if(context->stage==0)ScanAndLoad(synth);
+  else if(context->stage==1){if(context->module->GetAudioProcessor())PrepareParametersAndState(synth);}
+  else if(context->stage==2){if(++context->ticks>=8){EditorWitness();context->stage=3;}}
+  else if(context->stage==3)Render(synth);
+ }catch(const std::exception& error){Check("execution","FAIL",error.what());Finish("FAIL",error.what());}
+}
+}

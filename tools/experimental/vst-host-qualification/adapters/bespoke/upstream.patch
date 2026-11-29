@@ -1,0 +1,184 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 14a6767..adddc7e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,6 +16,7 @@ else()
+     set(BESPOKE_DESKTOP TRUE)
+ endif()
+ 
++option(BESPOKE_MHAC_QUALIFICATION "Enable MHAC instrumented application qualification" OFF)
+ option(BESPOKE_NIGHTLY "Automated build from github" OFF)
+ option(BESPOKE_PORTABLE "Create a self-contained build that ships all dependencies" OFF)
+ set(BESPOKE_JUCE_LOCATION "${CMAKE_SOURCE_DIR}/libs/JUCE" CACHE STRING "Path to JUCE library source tree")
+diff --git a/Source/CMakeLists.txt b/Source/CMakeLists.txt
+index 2043089..d2d866d 100644
+--- a/Source/CMakeLists.txt
++++ b/Source/CMakeLists.txt
+@@ -100,6 +100,12 @@ juce_add_gui_app(BespokeSynth
+     BUILD_VERSION                 "${BESPOKE_IOS_BUILD_NUMBER}"
+     )
+ 
++if(BESPOKE_MHAC_QUALIFICATION)
++    target_sources(BespokeSynth PRIVATE MHACQualification.cpp)
++    target_compile_definitions(BespokeSynth PRIVATE BESPOKE_MHAC_QUALIFICATION=1)
++    target_include_directories(BespokeSynth PRIVATE "${BESPOKE_JUCE_LOCATION}/modules/juce_audio_processors/format_types/VST3_SDK")
++endif()
++
+ if(BESPOKE_IOS)
+     # replaces the empty entitlements file that juce generates.
+     # inter-app-audio: without it, iOS hides third-party AUv3 extensions from the app (AudioComponentFindNext only returns
+diff --git a/Source/Main.cpp b/Source/Main.cpp
+index 14dfbfc..98e13bb 100644
+--- a/Source/Main.cpp
++++ b/Source/Main.cpp
+@@ -11,6 +11,7 @@
+ #include "juce_gui_basics/juce_gui_basics.h"
+ #include <memory>
+ #include "VSTScanner.h"
++#include "MHACQualification.h"
+ #include "SynthGlobals.h"
+ 
+ #include "VersionInfo.h"
+@@ -55,6 +56,12 @@ public:
+    {
+       // Parse command line arguments that should cause us to exit
+       auto cliArgv = JUCEApplication::getCommandLineParameterArray();
++      if (!MHACQualification::Configure(cliArgv))
++      {
++         setApplicationReturnValue(2);
++         quit();
++         return;
++      }
+       for (int i = 0; i < cliArgv.size(); ++i)
+       {
+          bool should_exit = false;
+@@ -111,6 +118,8 @@ public:
+       options.applicationName = "Bespoke Synth";
+       options.filenameSuffix = "settings";
+       options.osxLibrarySubFolder = "Preferences";
++      if (MHACQualification::Enabled())
++         options.folderName = juce::File(MHACQualification::PrefsPath()).getParentDirectory().getChildFile("app-settings").getFullPathName();
+ 
+       appProperties = std::make_unique<juce::ApplicationProperties>();
+       appProperties->setStorageParameters(options);
+diff --git a/Source/MainComponent.cpp b/Source/MainComponent.cpp
+index ee6b803..d77ffae 100644
+--- a/Source/MainComponent.cpp
++++ b/Source/MainComponent.cpp
+@@ -10,6 +10,7 @@ using namespace juce;
+ #define NANOVG_GLES2_IMPLEMENTATION
+ #include "nanovg/nanovg_gl.h"
+ #include "ModularSynth.h"
++#include "MHACQualification.h"
+ #include "SynthGlobals.h"
+ #include "Push2Control.h" //TODO(Ryan) remove
+ #include "SpaceMouseControl.h"
+@@ -144,6 +145,11 @@ public:
+       }
+ 
+       mSynth.Poll();
++      if (MHACQualification::Enabled())
++      {
++         MHACQualification::Tick(mSynth);
++         return;
++      }
+ 
+ #if BESPOKE_IOS
+       if (auto* peer = getPeer())
+@@ -376,6 +382,15 @@ public:
+       SetGlobalSampleRateAndBufferSize(UserPrefs.samplerate.Get(), UserPrefs.buffersize.Get());
+ 
+       mSynth.Setup(&mGlobalManagers.mDeviceManager, &mGlobalManagers.mAudioFormatManager, this, &openGLContext);
++      if (MHACQualification::Enabled())
++      {
++         // Hardware-free callbacks run on the message thread through AudioIn/AudioOut.
++         mSynth.InitIOBuffers(2, 2);
++         mSynth.ResetLayout();
++         MHACQualification::Start(mSynth, juce::String(reinterpret_cast<const char*>(glGetString(GL_VERSION))), juce::String(reinterpret_cast<const char*>(glGetString(GL_RENDERER))));
++         startTimerHz(60);
++         return;
++      }
+ 
+ #ifdef JUCE_WINDOWS
+       CoInitializeEx(0, COINIT_MULTITHREADED);
+diff --git a/Source/ModularSynth.cpp b/Source/ModularSynth.cpp
+index c084992..6bf75ee 100644
+--- a/Source/ModularSynth.cpp
++++ b/Source/ModularSynth.cpp
+@@ -30,6 +30,7 @@
+ #include "ScriptModule.h"
+ #include "DrumPlayer.h"
+ #include "VSTPlugin.h"
++#include "MHACQualification.h"
+ #include "Prefab.h"
+ #include "HelpDisplay.h"
+ #include "UserPrefsEditor.h"
+@@ -324,6 +325,8 @@ void ModularSynth::InitIOBuffers(int inputChannelCount, int outputChannelCount)
+ //static
+ std::string ModularSynth::GetUserPrefsPath()
+ {
++   if (MHACQualification::Enabled())
++      return MHACQualification::PrefsPath();
+    std::string filename = "userprefs.json";
+    for (int i = 0; i < JUCEApplication::getCommandLineParameterArray().size(); ++i)
+    {
+diff --git a/Source/ModularSynth.h b/Source/ModularSynth.h
+index 156d4f7..721095f 100644
+--- a/Source/ModularSynth.h
++++ b/Source/ModularSynth.h
+@@ -347,6 +347,17 @@ public:
+    static int sLastLoadedFileSaveStateRev;
+    static constexpr int kSaveStateRev = 427;
+ 
++#if BESPOKE_MHAC_QUALIFICATION
++   // Same native project serializer, without waiting for an optional thumbnail.
++   void MHACPrepareQualification() { mInitialized = true; }
++   void MHACSaveQualificationState(const std::string& path)
++   {
++      SaveState(path, false);
++      mQueuedSaveStateInfo.mWaitingForScreenshot = false;
++      CompleteQueuedSaveState();
++   }
++#endif
++
+ private:
+    void SaveState(std::string file, bool autosave);
+    void SaveState(const SaveTarget& target, bool autosave);
+diff --git a/Source/VSTPlugin.cpp b/Source/VSTPlugin.cpp
+index 1603261..9e027cb 100644
+--- a/Source/VSTPlugin.cpp
++++ b/Source/VSTPlugin.cpp
+@@ -1473,6 +1473,9 @@ void VSTPlugin::Process(double time)
+          }
+ 
+          mPlugin->processBlock(buffer, mMidiBuffer);
++#if BESPOKE_MHAC_QUALIFICATION
++         ++mMHACProcessCalls;
++#endif
+ 
+ #if BESPOKE_IOS
+          if (mPluginMidiOutput != nullptr)
+diff --git a/Source/VSTPlugin.h b/Source/VSTPlugin.h
+index bc209c9..ecedaf8 100644
+--- a/Source/VSTPlugin.h
++++ b/Source/VSTPlugin.h
+@@ -92,6 +92,9 @@ public:
+    void Exit() override;
+ 
+    juce::AudioProcessor* GetAudioProcessor() { return mPlugin.get(); }
++#if BESPOKE_MHAC_QUALIFICATION
++   std::uint64_t MHACProcessCalls() const { return mMHACProcessCalls.load(); }
++#endif
+ 
+    void SetVST(juce::PluginDescription pluginDesc);
+    void OnVSTWindowClosed();
+@@ -185,6 +188,9 @@ private:
+    std::atomic<int> mWantRemoveSliderIndex{ -1 };
+ 
+    std::atomic<bool> mPluginReady{ false };
++#if BESPOKE_MHAC_QUALIFICATION
++   std::atomic<std::uint64_t> mMHACProcessCalls{ 0 };
++#endif
+ #if BESPOKE_IOS
+    std::unique_ptr<IOSAUMidiOutput::Receiver, IOSAUMidiOutput::Deleter> mPluginMidiOutput; //declared before mPlugin, because it has to outlive it
+ #endif
