@@ -1,0 +1,115 @@
+{
+  "kind": "derived-structured-audit-result",
+  "source_run_id": 46301528822,
+  "source_job_id": 141467297189,
+  "additive_default_score_cases": {
+    "polyphoneme-default-score-linux-48k-256-active-state": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "FAIL",
+      "case_group": "additive_default_score_witness",
+      "case_id": "polyphoneme-default-score-linux-48k-256-active-state",
+      "coverage": {
+        "authored_score_mutation": false,
+        "custom_editor_native_attachment": false,
+        "default_score_parameter_reconstruction": true,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "standard_preset_import": false,
+        "stock_application": false
+      },
+      "failures": [
+        "save: KeyError: \"There is no item named 'campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json' in the archive\""
+      ],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "native_status": "NOT_RUN",
+          "reason": "No phase receipt; earlier hosting failure retained without restore credit."
+        },
+        "save": {
+          "audit_consistency_status": "FAIL",
+          "audit_error": "KeyError: \"There is no item named 'campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json' in the archive\""
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": "save host produced no report (exit 1)",
+      "reported_status": "FAIL"
+    }
+  },
+  "additive_distinct_native_invocation_count": 0,
+  "audit_consistency_status": "FAIL",
+  "audit_kind": "independent authenticated-artifact inspection",
+  "distinct_native_invocation_count": 0,
+  "failures": [
+    "polyphoneme-default-score-linux-48k-256-active-state: save: KeyError: \"There is no item named 'campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json' in the archive\""
+  ],
+  "frozen_auditor_source": {
+    "byte_size": 67585,
+    "git_blob": "83d0b3bcffcbf9da6b7d4c82e55803d3ac549be0",
+    "sha256": "c9320f45c81c9f39eb4b9fe3566ac1ddd119fd1b21d5fc978387590bd2365ad4"
+  },
+  "frozen_baseline": {
+    "artifact_id": 15320312128,
+    "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+    "audit_consistency_status": "NOT_APPLICABLE",
+    "cases": {},
+    "implementation_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+    "reason": "No frozen-catalogue Linux distribution was admitted by the original four Windows fixtures."
+  },
+  "host": {
+    "adapter_files": {
+      "README.md": "067f5e9e802b08b72531b1561087e269bf0b500799687cf00c7fbe6f615a1daf",
+      "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+      "inject.cmake": "be87ffd89860cc8822c73615b8f0eac184aa36ade552178f27dba84b7fc2cf33",
+      "main.cpp": "d5a6021f500e05e3ebce9d6d418264c8a28835e2a43299a3f4552334625d0389",
+      "target.cmake": "9e8c82ebf560032b62dfe75cdca81bf16db768f538696700bf5a34ec7cafbfbd"
+    },
+    "adapter_source_sha256": "03c6850a8607935ace922ceaf570761320af7d8951e36bc645b590a7a7b6e73c",
+    "cache_key": "e6db5b7018183d1a1eb3a6bd57c1581f6d4ca47951e0931974a30dd7d422364d",
+    "cache_reused": false,
+    "clean_checkout_receipts_verified": 6,
+    "executable_sha256": "2245732f2f6d6fadc28e9c0655a148d43ed242721fcb4c64edf85efc624feae1",
+    "generated_overrides": {
+      "mhac-overrides/datapath.cpp": "01c288b9152c309c159e5a0feffad0b248f644a16e29fcdc5dd752ec673575e2",
+      "mhac-overrides/graphbuilder.cpp": "ef7706483ee137eb38b751c4c30ebddcbecc44c05e208253bb5fd2f1e1887d07",
+      "mhac-overrides/graphmanager.cpp": "02b1dc87665499cdf31fcc642249f672deac55ace06708f488587b99b0d05adf"
+    },
+    "qualification_kind": "instrumented-application",
+    "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "host_build_status": "PASS",
+  "inputs": {
+    "campaign/campaign.json": {
+      "byte_size": 560,
+      "sha256": "e41958252caa83434e384af630c26b10e619cef01fe929f4ced410d63d87a3e8"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json": {
+      "byte_size": 60184,
+      "sha256": "133fbd9f71fcd834156c0086a28e536be0e716ee217ff9d8d0856458cfd200f4"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json": {
+      "byte_size": 7001,
+      "sha256": "dba40804f05797be3585f2b0a8dbe27b781b23dc77b75140f2990a7ea8c1af56"
+    },
+    "host-build.json": {
+      "byte_size": 54501,
+      "sha256": "7b5b28e79e652007f6af87994c35075c2beb8ad8277e25bafbe611c85c76f5c5"
+    },
+    "infrastructure.json": {
+      "byte_size": 728,
+      "sha256": "59dfa084bff2647877c0ad489f0f9fbeb921404448c90d3cb0eb7a2ae4f0b965"
+    }
+  },
+  "platform": "linux-x86_64",
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "reported_module_campaign_status": "FAIL",
+  "schema_version": 1,
+  "scope": "Campaign 9 only: original Windows campaign-006 baselines are reported separately from the additive default-score POLYPHONEME case.",
+  "target_campaign_sequence": 9,
+  "target_infrastructure_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35"
+}
