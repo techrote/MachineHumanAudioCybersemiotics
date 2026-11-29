@@ -6,17 +6,21 @@
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
 #include "public.sdk/source/vst/hosting/eventlist.h"
 #include "public.sdk/source/common/memorystream.h"
+#include "public.sdk/source/vst/vstpresetfile.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include "pluginterfaces/vst/vstspeaker.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <iterator>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -110,14 +114,110 @@ void transport_and_dense(IAudioProcessor* proc,ParamID first,double rate,int32 b
     }
     require(energy>1e-8,"transport start did not sound");
     ctx.projectTimeSamples+=100000;ctx.tempo=80;ok(proc->process(d),"transport seek + tempo change");
+    // Explicit valid musical position at the next discontinuity. Measure
+    // actual process callbacks under changing block sizes and dense gain points.
+    ctx.state|=ProcessContext::kProjectTimeMusicValid;
+    ctx.projectTimeSamples=0;ctx.projectTimeMusic=0;
+    std::vector<double> times;times.reserve(128);
+    double budgetRatio=0;unsigned misses=0;
+    for(unsigned j=0;j<128;++j) {
+        const int32 count=1+static_cast<int32>((j*37u)%static_cast<unsigned>(block));
+        d.numSamples=count;
+        ParameterChanges dense(1);auto* g=dense.addParameterData(first,qi);require(g,"performance gain");
+        for(int32 i=0;i<count;++i)ok(g->addPoint(i,.65+.2*(i%2),pi),"performance dense point");
+        d.inputParameterChanges=&dense;
+        const auto t0=std::chrono::steady_clock::now();
+        ok(proc->process(d),"irregular actual module process");
+        const double us=std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-t0).count();
+        const double budget=count*1000000.0/rate;
+        times.push_back(us);budgetRatio=std::max(budgetRatio,us/budget);if(us>budget)++misses;
+        for(int32 i=0;i<count;++i)require(std::isfinite(l[static_cast<std::size_t>(i)])&&std::isfinite(r[static_cast<std::size_t>(i)]),"irregular finite");
+        ctx.projectTimeSamples+=count;ctx.projectTimeMusic+=count*ctx.tempo/(60*rate);
+        if(j==63)ctx.tempo=160;
+    }
+    d.inputParameterChanges=nullptr;d.numSamples=block;
+    std::sort(times.begin(),times.end());
+    std::cout<<"WORKSHOP_M4_PROCESS_PROFILE "<<first<<" callbacks="<<times.size()<<" p50_us="<<times[64]
+             <<" p99_us="<<times[126]<<" max_us="<<times.back()<<" max_budget_ratio="<<budgetRatio<<" misses="<<misses<<"\n";
+    if(first==2400) {
+        ctx.projectTimeSamples+=static_cast<int64>(rate*1000);ctx.projectTimeMusic=2000;
+        ok(proc->process(d),"actual module seek past dialogue");
+        require(std::all_of(l.begin(),l.end(),[](double x){return x==0;}),"past-end seek must not restart dialogue");
+    }
     ctx.state=ProcessContext::kTempoValid;
     for(unsigned j=0;j<blocks_for(std::uint64_t(proc->getTailSamples())+std::uint64_t(block)*2,block);++j)ok(proc->process(d),"transport stop");
     require(std::all_of(l.begin(),l.end(),[](double v){return v==0;}),"transport stop tail");
+}
+// Actual loaded module: a sample-offset retrigger on a known sustained vowel,
+// followed by a restore published while processing is active and automation
+// delivered at a later sample in the adoption block.
+void performance_continuity(IComponent* c,IAudioProcessor* proc,ParamID first) {
+    using namespace mhac::tts;
+    using namespace mhac::tts::foundry3;
+    constexpr int32 block=127;constexpr double rate=48000;
+    const auto original=save(c);
+    Bytes fixture;
+    if(first==2300) {
+        PluginState<PolyTraits> st{};st.author.count=1;st.author.generation=700;
+        auto& lane=st.author.lanes[0];lane.patch=Patch{};lane.delayMs=0;
+        lane.phrase=make_phrase_document("a",1,PhrasePlaybackMode::Loop);
+        for(unsigned i=0;i<lane.phrase.count;++i)
+            require(edit_phone(lane.phrase,i,Phone::A,400,0,0),"actual poly vowel");
+        st.params={{.8,0,0,0}};fixture=encode_plugin(st);
+    } else {
+        PluginState<SemanticTraits> st{};st.author=Scenario{};
+        st.author.generation=700;st.author.count=1;st.author.roleCount=1;
+        auto& e=st.author.events[0];e.id=1;e.knowledge=Knowledge::Asserted;e.overridePhrase=true;
+        e.phrase=make_phrase_document("a");
+        for(unsigned i=0;i<e.phrase.count;++i)
+            require(edit_phone(e.phrase,i,Phone::A,400,0,0),"actual semantic vowel");
+        st.params={{.8,0,0,0}};fixture=encode_plugin(st);
+    }
+    restore(c,fixture);
+    ProcessSetup setup{kRealtime,kSample64,block,rate};ok(proc->setupProcessing(setup),"performance setup");
+    ok(c->setActive(true),"performance active");ok(proc->setProcessing(true),"performance processing");
+    std::array<double,block> l{},r{};double* buffers[]{l.data(),r.data()};
+    AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+    EventList events;events.setMaxSize(16);ProcessData d{};
+    d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;
+    add_on(events,60,.9f,17);
+    double energy=0;
+    for(unsigned j=0;j<8;++j) {
+        ok(proc->process(d),"performance sustained vowel");events.clear();
+        for(double x:l)energy+=x*x;
+    }
+    require(energy>1e-8,"performance fixture nonzero");
+    add_on(events,72,.9f,17,17);
+    ok(proc->process(d),"sample-offset retrigger");events.clear();
+    require(l[17]==l[16]&&r[17]==r[16],"actual retrigger boundary discontinuity");
+    // Publication and automation intentionally share this adoption block;
+    // the completed-block snapshot must contain the later host value.
+    restore(c,fixture);
+    ParameterChanges change(1);int32 qi=0,pi=0;
+    auto* gain=change.addParameterData(first,qi);require(gain,"restore interleave gain");
+    ok(gain->addPoint(13,.57,pi),"restore interleave point");
+    d.inputParameterChanges=&change;ok(proc->process(d),"active restore plus later automation");d.inputParameterChanges=nullptr;
+    require(std::all_of(l.begin(),l.end(),[](double x){return x==0;})&&
+            std::all_of(r.begin(),r.end(),[](double x){return x==0;}),"restore is hard silence");
+    if(first==2300) {
+        PluginState<PolyTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==.57&&st.author.generation==700,
+            "poly completed-block restore snapshot");
+    } else {
+        PluginState<SemanticTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==.57&&st.author.generation==700,
+            "semantic completed-block restore snapshot");
+    }
+    ok(proc->setProcessing(false),"performance stop");ok(c->setActive(false),"performance deactivate");
+    restore(c,original);
+    std::cout<<"WORKSHOP_M5_CONTINUITY_PASS "<<first<<" sample-offset retrigger; active restore then automation\n";
 }
 void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double rate,int32 block){
     ProcessSetup setup{kRealtime,kSample32,block,rate};ok(proc->setupProcessing(setup),"setup");ok(c->setActive(true),"active");ok(proc->setProcessing(true),"processing");
     const auto original=save(c);ParameterChanges changes(1);int32 qi=0,pi=0;auto* q=changes.addParameterData(first,qi);require(q,"param queue");ok(q->addPoint(0,.731,pi),"param point");ProcessData flush{};flush.processMode=kRealtime;flush.symbolicSampleSize=kSample32;flush.inputParameterChanges=&changes;ok(proc->process(flush),"flush");const auto changed=save(c);require(changed!=original,"state did not change");restore(c,original);
     EventList events;events.setMaxSize(16);auto restored=render(proc,block,1,events);require(restored.lastPeak==0,"state restoration did not silence engine");require(save(c)==original,"restore roundtrip");reject_restore(c,original);
+    auto trailing=original;trailing.push_back(0);
+    MemoryStream trailingStream(trailing.data(),TSize(trailing.size()));
+    require(c->setState(&trailingStream)!=kResultOk,"FV01 trailing bytes accepted");
+    require(save(c)==original,"rejected restore mutated accepted state");
     ParameterChanges bad(1);int32 bqi=0,bpi=0;auto* bq=bad.addParameterData(first,bqi);require(bq,"bad param queue");ok(bq->addPoint(0,std::numeric_limits<ParamValue>::quiet_NaN(),bpi),"bad param point");ProcessData badFlush{};badFlush.processMode=kRealtime;badFlush.symbolicSampleSize=kSample32;badFlush.inputParameterChanges=&bad;require(proc->process(badFlush)!=kResultOk,"nonfinite automation accepted");restore(c,original);render(proc,block,1,events);
 
     add_on(events,60,.8f,1);auto a=render(proc,block,blocks_for(1024,block),events);require(a.energy>1e-8&&a.nonzero>0,"first note silent");
@@ -132,7 +232,202 @@ void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double r
     add_on(events,69,.7f,9);auto live=render(proc,block,blocks_for(512,block),events);require(live.energy>1e-8,"pre-stop note silent");ok(proc->setProcessing(false),"stop");ok(proc->setProcessing(true),"restart");auto restarted=render(proc,block,1,events);require(restarted.lastPeak==0,"processing restart retained note/excitation");
     ok(proc->setProcessing(false),"stop final");ok(c->setActive(false),"deactivate");
 }
-void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir){
+// Actual SDK-standard preset containers: authored state is entirely component
+// state in FV01, and the controller restores it through setComponentState.
+// There is deliberately no fictitious controller-only chunk.
+struct ScheduledNote {
+    std::uint32_t frame=0;
+    unsigned on=0,channel=0,pitch=0,velocity=0,id=0;
+};
+std::vector<ScheduledNote> load_schedule(const std::filesystem::path& path,std::uint32_t frames) {
+    std::ifstream in(path);
+    std::string line;
+    require(bool(std::getline(in,line))&&line=="frame,on,channel,pitch,velocity,id","session CSV header");
+    std::vector<ScheduledNote> result;
+    while(std::getline(in,line)) {
+        std::replace(line.begin(),line.end(),',',' ');
+        std::istringstream fields(line);ScheduledNote e{};
+        require(bool(fields>>e.frame>>e.on>>e.channel>>e.pitch>>e.velocity>>e.id),"session CSV fields");
+        fields>>std::ws;
+        require(fields.eof()&&e.frame<=frames&&e.on<=1&&e.channel<16&&e.pitch<128&&
+                e.velocity<128&&e.id>0&&e.id<=1024&&(!e.on||e.velocity>0)&&
+                (result.empty()||result.back().frame<=e.frame)&&result.size()<2048,"session CSV bounds/order");
+        result.push_back(e);
+    }
+    require(!result.empty(),"empty session schedule");
+    return result;
+}
+std::vector<ScheduledNote> preset_schedule(bool poly) {
+    std::vector<ScheduledNote> result;
+    for(unsigned i=0;i<(poly?8u:1u);++i)result.push_back({0,1,i,poly?48+3*i:60,108,i+1});
+    for(unsigned i=0;i<(poly?8u:1u);++i)result.push_back({48000*8,0,i,poly?48+3*i:60,0,i+1});
+    return result;
+}
+void raw_u16(std::vector<std::uint8_t>& b,std::uint16_t x){b.push_back(static_cast<std::uint8_t>(x));b.push_back(static_cast<std::uint8_t>(x>>8));}
+void raw_u32(std::vector<std::uint8_t>& b,std::uint32_t x){raw_u16(b,static_cast<std::uint16_t>(x));raw_u16(b,static_cast<std::uint16_t>(x>>16));}
+void raw_tag(std::vector<std::uint8_t>& b,const char* s){for(unsigned i=0;i<4;++i)b.push_back(static_cast<std::uint8_t>(s[i]));}
+std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc,
+        const std::vector<ScheduledNote>& notes,std::uint32_t frames) {
+    constexpr int32 block=128;constexpr unsigned rate=48000;
+    require(frames>0&&frames<=120u*rate,"raw render frame bound");
+    std::vector<std::uint8_t> wav;wav.reserve(44u+frames*8u);
+    raw_tag(wav,"RIFF");raw_u32(wav,36u+frames*8u);raw_tag(wav,"WAVE");raw_tag(wav,"fmt ");
+    raw_u32(wav,16);raw_u16(wav,3);raw_u16(wav,2);raw_u32(wav,rate);raw_u32(wav,rate*8);
+    raw_u16(wav,8);raw_u16(wav,32);raw_tag(wav,"data");raw_u32(wav,frames*8u);
+    ProcessSetup setup{kRealtime,kSample32,block,static_cast<double>(rate)};
+    ok(proc->setupProcessing(setup),"raw module setup");
+    ok(c->setActive(true),"raw module active");ok(proc->setProcessing(true),"raw module processing");
+    std::array<float,block> l{},r{};float* buffers[]{l.data(),r.data()};
+    AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers32=buffers;
+    EventList events;events.setMaxSize(64);
+    ProcessData data{};data.processMode=kRealtime;data.symbolicSampleSize=kSample32;
+    data.numOutputs=1;data.outputs=&bus;data.inputEvents=&events;
+    std::size_t next=0;double energy=0,peak=0;
+    std::vector<double> durations;durations.reserve(frames/static_cast<unsigned>(block)+1);
+    unsigned misses=0;double maxBudgetRatio=0;
+    for(std::uint32_t frame=0;frame<frames;) {
+        const auto n=std::min<std::uint32_t>(block,frames-frame);
+        data.numSamples=static_cast<int32>(n);events.clear();l.fill(0);r.fill(0);bus.silenceFlags=0;
+        while(next<notes.size()&&notes[next].frame<frame+n) {
+            const auto& x=notes[next++];require(x.frame>=frame,"late scheduled event");
+            Event e{};e.sampleOffset=static_cast<int32>(x.frame-frame);e.busIndex=0;
+            if(x.on) {
+                e.type=Event::kNoteOnEvent;e.noteOn.channel=static_cast<int16>(x.channel);
+                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=static_cast<float>(x.velocity)/127.f;
+                e.noteOn.noteId=static_cast<int32>(x.id);e.noteOn.tuning=0;
+            } else {
+                e.type=Event::kNoteOffEvent;e.noteOff.channel=static_cast<int16>(x.channel);
+                e.noteOff.pitch=static_cast<int16>(x.pitch);e.noteOff.velocity=0;
+                e.noteOff.noteId=static_cast<int32>(x.id);e.noteOff.tuning=0;
+            }
+            ok(events.addEvent(e),"raw scheduled MIDI event");
+        }
+        const auto t0=std::chrono::steady_clock::now();
+        ok(proc->process(data),"raw actual module render");
+        const auto us=std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-t0).count();
+        durations.push_back(us);const double budget=n*1000000.0/rate;
+        maxBudgetRatio=std::max(maxBudgetRatio,us/budget);if(us>budget)++misses;
+        for(unsigned j=0;j<n;++j)for(float sample:{l[j],r[j]}) {
+            require(std::isfinite(sample)&&std::abs(sample)<=1.f,"raw module sample bounds");
+            peak=std::max(peak,std::abs(static_cast<double>(sample)));energy+=double(sample)*sample;
+            std::uint32_t bits=0;std::memcpy(&bits,&sample,sizeof(bits));raw_u32(wav,bits);
+        }
+        frame+=n;
+    }
+    while(next<notes.size()&&notes[next].frame==frames&&!notes[next].on)++next;
+    require(next==notes.size()&&energy>1e-8&&wav.size()==44u+frames*8u,"complete nontrivial raw module capture");
+    ok(proc->setProcessing(false),"raw module stop");ok(c->setActive(false),"raw module deactivate");
+    std::cout<<"RAW_STEREO frames="<<frames<<" peak="<<peak<<" rms="<<std::sqrt(energy/(2.*frames))<<"\n";
+    std::sort(durations.begin(),durations.end());
+    std::cout<<"WORKSHOP_M5_RAW_PROFILE frames="<<frames<<" blocks="<<durations.size()
+             <<" p50_us="<<durations[durations.size()/2]<<" p99_us="<<durations[durations.size()*99/100]
+             <<" max_us="<<durations.back()<<" max_budget_ratio="<<maxBudgetRatio<<" misses="<<misses<<"\n";
+    return wav;
+}
+void write_or_verify_wave(const std::filesystem::path& path,const std::vector<std::uint8_t>& wave,bool create) {
+    if(create) {
+        std::filesystem::create_directories(path.parent_path());
+        std::ofstream out(path,std::ios::binary);
+        out.write(reinterpret_cast<const char*>(wave.data()),static_cast<std::streamsize>(wave.size()));
+        require(bool(out),"raw module wave write");
+    } else {
+        require(std::filesystem::file_size(path)==wave.size(),"extracted raw WAV size");
+        std::ifstream in(path,std::ios::binary);
+        const std::vector<std::uint8_t> expected{std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>()};
+        require(expected==wave,"extracted actual module stereo render differs");
+    }
+}
+void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditController* ctrl,
+                          ParamID first,const std::filesystem::path& dir,bool create) {
+    using namespace mhac::tts::foundry3;
+    const FUID cid=first==2300?FUID(0x83E0A7C1,0xF9B54D62,0xA149EC7D,0x40A3D8B6):
+                              FUID(0xC69FD176,0x98464E02,0xB871A2C3,0x5169DF04);
+    const FUID wrong=first==2400?FUID(0x83E0A7C1,0xF9B54D62,0xA149EC7D,0x40A3D8B6):
+                                FUID(0xC69FD176,0x98464E02,0xB871A2C3,0x5169DF04);
+    if(create)std::filesystem::create_directories(dir);
+    const auto original=save(component);
+    for(unsigned i=0;i<4;++i) {
+        const double gain=.71+.04*i;
+        Bytes expected;
+        if(first==2300) {
+            PluginState<PolyTraits> state{};state.author=poly_preset(i+4);
+            state.author.generation=100+i;state.params[0]=gain;expected=encode_plugin(state);
+        } else {
+            PluginState<SemanticTraits> state{};state.author=semantic_preset(i+4);
+            state.author.generation=100+i;state.params[0]=gain;expected=encode_plugin(state);
+        }
+        const std::string name=first==2300?workshopPolyNames[i]:workshopSemanticNames[i];
+        const auto path=dir/(name+".vstpreset");
+        if(create) {
+            restore(component,expected);
+            require(save(component)==expected,"actual module state for preset");
+            MemoryStream controllerStream(expected.data(),TSize(expected.size()));
+            ok(ctrl->setComponentState(&controllerStream),"preset controller initial adoption");
+            MemoryStream stream;
+            require(PresetFile::savePreset(&stream,cid,component),"SDK preset save");
+            require(stream.getSize()>48&&stream.getSize()<131072,"preset bounds");
+            std::ofstream out(path,std::ios::binary);
+            out.write(reinterpret_cast<const char*>(stream.getData()),static_cast<std::streamsize>(stream.getSize()));
+            require(bool(out),"preset write");
+        }
+        require(std::filesystem::file_size(path)<131072,"preset file bound");
+        std::ifstream input(path,std::ios::binary);
+        Bytes bytes{std::istreambuf_iterator<char>(input),std::istreambuf_iterator<char>()};
+        require(bytes.size()>48,"preset read");
+        restore(component,original);
+        const auto before=save(component);
+        MemoryStream negative(bytes.data(),TSize(bytes.size()));
+        require(!PresetFile::loadPreset(&negative,wrong,component,ctrl)&&save(component)==before,"foreign CID refuses transactionally");
+        MemoryStream positive(bytes.data(),TSize(bytes.size()));
+        require(PresetFile::loadPreset(&positive,cid,component,ctrl),"SDK preset load");
+        require(save(component)==expected,"exact FV01 retained from actual preset");
+        require(std::abs(ctrl->getParamNormalized(first)-gain)<1e-12,"controller adopts preset gain");
+        // Prove an actual loaded module responds to a note/score, not merely
+        // that the state container can be parsed. Only built pass writes audio.
+        if(i==0) {
+            auto a=capture_specimen(component,proc,false);
+            require(!a.empty(),"loaded preset module render");
+            Bytes edited;
+            std::string status;
+            if(first==2300) {
+                PluginState<PolyTraits> state{};
+                require(decode_plugin(expected,state)&&edit_command(state.author,"slice 0 0 2 pitch 500",status),"edit loaded poly score");
+                edited=encode_plugin(state);
+            } else {
+                PluginState<SemanticTraits> state{};
+                require(decode_plugin(expected,state)&&edit_command(state.author,"style 0 4",status),"edit loaded semantic score");
+                edited=encode_plugin(state);
+            }
+            restore(component,edited);
+            require(save(component)==edited,"edited actual module state retained");
+            auto b=capture_specimen(component,proc,false);
+            require(a.size()==b.size()&&a!=b,"authored edit changes actual module render");
+        }
+        restore(component,expected);
+        const auto wave=capture_raw_module(component,proc,preset_schedule(first==2300),48000u*9);
+        write_or_verify_wave(dir.parent_path()/"WorkshopRaw"/(name+".wav"),wave,create);
+        require(save(component)==expected,"raw render retains exact preset state");
+        std::cout<<"WORKSHOP_RAW_MODULE_PASS "<<name<<" original stereo float PCM"<<(create?" written":" exact extracted replay")<<"\n";
+        if((first==2300&&i==0)||(first==2400&&i==2)) {
+            for(bool refined:{false,true}) {
+                const auto session=dir.parent_path().parent_path()/(refined?"WorkshopSessionRefined":"WorkshopSession");
+                std::ifstream frameFile(session/"session-frames.txt");std::uint32_t frames=0;
+                require(bool(frameFile>>frames)&&frames>0&&frames<=48000u*120,"session frame count");
+                const std::string track=first==2300?"polyphoneme":"semantic-voices";
+                const auto notes=load_schedule(session/(track+".csv"),frames);
+                restore(component,expected);
+                const auto stem=capture_raw_module(component,proc,notes,frames);
+                write_or_verify_wave(session/"Stems"/(track+".wav"),stem,create);
+                require(save(component)==expected,"composition retains exact preset state");
+                std::cout<<(refined?"WORKSHOP_REFINED_STEM_PASS ":"WORKSHOP_SESSION_STEM_PASS ")<<track<<" "<<frames<<" frames\n";
+            }
+        }
+        std::cout<<"WORKSHOP_VSTPRESET_PASS "<<name<<" exact component/controller adoption\n";
+    }
+    restore(component,original);
+}
+void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir,
+                     const std::filesystem::path* verifyPresetDir){
     auto host=owned(new HostApplication);std::string err;auto module=VST3::Hosting::Module::create(path,err);if(!module)throw std::runtime_error(err);const auto& factory=module->getFactory();factory.setHostContext(host.get());bool found=false;
     const std::string expectedProcessor=first==2300?"83E0A7C1F9B54D62A149EC7D40A3D8B6":"C69FD17698464E02B871A2C35169DF04";
     const std::string expectedController=first==2300?"2D6BE914715C48AD91FEA2B7C08356E2":"5A9C7E13A12D4F09B4C38D1E76F25AA9";
@@ -152,12 +447,32 @@ void exercise_module(const char* path,ParamID first,unsigned pass,const std::fil
         found=true;auto c=factory.createInstance<IComponent>(info.ID());require(bool(c),"component");FUnknownPtr<IAudioProcessor> proc(c.get());require(proc.getInterface()!=nullptr,"processor");ok(c->initialize(host.get()),"initialize");require(c->getBusCount(kAudio,kInput)==0,"unexpected audio input");require(c->getBusCount(kAudio,kOutput)==1,"output count");require(c->getBusCount(kEvent,kInput)==1,"event input");SpeakerArrangement out=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&out,1),"arrangement");ok(c->activateBus(kAudio,kOutput,0,true),"activate audio");ok(c->activateBus(kEvent,kInput,0,true),"activate events");
         const std::array<std::pair<double,int32>,4> configs{{{44100.,1},{48000.,64},{88200.,128},{96000.,511}}};for(const auto& cfg:configs)exercise_session(c.get(),proc.getInterface(),first,cfg.first,cfg.second);
         ProcessSetup denseSetup{kRealtime,kSample64,128,48000.0};ok(proc->setupProcessing(denseSetup),"64-bit setup");ok(c->setActive(true),"64-bit active");ok(proc->setProcessing(true),"64-bit processing");transport_and_dense(proc.getInterface(),first,48000,128);ok(proc->setProcessing(false),"64-bit stop");ok(c->setActive(false),"64-bit deactivate");
-        const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());ok(c->terminate(),"terminate");std::cout<<"VST_TTS_HOST_PASS name="<<info.name()<<" reload_pass="<<pass<<" configs="<<configs.size()<<" tail="<<tail<<" latency="<<latency<<"\n";break;
+        performance_continuity(c.get(),proc.getInterface(),first);
+        const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();
+        if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());
+        if(pass==1&&(specimenDir||verifyPresetDir)) {
+            for(const auto& ci:infos)if(ci.category()==kVstComponentControllerClass) {
+                auto ctrl=factory.createInstance<IEditController>(ci.ID());
+                require(bool(ctrl),"preset controller instantiate");ok(ctrl->initialize(host.get()),"preset controller init");
+                const auto bank=specimenDir?*specimenDir/"Presets":*verifyPresetDir;
+                workshop_preset_bank(c.get(),proc.getInterface(),ctrl.get(),first,bank,specimenDir!=nullptr);
+                ok(ctrl->terminate(),"preset controller terminate");
+            }
+        }
+        ok(c->terminate(),"terminate");std::cout<<"VST_TTS_HOST_PASS name="<<info.name()<<" reload_pass="<<pass<<" configs="<<configs.size()<<" tail="<<tail<<" latency="<<latency<<"\n";break;
     }
     require(found,"no audio component");
 }
 }
 int main(int argc,char** argv){
-    try{require(argc==3||argc==4,"usage: mhac_tts_sdk_probe bundle first-param-id [specimen-dir]");const ParamID first=ParamID(std::stoul(argv[2]));std::filesystem::path specimenDir;const std::filesystem::path* specimenPtr=nullptr;if(argc==4){specimenDir=argv[3];specimenPtr=&specimenDir;}for(unsigned pass=1;pass<=2;++pass)exercise_module(argv[1],first,pass,specimenPtr);return 0;}
+    try{
+        require(argc==3||argc==4||argc==5,"usage: mhac_tts_sdk_probe bundle first-param-id [specimen-dir | --verify-presets preset-dir]");
+        const ParamID first=ParamID(std::stoul(argv[2]));
+        std::filesystem::path dir;const std::filesystem::path* specimenPtr=nullptr;const std::filesystem::path* verifyPtr=nullptr;
+        if(argc==4){dir=argv[3];specimenPtr=&dir;}
+        if(argc==5){require(std::string_view(argv[3])=="--verify-presets","preset verification option");dir=argv[4];verifyPtr=&dir;}
+        for(unsigned pass=1;pass<=2;++pass)exercise_module(argv[1],first,pass,specimenPtr,verifyPtr);
+        return 0;
+    }
     catch(const std::exception& e){std::cerr<<"VST_TTS_HOST_FAIL "<<e.what()<<"\n";return 1;}
 }

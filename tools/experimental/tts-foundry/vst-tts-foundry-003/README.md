@@ -1,10 +1,17 @@
-# VST-TTS-FOUNDRY-003 — native experimental checkpoint
+# VST-TTS-FOUNDRY-003 — POLYPHONEME and SEMANTIC VOICES
 
 **Draft/HOLD.** Issues #823 and #824. Exact source predecessor #826:
 `d5bd6a130bb07ab5347f1ca54442b9949fb03b33`. This subtree is separate from
 the first-wave delivery stack #828/#830, frozen #819 catalogue, and
 independent hosts #832. No first-wave state, class identity, package, or
 workflow is changed.
+
+## Workshop successor
+
+[PHONETIC COMPOSITION WORKSHOP — 004](WORKSHOP-004.md), [M2 graphical authoring](WORKSHOP-M2.md), and [M3 performance/session delivery](WORKSHOP-M3.md) describe the stacked
+workshop extension, its editable scores, GUI actions and actual SDK preset
+qualification contract. Review F3-R01–R06 corrective source and tests are
+carried from #836; consult the exact workshop campaign before claiming PASS.
 
 ## Implemented substrate
 
@@ -52,36 +59,50 @@ understanding, perceived identity, affect, or communication efficacy.
 The inherited English-like grapheme-to-phone heuristic is not a language
 model; unsupported text/truncation are refused during score compilation.
 
-## Qualification and implementation gaps
+## VST3 delivery and qualification
 
-This is **native M0 only**, not a VST3 package or completed instrument.
-No processor/controller class IDs are allocated yet; no DAW editor, controller
-transport, state bridge, tempo/transport, stems, independent module/validator
-or application-host evidence exists for these new instruments. `adopt_stopped`
-requires external stopped lifecycle ownership; it is intentionally not a
-concurrent live-control API. Current steals and same-role replacements are
-abrupt, so clicks are possible. Role patch excitation is not yet mapped to
-SEMANTIC VOICES (its separate Style controls determine the realization).
-There is no anti-aliasing proof for spectral amplitude modulation. Timing
-uses absolute milliseconds, not DAW beats. Unknown/revision policies are
-explicitly authored templates, not a factual-world model. Per-phone
-performance and role controls are currently authored through C++ fixtures,
-not an end-user editor. No measured automation-density or comparative
-17-item corpus results yet. Existing first-wave packaging failures remain
-separate.
+Two separate experimental x64 VST3 bundles, MHACPolyphoneme and
+MHACSemanticVoices, with stable factory CIDs and four parameters each
+(2300–2303 and 2400–2403). Command-based VSTGUI phrase timeline and contextual
+ledger, Apply/Audition/Cancel, pagination, native PP01/SV01 within FV01 state,
+mono/stereo and 32/64-bit processing, bounded sample-offset note/automation
+handling, tempo scaling and block-boundary transport restart. Transport is
+restart-on-seek, not absolute musical-position reconstruction.
 
-Next gates:
-1. Review native qualification and improve click-free bounded transitions,
-   voice-level control, tempo grid and authored transformations.
-2. Establish noncolliding processor/controller CIDs and param IDs against live
-   catalogue and active stacks. Separate VST3 state transfer and generation
-   adoption, with stopped-host save witness; never compile on audio thread.
-3. Actual graphical stacked timeline and context/rule editor, sample-accurate
-   MIDI/automation, transport, state, preset and lifecycle tests.
-4. Pin exact SDK 3.8.0 build 66 using inherited SDK lock/verification, build
-   actual modules; validate, extract, repeat and prove all inner resources and
-   actual factory identities. No catalogue promotion.
-5. Run 17-item comparative laboratory corpus and application-host qualification
-   where eligible; independent review and owner audition before any promotion.
+Install the appropriate platform's two intact .vst3 directories in the
+host's VST3 search path, rescan and audition separately. Windows x64 requires
+the Microsoft Visual C++ 2015–2022 x64 runtime and normal Windows graphics
+libraries. Linux x64 requires the runner-compatible C/C++ runtime plus XCB
+(including xcb-util, xcb-cursor, xcb-xkb), xkbcommon and xkbcommon-x11,
+GLib, Cairo, Pango, Fontconfig and Expat. The packages are not self-contained
+Linux distributions; verify dependencies with ldd on the target system.
 
-Do not close #823 or #824 or mark this PR ready on the basis of M0.
+Build modules with the pinned VST3 SDK 3.8.0 build 66, including recursive
+submodules, and configure the native project above with
+`-DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK=<absolute-sdk-path>`.
+Build validator, mhac_tts003_sdk_probe, mhac_tts003_editor_probe and both
+modules, run native tests, record literal git HEAD in build/source-head.txt,
+then run `python tools/experimental/tts-foundry/vst-tts-foundry-003/qualify_package.py <build> <sdk>`.
+
+The original #833 package at 6b138975 passed native Windows/Linux/sanitizer,
+actual SDK validator/host and clean extracted replay on Windows/Linux.
+Windows HWND interaction and stopped-save were exercised; Linux editor
+construction was headless only. Consult the exact candidate's CI and artifact
+receipts rather than transferring a predecessor PASS to new code.
+Specimens/ contains original native stereo float WAVs. ModuleSpecimens/
+contains left-channel PCM16 audition copies from actual SDK-host-loaded
+modules (not raw stereo or human perceptual evidence).
+
+## Remaining limits
+
+Steals and same-role replacement may click; role patch excitation is not
+mapped to SEMANTIC VOICES (Style determines realization). No anti-aliasing
+proof for spectral amplitude modulation. Authored milliseconds are not a
+beat grid. Recycled host note IDs with otherwise identical identity cannot
+distinguish stale releases. MIDI all-notes-off/all-sound-off host mapping,
+independent Element/Bespoke hosting, comparative corpus, attached Linux
+editor and owner DAW/listening remain separate gates. Native profiling is not
+a physical hard-real-time guarantee. The command editor is not yet a full
+direct-manipulation sequencer. Unknown/revision policies are authored,
+not factual-world inference. Do not close #823/#824 or promote either instrument.
+

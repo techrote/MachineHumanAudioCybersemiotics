@@ -21,13 +21,48 @@ inline double noise(std::uint32_t& s) noexcept {
     return double(s)/2147483647.5-1;
 }
 struct Stereo { double l=0,r=0; };
+// A bounded acoustic residue only: no note ID, event ID, plan pointer or
+// timeline. Repeated retirement captures the last emitted composite sample,
+// rather than accumulating tails or restarting an old utterance.
+constexpr double declickSeconds=.004;
+struct Declick {
+    Stereo last{},from{};
+    std::uint32_t remaining=0,length=0;
+    bool active() const noexcept { return remaining!=0; }
+    void retire(double sr) noexcept {
+        from=last;
+        length=static_cast<std::uint32_t>(std::ceil(sr*declickSeconds));
+        remaining=(from.l!=0||from.r!=0)?length:0;
+    }
+    Stereo mix(Stereo dry) noexcept {
+        if(remaining) {
+            const double t=double(remaining)/length;
+            const double g=t*t*(3-2*t);
+            // Convex crossfade: repeated retirement cannot accumulate amplitude.
+            dry.l=dry.l*(1-g)+from.l*g;dry.r=dry.r*(1-g)+from.r*g;
+            --remaining;
+        }
+        last=dry;
+        return dry;
+    }
+};
+inline double blend(double a,double b,double t) noexcept {return a+(b-a)*t;}
+inline double transition(double frame,double duration,double sr,double speed) noexcept {
+    const double span=std::min(duration*.2,sr*declickSeconds*speed);
+    const double t=std::clamp(1-(duration-frame)/span,0.0,1.0);
+    return t*t*(3-2*t);
+}
+inline double harmonic_weight(double frequency,double sr) noexcept {
+    return std::clamp((sr*.45-frequency)/(sr*.05),0.0,1.0);
+}
 struct Identity {
     std::int32_t id=-1;
     std::uint8_t channel=0,pitch=60;
+    bool internal=false; // audition/transport identities never alias host MIDI IDs
     bool valid() const noexcept { return id>=-1&&channel<16&&pitch<128; }
 };
 inline bool same(Identity a,Identity b) noexcept {
-    return a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
+    return a.internal==b.internal && a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
 }
 enum class Excitation : std::uint8_t { Harmonic, Breath, Hybrid };
 struct Patch {
@@ -100,6 +135,23 @@ inline bool compile_lane(const Lane& lane,double sr,CompiledLane& result) noexce
     result=out;
     return true;
 }
+// Locate an authored offset in compiled reference-rate frames. No rendering,
+// allocation, or iteration proportional to the seek distance.
+inline bool locate_lane(const CompiledLane& lane,double elapsed,unsigned& phone,double& frame,double& delay) noexcept {
+    if(!std::isfinite(elapsed)||elapsed<0||!lane.count)return false;
+    phone=0;frame=0;delay=0;
+    if(elapsed<lane.delay){delay=lane.delay-elapsed;return true;}
+    elapsed-=lane.delay;
+    double total=0;
+    for(unsigned i=0;i<lane.count;++i)total+=lane.units[i].frames;
+    if(lane.loop)elapsed=std::fmod(elapsed,total);
+    else if(elapsed>=total)return false;
+    for(unsigned i=0;i<lane.count;++i) {
+        if(elapsed<lane.units[i].frames){phone=i;frame=elapsed;return true;}
+        elapsed-=lane.units[i].frames;
+    }
+    return false;
+}
 struct CompiledScore {
     std::uint32_t generation=0;
     unsigned count=0;
@@ -133,12 +185,13 @@ struct Voice {
     double frame=0,delay=0;
     std::uint32_t release=0,seed=1;
     std::uint64_t serial=0;
-    double phase=0,baseHz=0,velocity=0;
+    double phase=0,baseHz=0,velocity=0,age=0;
     std::array<ComplexMode,3> modes{};
 };
 class Polyphoneme {
     CompiledScore score_{};
     std::array<Voice,capacity> voices_{};
+    std::array<Declick,capacity> residues_{};
     std::uint64_t serial_=0,steals_=0;
     double sr_=48000,speed_=1;
     std::uint32_t tail_=960;
@@ -160,33 +213,42 @@ class Polyphoneme {
             --v.release;
         }
         if(v.delay>0) {
-            v.delay=std::max(0.0,v.delay-speed_);
+            v.delay-=speed_;
+            if(v.delay<0){v.frame=-v.delay;v.delay=0;}
             return 0;
         }
         const auto& l=score_.lanes[v.lane];
         const auto& u=l.units[v.phone];
         const auto next=v.phone+1<l.count?v.phone+1:(l.loop?0:v.phone);
-        const double glide=std::clamp((v.frame/u.frames-.8)*5,0.0,1.0);
-        const double ratio=u.ratio+(l.units[next].ratio-u.ratio)*glide;
+        const auto& following=l.units[next];
+        const double glide=transition(v.frame,u.frames,sr_,speed_);
+        const double ratio=blend(u.ratio,following.ratio,glide);
         const double f=std::min(v.baseHz*ratio,sr_*.42);
         v.phase+=f/sr_;
         if(v.phase>=1) v.phase-=1;
         const double angle=tau*v.phase;
         double harmonic=std::sin(angle);
-        if(f*2<sr_*.45) harmonic+=.45*std::sin(2*angle);
-        if(f*3<sr_*.45) harmonic+=.2*std::sin(3*angle);
+        harmonic+=.45*harmonic_weight(f*2,sr_)*std::sin(2*angle);
+        harmonic+=.2*harmonic_weight(f*3,sr_)*std::sin(3*angle);
         harmonic/=1.65;
-        const double voiced=l.excitation==Excitation::Breath?0:u.voiced;
-        const double hiss=l.excitation==Excitation::Breath?std::max(.6,u.hiss):
-                          l.excitation==Excitation::Harmonic?u.hiss*.15:u.hiss;
+        const double voiced=l.excitation==Excitation::Breath?0:blend(u.voiced,following.voiced,glide);
+        const double h=blend(u.hiss,following.hiss,glide);
+        const double hiss=l.excitation==Excitation::Breath?std::max(.6,h):
+                          l.excitation==Excitation::Harmonic?h*.15:h;
         const double e=harmonic*voiced+noise(v.seed)*hiss*.6;
         double resonance=0;
         constexpr std::array<double,3> weights{{.55,.3,.15}};
-        for(unsigned i=0;i<3;++i) resonance+=weights[i]*v.modes[i].tick(e,u.resonators[i]);
-        const double attack=std::min(1.0,v.frame/(sr_*.004+1));
-        const double end=std::min(1.0,(u.frames-v.frame)/(sr_*.006+1));
-        const double y=(.24*e+.76*resonance)*u.gain*attack*end*v.velocity*releaseGain;
-        v.frame+=speed_;
+        for(unsigned i=0;i<3;++i) {
+            const auto& a=u.resonators[i];const auto& b=following.resonators[i];
+            // Convex pole interpolation stays within the unit disk.
+            const Coeff c{blend(a.c,b.c,glide),blend(a.s,b.s,glide),blend(a.g,b.g,glide)};
+            resonance+=weights[i]*v.modes[i].tick(e,c);
+        }
+        const double attack=std::min(1.0,v.age/(sr_*.004+1));
+        const bool final=v.phone+1==l.count&&(!l.loop||v.releasing);
+        const double end=final?std::min(1.0,(u.frames-v.frame)/(speed_*(sr_*.006+1))):1;
+        const double y=(.24*e+.76*resonance)*blend(u.gain,following.gain,glide)*attack*end*v.velocity*releaseGain;
+        v.age+=1;v.frame+=speed_;
         if(v.frame>=u.frames) {
             v.frame-=u.frames;
             if(++v.phone>=l.count) {
@@ -214,7 +276,7 @@ public:
         if(sync&&!in(bpm,30,480))return false;
         speed_=sync?bpm/120:1;return true;
     }
-    void reset() noexcept { voices_={};serial_=0;steals_=0; }
+    void reset() noexcept { voices_={};residues_={};serial_=0;steals_=0; }
     std::uint32_t generation() const noexcept { return score_.generation; }
     unsigned lane_count() const noexcept { return score_.count; }
     std::uint64_t steals() const noexcept { return steals_; }
@@ -233,21 +295,23 @@ public:
         if(!selected) return false;
         selected->releasing=true; selected->release=tail_; return true;
     }
-    bool note_on(Identity key,unsigned lane,double velocity) noexcept {
+    bool note_on(Identity key,unsigned lane,double velocity,double elapsed=0) noexcept {
         if(!key.valid()||lane>=score_.count||!in(velocity,0,1)) return false;
         if(velocity==0) return note_off(key);
+        if(serial_==std::numeric_limits<std::uint64_t>::max()) return false;
+        Voice v{};
+        if(!locate_lane(score_.lanes[lane],elapsed,v.phone,v.frame,v.delay))return false;
         unsigned slot=capacity;
         if(key.id>=0) for(unsigned i=0;i<capacity;++i)
             if(voices_[i].active&&same(key,voices_[i].identity)) {slot=i;break;}
         if(slot==capacity) for(unsigned i=0;i<capacity;++i)
             if(!voices_[i].active) {slot=i;break;}
         if(slot==capacity) { slot=steal_slot(); ++steals_; }
-        if(serial_==std::numeric_limits<std::uint64_t>::max()) return false;
-        Voice v{};
+        if(voices_[slot].active||residues_[slot].active())residues_[slot].retire(sr_);
         v.active=true;v.identity=key;v.lane=lane;v.serial=++serial_;
         v.seed=static_cast<std::uint32_t>(v.serial)*2654435761u;
         if(!v.seed) v.seed=1;
-        v.velocity=velocity;v.delay=score_.lanes[lane].delay;
+        v.velocity=velocity;
         v.baseHz=hz(key.pitch+score_.lanes[lane].pitch);
         voices_[slot]=v;return true;
     }
@@ -256,10 +320,15 @@ public:
     }
     Stereo tick() noexcept {
         Stereo out{};
-        for(auto& v:voices_) if(v.active) {
-            const auto& lane=score_.lanes[v.lane];
-            const double y=sample(v)/capacity;
-            out.l+=lane.left*y;out.r+=lane.right*y;
+        for(unsigned i=0;i<capacity;++i) {
+            auto& v=voices_[i];Stereo dry{};
+            if(v.active) {
+                const auto& lane=score_.lanes[v.lane];
+                const double y=sample(v)/capacity;
+                dry={lane.left*y,lane.right*y};
+            }
+            const auto mixed=residues_[i].mix(dry);
+            out.l+=mixed.l;out.r+=mixed.r;
         }
         return out;
     }
@@ -396,7 +465,7 @@ struct Speaking {
     bool active=false;
     unsigned index=0,phone=0;
     std::uint32_t seed=1;
-    double frame=0,phase=0;
+    double frame=0,phase=0,age=0,rhythmPhase=0;
     std::array<double,3> modalPhase{};
 };
 // Different realization from POLYPHONEME: voiced amplitude-gated spectral
@@ -404,6 +473,7 @@ struct Speaking {
 class SemanticVoices {
     Dialogue plan_{};
     std::array<Speaking,roleCapacity> roles_{};
+    std::array<Declick,roleCapacity> residues_{};
     double clock_=0,speed_=1,transpose_=1;
     unsigned next_=0;
     bool playing_=false;
@@ -414,28 +484,67 @@ class SemanticVoices {
         const auto sr=plan_.sampleRate;
         const double progress=double(v.frame)/u.frames;
         const auto style=utterance.style;
-        const double trajectory=style==Style::Melodic?(v.phone%4)*.09:style==Style::Abstract?.3*progress:.035*progress;
-        v.phase=wrap(v.phase+std::min(utterance.pitchHz*u.ratio*(1+trajectory)*transpose_,sr*.4)/sr);
+        const bool final=v.phone+1==utterance.lane.count;
+        const auto next=final?v.phone:v.phone+1;
+        const auto& following=utterance.lane.units[next];
+        const double glide=final?0:transition(v.frame,u.frames,sr,speed_);
+        const auto contour=[style](unsigned phone,double p) noexcept {
+            return style==Style::Melodic?(phone%4)*.09:style==Style::Abstract?.3*p:.035*p;
+        };
+        const double trajectory=blend(contour(v.phone,progress),contour(next,0),glide);
+        const double pitch=std::min(utterance.pitchHz*blend(u.ratio,following.ratio,glide)*(1+trajectory)*transpose_,sr*.35);
+        const double rhythm=style==Style::Rhythmic?std::min(3*speed_/u.frames,.05):0;
+        v.phase=wrap(v.phase+pitch/sr);
+        v.rhythmPhase=wrap(v.rhythmPhase+rhythm);
+        // Reserve the amplitude-modulation sideband bandwidth. This is
+        // not a claim of ideal bandlimiting for time-varying trajectories.
+        const double carrierLimit=sr*.45-pitch-rhythm*sr;
         double spectral=0;
         constexpr std::array<double,3> weights{{.6,.27,.13}};
         for(unsigned i=0;i<3;++i) {
-            const double frequency=std::min(u.frequencies[i]*(1+trajectory),sr*.42);
+            const double frequency=std::min(blend(u.frequencies[i],following.frequencies[i],glide)*(1+trajectory),carrierLimit);
             v.modalPhase[i]=wrap(v.modalPhase[i]+frequency/sr);
             spectral+=weights[i]*std::sin(tau*v.modalPhase[i]);
         }
         double gate=.5+.5*std::cos(tau*v.phase);
-        if(style==Style::Rhythmic) gate*=.5+.5*std::cos(tau*progress*3);
+        if(style==Style::Rhythmic) gate*=.5+.5*std::cos(tau*v.rhythmPhase);
         const double aspiration=noise(v.seed);
-        const double voiced=style==Style::Breathy?u.voiced*.15:u.voiced;
-        double y=spectral*gate*voiced+.35*aspiration*std::max(u.hiss,style==Style::Breathy?.7:0.);
-        if(style==Style::Cue) y=std::sin(tau*v.phase)*u.gain;
-        y*=u.gain*std::min(1.0,v.frame/(sr*.004+1))*std::min(1.0,(u.frames-v.frame)/(sr*.006+1));
-        v.frame+=speed_;
+        const double voice=blend(u.voiced,following.voiced,glide);
+        const double gain=blend(u.gain,following.gain,glide);
+        const double voiced=style==Style::Breathy?voice*.15:voice;
+        double y=spectral*gate*voiced+.35*aspiration*std::max(blend(u.hiss,following.hiss,glide),style==Style::Breathy?.7:0.);
+        if(style==Style::Cue) y=std::sin(tau*v.phase)*gain;
+        const double end=final?std::min(1.0,(u.frames-v.frame)/(speed_*(sr*.006+1))):1;
+        y*=gain*std::min(1.0,v.age/(sr*.004+1))*end;
+        v.age+=1;v.frame+=speed_;
         if(v.frame>=u.frames) {
             v.frame-=u.frames;
             if(++v.phone>=utterance.lane.count) v=Speaking{};
         }
         return y;
+    }
+    void retire_role(unsigned i) noexcept {
+        if(roles_[i].active||residues_[i].active())residues_[i].retire(plan_.sampleRate);
+        roles_[i]=Speaking{};
+    }
+    // Due events are always applied in compiled authored order, even if the
+    // seek skips their whole acoustic extent. Residues are never event owners.
+    void due(bool reconstruct) noexcept {
+        while(next_<plan_.count&&plan_.utterances[next_].frame<=clock_) {
+            const auto& u=plan_.utterances[next_];
+            if(u.cancelTarget)for(unsigned i=0;i<roleCapacity;++i)
+                if(roles_[i].active&&plan_.utterances[roles_[i].index].id==u.target)retire_role(i);
+            retire_role(u.source);
+            Speaking v{};v.index=next_;v.seed=u.id*2654435761u;
+            if(!v.seed)v.seed=1;
+            double delay=0;
+            v.active=locate_lane(u.lane,clock_-u.frame,v.phone,v.frame,delay);
+            // Semantic lanes have no authored lane delay. Reconstructed
+            // acoustic state deliberately starts fresh, without history.
+            roles_[u.source]=v;
+            ++next_;
+        }
+        if(reconstruct)residues_={}; // no synthetic past acoustic samples
     }
 public:
     bool adopt_stopped(const Scenario& s,double sr) noexcept {
@@ -455,30 +564,46 @@ public:
         transpose_=std::exp2(semitones/12);return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
-    void cancel() noexcept { roles_={};playing_=false;clock_=0;next_=0; }
-    void play() noexcept { cancel();playing_=true; }
-    bool active() const noexcept { return playing_; }
+    // Hard cancel is reserved for authored-plan adoption and lifecycle reset.
+    void cancel() noexcept { roles_={};residues_={};playing_=false;clock_=0;next_=0; }
+    // Musical release revokes all timeline authority immediately.
+    void release() noexcept {
+        for(unsigned i=0;i<roleCapacity;++i)retire_role(i);
+        playing_=false;clock_=0;next_=0;
+    }
+    void play() noexcept { release();playing_=true; }
+    void play_at(double elapsed) noexcept {
+        cancel();
+        if(!std::isfinite(elapsed)||elapsed<0)return;
+        clock_=elapsed;playing_=true;due(true);
+    }
+    bool owns_event(std::uint32_t id) const noexcept {
+        for(const auto& v:roles_)if(v.active&&plan_.utterances[v.index].id==id)return true;
+        return false;
+    }
+    bool active() const noexcept {
+        if(playing_)return true;
+        for(const auto& r:residues_)if(r.active())return true;
+        return false;
+    }
     Stereo tick() noexcept {
         Stereo out{};
-        if(!playing_) return out;
-        while(next_<plan_.count&&plan_.utterances[next_].frame<=clock_) {
-            const auto& u=plan_.utterances[next_];
-            if(u.cancelTarget) for(auto& v:roles_)
-                if(v.active&&plan_.utterances[v.index].id==u.target) v=Speaking{};
-            // Explicit same-role replacement: one current speaker per role.
-            Speaking v{};v.active=true;v.index=next_;v.seed=u.id*2654435761u;
-            if(!v.seed) v.seed=1;
-            roles_[u.source]=v;
-            ++next_;
-        }
+        if(playing_)due(false);
         bool any=false;
-        for(auto& v:roles_) if(v.active) {
-            const auto& lane=plan_.utterances[v.index].lane;
-            const double y=render(v)/roleCapacity;
-            out.l+=lane.left*y;out.r+=lane.right*y;any=any||v.active;
+        for(unsigned i=0;i<roleCapacity;++i) {
+            auto& v=roles_[i];Stereo dry{};
+            if(v.active) {
+                const auto& lane=plan_.utterances[v.index].lane;
+                const double y=render(v)/roleCapacity;
+                dry={lane.left*y,lane.right*y};any=any||v.active;
+            }
+            const auto mixed=residues_[i].mix(dry);
+            out.l+=mixed.l;out.r+=mixed.r;
         }
-        clock_+=speed_;
-        if(!any&&next_==plan_.count) playing_=false;
+        if(playing_) {
+            clock_+=speed_;
+            if(!any&&next_==plan_.count)playing_=false;
+        }
         return out;
     }
 };
