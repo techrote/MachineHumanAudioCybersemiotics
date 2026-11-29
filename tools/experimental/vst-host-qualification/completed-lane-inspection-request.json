@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "repository": "techrote/MachineHumanAudioCybersemiotics",
+  "scope": "one-completed-lane-diagnostic",
+  "expected": {
+    "repository_id": 1404342627,
+    "run_id": 46299303099,
+    "run_attempt": 1,
+    "head_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+    "head_tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+    "called_workflow_sha": "8beffa299fc6e6d0040977e6bcfb72dfd18e4c6a",
+    "called_workflow_blob": "540e3d75c7d12b93f46fb87dbc3d81272a516e4d",
+    "campaign_sequence": 9,
+    "test_suite_counts": [
+      42,
+      11
+    ]
+  },
+  "reviewed_jobs": [
+    {
+      "id": 141460306980,
+      "name": "Admit only a changed campaign request or workflow",
+      "role": "admission"
+    },
+    {
+      "id": 141460596249,
+      "name": "qualification / element / windows-x64",
+      "role": "qualification",
+      "host": "element",
+      "platform": "windows-x64"
+    },
+    {
+      "id": 141460596295,
+      "name": "qualification / element / linux-x86_64",
+      "role": "qualification",
+      "host": "element",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141460596261,
+      "name": "qualification / bespoke / linux-x86_64",
+      "role": "qualification",
+      "host": "bespoke",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141460596356,
+      "name": "qualification / bespoke / windows-x64",
+      "role": "qualification",
+      "host": "bespoke",
+      "platform": "windows-x64"
+    }
+  ],
+  "selected": {
+    "job_id": 141460596295,
+    "host": "element",
+    "platform": "linux-x86_64",
+    "conclusion": "failure",
+    "artifact_id": 15325568762,
+    "artifact_name": "independent-host-element-linux-x86_64-46299303099-1",
+    "size_in_bytes": 440680,
+    "sha256": "9fb9cc62685b16382c73337de408909ad6f832aa0be598857456291bf0992aa2",
+    "case_ids": [
+      "polyphoneme-default-score-linux-48k-256-active-state"
+    ]
+  },
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

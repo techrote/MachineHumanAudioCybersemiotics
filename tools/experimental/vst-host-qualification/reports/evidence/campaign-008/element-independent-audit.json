@@ -1,0 +1,3803 @@
+{
+  "kind": "derived-independent-audit-result",
+  "source_run_id": 46299303091,
+  "source_job_id": 141460306898,
+  "audit_consistency_status": "PASS",
+  "audit_kind": "independent authenticated-artifact inspection",
+  "baseline": {
+    "artifact_id": 15320312128,
+    "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+    "implementation_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad"
+  },
+  "case_results": {
+    "freeze-socket-windows-48k-256": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "PASS",
+      "case_id": "freeze-socket-windows-48k-256",
+      "failures": [],
+      "native_saved_state": {
+        "codec_limit": "The component blob is decoded independently from the host-written inspection XML; this does not reimplement the complete native ValueTree serializer.",
+        "component_magic": "MHFZ",
+        "component_sha256": "b17bf8e2385e1cab8b6c556051b91caa0d93a27e01a9393a16a57917ce048076",
+        "decoded_component_values": [
+          0.5,
+          0.8,
+          1,
+          0,
+          0,
+          1,
+          0.25,
+          0.75,
+          0.1,
+          0
+        ],
+        "immutability_corroborated_by_both_phase_receipts": false,
+        "immutability_limit": "Final archived bytes independently hashed; earlier on-disk bytes are attested by phase-time receipts.",
+        "inspection_xml_sha256": "85e01bf72755b9e50d4a6f8b8551b293a8215f94dca45798b5cb79b9a8a2b482",
+        "member": "campaign/freeze-socket-windows-48k-256/audition.els",
+        "restore_time_receipt_sha256": null,
+        "save_time_receipt_sha256": "8f09cf9df38ce3881453890da0d633a3d047ef309f56d77a03dd70cc2153adab",
+        "sha256": "8f09cf9df38ce3881453890da0d633a3d047ef309f56d77a03dd70cc2153adab",
+        "state_sections": [
+          "IComponent"
+        ]
+      },
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "PASS",
+          "invocation_id": "2a5813f9-e014-440a-bafa-742bc28454d2",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Configured/restored parameter value mismatch: 101 (Depth) expected 0.500000000 actual 0.800000012",
+              "status": "FAIL"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Configured/restored parameter value mismatch: 101 (Depth) expected 0.500000000 actual 0.800000012",
+          "native_status": "FAIL",
+          "observed_plugin": {
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "latency_samples": 0,
+            "name": "MHAC Freeze Socket",
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.800000011920929
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 1
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 1
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.25
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 0.100000001490116
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0,
+            "type": "effect"
+          },
+          "parameter_mismatch": {
+            "actual": 0.800000011920929,
+            "expected": 0.5,
+            "id": "101",
+            "name": "Depth"
+          },
+          "parameters": {
+            "configured_values_match": false,
+            "mismatches": [
+              {
+                "actual": 0.800000011920929,
+                "expected": 0.5,
+                "id": "101"
+              },
+              {
+                "actual": 1,
+                "expected": 0.5,
+                "id": "102"
+              },
+              {
+                "actual": 1,
+                "expected": 0.25,
+                "id": "105"
+              },
+              {
+                "actual": 0.25,
+                "expected": 0.5,
+                "id": "106"
+              },
+              {
+                "actual": 0.100000001490116,
+                "expected": 1,
+                "id": "108"
+              }
+            ],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.800000011920929
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 1
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 1
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.25
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 0.100000001490116
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.06299999999998818,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\process.log",
+            "pid": 4812,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "stopped_failure_preserved": true,
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 0,
+                "source_node": 1,
+                "source_port": 0
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 1,
+                "source_node": 1,
+                "source_port": 1
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 14,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 2
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 3
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Freeze Socket"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 400,
+            "png_member": "campaign/freeze-socket-windows-48k-256/save/editor.png",
+            "png_sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 400,
+              "interaction": {
+                "before": 0.699999988079071,
+                "edited": 0.25,
+                "id": "100",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Rate (log)",
+                "observed": 0.25,
+                "restored": 0.699999988079071
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/freeze-socket-windows-48k-256/save/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.10000000149011612,
+            "reported_input_peak": 0.100000001490116,
+            "rms": 0.0621681984595399,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a"
+          },
+          "invocation_id": "eb4c8121-a1fe-4024-aaee-2da91658941f",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "latency_samples": 0,
+            "name": "MHAC Freeze Socket",
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0,
+            "type": "effect"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "100",
+              "name": "Rate (log)",
+              "value": 0.699999988079071
+            },
+            {
+              "id": "101",
+              "name": "Depth",
+              "value": 0.5
+            },
+            {
+              "id": "102",
+              "name": "Mix",
+              "value": 0.5
+            },
+            {
+              "id": "103",
+              "name": "Freeze contract",
+              "value": 0
+            },
+            {
+              "id": "104",
+              "name": "Hold",
+              "value": 0
+            },
+            {
+              "id": "105",
+              "name": "Step A",
+              "value": 0.25
+            },
+            {
+              "id": "106",
+              "name": "Step B",
+              "value": 0.5
+            },
+            {
+              "id": "107",
+              "name": "Step C",
+              "value": 0.75
+            },
+            {
+              "id": "108",
+              "name": "Step D",
+              "value": 1
+            },
+            {
+              "id": "109",
+              "name": "Bypass",
+              "value": 0
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.48399999999998045,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\process.log",
+            "pid": 6780,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 0,
+                "source_node": 1,
+                "source_port": 0
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 1,
+                "source_node": 1,
+                "source_port": 1
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 14,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 2
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 3
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Freeze Socket"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": "restore application integration is FAIL",
+      "reported_status": "FAIL"
+    },
+    "freeze-socket-windows-48k-256-active-state": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "PASS",
+      "case_id": "freeze-socket-windows-48k-256-active-state",
+      "failures": [],
+      "independent_save_restore_audio_comparison": {
+        "exact_float_samples_equal": true,
+        "max_absolute_difference": 0,
+        "same_sample_count": true,
+        "within_fixture_tolerance": true
+      },
+      "native_saved_state": {
+        "codec_limit": "The component blob is decoded independently from the host-written inspection XML; this does not reimplement the complete native ValueTree serializer.",
+        "component_magic": "MHFZ",
+        "component_sha256": "072bfb2b1f85910f25bd3d907a8c4f97dc0abd9282689aac950719734c5fa415",
+        "decoded_component_values": [
+          0.5,
+          0.5,
+          0.5,
+          0,
+          0,
+          0.25,
+          0.5,
+          0.75,
+          1,
+          0
+        ],
+        "immutability_corroborated_by_both_phase_receipts": true,
+        "immutability_limit": "Final archived bytes independently hashed; earlier on-disk bytes are attested by phase-time receipts.",
+        "inspection_xml_sha256": "bf9d354441579e0a34d245a6a6c44ea8acdf415768895c88a24b3c1595b21449",
+        "member": "campaign/freeze-socket-windows-48k-256-active-state/audition.els",
+        "restore_time_receipt_sha256": "085decbd4b7950adf6a12619af8b006aad08e0f42f45f133a9591ef776db4312",
+        "save_time_receipt_sha256": "085decbd4b7950adf6a12619af8b006aad08e0f42f45f133a9591ef776db4312",
+        "sha256": "085decbd4b7950adf6a12619af8b006aad08e0f42f45f133a9591ef776db4312",
+        "state_sections": [
+          "IComponent"
+        ]
+      },
+      "negative_controls": {
+        "malformed-state": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "868ccc0a-fa61-4026-ac13-914afc5f4a46",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Malformed or incompatible native Element session",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\malformed-state\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\malformed-state\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.06299999999998818,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\malformed-state\\process.log",
+            "pid": 7572,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        },
+        "missing-module": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "9110840d-b99d-4948-88af-fee9e3374f87",
+          "native_checks": {
+            "discovery": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Exact extracted module path does not exist",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\missing-module\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\missing-module\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.03100000000000591,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\missing-module\\process.log",
+            "pid": 7632,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        },
+        "no-signal": {
+          "audit_consistency_status": "PASS",
+          "independently_measured_refused_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0,
+            "reported_input_peak": 0,
+            "rms": 0,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+          },
+          "intended_refusal_observed": true,
+          "invocation_id": "6b5928d3-7cf0-46f9-937b-9580f9f9939e",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": "Output RMS below case-specific lower bound",
+          "native_status": "FAIL",
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\no-signal\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\no-signal\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.125,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\no-signal\\process.log",
+            "pid": 1080,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "100",
+                  "name": "Rate (log)",
+                  "value": 0.5
+                },
+                {
+                  "id": "101",
+                  "name": "Depth",
+                  "value": 0.5
+                },
+                {
+                  "id": "102",
+                  "name": "Mix",
+                  "value": 0.5
+                },
+                {
+                  "id": "103",
+                  "name": "Freeze contract",
+                  "value": 0
+                },
+                {
+                  "id": "104",
+                  "name": "Hold",
+                  "value": 0
+                },
+                {
+                  "id": "105",
+                  "name": "Step A",
+                  "value": 0.25
+                },
+                {
+                  "id": "106",
+                  "name": "Step B",
+                  "value": 0.5
+                },
+                {
+                  "id": "107",
+                  "name": "Step C",
+                  "value": 0.75
+                },
+                {
+                  "id": "108",
+                  "name": "Step D",
+                  "value": 1
+                },
+                {
+                  "id": "109",
+                  "name": "Bypass",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          }
+        },
+        "wrong-class": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "81176387-a2c4-43ab-ae32-07e07e83c47f",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Actual instantiated VST3 processor CID mismatch",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\wrong-class\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\wrong-class\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.06200000000001182,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\negative\\wrong-class\\process.log",
+            "pid": 1008,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        }
+      },
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 400,
+            "png_member": "campaign/freeze-socket-windows-48k-256-active-state/restore/editor.png",
+            "png_sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 400,
+              "interaction": {
+                "before": 0.699999988079071,
+                "edited": 0.25,
+                "id": "100",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Rate (log)",
+                "observed": 0.25,
+                "restored": 0.699999988079071
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\restore\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/freeze-socket-windows-48k-256-active-state/restore/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.10000000149011612,
+            "reported_input_peak": 0.100000001490116,
+            "rms": 0.06218820451246941,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+          },
+          "invocation_id": "b883f994-17cc-468c-bc4d-6f33ee9fde78",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and values restored without applying case settings",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els decoded and graph/state reconstructed in this fresh process",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "latency_samples": 0,
+            "name": "MHAC Freeze Socket",
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0,
+            "type": "effect"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "100",
+              "name": "Rate (log)",
+              "value": 0.699999988079071
+            },
+            {
+              "id": "101",
+              "name": "Depth",
+              "value": 0.5
+            },
+            {
+              "id": "102",
+              "name": "Mix",
+              "value": 0.5
+            },
+            {
+              "id": "103",
+              "name": "Freeze contract",
+              "value": 0
+            },
+            {
+              "id": "104",
+              "name": "Hold",
+              "value": 0
+            },
+            {
+              "id": "105",
+              "name": "Step A",
+              "value": 0.25
+            },
+            {
+              "id": "106",
+              "name": "Step B",
+              "value": 0.5
+            },
+            {
+              "id": "107",
+              "name": "Step C",
+              "value": 0.75
+            },
+            {
+              "id": "108",
+              "name": "Step D",
+              "value": 1
+            },
+            {
+              "id": "109",
+              "name": "Bypass",
+              "value": 0
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.5,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\restore\\process.log",
+            "pid": 5980,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/freeze-socket-windows-48k-256-active-state/restore/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "native_session_loaded",
+              "restored_parameters_verified",
+              "silent_native_callback",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "100",
+                  "name": "Rate (log)",
+                  "value": 0.5
+                },
+                {
+                  "id": "101",
+                  "name": "Depth",
+                  "value": 0.5
+                },
+                {
+                  "id": "102",
+                  "name": "Mix",
+                  "value": 0.5
+                },
+                {
+                  "id": "103",
+                  "name": "Freeze contract",
+                  "value": 0
+                },
+                {
+                  "id": "104",
+                  "name": "Hold",
+                  "value": 0
+                },
+                {
+                  "id": "105",
+                  "name": "Step A",
+                  "value": 0.25
+                },
+                {
+                  "id": "106",
+                  "name": "Step B",
+                  "value": 0.5
+                },
+                {
+                  "id": "107",
+                  "name": "Step C",
+                  "value": 0.75
+                },
+                {
+                  "id": "108",
+                  "name": "Step D",
+                  "value": 1
+                },
+                {
+                  "id": "109",
+                  "name": "Bypass",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "after_native_restore_and_parameter_verification"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 0,
+                "source_node": 1,
+                "source_port": 0
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 1,
+                "source_node": 1,
+                "source_port": 1
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 14,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 2
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 3
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Freeze Socket"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 400,
+            "png_member": "campaign/freeze-socket-windows-48k-256-active-state/save/editor.png",
+            "png_sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 400,
+              "interaction": {
+                "before": 0.699999988079071,
+                "edited": 0.25,
+                "id": "100",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Rate (log)",
+                "observed": 0.25,
+                "restored": 0.699999988079071
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/freeze-socket-windows-48k-256-active-state/save/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.10000000149011612,
+            "reported_input_peak": 0.100000001490116,
+            "rms": 0.06218820451246941,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+          },
+          "invocation_id": "8c0860f7-b35c-41bc-8ace-24d03d2a98e2",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "latency_samples": 0,
+            "name": "MHAC Freeze Socket",
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0,
+            "type": "effect"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "100",
+              "name": "Rate (log)",
+              "value": 0.699999988079071
+            },
+            {
+              "id": "101",
+              "name": "Depth",
+              "value": 0.5
+            },
+            {
+              "id": "102",
+              "name": "Mix",
+              "value": 0.5
+            },
+            {
+              "id": "103",
+              "name": "Freeze contract",
+              "value": 0
+            },
+            {
+              "id": "104",
+              "name": "Hold",
+              "value": 0
+            },
+            {
+              "id": "105",
+              "name": "Step A",
+              "value": 0.25
+            },
+            {
+              "id": "106",
+              "name": "Step B",
+              "value": 0.5
+            },
+            {
+              "id": "107",
+              "name": "Step C",
+              "value": 0.75
+            },
+            {
+              "id": "108",
+              "name": "Step D",
+              "value": 1
+            },
+            {
+              "id": "109",
+              "name": "Bypass",
+              "value": 0
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.4689999999999941,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\process.log",
+            "pid": 7996,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/freeze-socket-windows-48k-256-active-state/save/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "100",
+                  "name": "Rate (log)",
+                  "value": 0.5
+                },
+                {
+                  "id": "101",
+                  "name": "Depth",
+                  "value": 0.5
+                },
+                {
+                  "id": "102",
+                  "name": "Mix",
+                  "value": 0.5
+                },
+                {
+                  "id": "103",
+                  "name": "Freeze contract",
+                  "value": 0
+                },
+                {
+                  "id": "104",
+                  "name": "Hold",
+                  "value": 0
+                },
+                {
+                  "id": "105",
+                  "name": "Step A",
+                  "value": 0.25
+                },
+                {
+                  "id": "106",
+                  "name": "Step B",
+                  "value": 0.5
+                },
+                {
+                  "id": "107",
+                  "name": "Step C",
+                  "value": 0.75
+                },
+                {
+                  "id": "108",
+                  "name": "Step D",
+                  "value": 1
+                },
+                {
+                  "id": "109",
+                  "name": "Bypass",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 0,
+                "source_node": 1,
+                "source_port": 0
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 1,
+                "source_node": 1,
+                "source_port": 1
+              },
+              {
+                "destination_node": 100,
+                "destination_port": 14,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 2
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 3
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Freeze Socket"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": null,
+      "reported_status": "PASS"
+    },
+    "golden-receipt-windows-48k-256": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "PASS",
+      "case_id": "golden-receipt-windows-48k-256",
+      "failures": [],
+      "native_saved_state": {
+        "codec_limit": "The component blob is decoded independently from the host-written inspection XML; this does not reimplement the complete native ValueTree serializer.",
+        "component_magic": "GR01",
+        "component_sha256": "73ab9725ded3c0077ce03a796c5422f24566780bca56195feb4bf87b337f12f4",
+        "decoded_component_values": [
+          0,
+          0,
+          0.3999999761581421,
+          0.5,
+          0.699999988079071
+        ],
+        "immutability_corroborated_by_both_phase_receipts": false,
+        "immutability_limit": "Final archived bytes independently hashed; earlier on-disk bytes are attested by phase-time receipts.",
+        "inspection_xml_sha256": "6a7d067037a01362808dd56305005f20d31a71423907ef2323d700c7e90a2f56",
+        "member": "campaign/golden-receipt-windows-48k-256/audition.els",
+        "restore_time_receipt_sha256": null,
+        "save_time_receipt_sha256": "1452e3d64b183f7dbcd4f72eafa505d7f7221e4dcd3ad20e5a21730e3997d8eb",
+        "sha256": "1452e3d64b183f7dbcd4f72eafa505d7f7221e4dcd3ad20e5a21730e3997d8eb",
+        "state_sections": [
+          "IComponent"
+        ]
+      },
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "PASS",
+          "invocation_id": "9266345a-51f7-4242-afee-419346f080f4",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Configured/restored parameter value mismatch: 202 (Span (0.2-1.5 s)) expected 0.500000000 actual 0.399999976",
+              "status": "FAIL"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Configured/restored parameter value mismatch: 202 (Span (0.2-1.5 s)) expected 0.500000000 actual 0.399999976",
+          "native_status": "FAIL",
+          "observed_plugin": {
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "latency_samples": 0,
+            "name": "MHAC Golden Receipt",
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.399999976158142
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.699999988079071
+              }
+            ],
+            "tail_seconds": 1.59,
+            "type": "instrument"
+          },
+          "parameter_mismatch": {
+            "actual": 0.399999976158142,
+            "expected": 0.5,
+            "id": "202",
+            "name": "Span (0.2-1.5 s)"
+          },
+          "parameters": {
+            "configured_values_match": false,
+            "mismatches": [
+              {
+                "actual": 0.399999976158142,
+                "expected": 0.5,
+                "id": "202"
+              },
+              {
+                "actual": 0.699999988079071,
+                "expected": 0.5,
+                "id": "204"
+              }
+            ],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.399999976158142
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.699999988079071
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.06200000000001182,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\process.log",
+            "pid": 5100,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "stopped_failure_preserved": true,
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 7,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Golden Receipt"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 220,
+            "png_member": "campaign/golden-receipt-windows-48k-256/save/editor.png",
+            "png_sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 220,
+              "interaction": {
+                "before": 0,
+                "edited": 0.75,
+                "id": "201",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Missing onset",
+                "observed": 0.75,
+                "restored": 0
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/golden-receipt-windows-48k-256/save/render.wav",
+            "native_input_midi_events": 6,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.03938128426671028,
+            "reported_input_peak": 0,
+            "rms": 0.006726826942893022,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+          },
+          "invocation_id": "347b4c85-bac8-4f4b-a07d-69c0176e69c3",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Stopped native .els saved before processing; cross-process comparison belongs to orchestrator",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "latency_samples": 0,
+            "name": "MHAC Golden Receipt",
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "tail_seconds": 1.59,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "200",
+              "name": "Motif shape",
+              "value": 0
+            },
+            {
+              "id": "201",
+              "name": "Missing onset",
+              "value": 0
+            },
+            {
+              "id": "202",
+              "name": "Span (0.2-1.5 s)",
+              "value": 0.5
+            },
+            {
+              "id": "203",
+              "name": "Pulse width (15-80 ms)",
+              "value": 0.5
+            },
+            {
+              "id": "204",
+              "name": "Gain",
+              "value": 0.600000023841858
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.8600000000000136,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\process.log",
+            "pid": 5848,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 7,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Golden Receipt"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": "restore application integration is FAIL",
+      "reported_status": "FAIL"
+    },
+    "golden-receipt-windows-48k-256-active-state": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "PASS",
+      "case_id": "golden-receipt-windows-48k-256-active-state",
+      "failures": [],
+      "independent_save_restore_audio_comparison": {
+        "exact_float_samples_equal": true,
+        "max_absolute_difference": 0,
+        "same_sample_count": true,
+        "within_fixture_tolerance": true
+      },
+      "native_saved_state": {
+        "codec_limit": "The component blob is decoded independently from the host-written inspection XML; this does not reimplement the complete native ValueTree serializer.",
+        "component_magic": "GR01",
+        "component_sha256": "3238d9b4c4ea90e8fad12e4e24646e5f9b18983c78503f7441ff860b26f32e6a",
+        "decoded_component_values": [
+          0,
+          0,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "immutability_corroborated_by_both_phase_receipts": true,
+        "immutability_limit": "Final archived bytes independently hashed; earlier on-disk bytes are attested by phase-time receipts.",
+        "inspection_xml_sha256": "6bf153ab790ef9f9baf68e91355c43787deb62c9a290117fe6f29e3225cd082c",
+        "member": "campaign/golden-receipt-windows-48k-256-active-state/audition.els",
+        "restore_time_receipt_sha256": "cf5584bb9ca82831aaef38abedf6a29c45e1e8278b626680dc12bf480b59bbbe",
+        "save_time_receipt_sha256": "cf5584bb9ca82831aaef38abedf6a29c45e1e8278b626680dc12bf480b59bbbe",
+        "sha256": "cf5584bb9ca82831aaef38abedf6a29c45e1e8278b626680dc12bf480b59bbbe",
+        "state_sections": [
+          "IComponent"
+        ]
+      },
+      "negative_controls": {
+        "malformed-state": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "c9bb426e-257d-4b4f-bdf0-73de2e383df3",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Malformed or incompatible native Element session",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\malformed-state\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\malformed-state\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.06200000000001182,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\malformed-state\\process.log",
+            "pid": 4804,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        },
+        "missing-module": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "6c725685-dc72-4daa-a131-452d9dea2161",
+          "native_checks": {
+            "discovery": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Exact extracted module path does not exist",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\missing-module\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\missing-module\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.03100000000000591,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\missing-module\\process.log",
+            "pid": 7184,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        },
+        "no-signal": {
+          "audit_consistency_status": "PASS",
+          "independently_measured_refused_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0,
+            "reported_input_peak": 0,
+            "rms": 0,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+          },
+          "intended_refusal_observed": true,
+          "invocation_id": "ee016685-31ab-4890-b1c4-2b820d85835f",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": "Output RMS below case-specific lower bound",
+          "native_status": "FAIL",
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\no-signal\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\no-signal\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.1099999999999568,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\no-signal\\process.log",
+            "pid": 2560,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "200",
+                  "name": "Motif shape",
+                  "value": 0
+                },
+                {
+                  "id": "201",
+                  "name": "Missing onset",
+                  "value": 0
+                },
+                {
+                  "id": "202",
+                  "name": "Span (0.2-1.5 s)",
+                  "value": 0.5
+                },
+                {
+                  "id": "203",
+                  "name": "Pulse width (15-80 ms)",
+                  "value": 0.5
+                },
+                {
+                  "id": "204",
+                  "name": "Gain",
+                  "value": 0.5
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          }
+        },
+        "wrong-class": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "46efcd2a-6297-4912-99e4-e980d1e7103e",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Actual instantiated VST3 processor CID mismatch",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\wrong-class\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\wrong-class\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.06299999999998818,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\negative\\wrong-class\\process.log",
+            "pid": 1028,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "reported_control_status": "PASS"
+        }
+      },
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 220,
+            "png_member": "campaign/golden-receipt-windows-48k-256-active-state/restore/editor.png",
+            "png_sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 220,
+              "interaction": {
+                "before": 0,
+                "edited": 0.75,
+                "id": "201",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Missing onset",
+                "observed": 0.75,
+                "restored": 0
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\restore\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/golden-receipt-windows-48k-256-active-state/restore/render.wav",
+            "native_input_midi_events": 6,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.03938128426671028,
+            "reported_input_peak": 0,
+            "rms": 0.006726826942893022,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+          },
+          "invocation_id": "1e8d7a38-47ae-4db9-bdc9-7027dc5df012",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and values restored without applying case settings",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els decoded and graph/state reconstructed in this fresh process",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "latency_samples": 0,
+            "name": "MHAC Golden Receipt",
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "tail_seconds": 1.59,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "200",
+              "name": "Motif shape",
+              "value": 0
+            },
+            {
+              "id": "201",
+              "name": "Missing onset",
+              "value": 0
+            },
+            {
+              "id": "202",
+              "name": "Span (0.2-1.5 s)",
+              "value": 0.5
+            },
+            {
+              "id": "203",
+              "name": "Pulse width (15-80 ms)",
+              "value": 0.5
+            },
+            {
+              "id": "204",
+              "name": "Gain",
+              "value": 0.600000023841858
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.48399999999998045,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\restore\\process.log",
+            "pid": 1512,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/golden-receipt-windows-48k-256-active-state/restore/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "native_session_loaded",
+              "restored_parameters_verified",
+              "silent_native_callback",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "200",
+                  "name": "Motif shape",
+                  "value": 0
+                },
+                {
+                  "id": "201",
+                  "name": "Missing onset",
+                  "value": 0
+                },
+                {
+                  "id": "202",
+                  "name": "Span (0.2-1.5 s)",
+                  "value": 0.5
+                },
+                {
+                  "id": "203",
+                  "name": "Pulse width (15-80 ms)",
+                  "value": 0.5
+                },
+                {
+                  "id": "204",
+                  "name": "Gain",
+                  "value": 0.5
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "after_native_restore_and_parameter_verification"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 7,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Golden Receipt"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "PASS",
+          "campaign006_exact_primary_wav_match": true,
+          "editor": {
+            "limit": "Image bytes/header are checked; no human visual or physical interaction acceptance is inferred.",
+            "png_height": 220,
+            "png_member": "campaign/golden-receipt-windows-48k-256-active-state/save/editor.png",
+            "png_sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2",
+            "png_width": 434,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": false,
+              "height": 220,
+              "interaction": {
+                "before": 0,
+                "edited": 0.75,
+                "id": "201",
+                "method": "native generic-editor Slider::setValue(sendNotificationSync) -> existing UI callback -> plugin parameter",
+                "name": "Missing onset",
+                "observed": 0.75,
+                "restored": 0
+              },
+              "kind": "element_generic_parameter_editor",
+              "screenshot": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\editor.png",
+              "width": 434
+            }
+          },
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/golden-receipt-windows-48k-256-active-state/save/render.wav",
+            "native_input_midi_events": 6,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.03938128426671028,
+            "reported_input_peak": 0,
+            "rms": 0.006726826942893022,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+          },
+          "invocation_id": "5f33d51f-1420-42a8-96f5-133c613f823d",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Plugin does not provide a custom editor; native host inspector is separate",
+              "status": "SKIP"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Element generic parameter editor attached/shown/focused/closed",
+              "status": "PASS"
+            },
+            "editor_control_interaction": {
+              "detail": "Actual host editor slider changed the observed plugin parameter, then restored it",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "latency_samples": 0,
+            "name": "MHAC Golden Receipt",
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "tail_seconds": 1.59,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "post_render_parameters": [
+            {
+              "id": "200",
+              "name": "Motif shape",
+              "value": 0
+            },
+            {
+              "id": "201",
+              "name": "Missing onset",
+              "value": 0
+            },
+            {
+              "id": "202",
+              "name": "Span (0.2-1.5 s)",
+              "value": 0.5
+            },
+            {
+              "id": "203",
+              "name": "Pulse width (15-80 ms)",
+              "value": 0.5
+            },
+            {
+              "id": "204",
+              "name": "Gain",
+              "value": 0.600000023841858
+            }
+          ],
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\element\\build\\mhac_element_artefacts\\Release\\mhac_element.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.5,
+            "log": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\process.log",
+            "pid": 7352,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "input_peak": 0,
+            "measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/golden-receipt-windows-48k-256-active-state/save/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block",
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "200",
+                  "name": "Motif shape",
+                  "value": 0
+                },
+                {
+                  "id": "201",
+                  "name": "Missing onset",
+                  "value": 0
+                },
+                {
+                  "id": "202",
+                  "name": "Span (0.2-1.5 s)",
+                  "value": 0.5
+                },
+                {
+                  "id": "203",
+                  "name": "Pulse width (15-80 ms)",
+                  "value": 0.5
+                },
+                {
+                  "id": "204",
+                  "name": "Gain",
+                  "value": 0.5
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 7,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC Golden Receipt"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": null,
+      "reported_status": "PASS"
+    }
+  },
+  "distinct_native_invocation_count": 16,
+  "failures": [],
+  "host": {
+    "cache_key": "a3bc48aefbcdba5df941bcb5db6496e92f49dec225f60e938c2cef0413c2170e",
+    "cache_reused": true,
+    "executable_sha256": "e2e2daa8413e0960d58293288440b65ab435bb3cd1493c52e78224de29bf26de",
+    "qualification_kind": "instrumented-application",
+    "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "inputs": {
+    "campaign/campaign.json": {
+      "byte_size": 1152,
+      "sha256": "de0d835ec5e4f29de99679e90a4c889d3464ddd42b21eb7654c6762c9b3f1a52"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/audition.els": {
+      "byte_size": 1694,
+      "sha256": "085decbd4b7950adf6a12619af8b006aad08e0f42f45f133a9591ef776db4312"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/adapter.json": {
+      "byte_size": 899,
+      "sha256": "1b5ca945e205dac4e4566611f6fb699613fd0349a3121c7c204ea3525d20d31a"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/case.json": {
+      "byte_size": 6433,
+      "sha256": "0fa7d676ad50c29f26e71694601eeb7688e9245adb451ad22c580f21d57d9fe3"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/adapter.json": {
+      "byte_size": 713,
+      "sha256": "f52764e16de16ff7884f94d96c2b3d3b5c0f96af3cac1d762ead3f40f6ea9d36"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/case.json": {
+      "byte_size": 6409,
+      "sha256": "49ea4cac4e42d5bf833a94bc57f9757327cf183bc9076a842d54d5833b29ccd3"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/adapter.json": {
+      "byte_size": 5130,
+      "sha256": "a1172ba4c3ae7f566ac0c7cfca9f88cdf7ce5f382efc1322790e21df7027ee77"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/case.json": {
+      "byte_size": 6278,
+      "sha256": "fdd1d069d0dc4d3799a6692ffe0cf942022af901c451b2cc5cf583aa241fdeb6"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/render.wav": {
+      "byte_size": 768104,
+      "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/adapter.json": {
+      "byte_size": 1186,
+      "sha256": "230f2c82f41787cf73089a7699d166cee663d8fa3a41a2b1cb1001c8ae49197c"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/case.json": {
+      "byte_size": 6429,
+      "sha256": "bd70de16e97282abd6dff8e74440526a9356463052eb678ea695ee4571658343"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/restore/adapter.json": {
+      "byte_size": 7519,
+      "sha256": "f768b36861cf786076256be577dfde9701243083885b66578ba8a6968b821ecb"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/restore/case.json": {
+      "byte_size": 6406,
+      "sha256": "c424fe74c47f94166ec5f2fc3cb689281e980fe789ed2c956b48357e2700c64e"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/restore/editor.png": {
+      "byte_size": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/restore/render.wav": {
+      "byte_size": 768104,
+      "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/restore/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/result.json": {
+      "byte_size": 35496,
+      "sha256": "a2baacd7b839e91f071ac22cdeff7f632ae75062c77278c2749b9bd562f601e6"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/adapter.json": {
+      "byte_size": 7491,
+      "sha256": "29bfe51f8d2f0769be0b0be7d87cabfa99bdcf12c62fd69e7ab9477642cf4071"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/case.json": {
+      "byte_size": 6406,
+      "sha256": "c1188c7b594c45f3fb18dad6a98c7ea43ccd587a7a37d270496f9717bb3a29a7"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/editor.png": {
+      "byte_size": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/render.wav": {
+      "byte_size": 768104,
+      "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/session-inspect.xml": {
+      "byte_size": 8806,
+      "sha256": "bf9d354441579e0a34d245a6a6c44ea8acdf415768895c88a24b3c1595b21449"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/freeze-socket-windows-48k-256/audition.els": {
+      "byte_size": 1687,
+      "sha256": "8f09cf9df38ce3881453890da0d633a3d047ef309f56d77a03dd70cc2153adab"
+    },
+    "campaign/freeze-socket-windows-48k-256/restore/adapter.json": {
+      "byte_size": 3134,
+      "sha256": "9bc8c5a55a1f00ec565bc9c7fb2b4b6e88e849c52bd090d3057f3d343b68bc83"
+    },
+    "campaign/freeze-socket-windows-48k-256/restore/case.json": {
+      "byte_size": 5861,
+      "sha256": "1fbe14450272bb41bfa70d292de5d37d608822a3c76b388a1f06d7f2deb4721e"
+    },
+    "campaign/freeze-socket-windows-48k-256/result.json": {
+      "byte_size": 22392,
+      "sha256": "a739c7a28f50503b7f2f6adeaf4c59ad4e8aa24928ec5be0e0f4e306a4839d0e"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/adapter.json": {
+      "byte_size": 6037,
+      "sha256": "89b67079a1b9d91d0e76e4a2d554908e442669f1f2b3f107becd8ce78b6fb8ff"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/case.json": {
+      "byte_size": 5861,
+      "sha256": "b5b02716523c535d9da0d0f6524fa0e7ecd096cd73cf5080d3f9b4ac7774dd97"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/editor.png": {
+      "byte_size": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/render.wav": {
+      "byte_size": 768104,
+      "sha256": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/session-inspect.xml": {
+      "byte_size": 8768,
+      "sha256": "85e01bf72755b9e50d4a6f8b8551b293a8215f94dca45798b5cb79b9a8a2b482"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/audition.els": {
+      "byte_size": 1531,
+      "sha256": "cf5584bb9ca82831aaef38abedf6a29c45e1e8278b626680dc12bf480b59bbbe"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/adapter.json": {
+      "byte_size": 900,
+      "sha256": "93ca4dc920d1f30a8060d2c225f06a762c5b4f8f24573d7fef3e1f6f570f3fc1"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/case.json": {
+      "byte_size": 6636,
+      "sha256": "6ea64fe5696a79115cd7fe8284223400f3651405f02e866415f7f8742a1dc201"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/adapter.json": {
+      "byte_size": 715,
+      "sha256": "99b90ce1c6b0a0b76f38cf9c305923b200985a258e973e1bf6640c2dd9fa35c5"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/case.json": {
+      "byte_size": 6607,
+      "sha256": "1829b53c53b1edfaf56f74db9c303c9ab6616ace8448875ac615cfa7e114e5c4"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/adapter.json": {
+      "byte_size": 4559,
+      "sha256": "707ac33b0df6ea0d967a3f41a8082ab719ab7b623c5c0420ec4c1bdf2a149f9f"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/case.json": {
+      "byte_size": 5723,
+      "sha256": "ee7a4bd9ae28e7f64d9b632f5a8c350cacfbaabb5885f32e2a7cc86717243b85"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/render.wav": {
+      "byte_size": 768104,
+      "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/adapter.json": {
+      "byte_size": 1194,
+      "sha256": "cdf53e6088f11d0908b8a427baf171e76b10a5400150df1ff1effe3b89238c80"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/case.json": {
+      "byte_size": 6632,
+      "sha256": "d56c8236868865c0e371f0ec812c4f69a9f48674d617cd7535ea22e84b69df89"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/restore/adapter.json": {
+      "byte_size": 6701,
+      "sha256": "3a68a12878929d2dae712a051c4ee045a2b18ccb485eefecf18ea6094d7ed786"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/restore/case.json": {
+      "byte_size": 6609,
+      "sha256": "264072b3cee6f352710a7d961af7effe943afff618336b1eb124be9b518a508b"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/restore/editor.png": {
+      "byte_size": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/restore/render.wav": {
+      "byte_size": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/restore/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/result.json": {
+      "byte_size": 33582,
+      "sha256": "f48bf4ffc3ebba5d2f9029697a6cb86bc3570d497cd0eb4d8c209342a7e3e469"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/adapter.json": {
+      "byte_size": 6673,
+      "sha256": "95dd6abefcb8a833eb25d570d13d91c4ef2dbefc99e8cb32643ecd3e332000a2"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/case.json": {
+      "byte_size": 6609,
+      "sha256": "2934cf72e533806f8eaac1216cedad999685ae6d733f93a090093dbf9c2a6814"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/editor.png": {
+      "byte_size": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/render.wav": {
+      "byte_size": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/session-inspect.xml": {
+      "byte_size": 7561,
+      "sha256": "6bf153ab790ef9f9baf68e91355c43787deb62c9a290117fe6f29e3225cd082c"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/golden-receipt-windows-48k-256/audition.els": {
+      "byte_size": 1533,
+      "sha256": "1452e3d64b183f7dbcd4f72eafa505d7f7221e4dcd3ad20e5a21730e3997d8eb"
+    },
+    "campaign/golden-receipt-windows-48k-256/restore/adapter.json": {
+      "byte_size": 2801,
+      "sha256": "b569277c8eb775081df26eff33a63d810de7f5654529e87a16a9966c46e0785b"
+    },
+    "campaign/golden-receipt-windows-48k-256/restore/case.json": {
+      "byte_size": 6064,
+      "sha256": "9615e80d9921a6147a1f39ae45b47e19bd048c74f19363cb7fa141502132f162"
+    },
+    "campaign/golden-receipt-windows-48k-256/result.json": {
+      "byte_size": 21959,
+      "sha256": "96f9509644feff62e026b7adc8f0c2d7674d9dbad3a05d87d1b68ee20b4c6a5a"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/adapter.json": {
+      "byte_size": 5426,
+      "sha256": "fca3c93bff13ed52ebfaae46b7a7417326ef826942274237dc2831563ccc21ba"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/case.json": {
+      "byte_size": 6064,
+      "sha256": "82422d202a04b7ff09208d68b677ba183c886e65160f764d14df10e314dc06ce"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/editor.png": {
+      "byte_size": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/render.wav": {
+      "byte_size": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/session-inspect.xml": {
+      "byte_size": 7522,
+      "sha256": "6a7d067037a01362808dd56305005f20d31a71423907ef2323d700c7e90a2f56"
+    },
+    "host-build.json": {
+      "byte_size": 13299,
+      "sha256": "a1f616f75e4ab83570bbd5f2f90bc46fe6c8541411162607ec2bcbcdd16eab75"
+    },
+    "infrastructure.json": {
+      "byte_size": 740,
+      "sha256": "7f57ab90e65a69f662c2de138109a465dfd0883bdf40c78c37f949328388f8a1"
+    }
+  },
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "reported_module_campaign_status": "FAIL",
+  "schema_version": 1,
+  "scope": "Four exact Element Windows fixtures against frozen campaign-006 baselines; target head/sequence supplied by the authenticated inspector request.",
+  "target_campaign_sequence": 8,
+  "target_infrastructure_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8"
+}

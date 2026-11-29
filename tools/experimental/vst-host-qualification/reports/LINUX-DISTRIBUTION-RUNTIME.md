@@ -64,4 +64,4 @@ The additive POLYPHONEME cases use the authentic extracted distribution, its def
 
 An actual custom-editor wrapper attempt is optional. Both adapters report the private JUCE native-view attachment result as unobserved/BLOCKED; visible wrapper creation is not evidence that the plugin's native editor attached successfully. Generic-editor controls and historical frozen-plugin evidence retain their own scope.
 
-Use the common owner entry points with the reviewed campaign request and the exact infrastructure SHA. Do not copy the producer's development checkout into the host search path, replace the extracted module, or reinterpret metadata-only intake as hosting qualification.
+Use the common owner entry points with the reviewed campaign request and the exact infrastructure SHA. Do not copy the producer's development checkout into the host search path, replace the extracted module, or reinterpret data-only package intake as hosting qualification.

@@ -299,7 +299,7 @@ prepends that compiler directory and refuses a missing companion instead of
 falling back to another PATH entry. Two new regressions exercise the observed
 GNU-tool shadow and missing-companion cases. Source, lock, native host
 implementation, original fixture bytes and MHAC binaries remain unchanged.
-The actual Windows combined host/provider build subsequently failed before startup; all 42 common and nine provider tests passed. The precise inner failure still requires the authenticated campaign-008 artifact inspection in this checkpoint. Both Linux host builds/startup diagnostics completed successfully but their immutable request still has no admitted module input. Element/Windows completed with aggregate FAIL; its per-case evidence is not inferred from that job status.
+The actual Windows combined host/provider build subsequently failed before startup; all 42 common and nine provider tests passed. The completed authenticated inspection below establishes that Mesa setup succeeded, then the provider rejected its legitimate MASM compiler inventory. Both Linux host builds/startup diagnostics completed successfully but their immutable campaign-008 request still has no admitted module input. Element/Windows completed with aggregate FAIL; the independent per-case audit confirms both original stopped failures and both separately declared active-state passes.
 
 The new prior-head admission helper validates the principal repository and
 literal checkout head, reads bounded regular Git trees through read-only API
@@ -313,8 +313,10 @@ the actual comparison was `264420a7…` to `bcb255c7…`;
 14 read-only API requests identified changes only in the campaign request and
 host wrapper. The resulting RUN decision expanded exactly four host lanes.
 The [decoded log and derived decision](evidence/campaign-008/admission/)
-preserve that witness. A later unchanged-input push must still establish
-actual SKIP behavior.
+preserve that witness. The later unchanged-input push at `ef14ad7e…` demonstrated actual SKIP in
+run `46296768322`, job `141452413595`: ten regressions passed, all three
+watched blob IDs were unchanged, and no native host matrix expanded. The
+decision and original job log are preserved in the same evidence directory.
 
 The generalized inspector/auditor also executed successfully at candidate008
 in [run 46294286118](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46294286118).
@@ -324,6 +326,94 @@ the separate Element audit again passed, and the original case/lane outcomes
 remained unchanged. This is backward-compatibility evidence for the inspector,
 not another hosted plugin campaign.
 
+## Completed campaign 008 evidence and campaign 009 admission
+
+The corrected [campaign-008 inspection](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46299303091)
+ran at implementation `1bb01ff70aad3fd08aaebcd3379be2529982da35`, inspecting
+the original `bcb255c7…` target. It authenticated all four original ZIPs and
+job logs, passed ten admission plus seven cache-boundary tests, and completed
+the independent Element audit of 67 members and 16 distinct native invocations.
+The original stopped cases remain FAIL. Both active cases repeat the exact
+campaign-006 primary WAV hashes, zero save/restore sample differences,
+pre-callback parameter observations, declared silent setup and eight specific
+refusals. This is evidence-consistency PASS with actual hosting FAIL/HOLD.
+The [Element review](element/CAMPAIGN-008-WINDOWS-REVIEW.md) and
+[orchestration review](ORCHESTRATION-CAMPAIGN008-REVIEW.md) retain the details.
+
+The first reader had stopped before the Element case audit because it required
+a second standalone adapter receipt on genuine cache hits. The complete
+historical adapter receipt was already in the authenticated `host-build.json`.
+The correction accepts only an explicitly bound merged-cache representation:
+exact original executable, adapter/source/override hashes, bare cache digest,
+six clean pinned checkouts and the actual retained successful build process.
+Independent review corrected a prefixed-cache-label assumption and a missing
+historical-process-object check before publication. No synthetic raw receipt
+or general missing-provenance exception was introduced.
+
+The principal agent read the corrected output and prepared 69 original
+text/JSON/XML/log files totaling 1,354,491 bytes. Every returned Git blob ID
+matches the original-byte identity computed by the authenticated inspector;
+the 21 files preserved after the first reader attempt are unchanged, and 48
+additional files supply the completed Element case audit. Original CRLF bytes
+are preserved. The [origin index](evidence/campaign-008/ORIGIN.json) distinguishes
+raw member/job-log bytes from derived audit JSON. Original binary specimens
+remain in the exact host artifacts. The failed first inspection remains in
+[INSPECTION-001.json](evidence/campaign-008/INSPECTION-001.json).
+
+Actual Windows campaign 008 resolved the correct compiler-adjacent Microsoft
+linker and completed Mesa setup. It then rejected an actual `c/cpp/masm`
+inventory because the provider expected only `c/cpp`. Pinned Meson 1.9.1
+selects `ml64` for x64 MASM through PATH. The campaign-009 correction therefore
+binds and hashes compiler-adjacent `ml64.exe`, forces that directory first,
+and verifies both build/host compiler and linker inventories. Two added
+regressions make eleven provider tests. Source/lock options were preserved;
+actual Mesa compilation and graphics/runtime qualification still require
+their own execution evidence.
+
+Campaign 009 is the exact implementation
+`1bb01ff70aad3fd08aaebcd3379be2529982da35`,
+tree `a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0`,
+[run 46299303099](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46299303099).
+Its actual admission used the real `ef14ad7e…` to `1bb01ff7…` synchronize event,
+ten passing admission tests and fourteen read-only API requests. Only the
+campaign request and main reusable workflow changed; exactly four native jobs
+expanded. The evaluated reusable-workflow merge commit
+`8beffa299fc6e6d0040977e6bcfb72dfd18e4c6a` contains the same reviewed workflow
+Git blob `540e3d75c7d12b93f46fb87dbc3d81272a516e4d` as the implementation.
+
+The new input is one exact POLYPHONEME case per platform from the held #837
+M3 package. The principal agent independently read the completed
+[package intake](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46296768376)
+and verified that all 36 raw receipts in the successful repeat
+[46299303085](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46299303085)
+are identical in content, length, SHA-256 and Git identity. Both original ZIPs,
+all 91 Linux and 95 Windows payload entries, exact source/tree/producer,
+CIDs, resource bytes and native architectures were authenticated before
+the fixtures were added. This admits an infrastructure witness under HOLD;
+it does not promote either package. LOGOS/ARTICULUM delivery holds remain open.
+
+The custom-editor source correction in both adapters is deliberately narrow.
+Actual wrapper creation/show/focus/repaint/close is recorded, but JUCE keeps the
+native `IPlugView::attached` result private. Visibility cannot establish
+attachment. Native attachment and plugin-owned authoring interaction stay
+BLOCKED; actual generic control interactions retain their separate observations.
+
+The separate campaign-009 Element auditor leaves the campaign-007/008 auditor
+unchanged. Specialist and principal reviews cross-checked its exact default
+FV01/PP01/PH02 state parser and source-derived phrases; tightened zero/one
+counters against boolean substitution; and bound runtime module paths through
+acquisition to the exact case extraction tree, binary, archives, moduleinfo,
+successful live producer and HOLD scope. Its nine synthetic boundary tests
+remain an execution gate. See [source review](element/CAMPAIGN-009-AUDITOR-SOURCE-REVIEW.md).
+
+At this checkpoint, actual campaign-009 Element/Linux, Element/Windows and
+Bespoke/Linux jobs have completed with failure conclusions, while
+Bespoke/Windows is still building. Element/Linux's build and startup diagnostic
+passed; its inner module-case failure requires authenticated archive inspection.
+Element/Windows's aggregate failure alone cannot establish the new case outcome
+because the two original stopped cases remain in its request. No new
+POLYPHONEME or Bespoke hosting PASS is inferred here.
+
 ## Findings that remain qualification boundaries
 
 The initial Windows fixtures are infrastructure witnesses from a frozen
@@ -332,7 +422,10 @@ distribution lane supplies eligible exact-source artifacts. A missing Linux
 artifact cannot be replaced by a locally compiled plugin or a Windows module.
 
 The native generic editor is a real host parameter surface. It is not a
-custom editor supplied by these plugins, which do not implement `createView`.
+custom editor supplied by the frozen Golden Receipt/Freeze Socket plugins,
+which do not implement `createView`. POLYPHONEME has an advertised custom view;
+its native attachment and authored-control interaction retain separate BLOCKED
+observations rather than inheriting the generic-editor result.
 Custom speech-editor text interaction and stopped speech-text persistence remain
 separate unqualified witnesses.
 
