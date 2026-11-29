@@ -61,12 +61,20 @@ state, contextual receipt CSVs and peak/RMS index from the actual native engines
 The native test asserts transaction refusal, exact authored-state reopen,
 performance tuple movement and a nonzero rendered difference after pitch edit.
 No render or test is claimed until the campaign runs. These authored files
-are NOT standard VST presets. Real SDK preset import/export and module
-round-trip qualification are still required.
+are NOT standard VST presets. The module probe additionally uses the pinned SDK
+PresetFile implementation and actual loaded component to write eight standard
+.vstpreset files under ModuleSpecimens/Presets. FV01 carries all persistent
+state, so there is no independent controller-only chunk; the SDK restores
+component state to the actual controller and checks its parameter adoption.
+The probe rejects foreign CIDs, checks exact FV01 bytes after loading, and checks
+an edited preset changes the actual module render. The extraction pass reloads
+the packaged preset bytes rather than regenerating them. All claims remain
+conditional on successful exact-head execution.
 
-The inherited Windows editor probe exercises its original Apply interaction;
-the new button/drag workflows require an extended native probe before owner
-delivery. Linux remains headless construction. No four-instrument host claim.
+The extended Windows editor probe is designed to exercise actual named preset,
+row/unit selection, duration and move buttons, event retiming, role style,
+stopped-save, audition and cancel. It decodes the real saved FV01 state. Linux
+remains headless construction. Drag/resize with mouse gestures is not implemented. No four-instrument host claim.
 For a conditional workshop recipe use the shared motif "fold the light / a
 door of glass": LOGOS melodic phonetic motif, ARTICULUM sustained vowel
 resonance and tract gesture, POLYPHONEME Paper Canon, SEMANTIC VOICES Glass
@@ -77,6 +85,6 @@ only. This is a recipe, not a created or reopened Element/Bespoke session.
 
 No local repository checkout, SDK compilation, or specialist subagents were
 available in this session. Source changes are submitted for hosted exact-head
-qualification. A separate module/preset/graphical interaction and review
-completion pass remains mandatory. Do not merge, promote, or close population
+qualification. Actual successful module/preset/graphical interaction evidence and independent
+review reconciliation remain mandatory. Do not merge, promote, or close population
 issues.

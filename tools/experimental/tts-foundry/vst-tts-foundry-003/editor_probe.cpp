@@ -1,3 +1,4 @@
+#include "plugin_state.hpp"
 #include "public.sdk/source/vst/hosting/module.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
 #include "public.sdk/source/vst/hosting/plugprovider.h"
@@ -161,9 +162,57 @@ void exercise_editor(const char* path,ParamID first){
         const auto staged=save(component);
         require(staged.size()>44&&staged[0]=='F'&&staged[1]=='V'&&staged[2]=='0'&&staged[3]=='1',"FV01 state");
         require(le32(staged,44)>=2&&staged!=baseline,"editor stopped-save new authored generation");
+        // Actual workshop VSTGUI interactions, stopped host. Decode exact state
+        // rather than accepting a generation increment as a feature witness.
+        namespace f=mhac::tts::foundry3;
+        click(hwnd,142,709); // named workshop preset 4
+        const auto selected=save(component);
+        require(selected!=staged,"named workshop preset button did not apply");
+        if(first==2300) {
+            f::PluginState<f::PolyTraits> before{},after{},moved{};
+            require(f::decode_plugin(selected,before),"poly workshop preset decode");
+            const auto expected=f::workshop_poly(0);
+            require(before.author.lanes[0].phrase.text==expected.lanes[0].phrase.text,"Paper Canon preset identity");
+            click(hwnd,61,294); // lane 1
+            click(hwnd,80,575); // phone 1
+            click(hwnd,317,645); // +20ms
+            require(f::decode_plugin(save(component),after),"poly resized state decode");
+            require(after.author.lanes[0].phrase.performance[0].durationMs==
+                    before.author.lanes[0].phrase.performance[0].durationMs+20,
+                    "workshop resize changes exact duration");
+            click(hwnd,717,645); // move right
+            require(f::decode_plugin(save(component),moved),"poly moved state decode");
+            require(moved.author.lanes[0].phrase.phones[1]==after.author.lanes[0].phrase.phones[0]&&
+                    moved.author.lanes[0].phrase.performance[1].durationMs==after.author.lanes[0].phrase.performance[0].durationMs,
+                    "workshop phone move preserves tuple");
+        } else {
+            f::PluginState<f::SemanticTraits> before{},after{},styled{};
+            require(f::decode_plugin(selected,before),"semantic workshop preset decode");
+            const auto expected=f::workshop_semantic(0);
+            require(before.author.events[0].phrase.text==expected.events[0].phrase.text,"Two Lanterns preset identity");
+            click(hwnd,61,294); // event 1
+            click(hwnd,317,611); // later 100ms
+            require(f::decode_plugin(save(component),after),"retimed scenario decode");
+            require(after.author.events[0].id==before.author.events[0].id&&
+                    after.author.events[0].atMs==before.author.events[0].atMs+100&&
+                    mhac::tts::encode_phrase_wire(after.author.events[0].phrase)==mhac::tts::encode_phrase_wire(before.author.events[0].phrase),
+                    "workshop retime preserves exact authored phrase");
+            click(hwnd,517,611); // cycle role style
+            require(f::decode_plugin(save(component),styled),"styled scenario decode");
+            require(styled.author.roles[0].style!=after.author.roles[0].style,"workshop role style changed");
+        }
+        const auto workshop=save(component);
+        restore_controller(controller,workshop);
         ok(proc->setProcessing(true),"resume after authored save");
         consume_commands(proc.getInterface());
-        require(save(component)==staged,"staged/applied exact state");
+        require(save(component)==workshop,"workshop stopped save/applied exact state");
+        click(hwnd,240,129); // audition current authored state
+        consume_commands(proc.getInterface());
+        const auto auditioned=save(component);
+        click(hwnd,370,129); // cancel
+        consume_commands(proc.getInterface());
+        require(save(component)==auditioned,"cancel preserves authored state");
+        std::cout<<"WORKSHOP_GUI_PASS "<<first<<" selection, preset, exact edit, stopped-save, audition/cancel\n";
         ok(view->removed(),"actual editor removed");
         view->setFrame(nullptr);
         DestroyWindow(hwnd);

@@ -465,7 +465,13 @@ template<class T> class EditorUI final:public VSTGUI::IController {
     unsigned selected_event() const {
         if constexpr(!poly) {
             const auto& s=owner_->current_;
-            for(unsigned i=0;i<s.count;++i)if(s.events[i].id==eventID_)return i;
+            unsigned found=eventCapacity;
+            if(!eventID_)return found;
+            for(unsigned i=0;i<s.count;++i)if(s.events[i].id==eventID_) {
+                if(found!=eventCapacity)return eventCapacity;
+                found=i;
+            }
+            return found;
         }
         return eventCapacity;
     }
@@ -523,7 +529,7 @@ public:
                 if(index<s.count) {
                     const auto& e=s.events[index];
                     if(tag==9350||tag==9351) {
-                        const int ms=std::clamp(static_cast<int>(e.atMs)+(tag==9350?-100:100),0,60000);
+                        const int ms=std::clamp(static_cast<int>(std::min(e.atMs,std::uint32_t{60000}))+(tag==9350?-100:100),0,60000);
                         workshop_command("retime "+std::to_string(e.id)+" "+std::to_string(ms));
                     } else if(tag==9352&&e.source<s.roleCount) {
                         workshop_command("style "+std::to_string(e.source)+" "+

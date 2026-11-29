@@ -86,7 +86,8 @@ endfunction()
   else()
     message(FATAL_ERROR "Only Windows/Linux qualified")
   endif()
-  add_executable(mhac_tts003_sdk_probe sdk_probe.cpp "${module_source}" "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+  add_executable(mhac_tts003_sdk_probe sdk_probe.cpp "${module_source}" "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp"
+    "${SDK_ROOT}/public.sdk/source/vst/vstpresetfile.cpp")
   add_executable(mhac_tts003_editor_probe editor_probe.cpp "${module_source}" "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp"
     "${SDK_ROOT}/public.sdk/source/vst/hosting/plugprovider.cpp" "${SDK_ROOT}/public.sdk/source/vst/hosting/connectionproxy.cpp")
   foreach(target mhac_tts003_sdk_probe mhac_tts003_editor_probe)

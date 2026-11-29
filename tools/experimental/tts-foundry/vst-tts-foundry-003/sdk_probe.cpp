@@ -6,6 +6,7 @@
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
 #include "public.sdk/source/vst/hosting/eventlist.h"
 #include "public.sdk/source/common/memorystream.h"
+#include "public.sdk/source/vst/vstpresetfile.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstcomponent.h"
 #include "pluginterfaces/vst/vstspeaker.h"
@@ -17,6 +18,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <iterator>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -132,7 +134,81 @@ void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double r
     add_on(events,69,.7f,9);auto live=render(proc,block,blocks_for(512,block),events);require(live.energy>1e-8,"pre-stop note silent");ok(proc->setProcessing(false),"stop");ok(proc->setProcessing(true),"restart");auto restarted=render(proc,block,1,events);require(restarted.lastPeak==0,"processing restart retained note/excitation");
     ok(proc->setProcessing(false),"stop final");ok(c->setActive(false),"deactivate");
 }
-void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir){
+// Actual SDK-standard preset containers: authored state is entirely component
+// state in FV01, and the controller restores it through setComponentState.
+// There is deliberately no fictitious controller-only chunk.
+void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditController* ctrl,
+                          ParamID first,const std::filesystem::path& dir,bool create) {
+    using namespace mhac::tts::foundry3;
+    const FUID cid=first==2300?FUID(0x83E0A7C1,0xF9B54D62,0xA149EC7D,0x40A3D8B6):
+                              FUID(0xC69FD176,0x98464E02,0xB871A2C3,0x5169DF04);
+    const FUID wrong=first==2400?FUID(0x83E0A7C1,0xF9B54D62,0xA149EC7D,0x40A3D8B6):
+                                FUID(0xC69FD176,0x98464E02,0xB871A2C3,0x5169DF04);
+    if(create)std::filesystem::create_directories(dir);
+    const auto original=save(component);
+    for(unsigned i=0;i<4;++i) {
+        const double gain=.71+.04*i;
+        Bytes expected;
+        if(first==2300) {
+            PluginState<PolyTraits> state{};state.author=poly_preset(i+4);
+            state.author.generation=100+i;state.params[0]=gain;expected=encode_plugin(state);
+        } else {
+            PluginState<SemanticTraits> state{};state.author=semantic_preset(i+4);
+            state.author.generation=100+i;state.params[0]=gain;expected=encode_plugin(state);
+        }
+        const std::string name=first==2300?workshopPolyNames[i]:workshopSemanticNames[i];
+        const auto path=dir/(name+".vstpreset");
+        if(create) {
+            restore(component,expected);
+            require(save(component)==expected,"actual module state for preset");
+            MemoryStream controllerStream(expected.data(),TSize(expected.size()));
+            ok(ctrl->setComponentState(&controllerStream),"preset controller initial adoption");
+            MemoryStream stream;
+            require(PresetFile::savePreset(&stream,cid,component),"SDK preset save");
+            require(stream.getSize()>48&&stream.getSize()<131072,"preset bounds");
+            std::ofstream out(path,std::ios::binary);
+            out.write(reinterpret_cast<const char*>(stream.getData()),static_cast<std::streamsize>(stream.getSize()));
+            require(bool(out),"preset write");
+        }
+        require(std::filesystem::file_size(path)<131072,"preset file bound");
+        std::ifstream input(path,std::ios::binary);
+        Bytes bytes{std::istreambuf_iterator<char>(input),std::istreambuf_iterator<char>()};
+        require(bytes.size()>48,"preset read");
+        restore(component,original);
+        const auto before=save(component);
+        MemoryStream negative(bytes.data(),TSize(bytes.size()));
+        require(!PresetFile::loadPreset(&negative,wrong,component,ctrl)&&save(component)==before,"foreign CID refuses transactionally");
+        MemoryStream positive(bytes.data(),TSize(bytes.size()));
+        require(PresetFile::loadPreset(&positive,cid,component,ctrl),"SDK preset load");
+        require(save(component)==expected,"exact FV01 retained from actual preset");
+        require(std::abs(ctrl->getParamNormalized(first)-gain)<1e-12,"controller adopts preset gain");
+        // Prove an actual loaded module responds to a note/score, not merely
+        // that the state container can be parsed. Only built pass writes audio.
+        if(i==0) {
+            auto a=capture_specimen(component,proc,false);
+            require(!a.empty(),"loaded preset module render");
+            Bytes edited;
+            std::string status;
+            if(first==2300) {
+                PluginState<PolyTraits> state{};
+                require(decode_plugin(expected,state)&&edit_command(state.author,"slice 0 0 2 pitch 500",status),"edit loaded poly score");
+                edited=encode_plugin(state);
+            } else {
+                PluginState<SemanticTraits> state{};
+                require(decode_plugin(expected,state)&&edit_command(state.author,"style 0 4",status),"edit loaded semantic score");
+                edited=encode_plugin(state);
+            }
+            restore(component,edited);
+            require(save(component)==edited,"edited actual module state retained");
+            auto b=capture_specimen(component,proc,false);
+            require(a.size()==b.size()&&a!=b,"authored edit changes actual module render");
+        }
+        std::cout<<"WORKSHOP_VSTPRESET_PASS "<<name<<" exact component/controller adoption\n";
+    }
+    restore(component,original);
+}
+void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir,
+                     const std::filesystem::path* verifyPresetDir){
     auto host=owned(new HostApplication);std::string err;auto module=VST3::Hosting::Module::create(path,err);if(!module)throw std::runtime_error(err);const auto& factory=module->getFactory();factory.setHostContext(host.get());bool found=false;
     const std::string expectedProcessor=first==2300?"83E0A7C1F9B54D62A149EC7D40A3D8B6":"C69FD17698464E02B871A2C35169DF04";
     const std::string expectedController=first==2300?"2D6BE914715C48AD91FEA2B7C08356E2":"5A9C7E13A12D4F09B4C38D1E76F25AA9";
@@ -152,12 +228,31 @@ void exercise_module(const char* path,ParamID first,unsigned pass,const std::fil
         found=true;auto c=factory.createInstance<IComponent>(info.ID());require(bool(c),"component");FUnknownPtr<IAudioProcessor> proc(c.get());require(proc.getInterface()!=nullptr,"processor");ok(c->initialize(host.get()),"initialize");require(c->getBusCount(kAudio,kInput)==0,"unexpected audio input");require(c->getBusCount(kAudio,kOutput)==1,"output count");require(c->getBusCount(kEvent,kInput)==1,"event input");SpeakerArrangement out=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&out,1),"arrangement");ok(c->activateBus(kAudio,kOutput,0,true),"activate audio");ok(c->activateBus(kEvent,kInput,0,true),"activate events");
         const std::array<std::pair<double,int32>,4> configs{{{44100.,1},{48000.,64},{88200.,128},{96000.,511}}};for(const auto& cfg:configs)exercise_session(c.get(),proc.getInterface(),first,cfg.first,cfg.second);
         ProcessSetup denseSetup{kRealtime,kSample64,128,48000.0};ok(proc->setupProcessing(denseSetup),"64-bit setup");ok(c->setActive(true),"64-bit active");ok(proc->setProcessing(true),"64-bit processing");transport_and_dense(proc.getInterface(),first,48000,128);ok(proc->setProcessing(false),"64-bit stop");ok(c->setActive(false),"64-bit deactivate");
-        const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());ok(c->terminate(),"terminate");std::cout<<"VST_TTS_HOST_PASS name="<<info.name()<<" reload_pass="<<pass<<" configs="<<configs.size()<<" tail="<<tail<<" latency="<<latency<<"\n";break;
+        const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();
+        if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());
+        if(pass==1&&(specimenDir||verifyPresetDir)) {
+            for(const auto& ci:infos)if(ci.category()==kVstComponentControllerClass) {
+                auto ctrl=factory.createInstance<IEditController>(ci.ID());
+                require(bool(ctrl),"preset controller instantiate");ok(ctrl->initialize(host.get()),"preset controller init");
+                const auto bank=specimenDir?*specimenDir/"Presets":*verifyPresetDir;
+                workshop_preset_bank(c.get(),proc.getInterface(),ctrl.get(),first,bank,specimenDir!=nullptr);
+                ok(ctrl->terminate(),"preset controller terminate");
+            }
+        }
+        ok(c->terminate(),"terminate");std::cout<<"VST_TTS_HOST_PASS name="<<info.name()<<" reload_pass="<<pass<<" configs="<<configs.size()<<" tail="<<tail<<" latency="<<latency<<"\n";break;
     }
     require(found,"no audio component");
 }
 }
 int main(int argc,char** argv){
-    try{require(argc==3||argc==4,"usage: mhac_tts_sdk_probe bundle first-param-id [specimen-dir]");const ParamID first=ParamID(std::stoul(argv[2]));std::filesystem::path specimenDir;const std::filesystem::path* specimenPtr=nullptr;if(argc==4){specimenDir=argv[3];specimenPtr=&specimenDir;}for(unsigned pass=1;pass<=2;++pass)exercise_module(argv[1],first,pass,specimenPtr);return 0;}
+    try{
+        require(argc==3||argc==4||argc==5,"usage: mhac_tts_sdk_probe bundle first-param-id [specimen-dir | --verify-presets preset-dir]");
+        const ParamID first=ParamID(std::stoul(argv[2]));
+        std::filesystem::path dir;const std::filesystem::path* specimenPtr=nullptr;const std::filesystem::path* verifyPtr=nullptr;
+        if(argc==4){dir=argv[3];specimenPtr=&dir;}
+        if(argc==5){require(std::string_view(argv[3])=="--verify-presets","preset verification option");dir=argv[4];verifyPtr=&dir;}
+        for(unsigned pass=1;pass<=2;++pass)exercise_module(argv[1],first,pass,specimenPtr,verifyPtr);
+        return 0;
+    }
     catch(const std::exception& e){std::cerr<<"VST_TTS_HOST_FAIL "<<e.what()<<"\n";return 1;}
 }

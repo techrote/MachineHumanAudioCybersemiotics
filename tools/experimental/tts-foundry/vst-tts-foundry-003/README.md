@@ -6,6 +6,12 @@ the first-wave delivery stack #828/#830, frozen #819 catalogue, and
 independent hosts #832. No first-wave state, class identity, package, or
 workflow is changed.
 
+## Workshop successor
+
+[PHONETIC COMPOSITION WORKSHOP — 004](WORKSHOP-004.md) describes the stacked
+workshop extension. The M0 descriptions and limitations below are historical;
+see #833 and the workshop exact-head qualification for current evidence.
+
 ## Implemented substrate
 
 - **POLYPHONEME:** eight runtime voice slots with independent phone cursor,
