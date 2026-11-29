@@ -71,6 +71,9 @@ jobs:
       - name: Verify exact source checkout
         shell: bash
         run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Recover frozen identity checkpoint for comparison
+        shell: bash
+        run: git fetch --no-tags --depth=1 origin d5bd6a130bb07ab5347f1ca54442b9949fb03b33
       - name: Clone exact VST3 SDK
         shell: bash
         run: |
@@ -100,10 +103,32 @@ jobs:
           git rev-parse HEAD > tts-vst/source-head.txt
       - name: Validate, actual-host render, package, extract and repeat
         run: python tools/experimental/tts-foundry/vst-tts-foundry-001/validate_bundles.py tts-vst
+      - name: Clean Linux runtime-only dependency and direct-host replay
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          docker run --rm -v "$PWD/tts-vst/final extracted package:/fresh audition:ro" \
+            -w "/fresh audition" "ubuntu:$VERSION_ID" bash -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends libstdc++6 libgcc-s1 libx11-6 libx11-xcb1 libfreetype6 libwayland-client0 libxcb1 libxcb-util1 libxcb-cursor0 libxcb-keysyms1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libglib2.0-0t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libfontconfig1 libgtkmm-3.0-1t64
+              for f in Utilities/mhac_tts_audition MHACLogos.vst3/Contents/x86_64-linux/MHACLogos.so MHACArticulum.vst3/Contents/x86_64-linux/MHACArticulum.so; do
+                deps="$(ldd "$f")"
+                printf "%s\n" "$deps"
+                if printf "%s\n" "$deps" | grep -q "not found"; then exit 1; fi
+              done
+              ./Utilities/mhac_tts_audition ./MHACLogos.vst3 logos "the word grows a mouth" /tmp/logos.wav 57 3
+              ./Utilities/mhac_tts_audition ./MHACArticulum.vst3 articulum "the word grows a mouth" /tmp/articulum.wav 57 3
+              test -s /tmp/logos.wav && test -s /tmp/articulum.wav
+              echo CLEAN_LINUX_RUNTIME_PASS
+            ' 2>&1 | tee tts-vst/validation/clean-linux-runtime.txt
+          grep -q CLEAN_LINUX_RUNTIME_PASS tts-vst/validation/clean-linux-runtime.txt
       - name: Upload qualified candidate
         uses: actions/upload-artifact@v4
         with:
-          name: MHAC-VST-TTS-FOUNDRY-002-${{ runner.os }}
+          name: MHAC-VST-TTS-PACKAGE-CLOSURE-001-${{ runner.os }}
           path: |
             tts-vst/MHAC-VST-TTS-FOUNDRY-002.zip
             tts-vst/validation/*.txt
@@ -112,3 +137,10 @@ jobs:
             tts-vst/preset-bank/**/*.vstpreset
             tts-vst/source-head.txt
           if-no-files-found: error
+      - name: Preserve failure receipts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-VST-TTS-PACKAGE-CLOSURE-001-adverse-${{ runner.os }}
+          path: tts-vst/validation/*
+          if-no-files-found: warn
