@@ -1,0 +1,65 @@
+name: MHAC VST TTS Foundry 003 native
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-003/**'
+      - '.github/workflows/mhac-vst-tts-foundry-003-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mhac-tts003-native-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux
+            build_type: Release
+            sanitizer: 'OFF'
+          - os: windows-2022
+            label: windows
+            build_type: Release
+            sanitizer: 'OFF'
+          - os: ubuntu-latest
+            label: linux-sanitizer
+            build_type: RelWithDebInfo
+            sanitizer: 'ON'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify literal checkout
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source-head.txt
+          git rev-parse HEAD^{tree} > evidence/source-tree.txt
+          cmake --version > evidence/cmake-version.txt
+      - name: Configure
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-003 -B tts003 -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DMHAC_SANITIZERS=${{ matrix.sanitizer }}
+      - name: Build
+        run: cmake --build tts003 --config ${{ matrix.build_type }} --parallel 2
+      - name: Native tests and specimens
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir tts003 -C ${{ matrix.build_type }} --output-on-failure
+      - name: Upload native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-TTS003-native-${{ matrix.label }}
+          path: |
+            evidence/
+            tts003/specimens/
+            tts003/Testing/Temporary/LastTest.log
+          if-no-files-found: error
