@@ -29,6 +29,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Native core and regression
         run: |
+          python tools/experimental/signal-foundry/counterfactual-resonator-748/verify_moduleinfo.py --self-test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cmake -S tools/experimental/signal-foundry/counterfactual-resonator-748 -B build-core -A x64
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cmake --build build-core --config Release
