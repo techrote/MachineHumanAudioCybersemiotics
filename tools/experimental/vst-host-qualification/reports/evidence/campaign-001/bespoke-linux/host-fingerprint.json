@@ -1,0 +1,92 @@
+{
+  "adapter_source_sha256": "a4f6d23c82f7aeef969d366c4190a0b4a105d748d2d66519658b89fc1b9944cd",
+  "build_orchestrator_sha256": "19921436cdbba10e5e6c636ade4843e1b9fbc1bd5bd77b21df0e4ebc95ba348c",
+  "cache_key": "3d2ed42cf87db6a19754627dc0e3fc4fc8117a909b5492aa20fbfe8015841ee0",
+  "host": "bespoke",
+  "host_lock": {
+    "build_options_policy": {
+      "asio": false,
+      "automatic_updater": false,
+      "configuration": "Release",
+      "physical_audio_device": false,
+      "vst2_hosting": false,
+      "vst3_hosting": true
+    },
+    "build_script": "adapters/bespoke/build.py",
+    "dependencies": {
+      "libs/JUCE": {
+        "sha": "4f43011b96eb0636104cb3e433894cda98243626",
+        "tree": "e7a184600e6fd3c1dd258ebed7b98ba3a9756805",
+        "url": "https://github.com/juce-framework/JUCE"
+      },
+      "libs/ableton-link": {
+        "sha": "a4e4c2f3e598e28e5bea90002f954b997b8c8c53",
+        "tree": "b888ad15a23163441ef40ec0047840440f37a1b0",
+        "url": "https://github.com/Ableton/link.git"
+      },
+      "libs/ableton-link/modules/asio-standalone": {
+        "sha": "01b4e87c04abd4daec58e40463bcdc150085b269",
+        "tree": "a537b6b462ba97b797bd7bbf037f96b6e5bc9574",
+        "url": "https://github.com/chriskohlhoff/asio.git"
+      },
+      "libs/exprtk": {
+        "sha": "ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc",
+        "tree": "f13781d7b0acf9da679891956b34eefe7cc0d129",
+        "url": "https://github.com/ArashPartow/exprtk.git"
+      },
+      "libs/json/jsoncpp": {
+        "sha": "5defb4ed1a4293b8e2bf641e16b156fb9de498cc",
+        "tree": "39cf2691e2a8bd5329890d04c717071812c7aa9f",
+        "url": "https://github.com/open-source-parsers/jsoncpp.git"
+      },
+      "libs/oddsound-mts/MTS-ESP": {
+        "sha": "fcfaa59a043d515d288c9d587bf61a0a7d7571a8",
+        "tree": "78f8cf575d096ccfebfbfb3ba949173f14f13335",
+        "url": "https://github.com/ODDSound/MTS-ESP"
+      },
+      "libs/pybind11": {
+        "sha": "d6ae0e163a6fb414c81c7f4a98291460e5a18bfe",
+        "tree": "0da641b9643690d40efd9f53befc3b50e4218a55",
+        "url": "https://github.com/pybind/pybind11"
+      },
+      "libs/readerwriterqueue": {
+        "sha": "8e7627d18c2108aca178888d88514179899a044f",
+        "tree": "16d597c36cd62f2b82098709348e3d4301ee4fc9",
+        "url": "https://github.com/cameron314/readerwriterqueue.git"
+      },
+      "libs/tuning-library": {
+        "sha": "eb8617be49ac3c2436cf54de6bff94a1b1c94acf",
+        "tree": "12eb1f5bc158b17d4cb692055816f1db5a2528c3",
+        "url": "https://github.com/surge-synthesizer/tuning-library"
+      }
+    },
+    "qualification_kind": "instrumented-application",
+    "repository": "https://github.com/BespokeSynth/BespokeSynth.git",
+    "sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+    "stock_application_required_separately": true,
+    "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
+  },
+  "schema_version": 1,
+  "toolchain": {
+    "boost_headers_sha256": null,
+    "boost_version": null,
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "compiler_environment": {
+      "CC": null,
+      "CFLAGS": null,
+      "CXX": null,
+      "CXXFLAGS": null,
+      "LDFLAGS": null,
+      "VCToolsVersion": null,
+      "WindowsSDKVersion": null
+    },
+    "installed_packages_sha256": "16b54f9758d05b7414d5dc63f1d3b95431f6a568b48c760d00b9f93f0037197b",
+    "machine": "x86_64",
+    "ninja": "1.11.1.git.kitware.jobserver-1",
+    "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "runner_image": "ubuntu24",
+    "runner_image_version": "20261122.23.1",
+    "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39"
+  }
+}

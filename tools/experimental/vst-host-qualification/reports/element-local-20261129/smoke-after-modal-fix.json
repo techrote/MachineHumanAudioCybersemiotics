@@ -1,0 +1,145 @@
+{
+  "artifact": {
+    "id": 15268920483,
+    "inner_archive": {
+      "path": "MHAC-VST3-Windows-x64.zip",
+      "sha256": "d7861c8f4aefa01ab24158fcbb3ebcf54925688278919091f749cbd5495cb2d5"
+    },
+    "name": "MHAC-VST3-Windows-x64",
+    "run_id": 46157580690,
+    "sha256": "8c09f5de1dbafd403c95c88b253164202f023e4f45f909f6b5a85399068809ad"
+  },
+  "exact_bundle_payload_unchanged": true,
+  "host": "element",
+  "host_executable_sha256": "d5a4daabbe0d3c57ade3155ae0b20543f1e20321fa2b8e305b08d30a338690dd",
+  "results": [
+    {
+      "expected_reason": "Exact extracted module path does not exist",
+      "expected_refusal_observed": true,
+      "expected_status": "FAIL",
+      "name": "missing-module",
+      "process": {
+        "command": [
+          "/home/agent/mhac-independent-hosts-001/element/mhac_element_artefacts/Release/mhac_element",
+          "--mhac-case",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module-after-modal-fix/case.json",
+          "--mhac-output",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module-after-modal-fix/result.json",
+          "--mhac-phase",
+          "save"
+        ],
+        "elapsed_seconds": 0.0075661669980036095,
+        "log": "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module-after-modal-fix/stdout.log",
+        "pid": 6,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "report": {
+        "case_id": "element-local-missing-module",
+        "checks": {
+          "discovery": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "editor": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "identity": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "parameters": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "processing": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "state": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "topology": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          }
+        },
+        "elapsed_seconds": 0.00019999999553,
+        "error": "Exact extracted module path does not exist",
+        "host": "element",
+        "invocation_id": "84c6d95aee704b1283179127f14deebe",
+        "phase": "save",
+        "schema_version": 1,
+        "status": "FAIL"
+      }
+    },
+    {
+      "expected_reason": "Element substituted a missing-plugin placeholder",
+      "expected_refusal_observed": true,
+      "expected_status": "FAIL",
+      "name": "foreign-platform-module",
+      "process": {
+        "command": [
+          "/home/agent/mhac-independent-hosts-001/element/mhac_element_artefacts/Release/mhac_element",
+          "--mhac-case",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module-after-modal-fix/case.json",
+          "--mhac-output",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module-after-modal-fix/result.json",
+          "--mhac-phase",
+          "save"
+        ],
+        "elapsed_seconds": 0.03160169300099369,
+        "log": "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module-after-modal-fix/stdout.log",
+        "pid": 7,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "report": {
+        "case_id": "element-local-foreign-platform-module",
+        "checks": {
+          "discovery": {
+            "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+            "status": "PASS"
+          },
+          "editor": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "identity": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "parameters": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "processing": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "state": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "topology": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          }
+        },
+        "elapsed_seconds": 0.011272999994457,
+        "error": "Element substituted a missing-plugin placeholder",
+        "host": "element",
+        "invocation_id": "1b75079891a24f9da387bcbef57ecd22",
+        "phase": "save",
+        "schema_version": 1,
+        "status": "FAIL"
+      }
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Local native startup/refusal diagnostics only; no Linux MHAC hosting qualification",
+  "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+  "status": "PASS"
+}

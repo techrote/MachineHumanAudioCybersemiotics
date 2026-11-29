@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "host": "element",
+  "scope": "local graphical facilities only",
+  "status": "BLOCKED",
+  "timestamp_utc": "2026-11-29T15:11:24.730785+00:00",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "xvfb_log": "/home/agent/mhac-independent-hosts-001/xvfb/server.log",
+  "xvfb_command": [
+    "Xvfb",
+    ":83",
+    "-screen",
+    "0",
+    "1280x800x24",
+    "-nolisten",
+    "tcp",
+    "-noreset",
+    "-ac",
+    "-xkbdir",
+    "/workspace/scratch/adcc908b397b/linux-deps/root/usr/share/X11/xkb"
+  ],
+  "graphics_qualified": false,
+  "socket_probe": {
+    "operation": "socket(AF_UNIX,SOCK_STREAM)",
+    "errno": 1,
+    "error": "[Errno 1] Operation not permitted"
+  }
+}

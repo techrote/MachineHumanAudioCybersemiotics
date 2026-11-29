@@ -245,8 +245,8 @@ class GateTests(unittest.TestCase):
         finally:
             del os.environ["GH_TOKEN"]
         self.assertNotIn("GH_TOKEN", environment)
-        self.assertTrue(Path(environment["HOME"]).is_relative_to(self.root))
-        self.assertTrue(Path(environment["APPDATA"]).is_relative_to(self.root))
+        self.assertTrue(Path(environment["HOME"]).resolve().is_relative_to(self.root.resolve()))
+        self.assertTrue(Path(environment["APPDATA"]).resolve().is_relative_to(self.root.resolve()))
         self.assertRefused(isolated_environment, self.root / "evil", {"GH_TOKEN": "sentinel"})
 
     def test_bounded_process_timeout_and_crash_have_adverse_receipts(self):

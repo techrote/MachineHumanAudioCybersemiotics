@@ -277,6 +277,7 @@ class WindowsJob:
         self.api.CreateJobObjectW.restype = wintypes.HANDLE
         self.api.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
         self.api.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        self.api.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
         self.api.CloseHandle.argtypes = [wintypes.HANDLE]
         self.handle = self.api.CreateJobObjectW(None, None)
         if not self.handle:
@@ -330,6 +331,10 @@ class WindowsJob:
             self.api.CloseHandle(self.handle)
             self.handle = None
 
+    def terminate(self, exit_code=124):
+        if self.handle and not self.api.TerminateJobObject(self.handle, exit_code):
+            raise self.ctypes.WinError(self.ctypes.get_last_error())
+
 
 def bounded_process(command, *, cwd, log_path, timeout, env=None):
     require(isinstance(timeout, (int, float)) and 0 < timeout <= 7200, "process timeout outside bound")
@@ -359,6 +364,7 @@ def bounded_process(command, *, cwd, log_path, timeout, env=None):
         except subprocess.TimeoutExpired:
             timed_out = True
             if job:
+                job.terminate(124)
                 job.close()
             else:
                 os.killpg(process.pid, signal.SIGKILL)

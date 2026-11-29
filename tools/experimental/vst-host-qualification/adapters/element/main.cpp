@@ -204,6 +204,12 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     {
         put (checks, "editor", check ("SKIP", "Case did not request actual editor lifecycle")); return;
     }
+#if JUCE_LINUX
+    if (SystemStats::getEnvironmentVariable ("DISPLAY", {}).isEmpty())
+    {
+        put (checks, "editor", check ("BLOCKED", "No X11 DISPLAY is available for actual graphical editor qualification")); return;
+    }
+#endif
     const bool custom = instance.hasEditor();
     auto editor = NodeEditorFactory::createAudioProcessorEditor (node);
     require (editor != nullptr, "Element's actual node editor factory failed");
@@ -423,7 +429,6 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     require (graph.getNumNodes() == 5 && graph.getNumConnections() == expectedArcs, "Native graph topology mismatch");
     for (int i = 0; i < model.getNumNodes(); ++i) require (! model.getNode (i).isMissing(), "Session contains a placeholder");
     put (report, "topology", topology (graph)); pass (report, "topology", "Actual Element model/engine node and routing counts verified");
-    editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir);
     if (phase == "save")
     {
         // Save while stopped, before any graph processing; fresh-process restore
@@ -461,6 +466,11 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     put (evidence, "graph_enabled", graph.isEnabled()); put (evidence, "node_enabled", node->isEnabled());
     put (evidence, "node_bypassed", node->isSuspended()); put (evidence, "plugin_suspended", instance->isSuspended());
     put (evidence, "physical_audio_device", false); put (evidence, "stock_application", false); put (report, "evidence", evidence);
+    // UI edits are deliberately after native save and all audio/state
+    // observations. Re-editing before each render could reset hidden state in
+    // both processes and mask a failed native restoration.
+    put (report, "editor_observation_phase", "after_core_state_and_audio_observations");
+    editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir);
     graph.releaseResources(); manager.clear(); graph.clear(); put (report, "status", "PASS");
 }
 } // namespace

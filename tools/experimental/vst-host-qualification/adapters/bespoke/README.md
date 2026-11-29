@@ -15,7 +15,7 @@
 | Adapter gate | `BESPOKE_MHAC_QUALIFICATION=ON`, default OFF |
 | Initial options | Python disabled; desktop plugin hosting enabled; VST2, ASIO and SpaceMouse SDK paths empty |
 
-The complete recursive gitlink map is pinned in `build.py` and the shared host lock. The adapter does not write into submodules. Its exact parent-source patch is verified before each build. Build receipts include the original source tree, recursive source commits, adapter and patch hashes, configure command, executable path/hash and CMake version. The shared builder adds toolchain and cache identities.
+The complete recursive gitlink map is pinned in `build.py` and the shared host lock. The adapter does not write into submodules. Its exact parent-source patch is verified before each build. Build receipts include the original source tree, recursive source commits, adapter and patch hashes, configure command, executable path/hash, adjacent runtime resource payload hashes and CMake version. The shared builder adds toolchain and cache identities.
 
 ```sh
 git clone https://github.com/BespokeSynth/BespokeSynth.git bespoke-source
@@ -56,7 +56,7 @@ The pinned top-level and application CMake files do not register a native Bespok
 
 Source authorities: [ModularSynth](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/ModularSynth.cpp), [VSTPlugin](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/VSTPlugin.cpp), [VSTScanner](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/VSTScanner.cpp), [VSTWindow](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/VSTWindow.cpp), [JUCE VST3 implementation](https://github.com/juce-framework/JUCE/blob/4f43011b96eb0636104cb3e433894cda98243626/modules/juce_audio_processors/format_types/juce_VST3PluginFormat.cpp).
 
-The native `.bsk` is saved while stopped, after parameter edits and **before** the deterministic audio stimulus. The restore phase reads the same `.bsk` in a fresh application process and observes restored values before any reassignment. Native module types and cable targets are checked, and the native serialized layout is retained. Parameter observations identify the pre-render state separately from post-render automation results. Every automation event records its frame, parameter identity and observed normalized value. The wrapper must compare the two topology and audio witnesses and verify the save process terminated before launching restore.
+The native `.bsk` is saved while stopped, after parameter edits and **before** the deterministic audio stimulus. The restore phase reads the same `.bsk` in a fresh application process and observes restored values before any reassignment. Native module types and cable targets are checked, and the native serialized layout is retained. Parameter observations identify the pre-render state separately from post-render automation results. Every automation event records its frame, parameter identity and observed normalized value. The wrapper must compare the two topology and audio witnesses and verify the save process terminated before launching restore. Optional editor mutation is performed only after all state, parameter and audio observations in each phase; it cannot reset plugin state before the restoration witness. Native window closure is also observed, including destruction of the owned editor.
 
 ## Case execution
 

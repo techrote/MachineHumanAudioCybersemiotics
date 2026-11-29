@@ -39,6 +39,25 @@ list(REMOVE_ITEM _mhac_sources "${PROJECT_SOURCE_DIR}/src/engine/graphbuilder.cp
 set_property(TARGET element PROPERTY SOURCES ${_mhac_sources})
 target_sources(element PRIVATE "${CMAKE_BINARY_DIR}/mhac-overrides/graphbuilder.cpp")
 
+# A failed native instantiation normally opens an asynchronous application
+# alert. In unattended qualification that dialog can hang or crash when the
+# display is unavailable. Retain the native failure and report it through the
+# caller's JSON error path; no replacement instance or success is introduced.
+file(READ "${PROJECT_SOURCE_DIR}/src/engine/graphmanager.cpp" _mhac_graphmanager)
+set(_mhac_alert_anchor "static void showFailedInstantiationAlert (const PluginDescription& desc, const bool async = false)\n{")
+string(FIND "${_mhac_graphmanager}" "${_mhac_alert_anchor}" _mhac_alert_found)
+if(_mhac_alert_found EQUAL -1)
+  message(FATAL_ERROR "Pinned Element native instantiation failure seam changed")
+endif()
+string(REPLACE "${_mhac_alert_anchor}"
+  "${_mhac_alert_anchor}\n    if (File::isAbsolutePath (SystemStats::getEnvironmentVariable (\"MHAC_QUALIFICATION_ROOT\", {})))\n    {\n        Logger::writeToLog (\"[mhac-element] Native plugin instantiation failed: \" + desc.name);\n        return;\n    }"
+  _mhac_graphmanager "${_mhac_graphmanager}")
+file(WRITE "${CMAKE_BINARY_DIR}/mhac-overrides/graphmanager.cpp" "${_mhac_graphmanager}")
+get_target_property(_mhac_sources element SOURCES)
+list(REMOVE_ITEM _mhac_sources "${PROJECT_SOURCE_DIR}/src/engine/graphmanager.cpp")
+set_property(TARGET element PROPERTY SOURCES ${_mhac_sources})
+target_sources(element PRIVATE "${CMAKE_BINARY_DIR}/mhac-overrides/graphmanager.cpp")
+
 juce_add_console_app(mhac_element PRODUCT_NAME "mhac_element")
 target_sources(mhac_element PRIVATE "${CMAKE_CURRENT_LIST_DIR}/main.cpp")
 target_link_libraries(mhac_element PRIVATE kv::element)

@@ -181,7 +181,11 @@ void PrepareParametersAndState(ModularSynth& synth) {
  var graph=Object();Put(graph,"modules",topology);Put(graph,"application_modules",inventory);Put(graph,"application_module_count",(int)allModules.size());
  Put(context->report,"topology",graph);Put(context->report,"native_layout_path",layoutPath.getFullPathName());
  Check("topology","PASS","Native input/VSTPlugin/output patch targets and audio dependency graph inspected");CaptureIdentity();
- if(!(bool)Get(context->test,"exercise_editor")){Check("editor","SKIP","Case did not request editor interaction");context->stage=3;return;}
+ context->stage=3;
+}
+void BeginEditorWitness() {
+ // State/audio observations must precede UI mutations in both fresh processes.
+ if(!(bool)Get(context->test,"exercise_editor")){Check("editor","SKIP","Case did not request editor interaction");Finish("PASS");return;}
  auto* open=dynamic_cast<ClickButton*>(context->module->FindUIControl("open",false));Require(open!=nullptr,"Bespoke editor-open control absent");
  context->module->ButtonClicked(open,gTime);context->module->Poll();context->stage=2;context->ticks=0;
 }
@@ -225,6 +229,10 @@ void EditorWitness() {
   Check("plugin_custom_editor","PASS","Actual plugin custom view is attached to Bespoke VSTWindow");Put(context->report,"editor_witness",witness);
   Check("editor","PASS","Actual custom plugin editor opened through Bespoke with focus/size/repaint; semantic text edits not tested");
  }
+ juce::Component::SafePointer<juce::AudioProcessorEditor> savedEditor(editor);
+ juce::Component::SafePointer<VSTWindow> savedWindow(window);window->closeButtonPressed();
+ Require(savedEditor==nullptr&&savedWindow==nullptr,"native editor window did not destroy its owned editor");
+ Put(witness,"closed_through_native_window",true);
 }
 
 void Render(ModularSynth& synth) {
@@ -270,7 +278,7 @@ void Render(ModularSynth& synth) {
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
  Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");
- auto before=Get(context->report,"plugin");CaptureIdentity();Put(context->report,"post_render_plugin",Get(context->report,"plugin"));Put(context->report,"plugin",before);Put(context->report,"parameter_observation_phase","before_render");Put(context->report,"automation",automation);Finish("PASS");
+ auto before=Get(context->report,"plugin");CaptureIdentity();Put(context->report,"post_render_plugin",Get(context->report,"plugin"));Put(context->report,"plugin",before);Put(context->report,"parameter_observation_phase","before_render");Put(context->report,"automation",automation);context->stage=4;Persist();
 }
 }
 bool Configure(const juce::StringArray& args) {
@@ -328,8 +336,9 @@ void Tick(ModularSynth& synth){
   Require(juce::Time::getMillisecondCounterHiRes()-context->started<90000,"bounded qualification timed out");Require(!synth.HasFatalError(),"Bespoke startup fatal error");
   if(context->stage==0)ScanAndLoad(synth);
   else if(context->stage==1){if(context->module->GetAudioProcessor())PrepareParametersAndState(synth);}
-  else if(context->stage==2){if(++context->ticks>=8){EditorWitness();context->stage=3;}}
+  else if(context->stage==2){if(++context->ticks>=8){EditorWitness();Finish("PASS");}}
   else if(context->stage==3)Render(synth);
+  else if(context->stage==4)BeginEditorWitness();
  }catch(const std::exception& error){Check("execution","FAIL",error.what());Finish("FAIL",error.what());}
 }
 }

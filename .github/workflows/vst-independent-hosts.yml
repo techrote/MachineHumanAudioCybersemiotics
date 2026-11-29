@@ -36,7 +36,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: mhac-independent-hosts-${{ github.event.pull_request.number || github.ref }}
+  group: mhac-independent-hosts-${{ github.event.pull_request.number || github.ref }}-${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:

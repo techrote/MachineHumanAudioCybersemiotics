@@ -1,0 +1,61 @@
+{
+  "adapter_files": {
+    "MHACQualification.cpp": "75261207788244195282b2f53516d77abc8e60e4e9174a20f147fbda439b308d",
+    "MHACQualification.h": "4ccafaa2988c6e2f5fed931b470451e78c81c0d5fc6cba538b85ae6e5990a44e",
+    "build.py": "139d7de14f1ceb1e7e3b9e93cb78f3495daac3d0987f2147c3376b7e7e0e74bf",
+    "upstream.patch": "ded7c20134a8419de243884a49a056a72f96e64a84bc089691f12c9a6783ead0"
+  },
+  "build_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBESPOKE_MHAC_QUALIFICATION=ON",
+    "-DBESPOKE_ENABLE_PYTHON=OFF",
+    "-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON",
+    "-DBESPOKE_PORTABLE=OFF",
+    "-DBESPOKE_USE_CCACHE=OFF",
+    "-DBESPOKE_VST2_SDK_LOCATION=",
+    "-DBESPOKE_ASIO_SDK_LOCATION=",
+    "-DBESPOKE_SPACEMOUSE_SDK_LOCATION="
+  ],
+  "cmake_version": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+  "configure_command": [
+    "cmake",
+    "-S",
+    "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/bespoke/source",
+    "-B",
+    "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/bespoke/build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBESPOKE_MHAC_QUALIFICATION=ON",
+    "-DBESPOKE_ENABLE_PYTHON=OFF",
+    "-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON",
+    "-DBESPOKE_PORTABLE=OFF",
+    "-DBESPOKE_USE_CCACHE=OFF",
+    "-DBESPOKE_VST2_SDK_LOCATION=",
+    "-DBESPOKE_ASIO_SDK_LOCATION=",
+    "-DBESPOKE_SPACEMOUSE_SDK_LOCATION="
+  ],
+  "dependencies": {
+    "libs/JUCE": "4f43011b96eb0636104cb3e433894cda98243626",
+    "libs/ableton-link": "a4e4c2f3e598e28e5bea90002f954b997b8c8c53",
+    "libs/ableton-link/modules/asio-standalone": "01b4e87c04abd4daec58e40463bcdc150085b269",
+    "libs/exprtk": "ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc",
+    "libs/json/jsoncpp": "5defb4ed1a4293b8e2bf641e16b156fb9de498cc",
+    "libs/oddsound-mts/MTS-ESP": "fcfaa59a043d515d288c9d587bf61a0a7d7571a8",
+    "libs/pybind11": "d6ae0e163a6fb414c81c7f4a98291460e5a18bfe",
+    "libs/readerwriterqueue": "8e7627d18c2108aca178888d88514179899a044f",
+    "libs/tuning-library": "eb8617be49ac3c2436cf54de6bff94a1b1c94acf"
+  },
+  "executable": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/bespoke/build/Source/BespokeSynth_artefacts/Release/BespokeSynth",
+  "executable_sha256": "2cb29e2d0b42b2974d81d8cf5c8f161f62549d1724ac368a0b1502cb26e0388a",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "host_source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+  "juce_version": "7.0.12",
+  "modified_host_binary_redistribution": "not-authorized-by-this-build-receipt",
+  "qualification_kind": "instrumented-application",
+  "schema_version": 1,
+  "source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+  "status": "PASS"
+}

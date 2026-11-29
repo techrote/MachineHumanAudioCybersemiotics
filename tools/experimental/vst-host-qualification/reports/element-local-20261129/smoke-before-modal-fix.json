@@ -1,0 +1,96 @@
+{
+  "archive_sha256": "d7861c8f4aefa01ab24158fcbb3ebcf54925688278919091f749cbd5495cb2d5",
+  "host": "element",
+  "host_executable_sha256": "db0038a9c73c9f4cbf892c706212688b7ed4bec639af38e1c1b63f1d69ca577f",
+  "results": [
+    {
+      "expected_reason": "Exact extracted module path does not exist",
+      "expected_refusal_observed": true,
+      "expected_status": "FAIL",
+      "name": "missing-module",
+      "process": {
+        "command": [
+          "/home/agent/mhac-independent-hosts-001/element/mhac_element_artefacts/Release/mhac_element",
+          "--mhac-case",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module/case.json",
+          "--mhac-output",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module/result.json",
+          "--mhac-phase",
+          "save"
+        ],
+        "elapsed_seconds": 0.0077313770016189665,
+        "log": "/home/agent/mhac-independent-hosts-001/element-local-smoke/missing-module/stdout.log",
+        "pid": 6,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "report": {
+        "case_id": "element-local-missing-module",
+        "checks": {
+          "discovery": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "editor": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "identity": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "parameters": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "processing": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "state": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          },
+          "topology": {
+            "detail": "Not reached",
+            "status": "BLOCKED"
+          }
+        },
+        "elapsed_seconds": 0.000329999998212,
+        "error": "Exact extracted module path does not exist",
+        "host": "element",
+        "invocation_id": "bc2fbce7eb7f4ad59fd50b5a2e62a7b0",
+        "phase": "save",
+        "schema_version": 1,
+        "status": "FAIL"
+      }
+    },
+    {
+      "expected_reason": "Exact module discovery did not yield exactly one expected named class",
+      "expected_refusal_observed": false,
+      "expected_status": "FAIL",
+      "name": "foreign-platform-module",
+      "process": {
+        "command": [
+          "/home/agent/mhac-independent-hosts-001/element/mhac_element_artefacts/Release/mhac_element",
+          "--mhac-case",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module/case.json",
+          "--mhac-output",
+          "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module/result.json",
+          "--mhac-phase",
+          "save"
+        ],
+        "elapsed_seconds": 0.06387580899900058,
+        "log": "/home/agent/mhac-independent-hosts-001/element-local-smoke/foreign-platform-module/stdout.log",
+        "pid": 7,
+        "returncode": -11,
+        "timed_out": false
+      },
+      "report": null
+    }
+  ],
+  "schema_version": 1,
+  "scope": "local bounded refusal diagnostics only; not Linux MHAC hosting qualification",
+  "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+  "status": "FAIL"
+}

@@ -100,7 +100,10 @@ The restore phase reads the saved session, reconstructs the native graph and
 checks parameters without reapplying case settings. The common runner starts a
 new OS process, supplies a unique invocation ID, and compares topology,
 parameters and audio. A save-only result cannot establish fresh-process state
-fidelity.
+fidelity. Optional editor-control interaction runs only after native saving and
+all audio/parameter observations in each process. This ordering prevents a UI
+edit from resetting hidden plugin state before both renders and masking a
+restoration defect; the native session is not rewritten by the editor witness.
 
 The first implemented graph is one instrument or effect between native MIDI/
 audio inputs and stereo audio outputs. It supports zero/stereo input and stereo
@@ -119,6 +122,16 @@ copy of the pinned `src/datapath.cpp` with two narrowly scoped early returns:
 absolute `MHAC_QUALIFICATION_ROOT`. Actual settings are then assigned an absolute
 folder through Element's inherited `ApplicationProperties` API. The original
 source remains untouched, and generated-copy hashes are recorded.
+
+A third generated source copy changes only the native `GraphManager` failure
+alert when the qualification isolation variable is present: failed plugin
+instantiation is logged and returned to the adapter's structured failure path
+without opening an unattended modal dialog. A real local diagnostic exposed
+why this is necessary: module-info discovery could find a class in an authentic
+Windows bundle on Linux, while native instantiation failed and the failure
+dialog crashed without a display. This adverse result is retained; discovery
+alone is never reported as successful hosting. The normal upstream application
+and its failure UI remain unchanged in the separate stock build.
 
 This library is instrumented. The optional `--build-stock-app` makes a **separate
 unmodified build** with no injection; a stock smoke must be reported separately
