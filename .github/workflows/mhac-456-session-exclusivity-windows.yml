@@ -1,0 +1,62 @@
+name: MHAC 456 session exclusivity evaluation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/interaction-456-situated-relay/session-exclusivity-evaluation/**'
+      - '.github/workflows/mhac-456-session-exclusivity-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mhac-456-session-exclusivity-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-session-exclusivity:
+    if: github.event.pull_request.number == 457 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage exact frozen source bytes and verify against PR
+        shell: pwsh
+        run: |
+          @'
+          import pathlib, os, subprocess, hashlib, json
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mhac456-session-exclusivity'
+          src=root/'source'
+          src.mkdir(parents=True, exist_ok=False)
+          base='68690f7fb88e033a9afff551a11c758a1dbb71ec'
+          prefix='tools/experimental/interaction-456-situated-relay/'
+          pins={'bound-v2.cjs':'2aa2905d4f4d756276814d5ca941c02c51e63f97','dialogue-072.cjs':'601793a00a842de8bfe954c6687208fb0dc10c50','intent-continuity-065.cjs':'427716da8e1504241d575af5cc00490cf92557e9','intent-fence-064.cjs':'f24db63c009de86ad04aa83545139e7f2e80d6ad','intent-retention-071.cjs':'952e71ccc98a99db4b9661bd9360cfe859b9c184','relay.cjs':'3ba457f85f496e4d57d9789a2dc3b7d68fe2c071','sequence-v22.cjs':'5de553b7912357691e96a40a3f328bf96c2fe196','test-dialogue-072.cjs':'2a525541b7f4d0835c43ff8b69c4baae815a0171','test-dialogue-audio-072.cjs':'7f06000b44ac76c79b41b71ab18aded583cb2da2','test-dialogue-selection-072.cjs':'7c8baac27ef8c9d4125cb0924f9a57a21af064ca'}
+          for name,pin in pins.items():
+              b=subprocess.check_output(['git','show',base+':'+prefix+name])
+              assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==pin,name
+              assert subprocess.check_output(['git','show','HEAD:'+prefix+name])==b,name
+              (src/name).write_bytes(b)
+          (root/'pins.json').write_text(json.dumps({'baseline':base,'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'blobs':pins},indent=2))
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Native two-process lifecycle and replay
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac456-session-exclusivity'
+          node 'tools/experimental/interaction-456-situated-relay/session-exclusivity-evaluation/evaluate.cjs' (Join-Path $root 'source') (Join-Path $root 'witness')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve candidate and actual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-456-session-exclusivity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac456-session-exclusivity
+          if-no-files-found: warn
+          retention-days: 14
