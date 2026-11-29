@@ -36,11 +36,13 @@ LOGOS accepts legacy `LG01` state and writes authored `LG02` project state. ARTI
 
 The qualified Windows package includes `mhac_tts_audition.exe`. It hosts the supplied VST3 module directly, applies authored state and renders a WAV without requiring a DAW.
 
+Run these commands from the extracted package root. See `DISTRIBUTION-GUIDE.md` for Linux, prerequisites, verification, installation and conservative audition copies.
+
 Example:
 
 ```powershell
-.\mhac_tts_audition.exe ".\MHACLogos.vst3" logos "the word grows a mouth" ".\logos.wav" 57 5
-.\mhac_tts_audition.exe ".\MHACArticulum.vst3" articulum "the word grows a mouth" ".\articulum.wav" 57 5
+.\Utilities\mhac_tts_audition.exe ".\MHACLogos.vst3" logos "the word grows a mouth" ".\logos.wav" 57 3
+.\Utilities\mhac_tts_audition.exe ".\MHACArticulum.vst3" articulum "the word grows a mouth" ".\articulum.wav" 57 3
 ```
 
 Arguments are: VST3 bundle, `logos` or `articulum`, phrase text, output WAV, optional MIDI note and optional duration in seconds.
