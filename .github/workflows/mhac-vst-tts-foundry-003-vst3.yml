@@ -1,0 +1,74 @@
+name: MHAC VST TTS Foundry 003 modules
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-003/**'
+      - '.github/workflows/mhac-vst-tts-foundry-003-vst3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mhac-tts003-vst-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  vst3:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Clone exact VST3 SDK
+        shell: bash
+        run: |
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
+          git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
+      - name: Verify SDK provenance
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "${{ runner.temp }}/vst3sdk"
+      - name: Install VSTGUI Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
+      - name: Configure VST3 Linux
+        if: runner.os == 'Linux'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-003 -B tts003-vst -DCMAKE_BUILD_TYPE=Release -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
+      - name: Configure VST3 Windows
+        if: runner.os == 'Windows'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-003 -B tts003-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
+      - name: Build actual VSTs and SDK probes
+        run: cmake --build tts003-vst --config Release --target MHACPolyphoneme MHACSemanticVoices validator mhac_tts003_sdk_probe mhac_tts003_editor_probe mhac_tts003_native --parallel 2
+      - name: Native specimens at exact module head
+        run: ctest --test-dir tts003-vst -C Release --output-on-failure
+      - name: Record literal head
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD > tts003-vst/source-head.txt
+      - name: Validate, actual-host render, package, extract and repeat
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-003/qualify_package.py tts003-vst "${{ runner.temp }}/vst3sdk"
+      - name: Upload qualified two-instrument archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-VST-TTS-FOUNDRY-003-${{ runner.os }}
+          path: |
+            tts003-vst/MHAC-VST-TTS-FOUNDRY-003.zip
+            tts003-vst/validation/*.txt
+            tts003-vst/source-head.txt
+          if-no-files-found: error
+      - name: Retain negative qualification logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-VST-TTS-003-failed-${{ runner.os }}
+          path: |
+            tts003-vst/validation/*.txt
+            tts003-vst/source-head.txt
+          if-no-files-found: ignore
