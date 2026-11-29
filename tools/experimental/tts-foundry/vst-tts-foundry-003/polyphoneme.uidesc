@@ -27,10 +27,43 @@
     <control-tag name="Performance" tag="2301"/>
     <control-tag name="Tempo" tag="2302"/>
     <control-tag name="Transport" tag="2303"/>
+    <control-tag name="UI::Workshop9300" tag="9300"/>
+    <control-tag name="UI::Workshop9301" tag="9301"/>
+    <control-tag name="UI::Workshop9302" tag="9302"/>
+    <control-tag name="UI::Workshop9303" tag="9303"/>
+    <control-tag name="UI::Workshop9304" tag="9304"/>
+    <control-tag name="UI::Workshop9305" tag="9305"/>
+    <control-tag name="UI::Workshop9306" tag="9306"/>
+    <control-tag name="UI::Workshop9307" tag="9307"/>
+    <control-tag name="UI::Workshop9320" tag="9320"/>
+    <control-tag name="UI::Workshop9321" tag="9321"/>
+    <control-tag name="UI::Workshop9322" tag="9322"/>
+    <control-tag name="UI::Workshop9323" tag="9323"/>
+    <control-tag name="UI::Workshop9324" tag="9324"/>
+    <control-tag name="UI::Workshop9325" tag="9325"/>
+    <control-tag name="UI::Workshop9326" tag="9326"/>
+    <control-tag name="UI::Workshop9327" tag="9327"/>
+    <control-tag name="UI::Workshop9340" tag="9340"/>
+    <control-tag name="UI::Workshop9341" tag="9341"/>
+    <control-tag name="UI::Workshop9350" tag="9350"/>
+    <control-tag name="UI::Workshop9351" tag="9351"/>
+    <control-tag name="UI::Workshop9352" tag="9352"/>
+    <control-tag name="UI::Workshop9353" tag="9353"/>
+    <control-tag name="UI::Workshop9354" tag="9354"/>
+    <control-tag name="UI::Workshop9355" tag="9355"/>
+    <control-tag name="UI::Workshop9356" tag="9356"/>
+    <control-tag name="UI::Workshop9357" tag="9357"/>
+    <control-tag name="UI::Workshop9358" tag="9358"/>
+    <control-tag name="UI::Workshop9359" tag="9359"/>
+    <control-tag name="UI::Workshop9360" tag="9360"/>
+    <control-tag name="UI::Workshop9361" tag="9361"/>
+    <control-tag name="UI::Workshop9362" tag="9362"/>
+    <control-tag name="UI::Workshop9363" tag="9363"/>
+    <control-tag name="UI::Workshop9390" tag="9390"/>
   </control-tags>
-  <template class="CViewContainer" name="FoundryEditor" origin="0, 0" size="1040, 580" background-color="Panel" transparent="false" mouse-enabled="true">
+  <template class="CViewContainer" name="FoundryEditor" origin="0, 0" size="1040, 745" background-color="Panel" transparent="false" mouse-enabled="true">
     <view class="CTextLabel" origin="20, 12" size="1000, 28" title="MHAC POLYPHONEME — phonetic counterpoint score" font="~ NormalFontVeryBig" font-color="Accent" frame-color="Panel" back-color="Panel" style-no-frame="true" text-alignment="left"/>
-    <view class="CViewContainer" origin="20, 50" size="1000, 510" background-color="Panel" transparent="true" sub-controller="AuthoringController">
+    <view class="CViewContainer" origin="20, 50" size="1000, 680" background-color="Panel" transparent="true" sub-controller="AuthoringController">
       <view class="CTextLabel" origin="0, 0" size="1000, 20" title="Author lane/phone/group command (editable)" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextEdit" control-tag="UI::Command" origin="0, 24" size="1000, 30" title="phone 0 0 160 20 0 S" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
       <view class="CTextButton" control-tag="UI::Apply" origin="0, 65" size="140, 28" title="Apply" kick-style="true"/>
@@ -39,17 +72,50 @@
 
       <view class="CTextLabel" origin="0, 103" size="1000, 20" title="lane index transpose pan gain character rate delay-ms loop(0/1) mode(0..2) | text | optional phones" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextLabel" origin="0, 124" size="1000, 20" title="phone lane index duration-ms stress pitch-cents token    •    copy source destination    •    reverse lane" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" origin="0, 145" size="1000, 20" title="group bitmask transpose rate-multiplier delay-delta-ms    •    preset 0..3" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 145" size="1000, 20" title="group bitmask transpose rate-multiplier delay-delta-ms    •    preset 0..7" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextLabel" origin="0, 166" size="1000, 20" title="Eight stacked lanes. Phone entries are token:duration-ms. MIDI channel 1 uses lane parameter; channels 2–16 map modulo lane count." font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextLabel" control-tag="UI::Status" origin="0, 197" size="1000, 23" title="Ready" font-color="Accent" back-color="Field" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row0" origin="0, 230" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row1" origin="0, 261" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row2" origin="0, 292" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row3" origin="0, 323" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row4" origin="0, 354" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row5" origin="0, 385" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row6" origin="0, 416" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row7" origin="0, 447" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row0" origin="88, 230" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row1" origin="88, 261" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row2" origin="88, 292" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row3" origin="88, 323" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row4" origin="88, 354" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row5" origin="88, 385" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row6" origin="88, 416" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row7" origin="88, 447" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextButton" control-tag="UI::Workshop9300" origin="0, 230" size="82, 28" title="1" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9301" origin="0, 261" size="82, 28" title="2" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9302" origin="0, 292" size="82, 28" title="3" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9303" origin="0, 323" size="82, 28" title="4" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9304" origin="0, 354" size="82, 28" title="5" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9305" origin="0, 385" size="82, 28" title="6" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9306" origin="0, 416" size="82, 28" title="7" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9307" origin="0, 447" size="82, 28" title="8" kick-style="true"/>
+      <view class="CTextLabel" control-tag="UI::Workshop9390" origin="0, 480" size="1000, 23" title="Select" font-color="Accent" back-color="Field" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextButton" control-tag="UI::Workshop9320" origin="0, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9321" origin="125, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9322" origin="250, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9323" origin="375, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9324" origin="500, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9325" origin="625, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9326" origin="750, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9327" origin="875, 510" size="120, 31" title="-" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9340" origin="0, 548" size="94, 27" title="Prev units" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9341" origin="100, 548" size="94, 27" title="Next units" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9350" origin="0, 582" size="194, 27" title="-20 ms" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9351" origin="200, 582" size="194, 27" title="+20 ms" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9352" origin="400, 582" size="194, 27" title="Move left" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9353" origin="600, 582" size="194, 27" title="Move right" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9354" origin="800, 582" size="194, 27" title="Reverse lane" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9355" origin="0, 611" size="194, 27" title="Repeat unit" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9356" origin="200, 611" size="194, 27" title="Pitch -" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9357" origin="400, 611" size="194, 27" title="+ Pitch" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9358" origin="600, 611" size="194, 27" title="Stress -" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9359" origin="800, 611" size="194, 27" title="Stress +" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9360" origin="0, 646" size="244, 27" title="Paper Canon" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9361" origin="250, 646" size="244, 27" title="Hinge Hocket" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9362" origin="500, 646" size="244, 27" title="Tidal Ostinato" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Workshop9363" origin="750, 646" size="244, 27" title="Breath Lattice" kick-style="true"/>
     </view>
   </template>
 </vstgui-ui-description>

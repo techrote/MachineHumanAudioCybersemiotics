@@ -9,6 +9,7 @@
 #include "vstgui/plugin-bindings/vst3editor.h"
 #include "vstgui/lib/controls/ctextedit.h"
 #include "vstgui/lib/controls/ctextlabel.h"
+#include "vstgui/lib/controls/cbuttons.h"
 #include "vstgui/uidescription/icontroller.h"
 #include <mutex>
 #include <type_traits>
@@ -457,7 +458,18 @@ template<class T> class EditorUI final:public VSTGUI::IController {
     VSTGUI::CTextEdit* command_=nullptr;
     VSTGUI::CTextLabel* status_=nullptr;
     std::array<VSTGUI::CTextLabel*,8> rows_{};
-    unsigned page_=0;
+    unsigned page_=0,lane_=0,phone_=0,phonePage_=0;
+    std::uint32_t eventID_=0;
+    VSTGUI::CTextLabel* selection_=nullptr;
+    std::array<VSTGUI::CTextButton*,8> selectRows_{},phoneBlocks_{};
+    unsigned selected_event() const {
+        if constexpr(!poly) {
+            const auto& s=owner_->current_;
+            for(unsigned i=0;i<s.count;++i)if(s.events[i].id==eventID_)return i;
+        }
+        return eventCapacity;
+    }
+    void workshop_command(const std::string& cmd) {owner_->send(Action::Apply,cmd);}
 public:
     explicit EditorUI(ControllerT<T>* owner):owner_(owner){owner_->editors_.push_back(this);}
     ~EditorUI() override {
@@ -468,6 +480,60 @@ public:
         const auto tag=control->getTag();
         if(tag==9013){if(page_)--page_;sync();return;}
         if(tag==9014){if(page_<3)++page_;sync();return;}
+        if(tag>=9300&&tag<9308) {
+            const unsigned row=static_cast<unsigned>(tag-9300);
+            if constexpr(poly) {
+                if(row<owner_->current_.count){lane_=row;phone_=0;phonePage_=0;}
+            } else {
+                const unsigned index=row+page_*8;
+                if(index<owner_->current_.count)eventID_=owner_->current_.events[index].id;
+            }
+            sync();return;
+        }
+        if(tag>=9360&&tag<9364) {
+            workshop_command("preset "+std::to_string(tag-9356));return;
+        }
+        if constexpr(poly) {
+            const auto& s=owner_->current_;
+            if(lane_<s.count) {
+                const auto& phrase=s.lanes[lane_].phrase;
+                if(tag>=9320&&tag<9328) {
+                    const unsigned index=phonePage_*8+static_cast<unsigned>(tag-9320);
+                    if(index<phrase.count)phone_=index;
+                    sync();return;
+                }
+                if(tag==9340||tag==9341) {
+                    if(tag==9340&&phonePage_)--phonePage_;
+                    if(tag==9341&&(phonePage_+1)*8<phrase.count)++phonePage_;
+                    phone_=phonePage_*8;sync();return;
+                }
+                if(tag>=9350&&tag<=9359&&phone_<phrase.count) {
+                    const std::array<const char*,10> ops{{"duration -20","duration 20","left","right",
+                       "reverse","repeat","pitch -100","pitch 100","stress -10","stress 10"}};
+                    const bool reverseLane=tag==9354;
+                    workshop_command("slice "+std::to_string(lane_)+" "+std::to_string(reverseLane?0u:phone_)+" "+
+                      std::to_string(reverseLane?static_cast<unsigned>(phrase.count):1u)+" "+
+                      ops[static_cast<unsigned>(tag-9350)]);
+                    return;
+                }
+            }
+        } else {
+            if(tag>=9350&&tag<=9354) {
+                const auto& s=owner_->current_;const auto index=selected_event();
+                if(index<s.count) {
+                    const auto& e=s.events[index];
+                    if(tag==9350||tag==9351) {
+                        const int ms=std::clamp(static_cast<int>(e.atMs)+(tag==9350?-100:100),0,60000);
+                        workshop_command("retime "+std::to_string(e.id)+" "+std::to_string(ms));
+                    } else if(tag==9352&&e.source<s.roleCount) {
+                        workshop_command("style "+std::to_string(e.source)+" "+
+                            std::to_string((static_cast<unsigned>(s.roles[e.source].style)+1)%6));
+                    } else if(tag==9353) workshop_command("remove "+std::to_string(index));
+                    else if(tag==9354) owner_->send(Action::Audition,{});
+                }
+                return;
+            }
+        }
         if(tag!=9010&&tag!=9011&&tag!=9012)return;
         const char* raw=command_?command_->getText().data():nullptr;
         const std::string cmd=raw?raw:"";
@@ -478,9 +544,15 @@ public:
     }
     VSTGUI::CView* verifyView(VSTGUI::CView* view,const VSTGUI::UIAttributes&,const VSTGUI::IUIDescription*) override {
         if(auto* e=dynamic_cast<VSTGUI::CTextEdit*>(view);e&&e->getTag()==9001)command_=e;
+        if(auto* b=dynamic_cast<VSTGUI::CTextButton*>(view)) {
+            const auto tag=b->getTag();
+            if(tag>=9300&&tag<9308)selectRows_[static_cast<unsigned>(tag-9300)]=b;
+            if(tag>=9320&&tag<9328)phoneBlocks_[static_cast<unsigned>(tag-9320)]=b;
+        }
         if(auto* l=dynamic_cast<VSTGUI::CTextLabel*>(view)) {
             const auto tag=l->getTag();
             if(tag==9090)status_=l;
+            if(tag==9390)selection_=l;
             if(tag>=9200&&tag<9208)rows_[static_cast<unsigned>(tag-9200)]=l;
         }
         sync();return view;
@@ -493,6 +565,55 @@ public:
             if(!compile_dialogue(s,48000,*compiled))compiled.reset();
         }
         if(status_)status_->setText(VSTGUI::UTF8String(owner_->status_.c_str()));
+        for(unsigned i=0;i<selectRows_.size();++i)if(selectRows_[i]) {
+            const unsigned index=poly?i:i+page_*8;
+            std::string label="-";
+            if(index<s.count) {
+                if constexpr(poly)label=(index==lane_?"> ":"")+std::to_string(index+1);
+                else label=(s.events[index].id==eventID_?"> #":"#")+std::to_string(s.events[index].id);
+            }
+            selectRows_[i]->setTitle(VSTGUI::UTF8String(label.c_str()));
+        }
+        std::string detail="Select an authored row";
+        if constexpr(poly) {
+            if(lane_>=s.count)lane_=0;
+            if(lane_<s.count) {
+                const auto& lane=s.lanes[lane_];const auto& p=lane.phrase;
+                if(phone_>=p.count)phone_=0;
+                if(phonePage_*8>=p.count)phonePage_=0;
+                if(phone_<p.count) {
+                    const auto& f=p.performance[phone_];
+                    detail="Lane "+std::to_string(lane_+1)+" | unit "+std::to_string(phone_+1)+
+                        " / "+std::to_string(p.count)+" | "+std::string(mhac::tts::phone_name(p.phones[phone_]))+
+                        " | "+std::to_string(f.durationMs)+" ms | stress "+std::to_string(f.stress)+
+                        " | pitch "+std::to_string(f.pitchCents)+" cents | page "+std::to_string(phonePage_+1);
+                }
+                for(unsigned i=0;i<phoneBlocks_.size();++i)if(phoneBlocks_[i]) {
+                    const unsigned j=phonePage_*8+i;std::string label="-";
+                    if(j<p.count) {
+                        label=(j==phone_?"> ":"")+std::string(mhac::tts::phone_name(p.phones[j]))+
+                              " "+std::to_string(p.performance[j].durationMs)+"ms";
+                    }
+                    phoneBlocks_[i]->setTitle(VSTGUI::UTF8String(label.c_str()));
+                }
+            }
+        } else {
+            const auto i=selected_event();
+            if(i<s.count) {
+                const auto& e=s.events[i];
+                detail=row_summary(s,i,compiled.get());
+                if(e.source<s.roleCount) {
+                    constexpr std::array<const char*,6> styles{{"spoken","melodic","breathy","rhythmic","abstract","cue"}};
+                    detail+=" | style "+std::string(styles[static_cast<unsigned>(s.roles[e.source].style)]);
+                }
+                if(compiled&&i<compiled->receiptCount) {
+                    const auto decision=compiled->receipts[i].decision;
+                    if(decision==Decision::Unresolved)detail+=" | no earlier eligible target";
+                    if(decision==Decision::Rejected)detail+=" | compiler refused event";
+                }
+            }
+        }
+        if(selection_)selection_->setText(VSTGUI::UTF8String(detail.c_str()));
         for(unsigned i=0;i<rows_.size();++i)if(rows_[i]) {
             std::string value;
             if constexpr(poly)value=row_summary(s,i);

@@ -1,5 +1,6 @@
 #pragma once
 #include "project_wire.hpp"
+#include "workshop_presets.hpp"
 #include <atomic>
 #include <charconv>
 #include <iomanip>
@@ -37,6 +38,7 @@ public:
     }
 };
 inline Score poly_preset(unsigned preset) {
+    if(preset>=4)return workshop_poly(preset-4);
     Score s{};s.count=8;
     constexpr std::array<const char*,8> texts{{"signal calls","echo returns","a word in the air","another word arrives",
         "we make a mouth","we make a world","shape becomes song","the song becomes light"}};
@@ -53,6 +55,7 @@ inline Score poly_preset(unsigned preset) {
     return s;
 }
 inline Scenario semantic_preset(unsigned preset) {
+    if(preset>=4)return workshop_semantic(preset-4);
     Scenario s{};s.roleCount=4;
     s.roles[0].patch.pan=-.75;s.roles[0].style=Style::Spoken;
     s.roles[1].patch.pan=.75;s.roles[1].style=Style::Melodic;s.roles[1].note=64;
@@ -138,6 +141,64 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
            !parse_phone_token(token,phone)||!edit_phone(s.lanes[lane].phrase,index,phone,static_cast<std::uint16_t>(duration),
            static_cast<std::int8_t>(stress),static_cast<std::int16_t>(pitch))) {status="Invalid phone edit";return false;}
         s.lanes[lane].phrase.generation=gen;
+    } else if(op=="slice") {
+        // Half-open range, preserving each phone and its performance tuple.
+        unsigned first=0,count=0;std::string operation;
+        if(!(in>>lane>>first>>count>>operation)||c.hasText||lane>=s.count||count==0) {
+            status="Invalid phone selection";return false;
+        }
+        auto& p=s.lanes[lane].phrase;
+        if(first>=p.count||count>unsigned(p.count)-first) {status="Phone range outside phrase";return false;}
+        const unsigned end=first+count;
+        if(operation=="reverse") {
+            if(!done(in)){status="Unexpected reverse arguments";return false;}
+            std::reverse(p.phones.begin()+first,p.phones.begin()+end);
+            std::reverse(p.performance.begin()+first,p.performance.begin()+end);
+        } else if(operation=="repeat") {
+            if(!done(in)||count>p.phones.size()-p.count){status="Repeat exceeds phone capacity";return false;}
+            std::move_backward(p.phones.begin()+end,p.phones.begin()+p.count,p.phones.begin()+p.count+count);
+            std::move_backward(p.performance.begin()+end,p.performance.begin()+p.count,p.performance.begin()+p.count+count);
+            std::copy_n(p.phones.begin()+first,count,p.phones.begin()+end);
+            std::copy_n(p.performance.begin()+first,count,p.performance.begin()+end);
+            p.count=static_cast<std::uint16_t>(p.count+count);
+        } else if(operation=="left"||operation=="right") {
+            if(!done(in)||(operation=="left"?first==0:end==p.count)){status="Move crosses phrase boundary";return false;}
+            if(operation=="left") {
+                std::rotate(p.phones.begin()+first-1,p.phones.begin()+first,p.phones.begin()+end);
+                std::rotate(p.performance.begin()+first-1,p.performance.begin()+first,p.performance.begin()+end);
+            } else {
+                std::rotate(p.phones.begin()+first,p.phones.begin()+end,p.phones.begin()+end+1);
+                std::rotate(p.performance.begin()+first,p.performance.begin()+end,p.performance.begin()+end+1);
+            }
+        } else if(operation=="duration"||operation=="pitch"||operation=="stress") {
+            int delta=0;
+            if(!(in>>delta)||!done(in)||delta<-4000||delta>4000){status="Invalid performance delta";return false;}
+            for(unsigned j=first;j<end;++j) {
+                auto& f=p.performance[j];
+                if(operation=="duration") {
+                    const int x=int(f.durationMs)+delta;
+                    if(x<10||x>4000){status="Duration outside bounds";return false;}
+                    f.durationMs=static_cast<std::uint16_t>(x);
+                } else if(operation=="pitch") {
+                    const int x=int(f.pitchCents)+delta;
+                    if(x<-2400||x>2400){status="Pitch outside bounds";return false;}
+                    f.pitchCents=static_cast<std::int16_t>(x);
+                } else {
+                    const int x=int(f.stress)+delta;
+                    if(x<-100||x>100){status="Stress outside bounds";return false;}
+                    f.stress=static_cast<std::int8_t>(x);
+                }
+            }
+        } else if(operation=="scale") {
+            double factor=0;
+            if(!(in>>factor)||!done(in)||!foundry3::in(factor,.1,10)){status="Invalid duration scale";return false;}
+            for(unsigned j=first;j<end;++j) {
+                const auto x=std::lround(p.performance[j].durationMs*factor);
+                if(x<10||x>4000){status="Scaled duration outside bounds";return false;}
+                p.performance[j].durationMs=static_cast<std::uint16_t>(x);
+            }
+        } else {status="Unknown slice operation";return false;}
+        p.generation=gen;
     } else if(op=="copy") {
         unsigned dst=0;
         if(!(in>>lane>>dst)||!done(in)||c.hasText||lane>=s.count||dst>=s.count){status="Invalid copy";return false;}
@@ -156,9 +217,9 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
         }
     } else if(op=="preset") {
         unsigned n=0;
-        if(!(in>>n)||!done(in)||c.hasText||n>=4){status="Preset 0..3";return false;}
+        if(!(in>>n)||!done(in)||c.hasText||n>=8){status="Preset 0..7";return false;}
         s=poly_preset(n);
-    } else {status="Unknown command (lane, phone, copy, reverse, group, preset)";return false;}
+    } else {status="Unknown command (lane, phone, slice, copy, reverse, group, preset)";return false;}
     s.generation=gen;CompiledScore prepared{};
     if(!compile_score(s,48000,prepared)){status="Score compilation rejected";return false;}
     score=s;status="Edited score generation "+std::to_string(gen);return true;
@@ -174,6 +235,20 @@ inline bool edit_command(Scenario& scenario,std::string_view text,std::string& s
         if(!(in>>index>>note>>r.patch.pan>>r.patch.gain>>r.patch.character>>r.patch.rate>>style)||
            !done(in)||c.hasText||index>=s.roleCount||note>127||style>5||!r.patch.valid()){status="Invalid role";return false;}
         r.note=static_cast<std::uint8_t>(note);r.style=static_cast<Style>(style);s.roles[index]=r;
+    } else if(op=="retime") {
+        std::uint32_t id=0,ms=0;
+        if(!(in>>id>>ms)||!done(in)||c.hasText||!id||ms>60000){status="Invalid retime";return false;}
+        unsigned found=eventCapacity;
+        for(unsigned j=0;j<s.count;++j)if(s.events[j].id==id) {
+            if(found!=eventCapacity){status="Ambiguous event ID";return false;}found=j;
+        }
+        if(found==eventCapacity){status="Unknown event ID";return false;}
+        s.events[found].atMs=ms;
+        std::stable_sort(s.events.begin(),s.events.begin()+s.count,[](const Event& a,const Event& b){return a.atMs<b.atMs;});
+    } else if(op=="style") {
+        unsigned style=0;
+        if(!(in>>index>>style)||!done(in)||c.hasText||index>=s.roleCount||style>5){status="Invalid style";return false;}
+        s.roles[index].style=static_cast<Style>(style);
     } else if(op=="event") {
         Event e{};unsigned kind=0,knowledge=0;
         if(!(in>>index>>e.id>>e.source>>e.atMs>>kind>>knowledge>>e.target)||!done(in)||
@@ -206,9 +281,9 @@ inline bool edit_command(Scenario& scenario,std::string_view text,std::string& s
         }
         s.events[index].phrase.generation=gen;
     } else if(op=="preset") {
-        unsigned n=0;if(!(in>>n)||!done(in)||c.hasText||n>=4){status="Preset 0..3";return false;}
+        unsigned n=0;if(!(in>>n)||!done(in)||c.hasText||n>=8){status="Preset 0..7";return false;}
         s=semantic_preset(n);
-    } else {status="Unknown command (role, event, rule, phone, remove, preset)";return false;}
+    } else {status="Unknown command (role, event, retime, style, rule, phone, remove, preset)";return false;}
     s.generation=gen;
     auto p=std::make_unique<Dialogue>();
     if(!scenario_valid(s)||!compile_dialogue(s,48000,*p)){status="Scenario compilation rejected";return false;}
@@ -239,7 +314,7 @@ inline std::string row_summary(const Scenario& s,unsigned i,const Dialogue* comp
     std::string out=std::to_string(i)+"  t="+std::to_string(e.atMs)+"ms #"+std::to_string(e.id)+" src "+
         std::to_string(e.source)+" "+(k<names.size()?names[k]:"invalid")+" "+
         (n<knowledge.size()?knowledge[n]:"invalid")+" -> #"+std::to_string(e.target);
-    if(compiled&&i<compiled->receiptCount)out+="  ["+std::string(decisions[static_cast<unsigned>(compiled->receipts[i].decision)])+"]";
+    if(compiled&&i<compiled->receiptCount)out+="  ["+std::string(decisions[static_cast<unsigned>(compiled->receipts[i].decision)])+" rule "+std::to_string(compiled->receipts[i].rule)+"]";
     if(e.overridePhrase)out+=" | "+std::string(e.phrase.text.data());
     return out;
 }

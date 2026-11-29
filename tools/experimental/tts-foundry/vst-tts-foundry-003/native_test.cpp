@@ -1,4 +1,4 @@
-#include "project_wire.hpp"
+#include "authoring.hpp"
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -150,6 +150,80 @@ void binary(const fs::path& path,const Bytes& data) {
     for(auto v:data)out.put(static_cast<char>(v));
     check(bool(out),"write authored state");
 }
+void workshop_tests() {
+    std::string status;
+    auto s=poly_preset(4);
+    const auto original=encode_score(s);
+    check(edit_command(s,"slice 0 0 1 duration 20",status),"workshop resize");
+    check(original!=encode_score(s),"resize changes authored bytes");
+    auto first=s.lanes[0].phrase.performance[0].durationMs;
+    check(edit_command(s,"slice 0 0 1 right",status),"workshop move");
+    check(s.lanes[0].phrase.performance[1].durationMs==first,"performance moves with phone");
+    check(edit_command(s,"slice 0 0 2 repeat",status),"workshop repeat");
+    check(s.lanes[0].phrase.phones[0]==s.lanes[0].phrase.phones[2],"repeat phone order");
+    check(edit_command(s,"slice 0 0 2 reverse",status),"workshop reverse");
+    check(edit_command(s,"slice 0 0 1 pitch 100",status),"workshop pitch");
+    check(edit_command(s,"slice 0 0 1 stress 10",status),"workshop stress");
+    check(edit_command(s,"slice 0 0 1 scale 1.1",status),"workshop duration scale");
+    auto bytes=encode_score(s);Score decoded{};
+    check(decode_score(bytes,decoded)&&encode_score(decoded)==bytes,"workshop score save/reopen");
+    check(!edit_command(s,"slice 0 0 999 repeat",status)&&encode_score(s)==bytes,"oversized range transactional refusal");
+    check(!edit_command(s,"slice 0 0 1 duration -4000",status)&&encode_score(s)==bytes,"invalid duration transactional refusal");
+    auto before=poly_preset(4),after=before;
+    check(edit_command(after,"slice 0 0 2 pitch 500",status),"audible pitch edit");
+    auto one=std::make_unique<Polyphoneme>(),two=std::make_unique<Polyphoneme>();
+    check(one->adopt_stopped(before,48000)&&two->adopt_stopped(after,48000),"adopt edited score");
+    check(one->note_on({1,0,60},0,.9)&&two->note_on({1,0,60},0,.9),"trigger edited lane");
+    double difference=0;
+    for(unsigned i=0;i<48000;++i)difference+=std::abs(one->tick().l-two->tick().l);
+    check(difference>1e-6,"native edit changes rendered signal");
+    auto d=semantic_preset(4);const auto phrase=encode_phrase_wire(d.events[0].phrase);
+    check(edit_command(d,"retime 1 1500",status),"retime by stable ID");
+    check(d.events[1].id==1&&encode_phrase_wire(d.events[1].phrase)==phrase,"retime preserves phrase and stable ordering");
+    check(edit_command(d,"style 0 4",status)&&d.roles[0].style==Style::Abstract,"style-only edit");
+    auto db=encode_scenario(d);Scenario restored{};
+    check(decode_scenario(db,restored)&&encode_scenario(restored)==db,"workshop scenario save/reopen");
+    check(!edit_command(d,"retime 999 200",status)&&encode_scenario(d)==db,"unknown event transactional refusal");
+    for(unsigned i=4;i<8;++i) {
+        auto score=poly_preset(i);CompiledScore cp{};
+        check(compile_score(score,48000,cp),"workshop poly preset compiles");
+        auto scenario=semantic_preset(i);auto dialogue=std::make_unique<Dialogue>();
+        check(compile_dialogue(scenario,48000,*dialogue)&&dialogue->count>0,"workshop semantic preset compiles");
+        if(i==5)check(dialogue->receipts[1].decision==Decision::Unresolved,"missing target retained");
+        if(i==7)check(dialogue->receipts[2].decision==Decision::Rejected,"wrong source retained");
+    }
+}
+void workshop_specimens(const fs::path& dir) {
+    const auto bank=dir/"workshop";
+    fs::create_directories(bank);
+    std::ofstream index(bank/"index.csv");index<<"instrument,preset,name,frames,peak,rms\n";
+    const auto emit=[&](const char* instrument,unsigned preset,const std::string& name,const std::vector<Stereo>& buf) {
+        double peak=0,energy=0;
+        for(auto v:buf){safe(v);peak=std::max({peak,std::abs(v.l),std::abs(v.r)});energy+=v.l*v.l+v.r*v.r;}
+        check(energy>1e-6,"workshop specimen contains signal");
+        index<<instrument<<','<<preset<<','<<name<<','<<buf.size()<<','<<peak<<','<<std::sqrt(energy/(2.*static_cast<double>(buf.size())))<<'\n';
+        wav(bank/(name+".wav"),buf);
+    };
+    for(unsigned i=0;i<4;++i) {
+        const auto p=poly_preset(i+4);auto e=std::make_unique<Polyphoneme>();
+        check(e->adopt_stopped(p,48000),"workshop poly render");
+        for(unsigned j=0;j<p.count;++j)check(e->note_on({static_cast<std::int32_t>(j),0,static_cast<std::uint8_t>(48+3*j)},j,.85),"workshop poly onset");
+        std::vector<Stereo> buf;buf.reserve(48000*9);
+        for(unsigned frame=0;frame<48000*9;++frame){if(frame==48000*8)e->all_notes_off();buf.push_back(e->tick());}
+        const std::string name=workshopPolyNames[i];
+        emit("poly",i+4,name,buf);binary(bank/(name+".pp01"),encode_score(p));
+        const auto scenario=semantic_preset(i+4);auto d=std::make_unique<SemanticVoices>();
+        check(d->adopt_stopped(scenario,48000),"workshop semantic render");
+        d->play();buf.clear();
+        for(unsigned frame=0;frame<48000*9;++frame)buf.push_back(d->tick());
+        const std::string sn=workshopSemanticNames[i];
+        emit("semantic",i+4,sn,buf);binary(bank/(sn+".sv01"),encode_scenario(scenario));
+        std::ofstream receipts(bank/(sn+"-receipts.csv"));receipts<<"event,target,decision,rule\n";
+        for(unsigned j=0;j<d->compiled().receiptCount;++j) {
+            const auto& r=d->compiled().receipts[j];receipts<<r.id<<','<<r.target<<','<<static_cast<unsigned>(r.decision)<<','<<r.rule<<'\n';
+        }
+    }
+}
 void specimens(const fs::path& dir) {
     fs::create_directories(dir);
     std::ofstream metrics(dir/"specimens.csv");metrics<<"name,frames,peak,rms\n";
@@ -211,8 +285,8 @@ void profile(const fs::path& dir) {
     }
 }
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();wire_tests();
+    poly_tests();dialogue_tests();wire_tests();workshop_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
-    if(argc==2) {const fs::path dir=argv[1];specimens(dir);profile(dir);}
+    if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;
 }
