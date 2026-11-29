@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "infrastructure_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+  "infrastructure_tree": "5b8f407e0cb9d09677d6ec65a4d6aa6afa702bab",
+  "run_id": 46285046658,
+  "job_id": 141415649066,
+  "artifact_id": 15320312128,
+  "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+  "selection": "Unmodified native project/audio/editor, JSON/JSONL/XML/text and log evidence. Excludes isolated profiles and large Boost header inventory; no host or plugin binaries.",
+  "observed": "Both active-state cases PASS through fresh restore, exact primary samples, native generic editor and eight deliberate controls. Both original stopped cases FAIL restoration.",
+  "files": [
+    {
+      "path": "adapter-build-receipt.json",
+      "bytes": 3568,
+      "sha256": "9e87b7cc8efd8e3236344144e499b1ec9c53d6ec07bf3d76f1325e9a84cf7c84"
+    },
+    {
+      "path": "campaign/campaign-junit.xml",
+      "bytes": 1199,
+      "sha256": "f03af22c73a304444f12b688dd8b4220b92f11eda420802f150801983d5c8a6c"
+    },
+    {
+      "path": "campaign/campaign.json",
+      "bytes": 1152,
+      "sha256": "f538086918abed24f467626fb829209c93c2cd7ac330d5acc034e7c8b4d15252"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/audition.els",
+      "bytes": 1685,
+      "sha256": "f836da339ef13a33ff7a23851858d556dd245bb37c53618177d53d3378ceb620"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/input/acquisition.json",
+      "bytes": 2901,
+      "sha256": "802a3731a20506c02bfdfe4b48970b648956ca6d083b9d84cb07f0d3d2a27169"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/input/github-metadata.json",
+      "bytes": 19602,
+      "sha256": "b513041dd3155d6b68351624cf9d644b3e458d008590328a33c07b4720d7e469"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/junit.xml",
+      "bytes": 1515,
+      "sha256": "c0742871b25b7fd97bdf5f429fed6bd358f3a1829ea1a8e5e0c9682df8386f46"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/restore/adapter.json",
+      "bytes": 3134,
+      "sha256": "2d41d82d82ae44d6ff4f06482095733b4c5aa9803644b15846735182fe5b6c35"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/restore/case.json",
+      "bytes": 5861,
+      "sha256": "4b151e519300bee0066ffffe17abd16d3248fab14a44c6e89c29e3d43afef4c3"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/restore/process.log",
+      "bytes": 1961,
+      "sha256": "4e26e62e6c56f250c317a8986d988137c37716845d3416bf3d7281ec403ec3a3"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/result.json",
+      "bytes": 20530,
+      "sha256": "84e8352830d45c23b7d0bb3053fd7c506e80cfc10a2ac49d4975015023680eae"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/adapter.json",
+      "bytes": 6037,
+      "sha256": "d94d6a9a7d4d701364ed1f7f169a247499aa3cddb0a8e2cb04b4e533634ea2f2"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/case.json",
+      "bytes": 5861,
+      "sha256": "51698e2d9af9f94683a401d97f5b47a1654b5518fc1ea7bddf693a5f6b52c9ca"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/editor.png",
+      "bytes": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/render.wav",
+      "bytes": 768104,
+      "sha256": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256/save/session-inspect.xml",
+      "bytes": 8768,
+      "sha256": "71d91a5d59ca9d25caaaca6a68781c22465a0b78be2eb353e5f3b807f33ba0ad"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/audition.els",
+      "bytes": 1695,
+      "sha256": "e5b988a4cc04d66a53284e534be9adf9af7050b26fb7bb94429ed84bd11a63fa"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/input/acquisition.json",
+      "bytes": 2979,
+      "sha256": "f688c080287ecc40bc9964afd5e65227dd0db2a2c550658ebd61215ece6d07f2"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/input/github-metadata.json",
+      "bytes": 19602,
+      "sha256": "b513041dd3155d6b68351624cf9d644b3e458d008590328a33c07b4720d7e469"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/junit.xml",
+      "bytes": 304,
+      "sha256": "2ed3c76b03f52f09838fe9fd160af34f428f84b70a377610ab72ed90a29d1d00"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "bytes": 899,
+      "sha256": "b850d4112b3c6a4ab047e87a42c0cd489e06c6385497b8b89bbda06c757318d6"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "bytes": 6433,
+      "sha256": "eb2e68fc7c96a3f3441b13ac302ad968df1551b71acd1066abda4a2b8720461e"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/negative.els",
+      "bytes": 42,
+      "sha256": "3528833e0c550777169b51b419ebeac9df17ec2290a532ae045ab91b2c7d66f8"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/process.log",
+      "bytes": 1912,
+      "sha256": "d3da1bfbb261f4279bb75d406365f56d53d7533d020abb92164014b7ea18535f"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "bytes": 714,
+      "sha256": "b49ebb03d4013e0d1dc925fb42ed58f7a457c1ec3c0177bf4ff837b025eaac90"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/case.json",
+      "bytes": 6409,
+      "sha256": "e96274f2eb8d70148448c93d146758ed3a71e6b3e9fe21f4fb852c7950693c10"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/process.log",
+      "bytes": 44,
+      "sha256": "593cd4f36640bae746654e4bba7f0d059d876b0033cf8715875094f85da70442"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "bytes": 5130,
+      "sha256": "e800c6ddea0a6122cd6ff3d1bd5a0bf515fc4fdab191519c337ef8607a83f03a"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/case.json",
+      "bytes": 6278,
+      "sha256": "6bee99acc27013610381bfba0e3025290ce7b945d42b6fb08f57cc69759e6714"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/negative.els",
+      "bytes": 1696,
+      "sha256": "c17ec9dd76843c5a047c5a2e23aa51b34ffea403a245798eca6f7e25c7420ec4"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/process.log",
+      "bytes": 1906,
+      "sha256": "79072af40ab7504239a0580bc76827f62a6ffd9a89408ec5a02063633274e5a9"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/render.wav",
+      "bytes": 768104,
+      "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/session-inspect.xml",
+      "bytes": 8806,
+      "sha256": "49e614ddf41c64328c91fc233d3e38a63520d84d43648fd67fbf853e4f0f255a"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "bytes": 1186,
+      "sha256": "4dc95adbed282c8f2700b9d100291cb546b7edd758139cdbfbad6cdf0685ea76"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "bytes": 6429,
+      "sha256": "f35bdbf15f0a4cdf76323281eb50abb79c8beceaacfe86ec12da193b80959eee"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/process.log",
+      "bytes": 1911,
+      "sha256": "ea17c6363731026e3cf933c26f19f43826c0a45e0423b00fb20a151fda404ec7"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/adapter.json",
+      "bytes": 7518,
+      "sha256": "ae94ba16d9f3ab070a8f4c3b019581e915e59a57823041926d281b24759b1da8"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/case.json",
+      "bytes": 6406,
+      "sha256": "21dbca7338f64763c73afddfccbdfb13d150cf06f4ecba3fa1f3053d27a286ae"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/editor.png",
+      "bytes": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/render.wav",
+      "bytes": 768104,
+      "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/restore/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/result.json",
+      "bytes": 33430,
+      "sha256": "b281e8de12400258e7adb75d03d01f9617ee62a49f0aca9e9e9effe076e69fac"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/adapter.json",
+      "bytes": 7491,
+      "sha256": "06f1093c3c41c7b64b53a74bd3e449d1a8e88647ef9b9da7bb9a92d5bd6edd4e"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/case.json",
+      "bytes": 6406,
+      "sha256": "4e71b148212e12fd4f5df434fc39c114aa4bb3dd376c6b89f710a1efcf648f59"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/editor.png",
+      "bytes": 14834,
+      "sha256": "164b2a5baa013c746dec30ca84ee46599ab86e18656e0f9dec54794295186d38"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/render.wav",
+      "bytes": 768104,
+      "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/session-inspect.xml",
+      "bytes": 8806,
+      "sha256": "b6e03dbdb5fbf3c59ca398e1fe5ed5a3e60e94309c07b6fb8224e0f1a0a4639f"
+    },
+    {
+      "path": "campaign/freeze-socket-windows-48k-256-active-state/save/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/audition.els",
+      "bytes": 1533,
+      "sha256": "8f42a96de9d4d0e38b2e8f2812ef2f54b5e368afde7ae9d3d6616894e14345b6"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/input/acquisition.json",
+      "bytes": 2924,
+      "sha256": "4a48cfe991eada8f6bf97c64f121da52cc06974563f982d8a7c8d834c3865c05"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/input/github-metadata.json",
+      "bytes": 19602,
+      "sha256": "b513041dd3155d6b68351624cf9d644b3e458d008590328a33c07b4720d7e469"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/junit.xml",
+      "bytes": 1520,
+      "sha256": "dcf70ca31eaee4274d2e0b12deeb7a439e50c6d574ea1c76f88253a0da562c5c"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/restore/adapter.json",
+      "bytes": 2801,
+      "sha256": "91de2362b34fe2297a13ed5e90021a2d136da3d6dffe05b9766af989c00f8986"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/restore/case.json",
+      "bytes": 6064,
+      "sha256": "a0fa34eb501f85e0e14e01dcbea7d25373510da3cf69eeb4c0ecfab6426d02f9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/restore/process.log",
+      "bytes": 1972,
+      "sha256": "4c517a824a0fbcbac8d459009b5575379d53d6a0bfb37477c0f357e2f7cf0459"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/result.json",
+      "bytes": 20098,
+      "sha256": "f67b8574e57b03e5c8792b897bef38fd3177248944f9a49bb1911762f5137430"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/adapter.json",
+      "bytes": 5426,
+      "sha256": "137555dcd2cbce6bde763fc55d7c50d7fb3af745754a255487d95f225dbe0ca2"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/case.json",
+      "bytes": 6064,
+      "sha256": "f06f62eb948fa98871a41776f76dd9741eb89d22487560e90d5c22793f1f8598"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/editor.png",
+      "bytes": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/render.wav",
+      "bytes": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256/save/session-inspect.xml",
+      "bytes": 7522,
+      "sha256": "ecba1dff2226c5335a3176e5d35f646e04ea8b1654ee2578e3abdbeb683699b0"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/audition.els",
+      "bytes": 1530,
+      "sha256": "2e51712a54c9a931dbfccc9659b53c91af59cd86d464102bf6fb3fcf9ae1909d"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/input/acquisition.json",
+      "bytes": 3002,
+      "sha256": "eb09c97b661efddf194f3383c0ec177f8e7225f21b1e3660ff5adff24949138d"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/input/github-metadata.json",
+      "bytes": 19602,
+      "sha256": "b513041dd3155d6b68351624cf9d644b3e458d008590328a33c07b4720d7e469"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/junit.xml",
+      "bytes": 305,
+      "sha256": "41ec2c6969e92a34a339e77827fd44b14590109fa595a62f1735b77f558d414d"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "bytes": 900,
+      "sha256": "d20e06e48758ce60b7928cd3a265d0d3421770d6ee32510b3f210d181d5bc146"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "bytes": 6636,
+      "sha256": "1fec7ac2f5ac87728797ab2d4e838770510e1c010175abe534c932982e84e0e9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/negative.els",
+      "bytes": 42,
+      "sha256": "3528833e0c550777169b51b419ebeac9df17ec2290a532ae045ab91b2c7d66f8"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/process.log",
+      "bytes": 1912,
+      "sha256": "d3da1bfbb261f4279bb75d406365f56d53d7533d020abb92164014b7ea18535f"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "bytes": 715,
+      "sha256": "2a3a83f31fb9570f48883f717d7147c5a02ca63ae30cb420d1891a66a32ba46b"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/case.json",
+      "bytes": 6607,
+      "sha256": "b46367c37bbbf5bddf2730c84c68429c8094185861e2dbc82d3ad2e525e6e932"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/process.log",
+      "bytes": 44,
+      "sha256": "593cd4f36640bae746654e4bba7f0d059d876b0033cf8715875094f85da70442"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "bytes": 4558,
+      "sha256": "153099236628e25cd80694b272442409ffdf8fbc9770ccd7ed6acfea08dd4f5f"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/case.json",
+      "bytes": 5723,
+      "sha256": "6fcaa728d17db8e0e2f4b968138b63a03c02c11387ec7eb51d5f24a48d889844"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/negative.els",
+      "bytes": 1530,
+      "sha256": "75ed56f7f5242629f3606f312f11ab69c12550db6e86d20fb46f0484b414699c"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/process.log",
+      "bytes": 1906,
+      "sha256": "79072af40ab7504239a0580bc76827f62a6ffd9a89408ec5a02063633274e5a9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/render.wav",
+      "bytes": 768104,
+      "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/session-inspect.xml",
+      "bytes": 7561,
+      "sha256": "ff20e058d3ee4a089c318527aaf93326175b3fc28f4ea9e804843f435a1864ab"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "bytes": 1194,
+      "sha256": "c338340cf19914a90f6907c040e8c966aead4887839531a1d7b42d9d97c86af3"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "bytes": 6632,
+      "sha256": "a986fc20d41f969cf84db3d358ba3924be59a36fc275aa3a8b38a1420502d82c"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/process.log",
+      "bytes": 1911,
+      "sha256": "ea17c6363731026e3cf933c26f19f43826c0a45e0423b00fb20a151fda404ec7"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/adapter.json",
+      "bytes": 6701,
+      "sha256": "08ced7a834343f92de09e5ca191b1e5678edf1a61adfa4fc34c8677a66b2d393"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/case.json",
+      "bytes": 6609,
+      "sha256": "3c142360167e72a0ed8b990b8901c83cc9b1740be0b807b91922f17f53f23ad1"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/editor.png",
+      "bytes": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/render.wav",
+      "bytes": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/restore/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/result.json",
+      "bytes": 31502,
+      "sha256": "05123e52e3f155db59d592770c872ee781cbed3f72851be430ba8a449c340a3d"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/adapter.json",
+      "bytes": 6673,
+      "sha256": "01aef6e09bbb7f13881a666fba133d7bb98dded15d69a219481bb4e2a24af968"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/case.json",
+      "bytes": 6609,
+      "sha256": "16d316697632e31db419a87369d8a16c4412f0ad1a3d4317fcd89046b758cda1"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/editor.png",
+      "bytes": 9937,
+      "sha256": "7721fe06cd762d18d7eceff0a6d8dc6084108ed51c63a8aa2a0df20b6c0a12b2"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/process.log",
+      "bytes": 1862,
+      "sha256": "a4539e55b8f437197b0a5e0a276cd9f4b3ae8ee1dbc061fa12f85700660af1e9"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/render.wav",
+      "bytes": 768104,
+      "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/session-inspect.xml",
+      "bytes": 7561,
+      "sha256": "0d24992a77701a7ccc5eb2b7f263d0b016c18eb67ec8907d594ceeb251426ca5"
+    },
+    {
+      "path": "campaign/golden-receipt-windows-48k-256-active-state/save/state-setup/render.wav",
+      "bytes": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    {
+      "path": "host-build.json",
+      "bytes": 11496,
+      "sha256": "0bd0ab35baa2650d8c32c593c9c7b0560674020790169ac60fe3d3a110de105d"
+    },
+    {
+      "path": "host-build.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "host-compiler.log",
+      "bytes": 36543,
+      "sha256": "3b3ca26629ff4913fa13a04496c897fa086f788fbd34ac6fa476b4b60893f1be"
+    },
+    {
+      "path": "host-fingerprint.json",
+      "bytes": 5027,
+      "sha256": "caaa65f424d78785a562f232c175321f6cc878f34fe3c6fd14fad1a64f73c161"
+    },
+    {
+      "path": "infrastructure.json",
+      "bytes": 732,
+      "sha256": "a279986c34de00b61672e75f5856481273635682ed134fa87ffa8c89cafaa3c4"
+    },
+    {
+      "path": "startup/adapter.json",
+      "bytes": 700,
+      "sha256": "20e79e84eb4b0d952530ff5919e64664c4f0710dd3064e9a8d419c42047528d1"
+    },
+    {
+      "path": "startup/process.log",
+      "bytes": 44,
+      "sha256": "593cd4f36640bae746654e4bba7f0d059d876b0033cf8715875094f85da70442"
+    },
+    {
+      "path": "startup/runtime-case.json",
+      "bytes": 785,
+      "sha256": "bba661ac9e09e120b206620bb26ff210a8e1f4f04a3f83fd5beb34b330b7fa5e"
+    },
+    {
+      "path": "startup/startup-probe-junit.xml",
+      "bytes": 422,
+      "sha256": "bddc61405440d06216ea27e7f6e4ca65b420b2532872c118702a2631d6c63b76"
+    },
+    {
+      "path": "startup/startup-probe.json",
+      "bytes": 15055,
+      "sha256": "0a1679123adc38d0a1c3b16301bbd9b33f6d916bf35b522014f9285a0793f535"
+    }
+  ]
+}
