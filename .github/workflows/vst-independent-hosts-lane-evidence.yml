@@ -9,6 +9,9 @@ on:
       - tools/experimental/vst-host-qualification/reporting/audit_element.py
       - tools/experimental/vst-host-qualification/reporting/audit_element_campaign9.py
       - tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign9.py
+      - tools/experimental/vst-host-qualification/reporting/audit_element_campaign10.py
+      - tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign10.py
+      - tools/experimental/vst-host-qualification/reporting/campaign10_tests/**
       - tools/experimental/vst-host-qualification/reporting/completed_lane_tests/**
       - tools/experimental/vst-host-qualification/reporting/campaign9_tests/**
       - tools/experimental/vst-host-qualification/reporting/pr_admission.py
@@ -52,6 +55,8 @@ jobs:
         run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/completed_lane_tests -v
       - name: Exercise independent campaign 009 state and provenance boundaries
         run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign9_tests -v
+      - name: Exercise independent campaign 010 MIDI and graphical evidence boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign10_tests -v
       - name: Admit only changed diagnostic inputs
         id: admission
         env:

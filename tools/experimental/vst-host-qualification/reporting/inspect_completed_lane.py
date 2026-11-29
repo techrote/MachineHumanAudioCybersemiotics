@@ -65,6 +65,8 @@ def validate_request(request):
             len(set(selected["case_ids"])) == len(selected["case_ids"]) and
             all(isinstance(case, str) and re.fullmatch("[a-z0-9][a-z0-9-]{0,127}", case)
                 for case in selected["case_ids"]), "selected exact case inventory invalid")
+    require(type(selected.get("export_native_projects", False)) is bool,
+            "native project export opt-in must be an explicit boolean")
     return expected, selected
 
 def verify_job_inventory(response, request):
@@ -295,11 +297,26 @@ def main():
             result["independent_audit_status"] = audit.get("audit_consistency_status")
             # Explicit bounded native-project export is archived evidence; neither
             # export nor diagnostic consistency grants promotion or stock-host credit.
+        elif expected["campaign_sequence"] == 10 and selected["host"] == "element":
+            from audit_element_campaign10 import audit_element_campaign10
+            audit = audit_element_campaign10(archive, platform=selected["platform"],
+                                            infrastructure_sha=expected["head_sha"],
+                                            campaign_sequence=expected["campaign_sequence"],
+                                            export_native_projects=selected.get("export_native_projects", False))
+            core.write_json(core.OUT / "independent-element-audit.json", audit)
+            core.record({"type": "independent_element_audit", "lane": lane, "audit": audit})
+            result["independent_audit_status"] = audit.get("audit_consistency_status")
+        elif expected["campaign_sequence"] == 10 and selected["host"] == "bespoke":
+            from audit_bespoke_campaign10 import audit_bespoke_campaign10
+            audit = audit_bespoke_campaign10(archive, platform=selected["platform"],
+                                            infrastructure_sha=expected["head_sha"],
+                                            campaign_sequence=expected["campaign_sequence"],
+                                            export_native_projects=selected.get("export_native_projects", False))
+            core.write_json(core.OUT / "independent-bespoke-audit.json", audit)
+            core.record({"type": "independent_bespoke_audit", "lane": lane, "audit": audit})
+            result["independent_audit_status"] = audit.get("audit_consistency_status")
         else:
-            result["independent_audit_status"] = "NOT_RUN"
-            result["independent_audit_reason"] = (
-                "Campaign 10 raw diagnostics only. Its changed adapter/fixture bytes require separately reviewed auditors; "
-                "campaign 9 auditors are not applied to the new source.")
+            raise ValueError("No reviewed source-bound auditor for this requested campaign")
         result["diagnostic_status"] = "PASS"
     core.write_json(core.OUT / "diagnostic-summary.json", result)
     core.record({"type": "completed_lane_summary", "summary": result})
