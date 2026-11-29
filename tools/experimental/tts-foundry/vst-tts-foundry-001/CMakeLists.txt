@@ -48,14 +48,33 @@ if(MHAC_BUILD_VST3)
   set(public_sdk_SOURCE_DIR "${SDK_ROOT}/public.sdk")
   smtg_setup_platform_toolset()
   smtg_setup_symbol_visibility()
+  # VST3 SDK 3.8.0's smtg_target_add_plugin_resource() uses the input
+  # resource as add_custom_command(MAIN_DEPENDENCY). CMake permits each source
+  # file to be MAIN_DEPENDENCY for at most one command. Reusing LICENSE.txt or
+  # SDK-LOCK.txt across both plug-in targets therefore aliases the second
+  # Unix-Makefiles rule to the first target's output. Give each target a
+  # byte-identical private input path while preserving the SDK helper itself.
+  function(mhac_target_add_verified_resources target uidesc)
+    set(resource_input_dir "${CMAKE_CURRENT_BINARY_DIR}/resource-inputs/${target}")
+    file(MAKE_DIRECTORY "${resource_input_dir}")
+    configure_file("${SDK_ROOT}/LICENSE.txt" "${resource_input_dir}/LICENSE.txt" COPYONLY)
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/SDK-LOCK.txt" "${resource_input_dir}/SDK-LOCK.txt" COPYONLY)
+    smtg_target_add_plugin_resources(${target}
+      RESOURCES
+        "${resource_input_dir}/LICENSE.txt"
+        "${resource_input_dir}/SDK-LOCK.txt"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${uidesc}"
+    )
+  endfunction()
+
   smtg_add_vst3plugin(MHACLogos logos_vst3.cpp)
   target_include_directories(MHACLogos PRIVATE "${SDK_ROOT}")
   target_link_libraries(MHACLogos PRIVATE sdk vstgui_support)
-  smtg_target_add_plugin_resources(MHACLogos RESOURCES "${SDK_ROOT}/LICENSE.txt" "${CMAKE_CURRENT_SOURCE_DIR}/SDK-LOCK.txt" "${CMAKE_CURRENT_SOURCE_DIR}/logos.uidesc")
+  mhac_target_add_verified_resources(MHACLogos logos.uidesc)
   smtg_add_vst3plugin(MHACArticulum articulum_vst3.cpp)
   target_include_directories(MHACArticulum PRIVATE "${SDK_ROOT}")
   target_link_libraries(MHACArticulum PRIVATE sdk vstgui_support)
-  smtg_target_add_plugin_resources(MHACArticulum RESOURCES "${SDK_ROOT}/LICENSE.txt" "${CMAKE_CURRENT_SOURCE_DIR}/SDK-LOCK.txt" "${CMAKE_CURRENT_SOURCE_DIR}/articulum.uidesc")
+  mhac_target_add_verified_resources(MHACArticulum articulum.uidesc)
   if(APPLE)
     smtg_target_set_bundle(MHACLogos BUNDLE_IDENTIFIER "org.mhac.logos" COMPANY_NAME "MHAC")
     smtg_target_set_bundle(MHACArticulum BUNDLE_IDENTIFIER "org.mhac.articulum" COMPANY_NAME "MHAC")
