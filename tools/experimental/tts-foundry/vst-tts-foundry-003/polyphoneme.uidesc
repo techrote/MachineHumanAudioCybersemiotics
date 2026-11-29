@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+  <colors>
+    <color name="Panel" rgba="#16191eff"/>
+    <color name="Field" rgba="#242b36ff"/>
+    <color name="Accent" rgba="#8bc5e9ff"/>
+    <color name="RowA" rgba="#263141ff"/>
+    <color name="RowB" rgba="#202a38ff"/>
+  </colors>
+  <control-tags>
+    <control-tag name="UI::Command" tag="9001"/>
+    <control-tag name="UI::Apply" tag="9010"/>
+    <control-tag name="UI::Audition" tag="9011"/>
+    <control-tag name="UI::Cancel" tag="9012"/>
+    <control-tag name="UI::Prev" tag="9013"/>
+    <control-tag name="UI::Next" tag="9014"/>
+    <control-tag name="UI::Status" tag="9090"/>
+    <control-tag name="UI::Row0" tag="9200"/>
+    <control-tag name="UI::Row1" tag="9201"/>
+    <control-tag name="UI::Row2" tag="9202"/>
+    <control-tag name="UI::Row3" tag="9203"/>
+    <control-tag name="UI::Row4" tag="9204"/>
+    <control-tag name="UI::Row5" tag="9205"/>
+    <control-tag name="UI::Row6" tag="9206"/>
+    <control-tag name="UI::Row7" tag="9207"/>
+    <control-tag name="Gain" tag="2300"/>
+    <control-tag name="Performance" tag="2301"/>
+    <control-tag name="Tempo" tag="2302"/>
+    <control-tag name="Transport" tag="2303"/>
+  </control-tags>
+  <template class="CViewContainer" name="FoundryEditor" origin="0, 0" size="1040, 580" background-color="Panel" transparent="false" mouse-enabled="true">
+    <view class="CTextLabel" origin="20, 12" size="1000, 28" title="MHAC POLYPHONEME — phonetic counterpoint score" font="~ NormalFontVeryBig" font-color="Accent" frame-color="Panel" back-color="Panel" style-no-frame="true" text-alignment="left"/>
+    <view class="CViewContainer" origin="20, 50" size="1000, 510" background-color="Panel" transparent="true" sub-controller="AuthoringController">
+      <view class="CTextLabel" origin="0, 0" size="1000, 20" title="Author lane/phone/group command (editable)" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::Command" origin="0, 24" size="1000, 30" title="phone 0 0 160 20 0 S" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::Apply" origin="0, 65" size="140, 28" title="Apply" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Audition" origin="150, 65" size="140, 28" title="Apply + Audition" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Cancel" origin="300, 65" size="110, 28" title="Cancel" kick-style="true"/>
+
+      <view class="CTextLabel" origin="0, 103" size="1000, 20" title="lane index transpose pan gain character rate delay-ms loop(0/1) mode(0..2) | text | optional phones" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 124" size="1000, 20" title="phone lane index duration-ms stress pitch-cents token    •    copy source destination    •    reverse lane" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 145" size="1000, 20" title="group bitmask transpose rate-multiplier delay-delta-ms    •    preset 0..3" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 166" size="1000, 20" title="Eight stacked lanes. Phone entries are token:duration-ms. MIDI channel 1 uses lane parameter; channels 2–16 map modulo lane count." font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Status" origin="0, 197" size="1000, 23" title="Ready" font-color="Accent" back-color="Field" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row0" origin="0, 230" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row1" origin="0, 261" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row2" origin="0, 292" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row3" origin="0, 323" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row4" origin="0, 354" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row5" origin="0, 385" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row6" origin="0, 416" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" control-tag="UI::Row7" origin="0, 447" size="1000, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+    </view>
+  </template>
+</vstgui-ui-description>
