@@ -1,0 +1,79 @@
+name: MHAC Foundry 005 artifact-fed composition
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-005-composition/**'
+      - '.github/workflows/mhac-foundry-005-composition.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compose:
+    if: github.event.pull_request.number == 837
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+            first: 15326706757
+            second: 15330623882
+          - os: windows-2022
+            platform: Windows
+            first: 15326294815
+            second: 15330892535
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check exact evidence and unchanged application source
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git rev-parse HEAD:tools/experimental/tts-foundry/vst-tts-foundry-003)" = "$(git rev-parse 7c7b538bc00dc23beabbd32ef0bfb3313fbb7ae0:tools/experimental/tts-foundry/vst-tts-foundry-003)" || {
+            git fetch --no-tags --depth 1 origin 7c7b538bc00dc23beabbd32ef0bfb3313fbb7ae0
+            test "$(git rev-parse HEAD:tools/experimental/tts-foundry/vst-tts-foundry-003)" = "$(git rev-parse FETCH_HEAD:tools/experimental/tts-foundry/vst-tts-foundry-003)"
+          }
+      - name: Acquire immutable qualified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir inputs
+          gh api "/repos/${{ github.repository }}/actions/artifacts/${{ matrix.first }}/zip" > inputs/first.zip
+          gh api "/repos/${{ github.repository }}/actions/artifacts/${{ matrix.second }}/zip" > inputs/second.zip
+      - name: Clone exact VST3 SDK
+        run: |
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
+          git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
+          python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "$RUNNER_TEMP/vst3sdk"
+      - name: Install SDK dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
+      - name: Build only the SDK composition probe
+        run: |
+          cmake -S tools/experimental/tts-foundry/vst-tts-foundry-005-composition -B four-vst -DCMAKE_BUILD_TYPE=Release -DMHAC_VST3_SDK="$RUNNER_TEMP/vst3sdk"
+          cmake --build four-vst --config Release --target mhac_four_composition --parallel 2
+      - name: Exact artifact verification and four-instrument composition
+        run: |
+          python tools/experimental/tts-foundry/vst-tts-foundry-005-composition/compose.py "${{ matrix.platform }}" inputs four-vst composition
+          git rev-parse HEAD > composition/evidence-head.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MHAC-Foundry-005-Four-Instrument-${{ matrix.platform }}
+          path: composition/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: MHAC-Foundry-005-Composition-Adverse-${{ matrix.platform }}
+          path: composition/FirstWave/*.txt
+          if-no-files-found: ignore
