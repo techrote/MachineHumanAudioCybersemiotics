@@ -12,7 +12,9 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     lines = ["## MHAC independent application host evidence", "", "Draft/HOLD infrastructure candidate. No catalogue promotion or physical listening acceptance.", ""]
-    for file, label in [(args.input / "host-build.json", "Host build"), (args.input / "campaign/campaign.json", "Actual MHAC hosting")]:
+    for file, label in [(args.input / "host-build.json", "Host build"),
+                        (args.input / "startup/startup-probe.json", "Application startup diagnostic (no plugin)"),
+                        (args.input / "campaign/campaign.json", "Actual MHAC hosting")]:
         if not file.is_file():
             lines.append(f"- **{label}: BLOCKED** — receipt absent.")
             continue
@@ -20,7 +22,7 @@ def main():
         lines.append(f"- **{label}: {data.get('status', 'FAIL')}** — {data.get('reason', data.get('error', 'See per-case JSON and logs.'))}")
         for case in data.get("cases", []):
             lines.append(f"  - `{case['case_id']}`: **{case['status']}** — {case.get('reason') or case['result']}")
-    lines.extend(["", "Instrumented application, stock application, editor interaction and human audition are separate evidence classes. A successful host build or plugin scan alone does not qualify hosting.", ""])
+    lines.extend(["", "Instrumented application, stock application, editor interaction and human audition are separate evidence classes. A successful host build, missing-module startup probe or plugin scan alone does not qualify hosting.", ""])
     with args.output.open("a", encoding="utf-8") as output:
         output.write("\n".join(lines))
 

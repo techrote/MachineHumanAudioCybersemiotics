@@ -386,35 +386,40 @@ def bounded_process(command, *, cwd, log_path, timeout, env=None):
 
 
 def validate_manifest(manifest):
+    require(isinstance(manifest, dict), "manifest must be an object")
     require(manifest.get("schema_version") == 1, "manifest schema_version must be 1")
-    require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}", manifest.get("case_id", "")), "invalid case_id")
+    require(isinstance(manifest.get("case_id"), str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}", manifest["case_id"]), "invalid case_id")
+    for key in ("source", "artifact", "plugin", "channels", "expected", "input_signal", "payload"):
+        require(isinstance(manifest.get(key), dict), f"manifest {key} must be an object")
     source = manifest.get("source", {})
     require(source.get("repository") == REPOSITORY, "only principal MHAC source repository is allowed")
-    require(SHA1.fullmatch(source.get("sha", "")) and SHA1.fullmatch(source.get("tree", "")), "exact source SHA/tree required")
+    require(all(isinstance(source.get(key), str) and SHA1.fullmatch(source[key]) for key in ("sha", "tree")), "exact source SHA/tree required")
     artifact = manifest.get("artifact", {})
     require(type(artifact.get("id")) is int and artifact["id"] > 0, "positive exact artifact ID required")
     require(type(artifact.get("run_id")) is int and artifact["run_id"] > 0, "positive exact run ID required")
-    require(SHA256.fullmatch(artifact.get("sha256", "")), "exact outer artifact SHA256 required")
-    require(bool(artifact.get("name")), "exact artifact name required")
+    require(isinstance(artifact.get("sha256"), str) and SHA256.fullmatch(artifact["sha256"]), "exact outer artifact SHA256 required")
+    require(isinstance(artifact.get("name"), str) and artifact["name"], "exact artifact name required")
     if "inner_archive" in artifact:
-        safe_relative(artifact["inner_archive"]["path"])
-        require(SHA256.fullmatch(artifact["inner_archive"].get("sha256", "")), "exact inner ZIP hash required")
-    require(manifest.get("platform") in {"windows-x64", "linux-x86_64"}, "explicit supported platform required")
+        inner = artifact["inner_archive"]
+        require(isinstance(inner, dict), "inner archive identity must be an object")
+        safe_relative(inner.get("path"))
+        require(isinstance(inner.get("sha256"), str) and SHA256.fullmatch(inner["sha256"]), "exact inner ZIP hash required")
+    require(isinstance(manifest.get("platform"), str) and manifest["platform"] in {"windows-x64", "linux-x86_64"}, "explicit supported platform required")
     safe_relative(manifest.get("bundle_path", ""))
     safe_relative(manifest.get("module_binary", ""))
     require(manifest["bundle_path"].lower().endswith(".vst3"), "bundle_path must be a VST3 bundle")
     plugin = manifest.get("plugin", {})
-    require(plugin.get("type") in {"instrument", "effect"}, "plugin type must be explicit")
-    require(CID.fullmatch(plugin.get("class_id", "")) and CID.fullmatch(plugin.get("controller_id", "")), "exact processor/controller CIDs required")
+    require(isinstance(plugin.get("type"), str) and plugin["type"] in {"instrument", "effect"}, "plugin type must be explicit")
+    require(all(isinstance(plugin.get(key), str) and CID.fullmatch(plugin[key]) for key in ("class_id", "controller_id")), "exact processor/controller CIDs required")
     require(isinstance(plugin.get("name"), str) and plugin["name"], "expected plugin name required")
     require(isinstance(plugin.get("parameters"), list), "expected parameter identities required")
-    require(all(isinstance(p.get("id"), str) and isinstance(p.get("name"), str) for p in plugin["parameters"]), "invalid parameter identity")
+    require(all(isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("name"), str) for p in plugin["parameters"]), "invalid parameter identity")
     require(len({p["id"] for p in plugin["parameters"]}) == len(plugin["parameters"]), "duplicate expected parameter ID")
     require(isinstance(manifest.get("payload"), dict) and manifest["payload"], "complete bundle payload hash map required")
     for name, digest in manifest["payload"].items():
         safe_relative(name)
-        require(SHA256.fullmatch(digest), f"invalid payload hash: {name}")
-    require(manifest.get("disposition") in {"qualified-distribution", "infrastructure-witness-only"}, "explicit package disposition required")
+        require(isinstance(digest, str) and SHA256.fullmatch(digest), f"invalid payload hash: {name}")
+    require(isinstance(manifest.get("disposition"), str) and manifest["disposition"] in {"qualified-distribution", "infrastructure-witness-only"}, "explicit package disposition required")
     if manifest["disposition"] == "infrastructure-witness-only":
         require(bool(manifest.get("hold_reason")), "held candidate needs explicit reason")
     for key in ("frame_count", "block_size"):
@@ -428,10 +433,10 @@ def validate_manifest(manifest):
     require(isinstance(manifest.get("expected"), dict), "explicit signal-specific expectations required")
     require(manifest.get("processing_witness") == "native-instance-callback-count", "native plugin callback witness must be explicit")
     required_checks = manifest.get("required_checks")
-    require(isinstance(required_checks, list) and set(required_checks) >= {"discovery", "identity", "processing", "parameters", "state", "topology"} and
+    require(isinstance(required_checks, list) and all(isinstance(name, str) for name in required_checks) and set(required_checks) >= {"discovery", "identity", "processing", "parameters", "state", "topology"} and
             set(required_checks) <= {"discovery", "identity", "processing", "parameters", "state", "topology", "editor"}, "explicit required functional checks missing/invalid")
     controls = manifest.get("negative_controls")
-    require(isinstance(controls, list) and controls, "explicit negative-control policy required")
+    require(isinstance(controls, list) and controls and all(isinstance(control, dict) and isinstance(control.get("kind"), str) for control in controls), "explicit negative-control policy required")
     require(len({control.get("kind") for control in controls}) == len(controls), "duplicate negative control")
     stages = {"missing-module": "discovery", "wrong-class": "identity", "malformed-state": "state", "no-signal": "processing"}
     for control in controls:
@@ -439,15 +444,17 @@ def validate_manifest(manifest):
                 control.get("expected_stage") == stages[control["kind"]] and bool(control.get("rationale")),
                 "negative control needs known kind, expected failing stage and case-specific rationale")
         if control["kind"] == "no-signal":
-            require(manifest["expected"].get("rms_min", 0) > 0, "no-signal control requires an explicitly expected nonzero case")
+            minimum = manifest["expected"].get("rms_min")
+            require(type(minimum) in (int, float) and math.isfinite(minimum) and minimum > 0, "no-signal control requires an explicitly expected nonzero case")
     require(isinstance(manifest.get("stimuli"), list), "explicit MIDI sequence required (may be empty for effects)")
     previous = -1
     for event in manifest["stimuli"]:
+        require(isinstance(event, dict), "stimulus event must be an object")
         require(type(event.get("frame")) is int and 0 <= event["frame"] < manifest["frame_count"] and previous <= event["frame"], "stimulus sequence must be ordered/bounded")
         previous = event["frame"]
-        require(event.get("type") in {"note_on", "note_off", "cc", "parameter"}, "unsupported stimulus event")
+        require(isinstance(event.get("type"), str) and event["type"] in {"note_on", "note_off", "cc", "parameter"}, "unsupported stimulus event")
         if event["type"] == "parameter":
-            require(event.get("id") in {p["id"] for p in plugin["parameters"]} and
+            require(isinstance(event.get("id"), str) and event["id"] in {p["id"] for p in plugin["parameters"]} and
                     type(event.get("value")) in (int, float) and math.isfinite(event["value"]) and 0 <= event["value"] <= 1,
                     "invalid parameter automation event")
             require(event["frame"] % manifest["block_size"] == 0, "parameter automation must occur on a block boundary in v1")
@@ -463,14 +470,15 @@ def validate_manifest(manifest):
         require(name in {"rms_min", "rms_max", "peak_max", "audio_abs_tolerance", "parameter_tolerance"}, "unknown signal expectation")
         require(type(value) in (int, float) and math.isfinite(value) and value >= 0, "invalid signal expectation/tolerance")
     signal_spec = manifest.get("input_signal", {})
-    require(signal_spec.get("type") in {"silence", "sine", "impulse", "noise"}, "explicit input signal type required")
+    require(isinstance(signal_spec.get("type"), str) and signal_spec["type"] in {"silence", "sine", "impulse", "noise"}, "explicit input signal type required")
     amplitude = signal_spec.get("amplitude")
     require(type(amplitude) in (int, float) and math.isfinite(amplitude) and 0 <= amplitude <= 1, "invalid fixture amplitude")
     if signal_spec["type"] == "sine":
         frequency = signal_spec.get("frequency")
         require(type(frequency) in (int, float) and math.isfinite(frequency) and 0 < frequency < manifest["sample_rate"] / 2, "invalid fixture sine frequency")
+    require(isinstance(manifest.get("parameters", []), list), "initial parameter configuration must be an array")
     for parameter in manifest.get("parameters", []):
-        require(parameter.get("id") in {p["id"] for p in plugin["parameters"]} and
+        require(isinstance(parameter, dict) and isinstance(parameter.get("id"), str) and parameter["id"] in {p["id"] for p in plugin["parameters"]} and
                 type(parameter.get("value")) in (int, float) and math.isfinite(parameter["value"]) and 0 <= parameter["value"] <= 1,
                 "invalid initial parameter configuration")
     return manifest

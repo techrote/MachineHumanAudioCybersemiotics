@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "tools": {
+    "clang": {
+      "path": "/workspace/scratch/adcc908b397b/linux-deps/root/usr/bin/clang++-19",
+      "version_output": "Debian clang version 19.1.7 (3+b1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /dev/shm/mhac-vst-independent-hosts-001/linux-deps/root/usr/lib/llvm-19/bin\n",
+      "binary_sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+    },
+    "gcc": {
+      "path": "/usr/bin/c++",
+      "version_output": "c++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "binary_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+    },
+    "cmake": {
+      "path": "/workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake",
+      "version_output": "cmake version 3.31.10\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+      "binary_sha256": "576c050dab1e1418b6703b5cfb523330567683dad0c60a5ff9cc23128143812e"
+    },
+    "ninja": {
+      "path": "/workspace/scratch/adcc908b397b/build-tools/bin/ninja",
+      "version_output": "1.13.0.git.kitware.jobserver-pipe-1\n",
+      "binary_sha256": "696f9628a79d9ce50314cf9556d7cd1a1d1ec52b8fd52828f6f9db1719565b67"
+    }
+  },
+  "scope": "Local Linux build only; separate from GitHub-hosted toolchains",
+  "optimization": "-O1 -DNDEBUG",
+  "jobs": 1
+}

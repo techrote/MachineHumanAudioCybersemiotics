@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "host": "element",
+  "status": "PASS",
+  "build_log": "/home/agent/mhac-independent-hosts-001/element/mhac-element-build.log",
+  "executable": "/home/agent/mhac-independent-hosts-001/element/mhac_element_artefacts/Release/mhac_element",
+  "executable_sha256": "d5a4daabbe0d3c57ade3155ae0b20543f1e20321fa2b8e305b08d30a338690dd",
+  "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+  "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164",
+  "dependencies": {
+    "deps/clap-juce-extensions": {
+      "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+      "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e"
+    },
+    "deps/clap-juce-extensions/clap-libs/clap": {
+      "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+      "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714"
+    },
+    "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+      "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+      "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96"
+    },
+    "juce": {
+      "url": "https://github.com/juce-framework/JUCE.git",
+      "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+      "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb"
+    },
+    "sol2": {
+      "url": "https://github.com/ThePhD/sol2.git",
+      "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+      "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb"
+    }
+  },
+  "build_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DELEMENT_BUILD_TESTS=OFF",
+    "-DELEMENT_BUILD_PLUGINS=OFF",
+    "-DELEMENT_ENABLE_ASIO=OFF",
+    "-DELEMENT_ENABLE_UPDATER=OFF",
+    "-DELEMENT_ENABLE_VST2=OFF",
+    "-DELEMENT_ENABLE_LTO=OFF",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE",
+    "-DFETCHCONTENT_SOURCE_DIR_JUCE=/home/agent/mhac-independent-hosts-001/element-dependencies/juce",
+    "-DFETCHCONTENT_SOURCE_DIR_SOL2=/home/agent/mhac-independent-hosts-001/element-dependencies/sol2",
+    "-DCMAKE_PROJECT_element_INCLUDE=/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/element/inject.cmake",
+    "-DMHAC_ELEMENT_ADAPTER_CMAKE=/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/element/target.cmake"
+  ],
+  "cmake": "cmake version 3.31.10",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "architecture": "x86_64",
+  "adapter_files": {
+    "README.md": "90a73dff1d6cd69a8c7952e64620aaaf7bd225de2d27001d10dfbf7008b35c7a",
+    "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+    "inject.cmake": "be87ffd89860cc8822c73615b8f0eac184aa36ade552178f27dba84b7fc2cf33",
+    "main.cpp": "bf9e0d58de6c3891b0f929a0d8243db253a9bd1ab65c9c7c0abe12fcbcf8edc2",
+    "target.cmake": "f8ccdee134eb6dc38a2e73e5af5dea86dcf6ec0cdc6faa1f97a2ad4b68df5dc0"
+  },
+  "generated_overrides": {
+    "mhac-overrides/graphmanager.cpp": "02b1dc87665499cdf31fcc642249f672deac55ace06708f488587b99b0d05adf",
+    "mhac-overrides/graphbuilder.cpp": "1905e3d40c7b65f14bd92e4eadc499a9ef873c2732a8f00c86b0ea82119914bc",
+    "mhac-overrides/datapath.cpp": "01c288b9152c309c159e5a0feffad0b248f644a16e29fcdc5dd752ec673575e2"
+  },
+  "stock_application_built": false
+}

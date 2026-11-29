@@ -1,0 +1,102 @@
+-- Build Type: Release
+-- Targeting 64 bit configuration
+-- Python support disabled
+-- Using JUCE from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE
+-- Checking for modules 'webkit2gtk-4.0;gtk+-x11-3.0'
+--   Package 'webkit2gtk-4.0', required by 'virtual:world', not found
+--   Package 'gtk+-x11-3.0', required by 'virtual:world', not found
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Ableton Move support enabled
+-- Using bundled jsoncpp
+-- PlayStation Move support disabled
+-- Ableton Push 2 support enabled
+CMake Deprecation Warning at libs/readerwriterqueue/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Using bundled readerwriterqueue
+-- Using bundled tuning-library
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/agent/mhac-independent-hosts-001/bespoke-clang
+[0/2] Re-checking globbed directories...
+[1/8] cd /dev/shm/mhac-vst-independent-hosts-001/bespoke && /workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake -D CMAKE_PROJECT_VERSION_MAJOR=1 -D CMAKE_PROJECT_VERSION_MINOR=3 -D BESPOKE_BUILD_ARCH="x86_64" -D BESPOKESRC=/dev/shm/mhac-vst-independent-hosts-001/bespoke -D BESPOKEBLD=/home/agent/mhac-independent-hosts-001/bespoke-clang/Source -D WIN32= -P /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/cmake/versiontools.cmake
+-- Found Git: /usr/local/bin/git (found version "2.56.1")
+-- Setting up BESPOKE version
+--   git hash is e5195c3 and branch is main
+--   buildhost is 17dc16a80c2f
+--   buildarch is x86_64
+-- Configuring /home/agent/mhac-independent-hosts-001/bespoke-clang/Source/geninclude/VersionInfoBld.cpp
+[2/8] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MHACQualification.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MHACQualification.cpp:4:
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.h:6:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/SynthGlobals.h:288:58: warning: implicit conversion from 'unsigned long' to 'float' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  288 |    return float(DeterministicRandomInt64(seed, index)) / UINT64_MAX;
+      |                                                        ~ ^~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:119:23: note: expanded from macro 'UINT64_MAX'
+  119 | # define UINT64_MAX             (__UINT64_C(18446744073709551615))
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:96:25: note: expanded from macro '__UINT64_C'
+   96 | #  define __UINT64_C(c) c ## UL
+      |                         ^~~~~~~
+<scratch space>:151:1: note: expanded from here
+  151 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[3/8] Building CXX object Source/CMakeFiles/BespokeSynth.dir/geninclude/VersionInfoBld.cpp.o
+[4/8] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Main.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/Main.cpp:15:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/SynthGlobals.h:288:58: warning: implicit conversion from 'unsigned long' to 'float' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  288 |    return float(DeterministicRandomInt64(seed, index)) / UINT64_MAX;
+      |                                                        ~ ^~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:119:23: note: expanded from macro 'UINT64_MAX'
+  119 | # define UINT64_MAX             (__UINT64_C(18446744073709551615))
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:96:25: note: expanded from macro '__UINT64_C'
+   96 | #  define __UINT64_C(c) c ## UL
+      |                         ^~~~~~~
+<scratch space>:184:1: note: expanded from here
+  184 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[5/8] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MainComponent.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MainComponent.cpp:12:
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.h:6:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/SynthGlobals.h:288:58: warning: implicit conversion from 'unsigned long' to 'float' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  288 |    return float(DeterministicRandomInt64(seed, index)) / UINT64_MAX;
+      |                                                        ~ ^~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:119:23: note: expanded from macro 'UINT64_MAX'
+  119 | # define UINT64_MAX             (__UINT64_C(18446744073709551615))
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:96:25: note: expanded from macro '__UINT64_C'
+   96 | #  define __UINT64_C(c) c ## UL
+      |                         ^~~~~~~
+<scratch space>:182:1: note: expanded from here
+  182 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[6/8] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.cpp:1:
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.h:6:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/SynthGlobals.h:288:58: warning: implicit conversion from 'unsigned long' to 'float' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  288 |    return float(DeterministicRandomInt64(seed, index)) / UINT64_MAX;
+      |                                                        ~ ^~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:119:23: note: expanded from macro 'UINT64_MAX'
+  119 | # define UINT64_MAX             (__UINT64_C(18446744073709551615))
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/stdint.h:96:25: note: expanded from macro '__UINT64_C'
+   96 | #  define __UINT64_C(c) c ## UL
+      |                         ^~~~~~~
+<scratch space>:293:1: note: expanded from here
+  293 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[7/8] Linking CXX executable Source/BespokeSynth_artefacts/Release/BespokeSynth
+{"executable": "/home/agent/mhac-independent-hosts-001/bespoke-clang/Source/BespokeSynth_artefacts/Release/BespokeSynth", "receipt": "/workspace/scratch/adcc908b397b/bespoke-build-receipt.json"}

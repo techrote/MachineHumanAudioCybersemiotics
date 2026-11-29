@@ -3,6 +3,8 @@
 #include "MHACQualification.h"
 #include "ModularSynth.h"
 #include "VSTPlugin.h"
+#include "KeyboardDisplay.h"
+#include "PatchCableSource.h"
 #include "VSTWindow.h"
 #include "ClickButton.h"
 #include "ofxJSONElement.h"
@@ -27,6 +29,7 @@ struct Context {
  juce::String phase;
  juce::PluginDescription description;
  VSTPlugin* module = nullptr;
+ KeyboardDisplay* keyboard = nullptr;
  double started = 0;
  int stage = 0, ticks = 0;
  bool done = false;
@@ -81,8 +84,20 @@ juce::AudioProcessorParameter* Parameter(juce::AudioProcessor& p,const juce::Str
 void CaptureIdentity() {
  auto& instance=Instance(); auto desc=instance.getPluginDescription();
  Require(desc.pluginFormatName=="VST3","loaded instance is not VST3");
- Require(juce::File(desc.fileOrIdentifier).getLinkedTarget()==juce::File(Get(context->test,"module_path").toString()).getLinkedTarget(),"loaded module path differs from request");
- Put(context->report,"loaded_module_path",juce::File(desc.fileOrIdentifier).getLinkedTarget().getFullPathName());
+ // JUCE Windows may report the exact inner library; retain the raw observation.
+ Put(context->report,"loaded_module_path",desc.fileOrIdentifier);
+ Require(juce::File::isAbsolutePath(desc.fileOrIdentifier),"loaded module path is not absolute");
+ const auto bundle=juce::File(Get(context->test,"module_path").toString()).getLinkedTarget();
+ const auto relative=Get(context->test,"module_binary").toString();
+ Require(relative.isNotEmpty()&&!juce::File::isAbsolutePath(relative),"declared module binary must be relative");
+ for(const auto& part:juce::StringArray::fromTokens(relative.replaceCharacter('\\','/'),"/",""))
+  Require(part.isNotEmpty()&&part!="."&&part!=".."&&!part.containsChar(':'),"unsafe declared module binary path");
+ const auto binary=bundle.getChildFile(relative).getLinkedTarget();
+ Require(binary.isAChildOf(bundle)&&binary.existsAsFile(),"declared extracted module binary missing or outside bundle");
+ const auto loaded=juce::File(desc.fileOrIdentifier).getLinkedTarget();
+ Require(loaded==bundle||loaded==binary,"loaded module path differs from exact bundle or declared binary");
+ Put(context->report,"loaded_path_kind",loaded==bundle?"bundle":"declared_binary");
+ Put(context->report,"declared_module_binary_path",binary.getFullPathName());
  VSTIdentity id; instance.getExtensions(id);
  auto expected=Get(context->test,"plugin"); var plugin=Object();
  Put(plugin,"name",desc.name); Put(plugin,"class_id",id.processor); Put(plugin,"controller_id",id.controller.toUpperCase());
@@ -131,13 +146,18 @@ void ScanAndLoad(ModularSynth& synth) {
   ofxJSONElement output; output["type"]="output"; output["name"]="mhac_output"; output["position"][0]=650; output["position"][1]=180; output["channels"]=2; output["limit"]=0; patch["modules"].append(output);
   ofxJSONElement plugin; plugin["type"]="vstplugin"; plugin["name"]="mhac_plugin"; plugin["position"][0]=320; plugin["position"][1]=180;
   plugin["pluginId"]=context->description.createIdentifierString().toStdString(); plugin["target"]="mhac_output"; plugin["parameterversion"]=1; patch["modules"].append(plugin);
+  if(context->description.isInstrument) {
+   ofxJSONElement keyboard;keyboard["type"]="keyboarddisplay";keyboard["name"]="mhac_keyboard";keyboard["position"][0]=80;keyboard["position"][1]=410;keyboard["target"]="mhac_plugin";keyboard["latch"]=false;keyboard["allow_hover_typing_input"]=true;patch["modules"].append(keyboard);
+  }
   if(!context->description.isInstrument) {
    ofxJSONElement input; input["type"]="input"; input["name"]="mhac_input"; input["position"][0]=80; input["position"][1]=180; input["channels"]=2; input["target"]="mhac_plugin"; patch["modules"].append(input);
   }
   synth.LoadLayout(patch);
  }
  context->module=dynamic_cast<VSTPlugin*>(synth.FindModule("mhac_plugin"));
- Require(context->module!=nullptr,"native patch did not reconstruct VSTPlugin"); context->stage=1;
+ Require(context->module!=nullptr,"native patch did not reconstruct VSTPlugin");
+ if(context->description.isInstrument){context->keyboard=dynamic_cast<KeyboardDisplay*>(synth.FindModule("mhac_keyboard"));Require(context->keyboard!=nullptr,"native instrument patch did not reconstruct KeyboardDisplay");}
+ context->stage=1;
 }
 void SetHostParameter(const juce::String& id, float target) {
  auto& instance=Instance();auto* parameter=Parameter(instance,id);
@@ -167,7 +187,8 @@ void PrepareParametersAndState(ModularSynth& synth) {
   Require(m["name"].asString().rfind("mhac_",0)==0,"unexpected saved module in native patch");
   var t=Object(); Put(t,"name",juce::String(m["name"].asString()));Put(t,"type",juce::String(m["type"].asString()));Put(t,"target",juce::String(m.get("target","").asString()));topology.add(t);
  }
- Require(topology.size()==(context->description.isInstrument?2:3),"unexpected native serializable module count");
+ Require(topology.size()==3,"unexpected native serializable module count");
+ Require(layout["ui_modules"].size()==0,"unexpected serializable module in native UI layer");
  Require(synth.FindModule("mhac_output")!=nullptr,"native output missing");
  auto* target=dynamic_cast<IDrawableModule*>(context->module->GetTarget());
  Require(target && std::string(target->Name())=="mhac_output","plugin output routing was not reconstructed");
@@ -175,12 +196,21 @@ void PrepareParametersAndState(ModularSynth& synth) {
   auto* input=dynamic_cast<IAudioSource*>(synth.FindModule("mhac_input"));
   Require(input && input->GetTarget()==dynamic_cast<IAudioReceiver*>(context->module),"effect input routing was not reconstructed");
  }
+ if(context->keyboard){
+  auto* cable=context->keyboard->GetPatchCableSource();Require(cable!=nullptr,"native keyboard note cable missing");
+  const auto& receivers=cable->GetNoteReceivers();
+  Require(receivers.size()==1&&receivers[0]==dynamic_cast<INoteReceiver*>(context->module),"native keyboard cable does not target the exact VSTPlugin receiver");
+  Require(context->keyboard->IsEnabled(),"saved audition keyboard is disabled");
+  var midi=Object();Put(midi,"source","mhac_keyboard");Put(midi,"destination","mhac_plugin");Put(midi,"receiver_count",(int)receivers.size());
+  Put(midi,"path","KeyboardDisplay inherited INoteSource::PlayNoteOutput(scheduled) -> NoteOutput -> native patch cable -> VSTPlugin");
+  Put(midi,"physical_key_click_exercised",false);Put(context->report,"midi_routing",midi);
+ }
  std::vector<IDrawableModule*> allModules;synth.GetAllModules(allModules);
  std::sort(allModules.begin(),allModules.end(),[](auto* a,auto* b){return std::string(a->Name())<std::string(b->Name());});
  juce::Array<var> inventory;for(auto* item:allModules){var m=Object();Put(m,"name",juce::String(item->Name()));Put(m,"type",juce::String(item->GetTypeName()));Put(m,"saveable",item->IsSaveable());inventory.add(m);}
- var graph=Object();Put(graph,"modules",topology);Put(graph,"application_modules",inventory);Put(graph,"application_module_count",(int)allModules.size());
+ var graph=Object();Put(graph,"modules",topology);Put(graph,"application_root_modules",inventory);Put(graph,"application_root_module_count",(int)allModules.size());Put(graph,"ui_serializable_module_count",(int)layout["ui_modules"].size());
  Put(context->report,"topology",graph);Put(context->report,"native_layout_path",layoutPath.getFullPathName());
- Check("topology","PASS","Native input/VSTPlugin/output patch targets and audio dependency graph inspected");CaptureIdentity();
+ Check("topology","PASS","Native audio graph and instrument keyboard note-cable receiver identities inspected");CaptureIdentity();
  context->stage=3;
 }
 void BeginEditorWitness() {
@@ -243,7 +273,9 @@ void Render(ModularSynth& synth) {
  std::uint32_t rng=(std::uint32_t)(int)Get(signal,"seed");if(rng==0)rng=1;
  auto stimuli=Get(context->test,"stimuli");juce::Array<var> automation;double energy=0,peak=0;bool finite=true;
  Require(context->module->IsEnabled(),"native VSTPlugin is bypassed");
- auto callsBefore=context->module->MHACProcessCalls();gTime=0;synth.SetAudioPaused(false);
+ auto callsBefore=context->module->MHACProcessCalls();auto framesBefore=context->module->MHACProcessedFrames();
+ if(context->keyboard)context->keyboard->SetEnabled(false);
+ int dispatchedNotes=0,dispatchedCC=0;gTime=0;synth.SetAudioPaused(false);
  for(int frame=0;frame<frames;frame+=block) {
   input.clear();output.clear();
   for(int n=0;n<block;++n) {
@@ -260,8 +292,11 @@ void Render(ModularSynth& synth) {
     var witness=Object();Put(witness,"frame",f);Put(witness,"id",Get(event,"id"));Put(witness,"value",Parameter(Instance(),Get(event,"id").toString())->getValue());automation.add(witness);
    } else if(type=="note_on"||type=="note_off") {
     int velocity=type=="note_off"?0:juce::roundToInt(127*(double)Get(event,"velocity"));
-    NoteMessage note(gTime+(f-frame)*1000.0/rate,(int)Get(event,"note"),velocity);context->module->PlayNote(note);
-   } else if(type=="cc") context->module->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);
+    NoteMessage note(gTime+(f-frame)*1000.0/rate,(int)Get(event,"note"),velocity);
+    if(context->keyboard)context->keyboard->PlayNoteOutput(note,true);else context->module->PlayNote(note);++dispatchedNotes;
+   } else if(type=="cc"){
+    if(context->keyboard)context->keyboard->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);else context->module->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);++dispatchedCC;
+   }
   }
   synth.AudioIn(input.getArrayOfReadPointers(),block,2);synth.AudioOut(output.getArrayOfWritePointers(),block,2);
   for(int ch=0;ch<2;++ch) {
@@ -269,12 +304,16 @@ void Render(ModularSynth& synth) {
    for(int n=0;n<block;++n){double v=output.getSample(ch,n);finite=finite&&std::isfinite(v);if(std::isfinite(v)){energy+=v*v;peak=std::max(peak,std::abs(v));}}
   }
  }
- synth.SetAudioPaused(true);auto processCalls=context->module->MHACProcessCalls()-callsBefore;Require(processCalls==(std::uint64_t)(frames/block),"native VSTPlugin processBlock callback count mismatch");auto wavPath=context->result.getSiblingFile(context->phase+"-audio.wav");wavPath.deleteFile();
+ synth.SetAudioPaused(true);if(context->keyboard)context->keyboard->SetEnabled(true);
+ auto processCalls=context->module->MHACProcessCalls()-callsBefore;auto processedFrames=context->module->MHACProcessedFrames()-framesBefore;
+ Require(processCalls==(std::uint64_t)(frames/block)&&processedFrames==(std::uint64_t)frames,"native VSTPlugin processBlock callback/frame count mismatch");
+ auto midi=Get(context->report,"midi_routing");if(midi.isObject()){Put(midi,"fixture_note_events_dispatched",dispatchedNotes);Put(midi,"fixture_cc_events_dispatched",dispatchedCC);Put(midi,"keyboard_ui_enabled_during_render",false);}
+ auto wavPath=context->result.getSiblingFile(context->phase+"-audio.wav");wavPath.deleteFile();
  juce::WavAudioFormat wav;auto stream=wavPath.createOutputStream();Require(stream!=nullptr,"cannot create WAV");
  std::unique_ptr<juce::AudioFormatWriter> writer(wav.createWriterFor(stream.release(),rate,2,32,{},0));
  Require(writer&&writer->writeFromAudioSampleBuffer(render,0,frames),"cannot encode audio witness");writer.reset();
  double rms=std::sqrt(energy/(frames*2.0));var audio=Object();Put(audio,"frames",frames);Put(audio,"channels",2);Put(audio,"sample_rate",rate);
- Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)(processCalls*block));Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
+ Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)processedFrames);Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
  Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");

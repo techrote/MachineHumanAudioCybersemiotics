@@ -1,0 +1,272 @@
+-- Build Type: Release
+-- Targeting 64 bit configuration
+-- Python support disabled
+-- Using JUCE from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE
+-- Checking for modules 'webkit2gtk-4.0;gtk+-x11-3.0'
+--   Package 'webkit2gtk-4.0', required by 'virtual:world', not found
+--   Package 'gtk+-x11-3.0', required by 'virtual:world', not found
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Checking for module 'libusb-1.0'
+--   Found libusb-1.0, version 1.0.28
+-- Ableton Move support enabled
+-- Using bundled jsoncpp
+-- PlayStation Move support disabled
+-- Ableton Push 2 support enabled
+CMake Deprecation Warning at libs/readerwriterqueue/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Using bundled readerwriterqueue
+-- Using bundled tuning-library
+-- Configuring done (26.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/agent/mhac-independent-hosts-001/bespoke
+[0/2] Re-checking globbed directories...
+[1/430] Building CXX object libs/abletonmove/CMakeFiles/abletonmove.dir/JuceToMoveDisplayBridge.cpp.o
+[2/430] Building CXX object libs/abletonmove/CMakeFiles/abletonmove.dir/Move-Display.cpp.o
+[3/430] Building CXX object libs/abletonmove/CMakeFiles/abletonmove.dir/Result.cpp.o
+[4/430] Building CXX object libs/freeverb/CMakeFiles/freeverb.dir/src/allpass.cpp.o
+[5/430] Building CXX object libs/freeverb/CMakeFiles/freeverb.dir/src/comb.cpp.o
+[6/430] Building CXX object libs/abletonmove/CMakeFiles/abletonmove.dir/Move-Usb-Communicator.cpp.o
+[7/430] Building CXX object libs/freeverb/CMakeFiles/freeverb.dir/src/revmodel.cpp.o
+[8/430] Building CXX object libs/json/CMakeFiles/json.dir/jsoncpp/src/lib_json/json_value.cpp.o
+[9/430] Building CXX object libs/json/CMakeFiles/json.dir/jsoncpp/src/lib_json/json_reader.cpp.o
+[10/430] Building CXX object libs/json/CMakeFiles/json.dir/jsoncpp/src/lib_json/json_writer.cpp.o
+[11/430] Building CXX object libs/oddsound-mts/CMakeFiles/oddsound-mts.dir/MTS-ESP/Client/libMTSClient.cpp.o
+[12/430] Building C object libs/psmove/CMakeFiles/psmove.dir/psmove_dummy.c.o
+[13/430] Building CXX object libs/push2/CMakeFiles/push2.dir/JuceToPush2DisplayBridge.cpp.o
+[14/430] Building CXX object libs/push2/CMakeFiles/push2.dir/Push2-Display.cpp.o
+[15/430] Building CXX object libs/push2/CMakeFiles/push2.dir/Result.cpp.o
+[16/430] Building CXX object libs/push2/CMakeFiles/push2.dir/Push2-Usb-Communicator.cpp.o
+[17/430] Building C object libs/xwax/CMakeFiles/xwax.dir/src/lut.c.o
+[18/430] Building C object libs/xwax/CMakeFiles/xwax.dir/src/timecoder.c.o
+[19/430] cd /dev/shm/mhac-vst-independent-hosts-001/bespoke && /workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake -D CMAKE_PROJECT_VERSION_MAJOR=1 -D CMAKE_PROJECT_VERSION_MINOR=3 -D BESPOKE_BUILD_ARCH="x86_64" -D BESPOKESRC=/dev/shm/mhac-vst-independent-hosts-001/bespoke -D BESPOKEBLD=/home/agent/mhac-independent-hosts-001/bespoke/Source -D WIN32= -P /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/cmake/versiontools.cmake
+-- Found Git: /usr/local/bin/git (found version "2.56.1")
+-- Setting up BESPOKE version
+--   git hash is e5195c3 and branch is main
+--   buildhost is 17dc16a80c2f
+--   buildarch is x86_64
+-- Configuring /home/agent/mhac-independent-hosts-001/bespoke/Source/geninclude/VersionInfoBld.cpp
+[20/430] Linking CXX static library libs/abletonmove/libabletonmove.a
+[21/430] Linking CXX static library libs/freeverb/libfreeverb.a
+[22/430] Linking CXX static library libs/json/libjson.a
+[23/430] Linking CXX static library libs/oddsound-mts/liboddsound-mts.a
+[24/430] Linking C static library libs/psmove/libpsmove.a
+[25/430] Linking CXX static library libs/push2/libpush2.a
+[26/430] Linking C static library libs/xwax/libxwax.a
+[27/430] Building C object libs/nanovg/CMakeFiles/nanovg.dir/src/nanovg.c.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/src/nanovg.c:30:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/nanovg/stb_image.h: In function ‘stbi__parse_png_file’:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/nanovg/stb_image.h:5985:28: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+ 5985 |                      tc[k] = (stbi_uc)(stbi__get16be(s) & 255) * stbi__depth_scale_table[z->depth]; // non 8-bit images will be larger
+      |                      ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/nanovg/stb_image.h:5844:27: note: at offset 3 into destination object ‘tc’ of size 3
+ 5844 |    stbi_uc has_trans = 0, tc[3] = { 0 };
+      |                           ^~
+[28/430] Linking C static library libs/nanovg/libnanovg.a
+[29/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/geninclude/VersionInfo.cpp.o
+[30/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/geninclude/VersionInfoBld.cpp.o
+[31/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ADSR.cpp.o
+[32/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MHACQualification.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/juce_audio_basics.h:89,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/juce_audio_processors.h:58,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModuleFactory.h:31,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.h:12,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MHACQualification.cpp:4:
+In member function ‘void juce::AudioBuffer<Type>::allocateData() [with Type = float]’,
+    inlined from ‘juce::AudioBuffer<Type>::AudioBuffer(int, int) [with Type = float]’ at /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h:59:21,
+    inlined from ‘void MHACQualification::{anonymous}::Render(ModularSynth&)’ at /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MHACQualification.cpp:175:40:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h:1209:25: warning: writing 8 bytes into a region of size 0 [-Wstringop-overflow=]
+ 1209 |             channels[i] = chan;
+      |             ~~~~~~~~~~~~^~~~~~
+In function ‘void MHACQualification::{anonymous}::Render(ModularSynth&)’:
+cc1plus: note: destination object is likely at address zero
+[33/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ADSRDisplay.cpp.o
+[34/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AbletonMoveLCD.cpp.o
+[35/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Acciaccatura.cpp.o
+[36/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AbletonLink.cpp.o
+[37/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Amplifier.cpp.o
+[38/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ArrangementController.cpp.o
+[39/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Arpeggiator.cpp.o
+[40/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioLevelToCV.cpp.o
+[41/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioMeter.cpp.o
+[42/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioRouter.cpp.o
+[43/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioSend.cpp.o
+[44/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioSplitter.cpp.o
+[45/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioSyncer.cpp.o
+[46/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioToCV.cpp.o
+[47/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/AudioToPulse.cpp.o
+[48/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Autotalent.cpp.o
+[49/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BassLineSequencer.cpp.o
+[50/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BandVocoder.cpp.o
+[51/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BeatBloks.cpp.o
+[52/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Beats.cpp.o
+[53/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BiquadFilter.cpp.o
+[54/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BitcrushEffect.cpp.o
+[55/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BiquadFilterEffect.cpp.o
+[56/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ButterworthFilterEffect.cpp.o
+[57/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BufferShuffler.cpp.o
+[58/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Canvas.cpp.o
+[59/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CanvasControls.cpp.o
+[60/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CanvasElement.cpp.o
+[61/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CanvasScrollbar.cpp.o
+[62/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CanvasTimeline.cpp.o
+[63/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChannelBuffer.cpp.o
+[64/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Capo.cpp.o
+[65/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Checkbox.cpp.o
+[66/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Chord.cpp.o
+[67/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChaosEngine.cpp.o
+[68/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChordDatabase.cpp.o
+[69/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChordDisplayer.cpp.o
+[70/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChordHolder.cpp.o
+[71/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ChordKeyboard.cpp.o
+[72/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Chorder.cpp.o
+[73/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ClickButton.cpp.o
+[74/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CircleSequencer.cpp.o
+[75/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ClipArranger.cpp.o
+[76/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ClipLauncher.cpp.o
+[77/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CodeEntry.cpp.o
+[78/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ComboGridController.cpp.o
+[79/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Compressor.cpp.o
+[80/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CommentDisplay.cpp.o
+[81/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlInterface.cpp.o
+[82/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlRecorder.cpp.o
+[83/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlTactileFeedback.cpp.o
+[84/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlSequencer.cpp.o
+[85/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlSurfaceDevice.cpp.o
+[86/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlSurface.cpp.o
+[87/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControlSurfaceDevicePush2.cpp.o
+[88/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Curve.cpp.o
+[89/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ControllingSong.cpp.o
+[90/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/CurveLooper.cpp.o
+[91/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DataProvider.cpp.o
+[92/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DCRemoverEffect.cpp.o
+[93/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DCOffset.cpp.o
+[94/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DebugAudioSource.cpp.o
+[95/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DiscontinuitySmoother.cpp.o
+[96/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DelayEffect.cpp.o
+[97/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DistortionEffect.cpp.o
+[98/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DJFilterEffect.cpp.o
+[99/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DopplerShift.cpp.o
+[100/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DotSequencer.cpp.o
+[101/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DotGrid.cpp.o
+[102/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DropdownList.cpp.o
+[103/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DrumPlayer.cpp.o
+[104/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/DrumSynth.cpp.o
+[105/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EQEffect.cpp.o
+[106/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EQModule.cpp.o
+[107/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EffectChain.cpp.o
+[108/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EffectFactory.cpp.o
+[109/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EnvOscillator.cpp.o
+[110/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EnvelopeEditor.cpp.o
+[111/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EnvelopeModulator.cpp.o
+[112/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EuclideanSequencer.cpp.o
+[113/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FFT.cpp.o
+[114/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/EventCanvas.cpp.o
+[115/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FFTtoAdditive.cpp.o
+[116/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FMVoice.cpp.o
+[117/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FMSynth.cpp.o
+[118/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FeedbackModule.cpp.o
+[119/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FileStream.cpp.o
+[120/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FilterButterworth24db.cpp.o
+[121/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FilterViz.cpp.o
+[122/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FloatSliderLFOControl.cpp.o
+[123/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FormantFilterEffect.cpp.o
+[124/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FollowingSong.cpp.o
+[125/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FreeverbEffect.cpp.o
+[126/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FourOnTheFloor.cpp.o
+[127/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FreqDomainBoilerplate.cpp.o
+[128/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FreqDelay.cpp.o
+[129/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FreqSplitter.cpp.o
+[130/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GainStageEffect.cpp.o
+[131/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GateEffect.cpp.o
+[132/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/FubbleModule.cpp.o
+[133/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Granulator.cpp.o
+[134/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GlobalControls.cpp.o
+[135/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GridController.cpp.o
+[136/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GridModule.cpp.o
+[137/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GridSliders.cpp.o
+[138/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/GroupControl.cpp.o
+[139/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IAudioProcessor.cpp.o
+[140/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IAudioReceiver.cpp.o
+[141/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IAudioSource.cpp.o
+[142/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IClickable.cpp.o
+[143/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/HelpDisplay.cpp.o
+[144/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IModulator.cpp.o
+[145/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/INoteReceiver.cpp.o
+[146/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IDrawableModule.cpp.o
+[147/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IPulseReceiver.cpp.o
+[148/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/INoteSource.cpp.o
+[149/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/IUIControl.cpp.o
+[150/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/InputChannel.cpp.o
+[151/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/JumpBlender.cpp.o
+[152/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Inverter.cpp.o
+[153/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/KarplusStrongVoice.cpp.o
+[154/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/KarplusStrong.cpp.o
+[155/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/KeyboardDisplay.cpp.o
+[156/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Kicker.cpp.o
+[157/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LFO.cpp.o
+[158/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LabelDisplay.cpp.o
+[159/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LFOController.cpp.o
+[160/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LatencyCalculator.cpp.o
+[161/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LaunchpadInterpreter.cpp.o
+[162/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LaunchpadKeyboard.cpp.o
+[163/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LevelMeterDisplay.cpp.o
+[164/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LinkwitzRileyFilter.cpp.o
+[165/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LaunchpadNoteDisplayer.cpp.o
+[166/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LinnstrumentControl.cpp.o
+[167/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Lissajous.cpp.o
+[168/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LiveGranulator.cpp.o
+[169/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LocationZoomer.cpp.o
+[170/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LoopStorer.cpp.o
+[171/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Looper.cpp.o
+[172/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LooperGranulator.cpp.o
+[173/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/M185Sequencer.cpp.o
+[174/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/LooperRecorder.cpp.o
+[175/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MPESmoother.cpp.o
+[176/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MPETweaker.cpp.o
+[177/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MacroSlider.cpp.o
+[178/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Main.cpp.o
+[179/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MathUtils.cpp.o
+[180/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Metronome.cpp.o
+[181/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MainComponent.cpp.o
+[182/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiCapturer.cpp.o
+[183/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiClockIn.cpp.o
+[184/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiClockOut.cpp.o
+[185/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiControlChange.cpp.o
+[186/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiDevice.cpp.o
+[187/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiController.cpp.o
+[188/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiReader.cpp.o
+[189/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MidiOutput.cpp.o
+[190/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Minimap.cpp.o
+[191/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModWheel.cpp.o
+[192/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModWheelToCV.cpp.o
+[193/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulationChain.cpp.o
+[194/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulationVisualizer.cpp.o
+[195/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o
+FAILED: [code=1] Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o 
+/usr/bin/c++ -DBESPOKE_ABLETONMOVE_SUPPORT=1 -DBESPOKE_LINUX=1 -DBESPOKE_MHAC_QUALIFICATION=1 -DBESPOKE_PLUGIN_HOSTING_SUPPORT=1 -DBESPOKE_PYTHON_SUPPORT=0 -DJUCE_ALLOW_STATIC_NULL_VARIABLES=0 -DJUCE_ALSA=1 -DJUCE_CATCH_UNHANDLED_EXCEPTIONS=0 -DJUCE_COREGRAPHICS_DRAW_ASYNC=1 -DJUCE_DIRECTSOUND=1 -DJUCE_DISPLAY_SPLASH_SCREEN=0 -DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 -DJUCE_JACK=1 -DJUCE_JACK_CLIENT_NAME=\"BespokeSynth\" -DJUCE_MODAL_LOOPS_PERMITTED=1 -DJUCE_MODULE_AVAILABLE_juce_audio_basics=1 -DJUCE_MODULE_AVAILABLE_juce_audio_devices=1 -DJUCE_MODULE_AVAILABLE_juce_audio_formats=1 -DJUCE_MODULE_AVAILABLE_juce_audio_processors=1 -DJUCE_MODULE_AVAILABLE_juce_core=1 -DJUCE_MODULE_AVAILABLE_juce_cryptography=1 -DJUCE_MODULE_AVAILABLE_juce_data_structures=1 -DJUCE_MODULE_AVAILABLE_juce_events=1 -DJUCE_MODULE_AVAILABLE_juce_graphics=1 -DJUCE_MODULE_AVAILABLE_juce_gui_basics=1 -DJUCE_MODULE_AVAILABLE_juce_gui_extra=1 -DJUCE_MODULE_AVAILABLE_juce_opengl=1 -DJUCE_MODULE_AVAILABLE_juce_osc=1 -DJUCE_PLUGINHOST_AU=1 -DJUCE_PLUGINHOST_LADSPA=0 -DJUCE_PLUGINHOST_LV2=1 -DJUCE_PLUGINHOST_VST3=1 -DJUCE_PLUGINHOST_VST=0 -DJUCE_REPORT_APP_USAGE=0 -DJUCE_STANDALONE_APPLICATION=1 -DJUCE_STRICT_REFCOUNTEDPOINTER=1 -DJUCE_USE_CAMERA=disabled -DJUCE_USE_CURL=0 -DJUCE_VST3_CAN_REPLACE_VST2=0 -DJUCE_WASAPI=1 -DJUCE_WEB_BROWSER=0 -DLINK_PLATFORM_LINUX=1 -DLINK_PLATFORM_UNIX=1 -DLINUX=1 -DNDEBUG=1 -D_NDEBUG=1 -I/home/agent/mhac-independent-hosts-001/bespoke/Source/BespokeSynth_artefacts/JuceLibraryCode -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/VST3_SDK -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/exprtk/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/abletonmove/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/freeverb/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/json/jsoncpp/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/leathers/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/psmove/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/push2/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/xwax/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/scalable-font2 -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/tuning-library/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/oddsound-mts/MTS-ESP/Client -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/readerwriterqueue -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lv2 -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/serd -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sord -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sord/src -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sratom -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lilv -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lilv/src -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/freetype2 -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/libpng16 -isystem /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/ableton-link/include -isystem /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/ableton-link/cmake_include/../modules/asio-standalone/asio/include -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/x86_64-linux-gnu -O3 -DNDEBUG -std=c++17 -fPIE -MD -MT Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o -MF Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o.d -o Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o -c /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.cpp
+c++: fatal error: Killed signal terminated program cc1plus
+compilation terminated.
+[196/430] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorAccum.cpp.o
+ninja: build stopped: subcommand failed.
+Traceback (most recent call last):
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 98, in <module>
+    print(json.dumps({'executable':str(exe),'receipt':str(a.output)}))
+                            ^^^^^^
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 83, in main
+    run(command)
+    ^^^^^^^^^^^^^
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 32, in run
+    return subprocess.run(cmd, cwd=cwd, check=True, text=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake', '--build', '/home/agent/mhac-independent-hosts-001/bespoke', '--config', 'Release', '--target', 'BespokeSynth', '--parallel', '2']' returned non-zero exit status 1.

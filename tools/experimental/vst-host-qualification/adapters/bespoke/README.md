@@ -24,7 +24,7 @@ git -C bespoke-source submodule update --init --recursive
 python adapters/bespoke/build.py --source bespoke-source --build bespoke-build --output bespoke-build.json --jobs 2
 ```
 
-Run Windows commands from an x64 Visual Studio developer shell with CMake and Ninja available. The same Python entry point works on Windows. No proprietary VST2/ASIO SDK is required by this build.
+Run Windows commands from an x64 Visual Studio developer shell with CMake and Ninja available. The same Python entry point works on Windows. No proprietary VST2/ASIO SDK is required by this build. The opt-in MSVC C++ target uses `/Zc:preprocessor` so Python-disabled raw strings are tokenized correctly; the observed Windows failure and correction are recorded in [build evidence](../../reports/bespoke/REVIEW-AND-BUILD-20261129.md).
 
 Linux requires the pinned source dependencies plus the usual JUCE audio/X11/OpenGL development packages: ALSA, JACK, curl, FreeType, X11/XComposite/XCursor/XExt/Xinerama/XRandR/XRender, OpenGL/GLU and libusb. The shared CI installs these explicitly. Qualification needs a working display/OpenGL context: use Xvfb with software Mesa on Linux. There is no physical audio-device dependency in this mode. Keep `CMAKE_BUILD_PARALLEL_LEVEL` bounded: JUCE's configure-time juceaide build otherwise may use unbounded parallelism.
 
@@ -45,8 +45,8 @@ The pinned top-level and application CMake files do not register a native Bespok
 | Discovery | `ModularSynth::GetAudioPluginFormatManager`, `KnownPluginList::scanAndAddFile`; exact extracted bundle only |
 | Stock isolation | `VSTScanner` normally supports a child scanner process; this mode scans inside its separately bounded qualification subprocess and does not claim to test the stock scanner IPC |
 | Instantiation | Native layout creates `VSTPlugin`; `SetVST` → async `createPluginInstanceAsync` → `OnPluginCreated` |
-| Processing | Real module graph: instrument → output; or input → effect → output, ordered by `ArrangeAudioSourceDependencies` |
-| MIDI | Native `VSTPlugin::PlayNote` / `SendCC`; overlapping notes are accepted by the fixture contract |
+| Processing | Real module graph: keyboard note cable → instrument → output; or audio input → effect → output, ordered by `ArrangeAudioSourceDependencies`; actual plugin callback and frame counts observed |
+| MIDI | Instrument: real `KeyboardDisplay` module's scheduled `INoteSource::PlayNoteOutput(note, true)` and `SendCC` traverse native note cables to the exact `VSTPlugin` receiver; effect fixtures retain native direct MIDI input when declared |
 | Parameters | Native Bespoke `paramid_*` slider creation and `SetValue`, which calls `VSTPlugin::FloatSliderUpdated` |
 | Full processor identity | Loaded JUCE instance's `ExtensionsVisitor::VST3Client::getPreset()` stores actual processor CID in the VST3 preset header; never copied from the request |
 | Full controller identity | Loaded component's `IComponent::getControllerClassId`, converted using Steinberg FUID |
@@ -76,9 +76,9 @@ The extension writes an initial BLOCKED receipt before creating the application.
 
 ## Initial slice boundaries
 
-This initial adapter supports stereo output, fixed sample-rate/block-size processing, a whole number of blocks, channel-1 note stimuli and block-aligned MIDI CC and native parameter-slider automation. Inputs are silence, sine, impulse or seeded xorshift32 noise (shifts 13, 17, 5; zero seed maps to 1), shared with the Element adapter. It uses one plugin instance and the application's native input/output modules. It verifies native stopped-host parameter saving; it does **not** yet establish speech text editing through the plugin editor.
+This initial adapter supports stereo output, fixed sample-rate/block-size processing, a whole number of blocks, channel-1 note stimuli and block-aligned MIDI CC and native parameter-slider automation. Inputs are silence, sine, impulse or seeded xorshift32 noise (shifts 13, 17, 5; zero seed maps to 1), shared with the Element adapter. It uses one plugin instance and the application's native input/output modules. Instrument projects also contain the native `keyboarddisplay` module, so the owner can click or type notes after opening the project. The fixture invokes its existing scheduled note-output API; no physical keyboard click is claimed. Its exact single note receiver is checked during save and restore. Keyboard UI input is disabled while deterministic rendering runs and restored afterward; the native saved audition retains an enabled keyboard. It verifies native stopped-host parameter saving; it does **not** yet establish speech text editing through the plugin editor.
 
-Still to qualify or implement: multi-plugin instrument/effect chains, parallel audio paths, multiple simultaneous instances, actual modular MIDI control-source cables, arbitrary modulation-source cable routing, non-stereo configurations, stock-application execution, stock scanner crash isolation, programmatic semantic editor controls, transport-tempo variations, exact note-tail segment expectations, plugin latency compensation, bypass and malformed-state campaigns. These are explicit M1/M3 gaps; a single passing native graph does not complete them.
+Still to qualify or implement: multi-plugin instrument/effect chains, parallel audio paths, multiple simultaneous instances, additional modular MIDI control sources, arbitrary modulation-source cable routing, non-stereo configurations, stock-application execution, stock scanner crash isolation, programmatic semantic editor controls, transport-tempo variations, exact note-tail segment expectations, plugin latency compensation, bypass and malformed-state campaigns. These are explicit M1/M3 gaps; a single passing native graph does not complete them.
 
 The native project is emitted at execution time against the authenticated extracted module location. A committed JSON recipe is not represented as an already saved `.bsk` audition. Moving the distribution to another absolute path requires rescanning/regenerating the project; fresh-process qualification uses the original verified path.
 

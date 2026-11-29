@@ -50,8 +50,10 @@ jobs:
         include:
           - platform: linux-x86_64
             os: ubuntu-24.04
+            python: '3.12.16' # Observed in both real Linux host-build receipts.
           - platform: windows-x64
             os: windows-2022
+            python: '3.12.10' # Observed in the real Windows campaign receipt.
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -83,7 +85,7 @@ jobs:
       - name: Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5, resolved 2026-11-29
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - name: Record independently pinned gate infrastructure
         env:
           EXPECTED_INFRASTRUCTURE_SHA: ${{ steps.source.outputs.sha }}
@@ -116,6 +118,7 @@ jobs:
             --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json
       - name: Restore exact host cache
         id: host_cache
+        if: matrix.host == 'element' # Bespoke runtime-font redistribution grant remains unidentified.
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4, resolved 2026-11-29
         with:
           path: .mhac-hosts/${{ matrix.host }}
@@ -128,11 +131,26 @@ jobs:
             --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \
             --output host-evidence/host-build.json --jobs 3
       - name: Preserve verified host build and corresponding source before plugin qualification
-        if: steps.host_build.outcome == 'success' && steps.host_cache.outputs.cache-hit != 'true'
+        if: matrix.host == 'element' && steps.host_build.outcome == 'success' && steps.host_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # same exact cache implementation
         with:
           path: .mhac-hosts/${{ matrix.host }}
           key: ${{ steps.host_cache.outputs.cache-primary-key }}
+      - name: Actual application startup diagnostic without a distribution
+        id: startup
+        if: steps.host_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          arguments=(--host "$HOST_NAME" --host-receipt host-evidence/host-build.json \
+            --output host-evidence/startup --timeout 90)
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
+          else
+            python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
+          fi
       - name: Actual extracted-module hosting and fresh-process restoration
         if: always()
         env:
@@ -148,6 +166,11 @@ jobs:
           else
             python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
           fi
+      - name: Preserve an adverse startup diagnostic outcome
+        if: always() && steps.startup.outcome == 'failure'
+        run: |
+          echo 'The actual application startup diagnostic failed or was blocked; inspect host-evidence/startup.' >&2
+          exit 1
       - name: Preserve per-lane evidence, including adverse results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, resolved 2026-11-29

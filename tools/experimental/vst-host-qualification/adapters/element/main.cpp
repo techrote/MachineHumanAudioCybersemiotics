@@ -396,14 +396,32 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     require (node != nullptr && ! manager.getNodeModelForId (pluginNodeId).isMissing(), "Element substituted a missing-plugin placeholder");
     auto* instance = node->getAudioPluginInstance(); require (instance != nullptr, "Element graph node is not a real audio plugin instance");
     PluginDescription actual; instance->fillInPluginDescription (actual);
-    require (File (actual.fileOrIdentifier) == module, "Instantiated plugin path differs from extracted distribution module");
+    // JUCE's runtime description names the actual module file: Windows searches
+    // the bundle recursively and Linux resolves Contents/<arch>-linux/*.so.
+    // Preserve that observation before any assertion; accept only the exact
+    // supplied bundle or its one explicitly declared, hash-verified binary.
+    put (report, "loaded_module_path", actual.fileOrIdentifier);
+    const auto actualFile = File (actual.fileOrIdentifier);
+    const auto binaryRelative = text (spec, "module_binary");
+    File declaredBinary;
+    if (binaryRelative.isNotEmpty())
+    {
+        const auto parts = StringArray::fromTokens (binaryRelative, "/", {});
+        require (! File::isAbsolutePath (binaryRelative) && ! binaryRelative.containsChar ('\\')
+                     && ! binaryRelative.containsChar (':') && ! parts.contains ("..") && ! parts.contains ("."),
+                 "Declared module binary must be a confined relative payload path");
+        declaredBinary = module.getChildFile (binaryRelative);
+    }
+    const bool bundlePath = actualFile == module;
+    const bool binaryPath = binaryRelative.isNotEmpty() && declaredBinary.existsAsFile() && actualFile == declaredBinary;
+    put (report, "loaded_path_kind", bundlePath ? "bundle" : binaryPath ? "declared_binary" : "unexpected");
+    require (bundlePath || binaryPath, "Instantiated plugin path differs from exact distribution bundle and declared binary");
     const auto cid = componentId (*instance), controller = controllerId (*instance);
     require (cid == text (wanted, "class_id").toUpperCase(), "Actual instantiated VST3 processor CID mismatch");
     if (text (wanted, "controller_id").isNotEmpty()) require (controller == text (wanted, "controller_id").toUpperCase(), "Actual controller CID mismatch");
     const auto type = actual.isInstrument ? String ("instrument") : String ("effect");
     require (type == text (wanted, "type"), "Instantiated plugin category mismatch");
     require (instance->getTotalNumInputChannels() == inputs && instance->getTotalNumOutputChannels() == outputs, "Actual loaded audio layout differs from contract");
-    put (report, "loaded_module_path", actual.fileOrIdentifier);
     auto pluginReport = object(); put (pluginReport, "name", actual.name); put (pluginReport, "class_id", cid);
     put (pluginReport, "controller_id", controller); put (pluginReport, "type", type);
     put (pluginReport, "latency_samples", instance->getLatencySamples()); put (pluginReport, "tail_seconds", instance->getTailLengthSeconds());

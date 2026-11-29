@@ -16,6 +16,7 @@ import sys
 
 PIN = 'e5195c38fdb2a7de5372a5e6d86fc63a0e433450'
 HERE = Path(__file__).resolve().parent
+SYSTEM_DEPENDENCY_SWITCHES = ('BESPOKE_SYSTEM_JUCE','BESPOKE_DEVENDORED_SYSTEM_JUCE','BESPOKE_SYSTEM_PYBIND11','BESPOKE_SYSTEM_JSONCPP','BESPOKE_SYSTEM_TUNING_LIBRARY','BESPOKE_SYSTEM_ABLETONLINK','BESPOKE_SYSTEM_READERWRITERQUEUE')
 DEPENDENCIES = {
  'libs/JUCE': '4f43011b96eb0636104cb3e433894cda98243626',
  'libs/ableton-link': 'a4e4c2f3e598e28e5bea90002f954b997b8c8c53',
@@ -58,10 +59,14 @@ def main():
  for path,expected in DEPENDENCIES.items():
   actual=run(['git','rev-parse','HEAD'],source/path,True).strip()
   if actual!=expected: raise RuntimeError(f'submodule mismatch: {path} {actual}')
-  if run(['git','status','--porcelain','--untracked-files=no'],source/path,True).strip():
+  if run(['git','status','--porcelain','--untracked-files=all'],source/path,True).strip():
    raise RuntimeError(f'dirty submodule: {path}')
   deps[path]=actual
+ untracked=set(run(['git','ls-files','--others','--exclude-standard'],source,True).splitlines())
+ allowed_copies={'Source/MHACQualification.h','Source/MHACQualification.cpp'}
+ if not untracked.issubset(allowed_copies): raise RuntimeError(f'unexpected untracked upstream source: {sorted(untracked-allowed_copies)}')
  patch=HERE/'upstream.patch'
+ inputs={x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py']}
  applied=subprocess.run(['git','apply','--reverse','--check',str(patch)],cwd=source,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
  if not applied:
   if run(['git','status','--porcelain','--untracked-files=no'],source,True).strip():
@@ -74,14 +79,31 @@ def main():
   raise RuntimeError('upstream diff differs from the exact qualification patch')
  for name in ['MHACQualification.h','MHACQualification.cpp']:
   shutil.copyfile(HERE/name,source/'Source'/name)
+  if digest(source/'Source'/name)!=inputs[name]: raise RuntimeError(f'generated adapter copy mismatch: {name}')
  build.mkdir(parents=True,exist_ok=True)
  command=[a.cmake,'-S',str(source),'-B',str(build),'-G',a.generator,
   '-DCMAKE_BUILD_TYPE=Release','-DBESPOKE_MHAC_QUALIFICATION=ON',
   '-DBESPOKE_ENABLE_PYTHON=OFF','-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON',
   '-DBESPOKE_PORTABLE=OFF','-DBESPOKE_USE_CCACHE=OFF',
   '-DBESPOKE_VST2_SDK_LOCATION=','-DBESPOKE_ASIO_SDK_LOCATION=',
-  '-DBESPOKE_SPACEMOUSE_SDK_LOCATION=',*a.cmake_arg]
+  '-DBESPOKE_SPACEMOUSE_SDK_LOCATION=',
+  *['-D'+name+'=OFF' for name in SYSTEM_DEPENDENCY_SWITCHES],
+  '-DBESPOKE_JUCE_LOCATION='+str(source/'libs/JUCE'),*a.cmake_arg]
  run(command)
+ cache={}
+ for line in (build/'CMakeCache.txt').read_text().splitlines():
+  if line.startswith(('#','//')) or '=' not in line or ':' not in line.split('=',1)[0]: continue
+  key,value=line.split('=',1); cache[key.split(':',1)[0]]=value
+ boolean_policy={**{name:False for name in SYSTEM_DEPENDENCY_SWITCHES},'BESPOKE_MHAC_QUALIFICATION':True,'BESPOKE_ENABLE_PLUGIN_HOSTING':True,'BESPOKE_ENABLE_PYTHON':False,'BESPOKE_PORTABLE':False,'BESPOKE_USE_CCACHE':False}
+ for name,expected in boolean_policy.items():
+  actual=cache.get(name,'').upper()
+  if actual not in ({'ON','TRUE','YES','1'} if expected else {'OFF','FALSE','NO','0'}): raise RuntimeError(f'configured host policy mismatch: {name}={actual}')
+ if Path(cache.get('BESPOKE_JUCE_LOCATION','')).resolve()!=(source/'libs/JUCE').resolve(): raise RuntimeError('configured JUCE location differs from pinned recursive source')
+ for name in ['BESPOKE_VST2_SDK_LOCATION','BESPOKE_ASIO_SDK_LOCATION','BESPOKE_SPACEMOUSE_SDK_LOCATION']:
+  if cache.get(name): raise RuntimeError(f'optional proprietary SDK unexpectedly enabled: {name}')
+ configured_policy={name:cache[name] for name in sorted(boolean_policy)}
+ configured_policy['BESPOKE_JUCE_LOCATION']=cache['BESPOKE_JUCE_LOCATION']
+ configured_values={key:value for key,value in cache.items() if key.startswith('BESPOKE_') or key in {'CMAKE_C_COMPILER','CMAKE_CXX_COMPILER','CMAKE_C_FLAGS','CMAKE_CXX_FLAGS','CMAKE_C_FLAGS_RELEASE','CMAKE_CXX_FLAGS_RELEASE','CMAKE_EXE_LINKER_FLAGS','CMAKE_MAKE_PROGRAM','CMAKE_C_COMPILER_LAUNCHER','CMAKE_CXX_COMPILER_LAUNCHER','CMAKE_PREFIX_PATH'}}
  run([a.cmake,'--build',str(build),'--config','Release','--target','BespokeSynth','--parallel',str(a.parallel)])
  name='BespokeSynth.exe' if os.name=='nt' else 'BespokeSynth'
  candidates=[x for x in (build/'Source'/'BespokeSynth_artefacts').rglob(name) if x.is_file()]
@@ -100,12 +122,15 @@ def main():
   payload[relative]=digest(path)
   if payload[relative]!=digest(source/'resource'/relative): raise RuntimeError(f'native resource copy differs from pinned source: {relative}')
  if set(payload)!=expected_resources: raise RuntimeError('native resource copy is incomplete')
+ if any(digest(HERE/name)!=value for name,value in inputs.items()): raise RuntimeError('adapter source changed during build')
+ if any(digest(source/'Source'/name)!=inputs[name] for name in ['MHACQualification.h','MHACQualification.cpp']): raise RuntimeError('compiled adapter copy changed during build')
  receipt={'schema_version':1,'host':'bespoke','status':'PASS','source_sha':PIN,'source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),'build_options':command[7:],'executable':str(exe),
   'executable_sha256':digest(exe),'host_source_sha':PIN,
   'host_source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),
   'dependencies':deps,'juce_version':'7.0.12',
   'runtime_resources':[{'root':str(resource),'payload':payload}],
-  'adapter_files':{x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py']},
+  'configured_dependency_policy':configured_policy,'configured_cmake_values':configured_values,
+  'adapter_files':inputs,
   'configure_command':command,'cmake_version':run([a.cmake,'--version'],capture=True),
   'qualification_kind':'instrumented-application','modified_host_binary_redistribution':'not-authorized-by-this-build-receipt'}
  a.output.parent.mkdir(parents=True,exist_ok=True)

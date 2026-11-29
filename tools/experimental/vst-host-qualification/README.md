@@ -73,7 +73,8 @@ source-linked architectural investigation and exact automation boundaries.
 | Bespoke | `e5195c38fdb2a7de5372a5e6d86fc63a0e433450` | 7.0.12, `4f43011b96eb0636104cb3e433894cda98243626` | Compile-gated `BESPOKE_MHAC_QUALIFICATION`, default OFF; normal application/module setup with deterministic callbacks instead of hardware audio. |
 
 Use Git with recursive-submodule access, Python 3.12, CMake and Ninja. The hosted
-workflow pins CMake 3.31.6 and Ninja 1.11.1.3; receipts record actual local versions.
+workflow pins Python 3.12.10 on Windows and 3.12.16 on Linux, CMake 3.31.6 and
+Ninja 1.11.1.3; receipts record actual local versions.
 Live artifact acquisition additionally requires the GitHub CLI authenticated for
 repository Actions read access. Credentials are used by acquisition, then removed
 from the plugin process environment.
@@ -123,7 +124,7 @@ Every case output must be a new directory to prevent stale results. Choose
 `--case golden-receipt-windows-48k-256` or
 `--case freeze-socket-windows-48k-256` to run one reviewed case.
 
-The host cache is reused only when source, dependencies, adapter, build policy,
+An allowed host cache is reused only when source, dependencies, adapter, build policy,
 toolchain and executable checks agree. A changed adapter rebuilds the host;
 a changed MHAC distribution is a new manifest with new exact provenance.
 
@@ -176,7 +177,9 @@ and JUnit. Editor evidence distinguishes a native host generic parameter editor
 from a plugin-owned custom editor.
 
 The first audition graphs are Golden Receipt to stereo output and stereo input
-through Freeze Socket to stereo output. Instrument/effect chains, parallel
+through Freeze Socket to stereo output. The Bespoke instrument graph includes
+a native playable keyboard module and note cable; scripted note delivery follows
+that cable and is distinct from a physical key-click witness. Instrument/effect chains, parallel
 paths and multiple instances remain successor coverage. A committed manifest
 is a reproducible recipe; it is not mislabelled as an already saved native
 project. The native projects come from execution and appear in case evidence.
@@ -198,9 +201,12 @@ campaign. Workflow dispatch and reusable-workflow interfaces are also defined;
 their future default-branch availability is not presumed before merge.
 
 Evidence uploads exclude the downloaded plugin archives/extraction and host
-executables. Build caches retain source, recursive dependencies, notices and
-the exact external adapter/build recipes alongside cached executables. They are
-not binary audition downloads. Source-linked licensing inventories are in the
+executables. Element build caches retain source, recursive dependencies, notices and
+the exact external adapter/build recipes alongside cached executables. Bespoke
+cache publication is BLOCKED pending clarification of redistribution rights for
+its bundled Franklin Gothic fonts; owner-local source builds and execution
+remain available. Earlier internal caches predate this finding and remain
+recorded as historical evidence. Build caches are not binary audition downloads. Source-linked licensing inventories are in the
 adapter documents: Element's JUCE 8 pin uses the AGPLv3 route, Bespoke's JUCE 7
 pin the GPLv3 route, with separate dependency notices. Any future modified-host
 binary delivery needs a complete corresponding-source and licensing package.

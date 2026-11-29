@@ -47,7 +47,7 @@ def checkout(path: Path, url: str, sha: str, log: Path) -> dict[str, str]:
         run(["git", "-C", path, "checkout", "--detach", sha], log)
     run(["git", "-C", path, "config", "core.autocrlf", "false"], log)
     actual = capture("git", "-C", path, "rev-parse", "HEAD")
-    if actual != sha or capture("git", "-C", path, "status", "--porcelain", "--untracked-files=no"):
+    if actual != sha or capture("git", "-C", path, "status", "--porcelain", "--untracked-files=all", "--ignored=matching"):
         raise RuntimeError(f"Dependency differs from clean pin: {path}")
     return {"url": url, "sha": actual, "tree": capture("git", "-C", path, "rev-parse", "HEAD^{tree}")}
 
@@ -85,14 +85,14 @@ def main() -> int:
             raise RuntimeError("Element source HEAD is not the literal approved pin")
         if capture("git", "-C", source, "rev-parse", "HEAD^{tree}") != SOURCE_TREE:
             raise RuntimeError("Element source tree does not match pin")
-        if capture("git", "-C", source, "status", "--porcelain", "--untracked-files=no"):
-            raise RuntimeError("Element tracked source contains unreviewed modifications")
+        if capture("git", "-C", source, "status", "--porcelain", "--untracked-files=all", "--ignored=matching"):
+            raise RuntimeError("Element source has modified, untracked or ignored inputs; use a pristine checkout and out-of-tree build")
         run(["git", "-C", source, "-c", "core.autocrlf=false", "submodule", "update", "--init", "--recursive"], log, 600)
         dependencies = {}
         for path, sha in SUBMODULES.items():
             local = source / path
             actual = capture("git", "-C", local, "rev-parse", "HEAD")
-            if actual != sha or capture("git", "-C", local, "status", "--porcelain", "--untracked-files=no"):
+            if actual != sha or capture("git", "-C", local, "status", "--porcelain", "--untracked-files=all", "--ignored=matching"):
                 raise RuntimeError(f"Recursive dependency mismatch: {path}")
             dependencies[path] = {"sha": actual, "tree": capture("git", "-C", local, "rev-parse", "HEAD^{tree}")}
         dep_root = args.dependency_root.resolve() if args.dependency_root else build / "dependencies"

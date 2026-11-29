@@ -1,0 +1,76 @@
+-- Build Type: Release
+-- Targeting 64 bit configuration
+-- Python support disabled
+-- Using JUCE from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE
+-- Checking for modules 'webkit2gtk-4.0;gtk+-x11-3.0'
+--   Package 'webkit2gtk-4.0', required by 'virtual:world', not found
+--   Package 'gtk+-x11-3.0', required by 'virtual:world', not found
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Ableton Move support enabled
+-- Using bundled jsoncpp
+-- PlayStation Move support disabled
+-- Ableton Push 2 support enabled
+CMake Deprecation Warning at libs/readerwriterqueue/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Using bundled readerwriterqueue
+-- Using bundled tuning-library
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/agent/mhac-independent-hosts-001/bespoke
+[0/2] Re-checking globbed directories...
+[1/240] cd /dev/shm/mhac-vst-independent-hosts-001/bespoke && /workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake -D CMAKE_PROJECT_VERSION_MAJOR=1 -D CMAKE_PROJECT_VERSION_MINOR=3 -D BESPOKE_BUILD_ARCH="x86_64" -D BESPOKESRC=/dev/shm/mhac-vst-independent-hosts-001/bespoke -D BESPOKEBLD=/home/agent/mhac-independent-hosts-001/bespoke/Source -D WIN32= -P /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/cmake/versiontools.cmake
+-- Found Git: /usr/local/bin/git (found version "2.56.1")
+-- Setting up BESPOKE version
+--   git hash is e5195c3 and branch is main
+--   buildhost is 17dc16a80c2f
+--   buildarch is x86_64
+-- Configuring /home/agent/mhac-independent-hosts-001/bespoke/Source/geninclude/VersionInfoBld.cpp
+[2/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MHACQualification.cpp.o
+In file included from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/juce_audio_basics.h:89,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/juce_audio_processors.h:58,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModuleFactory.h:31,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModularSynth.h:12,
+                 from /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MHACQualification.cpp:4:
+In member function ‘void juce::AudioBuffer<Type>::allocateData() [with Type = float]’,
+    inlined from ‘juce::AudioBuffer<Type>::AudioBuffer(int, int) [with Type = float]’ at /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h:59:21,
+    inlined from ‘void MHACQualification::{anonymous}::Render(ModularSynth&)’ at /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/MHACQualification.cpp:181:40:
+/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_basics/buffers/juce_AudioSampleBuffer.h:1209:25: warning: writing 8 bytes into a region of size 0 [-Wstringop-overflow=]
+ 1209 |             channels[i] = chan;
+      |             ~~~~~~~~~~~~^~~~~~
+In function ‘void MHACQualification::{anonymous}::Render(ModularSynth&)’:
+cc1plus: note: destination object is likely at address zero
+[3/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/geninclude/VersionInfoBld.cpp.o
+[4/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/Main.cpp.o
+[5/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/MainComponent.cpp.o
+[6/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModularSynth.cpp.o
+[7/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorAdd.cpp.o
+[8/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorAddCentered.cpp.o
+[9/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/BoundsToPulse.cpp.o
+[10/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorBinaryValue.cpp.o
+[11/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorCurve.cpp.o
+[12/240] Building CXX object Source/CMakeFiles/BespokeSynth.dir/ModulatorExpression.cpp.o
+FAILED: [code=1] Source/CMakeFiles/BespokeSynth.dir/ModulatorExpression.cpp.o 
+/usr/bin/c++ -DBESPOKE_ABLETONMOVE_SUPPORT=1 -DBESPOKE_LINUX=1 -DBESPOKE_MHAC_QUALIFICATION=1 -DBESPOKE_PLUGIN_HOSTING_SUPPORT=1 -DBESPOKE_PYTHON_SUPPORT=0 -DJUCE_ALLOW_STATIC_NULL_VARIABLES=0 -DJUCE_ALSA=1 -DJUCE_CATCH_UNHANDLED_EXCEPTIONS=0 -DJUCE_COREGRAPHICS_DRAW_ASYNC=1 -DJUCE_DIRECTSOUND=1 -DJUCE_DISPLAY_SPLASH_SCREEN=0 -DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 -DJUCE_JACK=1 -DJUCE_JACK_CLIENT_NAME=\"BespokeSynth\" -DJUCE_MODAL_LOOPS_PERMITTED=1 -DJUCE_MODULE_AVAILABLE_juce_audio_basics=1 -DJUCE_MODULE_AVAILABLE_juce_audio_devices=1 -DJUCE_MODULE_AVAILABLE_juce_audio_formats=1 -DJUCE_MODULE_AVAILABLE_juce_audio_processors=1 -DJUCE_MODULE_AVAILABLE_juce_core=1 -DJUCE_MODULE_AVAILABLE_juce_cryptography=1 -DJUCE_MODULE_AVAILABLE_juce_data_structures=1 -DJUCE_MODULE_AVAILABLE_juce_events=1 -DJUCE_MODULE_AVAILABLE_juce_graphics=1 -DJUCE_MODULE_AVAILABLE_juce_gui_basics=1 -DJUCE_MODULE_AVAILABLE_juce_gui_extra=1 -DJUCE_MODULE_AVAILABLE_juce_opengl=1 -DJUCE_MODULE_AVAILABLE_juce_osc=1 -DJUCE_PLUGINHOST_AU=1 -DJUCE_PLUGINHOST_LADSPA=0 -DJUCE_PLUGINHOST_LV2=1 -DJUCE_PLUGINHOST_VST3=1 -DJUCE_PLUGINHOST_VST=0 -DJUCE_REPORT_APP_USAGE=0 -DJUCE_STANDALONE_APPLICATION=1 -DJUCE_STRICT_REFCOUNTEDPOINTER=1 -DJUCE_USE_CAMERA=disabled -DJUCE_USE_CURL=0 -DJUCE_VST3_CAN_REPLACE_VST2=0 -DJUCE_WASAPI=1 -DJUCE_WEB_BROWSER=0 -DLINK_PLATFORM_LINUX=1 -DLINK_PLATFORM_UNIX=1 -DLINUX=1 -DNDEBUG=1 -D_NDEBUG=1 -I/home/agent/mhac-independent-hosts-001/bespoke/Source/BespokeSynth_artefacts/JuceLibraryCode -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/VST3_SDK -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/Source -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/exprtk/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/abletonmove/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/freeverb/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/json/jsoncpp/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/leathers/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/nanovg/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/psmove/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/push2/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/xwax/. -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/scalable-font2 -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/tuning-library/include -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/oddsound-mts/MTS-ESP/Client -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/readerwriterqueue -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lv2 -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/serd -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sord -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sord/src -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/sratom -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lilv -I/dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/JUCE/modules/juce_audio_processors/format_types/LV2_SDK/lilv/src -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/freetype2 -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/libpng16 -isystem /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/ableton-link/include -isystem /dev/shm/mhac-vst-independent-hosts-001/bespoke/libs/ableton-link/cmake_include/../modules/asio-standalone/asio/include -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include -I/workspace/scratch/adcc908b397b/linux-deps/root/usr/include/x86_64-linux-gnu -O3 -DNDEBUG -std=c++17 -fPIE -MD -MT Source/CMakeFiles/BespokeSynth.dir/ModulatorExpression.cpp.o -MF Source/CMakeFiles/BespokeSynth.dir/ModulatorExpression.cpp.o.d -o Source/CMakeFiles/BespokeSynth.dir/ModulatorExpression.cpp.o -c /dev/shm/mhac-vst-independent-hosts-001/bespoke/Source/ModulatorExpression.cpp
+c++: fatal error: Killed signal terminated program cc1plus
+compilation terminated.
+ninja: build stopped: subcommand failed.
+Traceback (most recent call last):
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 101, in <module>
+    main()
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 84, in main
+    run([a.cmake,'--build',str(build),'--config','Release','--target','BespokeSynth','--parallel',str(a.parallel)])
+  File "/workspace/scratch/adcc908b397b/mhac/tools/experimental/vst-host-qualification/adapters/bespoke/build.py", line 32, in run
+    return subprocess.run(cmd, cwd=cwd, check=True, text=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/adcc908b397b/build-tools/cmake/data/bin/cmake', '--build', '/home/agent/mhac-independent-hosts-001/bespoke', '--config', 'Release', '--target', 'BespokeSynth', '--parallel', '1']' returned non-zero exit status 1.

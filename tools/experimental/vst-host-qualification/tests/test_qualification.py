@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 import wave
 import zipfile
 
@@ -23,6 +24,7 @@ from common import (QualificationError, bounded_process, hash_tree, load_json,
                     load_sdk_json, safe_extract, sha256, validate_manifest,
                     verify_payload, write_json)
 from run import isolated_environment, read_wave, validate_report, write_junit
+import run as host_run
 
 
 class GateTests(unittest.TestCase):
@@ -195,6 +197,93 @@ class GateTests(unittest.TestCase):
         bad = copy.deepcopy(report)
         bad["plugin"]["parameters"][0]["id"] = "999"
         self.assertRefused(validate_report, bad, case, "element", "save", self.root)
+
+    def test_malformed_json_shapes_produce_contract_failures(self):
+        for malformed in ([], None, "not an object"):
+            with self.assertRaises(QualificationError):
+                validate_manifest(malformed)
+        for key in ("source", "artifact", "plugin", "channels", "expected", "input_signal", "payload"):
+            case = copy.deepcopy(self.manifest)
+            case[key] = []
+            with self.subTest(manifest_field=key), self.assertRaises(QualificationError):
+                validate_manifest(case)
+        for key in ("stimuli", "negative_controls", "parameters"):
+            case = copy.deepcopy(self.manifest)
+            case[key] = [[]]
+            with self.subTest(manifest_array=key), self.assertRaises(QualificationError):
+                validate_manifest(case)
+        case, report = self.synthetic_report()
+        for malformed in ([], None, "not an object"):
+            with self.assertRaises(QualificationError):
+                validate_report(malformed, case, "element", "save", self.root)
+        for key in ("checks", "plugin", "audio", "post_render_plugin", "loaded_module_path", "native_session_path", "status"):
+            bad = copy.deepcopy(report)
+            bad[key] = []
+            with self.subTest(report_field=key), self.assertRaises(QualificationError):
+                validate_report(bad, case, "element", "save", self.root)
+        bad = copy.deepcopy(report)
+        bad["plugin"]["parameters"] = [[]]
+        with self.assertRaises(QualificationError):
+            validate_report(bad, case, "element", "save", self.root)
+
+    def test_runtime_path_may_name_only_bundle_or_exact_declared_binary(self):
+        case, report = self.synthetic_report()
+        binary = Path(case["module_path"]) / case["module_binary"]
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b"SYNTHETIC binary-path observation only")
+        report["loaded_module_path"] = str(binary)
+        checked, _ = validate_report(report, case, "element", "save", self.root)
+        self.assertEqual(checked["loaded_path_kind"], "declared_binary")
+        self.assertEqual(checked["loaded_module_path"], str(binary))
+        for wrong in (binary.with_name("substitute.vst3"), binary.parent, Path(str(binary) + ".old")):
+            report["loaded_module_path"] = str(wrong)
+            with self.subTest(path=wrong), self.assertRaises(QualificationError):
+                validate_report(report, case, "element", "save", self.root)
+
+    def test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio(self):
+        """Synthetic process fixture attacks the real orchestration boundary.
+
+        It is deliberately not application-host evidence. Acquisition/build
+        provenance have separate adversarial tests; this fixture reaches the
+        fresh-process state comparison with a reused, otherwise valid WAV.
+        """
+        _, template = self.synthetic_report()
+        manifest = copy.deepcopy(self.manifest)
+        manifest["case_id"] = "SYNTHETIC-isolation-and-wave-substitution"
+        manifest["platform"] = "windows-x64" if sys.platform == "win32" else "linux-x86_64"
+        specimen = Path(template["audio"]["wav_path"]).read_bytes()
+        output = self.root / "qualification"
+        seen_roots = []
+        save_wave = output / "save" / "audio.wav"
+
+        def simulated_process(command, *, cwd, log_path, timeout, env):
+            case = load_json(command[command.index("--mhac-case") + 1])
+            phase = command[command.index("--mhac-phase") + 1]
+            sentinel = Path(env["HOME"]) / "plugin-settings-sentinel"
+            self.assertFalse(sentinel.exists(), "restore inherited save's plugin settings")
+            sentinel.write_text("synthetic settings that cannot restore native state")
+            seen_roots.append(env["MHAC_QUALIFICATION_ROOT"])
+            if phase == "save":
+                Path(case["native_session_path"]).write_bytes(b"SYNTHETIC native state")
+                save_wave.write_bytes(specimen)
+            report = copy.deepcopy(template)
+            report.update(case_id=case["case_id"], invocation_id=case["invocation_id"], phase=phase,
+                          loaded_module_path=case["module_path"], native_session_path=case["native_session_path"])
+            report["audio"]["wav_path"] = str(save_wave)
+            write_json(command[command.index("--mhac-output") + 1], report)
+            return {"returncode": 0, "timed_out": False, "pid": len(seen_roots), "elapsed_seconds": 0}
+
+        with mock.patch.object(host_run, "verify_host_receipt", return_value=Path(sys.executable)), \
+             mock.patch.object(host_run, "acquire", return_value={"module_path": template["loaded_module_path"]}), \
+             mock.patch.object(host_run, "verify_payload"), \
+             mock.patch.object(host_run, "bounded_process", side_effect=simulated_process):
+            result = host_run.run_case(manifest, "element", {}, output)
+        self.assertEqual(len(seen_roots), 2)
+        self.assertNotEqual(seen_roots[0], seen_roots[1])
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("audio specimen escapes output directory", result["reason"])
+        self.assertEqual(load_json(output / "result.json")["status"], "FAIL")
+        self.assertIn('failures="1"', (output / "junit.xml").read_text())
 
     def test_report_metrics_are_recomputed_from_actual_audio(self):
         case, report = self.synthetic_report()

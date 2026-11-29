@@ -13,13 +13,13 @@ from common import QualificationError, bounded_process, canonical_hash, load_jso
 from run import ROOT, hash_adapter, verify_host_receipt
 
 
-def capture(args, *, cwd=None, required=True):
+def capture(args, *, cwd=None, required=True, strip=True):
     try:
         completed = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                    text=True, timeout=120, check=False)
         if required:
             require(completed.returncode == 0, f"command failed: {args[0]}: {completed.stdout[-2000:]}")
-        return completed.stdout.strip()
+        return completed.stdout.strip() if strip else completed.stdout
     except FileNotFoundError:
         if required:
             raise
@@ -33,6 +33,7 @@ def toolchain_identity():
             "runner_image": os.environ.get("ImageOS", "local"), "runner_image_version": os.environ.get("ImageVersion", "local"),
             "compiler": capture(compiler, required=False), "cmake": capture(["cmake", "--version"]),
             "ninja": capture(["ninja", "--version"]), "installed_packages_sha256": canonical_hash(packages),
+            "installed_packages_text": packages, "installed_packages_hash_format": "canonical-json-string-utf8",
             "boost_version": os.environ.get("MHAC_BOOST_VERSION"), "boost_headers_sha256": os.environ.get("MHAC_BOOST_HEADERS_SHA256"),
             "compiler_environment": {key: os.environ.get(key) for key in ("CC", "CXX", "CFLAGS", "CXXFLAGS", "LDFLAGS", "VCToolsVersion", "WindowsSDKVersion")}}
 
@@ -105,6 +106,44 @@ def ensure_source(lock, source, log):
     require(capture(["git", "-C", str(source), "rev-parse", "HEAD^{tree}"]) == lock["tree"], "cached host tree differs from lock")
 
 
+def verify_checkout(source, pin, *, expected_diff="", allowed_untracked=None):
+    """Verify the actual build inputs, including files outside Git's index.
+
+    A matching HEAD is insufficient for a CMake source glob. Include ignored
+    files in this check because an ignored .cpp can still enter compilation.
+    Builds are out of tree; Bespoke's two copied adapter files are explicit.
+    """
+    source = Path(source)
+    require(source.is_dir(), f"cached corresponding source missing: {source}")
+    require(capture(["git", "-C", str(source), "rev-parse", "HEAD"]) == pin["sha"], f"source HEAD differs from lock: {source}")
+    require(capture(["git", "-C", str(source), "rev-parse", "HEAD^{tree}"]) == pin["tree"], f"source tree differs from lock: {source}")
+    actual_diff = capture(["git", "-C", str(source), "diff", "--binary", "HEAD"], strip=False)
+    require(actual_diff.replace("\r\n", "\n") == expected_diff.replace("\r\n", "\n"),
+            f"source tracked changes differ from declared adapter patch: {source}")
+    untracked = set(filter(None, capture(["git", "-C", str(source), "ls-files", "--others", "-z"], strip=False).split("\0")))
+    allowed = allowed_untracked or {}
+    require(untracked == set(allowed), f"undeclared or missing untracked source files: {source}: {sorted(untracked ^ set(allowed))}")
+    for relative, expected_hash in allowed.items():
+        require(sha256(source / relative) == expected_hash, f"copied adapter source differs: {relative}")
+    return {"path": str(source), "sha": pin["sha"], "tree": pin["tree"],
+            "tracked_diff_sha256": canonical_hash(actual_diff.replace("\r\n", "\n")),
+            "untracked_payload": allowed}
+
+
+def verify_source_state(root, host, lock):
+    source = Path(root) / "source"
+    patch, copies = "", {}
+    if host == "bespoke":
+        adapter = ROOT / "adapters" / host
+        patch = (adapter / "upstream.patch").read_text(encoding="utf-8")
+        copies = {"Source/" + name: sha256(adapter / name) for name in ("MHACQualification.h", "MHACQualification.cpp")}
+    checked = {"host": verify_checkout(source, lock, expected_diff=patch, allowed_untracked=copies), "dependencies": {}}
+    for name, pin in lock["dependencies"].items():
+        directory = Path(root) / "build" / "dependencies" / name if host == "element" and name in {"juce", "sol2"} else source / name
+        checked["dependencies"][name] = verify_checkout(directory, pin)
+    return checked
+
+
 def normalize_dependencies(actual, expected):
     require(isinstance(actual, dict) and set(actual) == set(expected), "build dependency set differs from lock")
     for name, pin in expected.items():
@@ -128,6 +167,7 @@ def build(host, root, output, jobs=3):
         cached = load_json(receipt_path)
         if cached.get("cache_key") == identity["cache_key"]:
             verify_host_receipt(cached, host)
+            cached["source_checkout_verification"] = verify_source_state(root, host, identity["host_lock"])
             cached["cache_reused"] = True
             cached["corresponding_source"] = preserve_corresponding_source(root, host, identity)
             write_json(output, cached)
@@ -156,12 +196,16 @@ def build(host, root, output, jobs=3):
         if (source / name).is_dir():
             require(capture(["git", "-C", str(source / name), "rev-parse", "HEAD^{tree}"]) == pin["tree"], f"dependency tree differs from lock: {name}")
     executable = Path(raw["executable"]).resolve()
+    source_verification = verify_source_state(root, host, lock)
     receipt = {**raw, "dependencies": normalize_dependencies(raw["dependencies"], lock["dependencies"]),
                "toolchain": identity["toolchain"], "cache_key": identity["cache_key"],
                "adapter_source_sha256": identity["adapter_source_sha256"], "cache_reused": False,
                "executable": str(executable), "executable_sha256": sha256(executable),
                "build_process": result, "qualification_kind": "instrumented-application",
-               "host_binary_delivery_artifact_published": False, "build_cache_contains_host_binaries": True,
+               "source_checkout_verification": source_verification,
+               "host_binary_delivery_artifact_published": False, "local_build_tree_contains_host_binaries": True,
+               "actions_cache_publication_allowed": lock["actions_cache_policy"]["publication_allowed"],
+               "actions_cache_policy": lock["actions_cache_policy"],
                "corresponding_source": preserve_corresponding_source(root, host, identity)}
     verify_host_receipt(receipt, host)
     write_json(receipt_path, receipt)

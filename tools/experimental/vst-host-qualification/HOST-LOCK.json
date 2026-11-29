@@ -2,6 +2,11 @@
   "cache_policy": "Exact host source and recursive trees, adapter bytes, build script/options, compiler/CMake/Ninja/Python/OS-image and installed package identity. No restore-keys fallback.",
   "hosts": {
     "bespoke": {
+      "actions_cache_policy": {
+        "publication_allowed": false,
+        "status": "BLOCKED",
+        "reason": "A redistribution grant has not yet been identified for resource/frabk.ttf and resource/frabk_m.ttf. This is a mission evidence gap, not a claim that upstream lacks rights. Hosted binary cache restore/save is held; local source builds and reuse remain allowed."
+      },
       "build_options_policy": {
         "asio": false,
         "automatic_updater": false,
@@ -65,6 +70,11 @@
       "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
     },
     "element": {
+      "actions_cache_policy": {
+        "publication_allowed": true,
+        "status": "ALLOWED",
+        "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published."
+      },
       "build_options_policy": {
         "asio": false,
         "automatic_updater": false,

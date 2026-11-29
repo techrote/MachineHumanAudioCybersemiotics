@@ -106,13 +106,21 @@ saves the host's native project before processing, and renders deterministic
 stimuli. It terminates completely. A newly started restore process reads that
 native project, reconstructs the graph and plugin state, verifies parameter
 values without reapplying them, and renders the same stimuli.
+Save, restore and every negative control receive distinct empty settings and
+plugin-cache roots. The native project and verified module are the only
+intentional shared inputs; a plugin's previous user preferences cannot supply
+the restoration witness. Each process receipt records its isolation root.
 
 Required report fields include `schema_version`, `case_id`, `invocation_id`,
 `host`, `phase`, `status`, actual `loaded_module_path`, actual plugin identity
 and parameter inventory/values, `native_session_path`, stable actual `topology`,
 `audio`, and per-check `{status, detail}` records. Successful identity includes
 the instantiated processor and controller CID. The native path must match the
-verified extraction exactly.
+verified extraction exactly: either its bundle directory or the exact
+manifest-declared inner module binary. Some JUCE Windows descriptions identify
+the loaded binary instead of its bundle. The raw observed path and derived
+`loaded_path_kind` are retained; sibling files, prefixes and alternate binaries
+are rejected.
 
 `plugin.parameters` records the before-render saved/restored state.
 `parameter_observation_phase: before_render` and `post_render_plugin.parameters`
@@ -121,7 +129,8 @@ requested value for each automated parameter. MIDI event sample offsets remain
 part of the deterministic stimulus; v1 parameter changes are at block boundaries.
 
 `audio` must include actual frames, channels, sample rate, finite status,
-RMS, peak and a real PCM/IEEE WAV path inside the case output. The runner reads
+RMS, peak and a real PCM/IEEE WAV path inside that process phase's output. A
+restore report cannot reuse the save phase's specimen. The runner reads
 the complete bounded WAV, rejects nonfinite/truncated samples, recomputes its
 metrics, checks case-specific bounds, and compares every sample across the
 fresh-process round trip. Native topology and parameter state are compared
@@ -137,6 +146,7 @@ no GitHub tokens. Host-specific settings hooks are still required where native
 OS APIs ignore environment variables. POSIX process groups are killed after
 completion. Windows uses a kill-on-close Job Object: it creates the child
 suspended, assigns it to the job, then resumes the documented initial thread.
+An expired timeout explicitly terminates the job with a nonzero exit code.
 Timeouts and surviving descendants cannot silently contaminate the next phase.
 This is process-lifetime containment, not a sandbox against a hostile plugin.
 
@@ -174,7 +184,11 @@ source-only build or synthetic module may substitute for a missing Linux payload
 every recursive dependency, and Element's separately fetched JUCE/sol2 sources.
 The build cache key also includes adapter and build-orchestrator bytes, build
 policy, actual compiler identity/environment, CMake, Ninja, Python, OS runner
-image/version and installed Linux package identity. Windows Element uses the
+image/version and installed Linux package identity. Python is pinned separately
+to the versions actually observed on the two hosted platforms: 3.12.16 on Linux
+and 3.12.10 on Windows. The complete Linux package/version text accompanies its
+digest; the receipt labels the digest encoding so the inventory can be checked
+independently. Windows Element uses the
 official [Boost 1.87.0 source ZIP metadata](https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip.json)
 with a literal archive SHA-256 in the lock. The bounded extractor retains only
 source headers and the license for compilation, hashes the complete selected
@@ -185,16 +199,41 @@ No approximate restore-key fallback is used. Cached receipts and executable
 hashes are reverified before use. Bespoke's external runtime resource tree is
 also inventoried and rehashed before cache reuse and application execution;
 executable identity alone does not establish resource identity.
+The actual cached source and recursive dependency checkouts are reverified too:
+HEAD, tree, staged and unstaged tracked changes, all untracked files including
+ignored files, the exact declared Bespoke patch and its two byte-matched adapter
+copies. An undeclared source can enter a CMake glob without changing HEAD and is
+therefore refused. Builds stay outside source trees. A local Bespoke root with
+an older applied qualification patch fails closed; use a fresh `--root` after
+changing that patch instead of silently discarding or rewriting the old source.
 Cache restoration and saving are separate workflow steps. A successfully
 verified host build and matching source are saved before plugin qualification,
 so an unavailable Linux distribution or a genuine plugin failure cannot prevent
 reuse of an otherwise qualified expensive host build.
+This hosted cache policy currently applies to Element only. Bespoke's copied
+runtime includes `resource/frabk.ttf` and `resource/frabk_m.ttf`; a redistribution
+grant for those font resources has not yet been identified by this mission.
+That evidence gap does not assert that upstream lacks rights. Bespoke Actions
+cache restoration and publication are disabled pending resolution, and its M2
+hosted-cache qualification is BLOCKED. Source builds, local build-tree reuse and
+all runtime campaigns continue. Receipts distinguish local binary presence from
+hosted cache publication permission. Earlier internal cache publication remains
+historical evidence; this policy does not retroactively claim it did not occur.
 
 The four CI lanes build their hosts independently. The first campaign's two
 Windows fixtures consume the audited frozen #819 archive. Both Linux host builds
 are attempted, but Linux plugin hosting remains BLOCKED until an eligible Linux
 distribution exists. LOGOS and ARTICULUM remain deferred while their corrected
 distribution mission closes. No MHAC plugin is rebuilt inside this workflow.
+After a successful host build, a separate bounded startup probe launches the
+actual application (under Xvfb on Linux) with a deliberately missing module.
+Its exact structured refusal proves only the source-defined point reached:
+Element's module-path preflight before native Context/engine creation, or
+Bespoke's scan boundary after graphical/resource startup. It consumes
+no plugin artifact, grants no negative-control credit without a positive case,
+and cannot turn missing-distribution BLOCKED into a hosting PASS. An adverse
+startup result is retained separately and also preserves a failing CI outcome;
+the artifact campaign still runs so both facts remain inspectable.
 
 The workflow supports explicit pull-request campaign requests,
 `workflow_dispatch` and `workflow_call`, plus an optional exact `case_id` filter.
@@ -207,8 +246,9 @@ currently exposes manual dispatch or reusable invocation; those routes require
 their own actual execution witness before adoption.
 It uses free hosted Windows/Linux runners with read-only contents/actions
 permissions, bounded job/process duration and failure-preserving evidence uploads.
-Host binaries are cached for builds, not published as audition downloads.
-The cache retains the original host and recursive dependency sources and
+Element host binaries may be cached for builds; Bespoke hosted binary cache
+publication is held as described above. Neither is published as an audition
+download. The local build tree and any permitted hosted cache retain the original host and recursive dependency sources and
 notices, plus `corresponding-source/` containing the exact external adapter,
 orchestration/build scripts, host lock, contract and any official Boost source
 archive. `SOURCE-INVENTORY.json` names these paths and source identities.

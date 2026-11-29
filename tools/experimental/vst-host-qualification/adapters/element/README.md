@@ -24,6 +24,11 @@ actual executable hash. Element's bundled Lua, scripts, LV2 and other in-tree
 code are covered by the exact source tree; JUCE's bundled VST3 SDK and codec
 dependencies are covered by its tree and upstream licence inventory.
 
+Checkouts must be pristine, including untracked and ignored files. Element's
+native CMake sources use recursive file discovery, so an extra source file
+could otherwise enter a build without changing the recorded Git commit/tree.
+Keep build directories outside every host and dependency checkout.
+
 ## Why this seam
 
 The pinned [upstream console test target](https://github.com/kushview/element/blob/b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac/test/CMakeLists.txt)
@@ -83,6 +88,17 @@ are compared with the expected identities; the input CID or `moduleinfo.json`
 is never copied into a report as a runtime observation. The full parameter
 inventory is likewise read from the loaded instance. See the pinned
 [JUCE host implementation](https://github.com/juce-framework/JUCE/blob/7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2/modules/juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h).
+
+The raw runtime `loaded_module_path` is retained before checking it. At this
+JUCE pin Windows resolves a bundle by recursively finding its module binary;
+Linux resolves its architecture-specific `.so`. `fillInPluginDescription` then
+uses that actual module file. The adapter accepts exactly the supplied bundle
+path or the manifest's exact relative `module_binary` within that bundle, and
+records which matched. It never accepts an arbitrary descendant or sibling.
+The common runner independently verifies the complete payload and the same
+exact path alternatives. This corrects an observed Windows campaign refusal
+that happened after genuine instantiation but before the initial bundle-only
+path assertion.
 
 The adapter requires the complete parameter count and order, not an expected
 subset. A generated copy of Element's native `graphbuilder.cpp` observes the
