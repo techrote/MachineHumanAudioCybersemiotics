@@ -1,0 +1,81 @@
+name: MHAC 456 explicit existing-session CLI witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/interaction-456-situated-relay/session-resume-evaluation/**'
+      - '.github/workflows/mhac-456-session-resume-windows.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mhac-456-session-resume-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-session-resume:
+    if: github.event.pull_request.number == 457 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Retrieve exact prior native witnesses
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac456-session-resume'
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          foreach ($entry in @(@{id='15331020503';name='candidate.zip'},@{id='15321967549';name='launcher.zip'})) {
+            curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root $entry.name) "$api/$($entry.id)/zip"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Verify immutable candidate and stage CLI
+        shell: pwsh
+        run: |
+          @'
+          import pathlib, os, subprocess, hashlib, json, zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mhac456-session-resume'
+          stage=root/'extracted kit'
+          src=stage/'candidate'
+          src.mkdir(parents=True)
+          prefix='tools/experimental/interaction-456-situated-relay/session-resume-evaluation/'
+          for name,expected in [('resume-interaction.cjs','accf297e898857173488c85a91c1f2f119856ec114a99f422450657370820979'),('qualify-resume.py','4372562ba846f8fb924a6e6038da31917688d66ad4bde3edfecd01cfef19ba35'),('pins.json','7df517cb9b1be04419afcae0378f8a6b976d375054c02c43a0f2a612a6205e3b')]:
+              b=subprocess.check_output(['git','show','HEAD:'+prefix+name])
+              assert hashlib.sha256(b).hexdigest()==expected,name
+              (stage/name).write_bytes(b)
+          archive=root/'candidate.zip'
+          assert hashlib.sha256(archive.read_bytes()).hexdigest()=='7385ed791df1c87a6e1c87747d12b977c84891bfd2a3d3d6b1c3fbe671170493'
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              for name,pin in json.loads((stage/'pins.json').read_bytes()).items():
+                  b=z.read('witness/candidate-dialogue-072.cjs' if name=='dialogue-072.cjs' else 'source/'+name)
+                  assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==pin,name
+                  (src/name).write_bytes(b)
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Actual explicit CLI shutdown and resume
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac456-session-resume'
+          python (Join-Path $root 'extracted kit/qualify-resume.py') (Join-Path $root 'launcher.zip') (Join-Path $root 'receipt.json')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve actual execution
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-456-session-resume-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac456-session-resume
+          if-no-files-found: warn
+          retention-days: 14
