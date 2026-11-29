@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scope": "First campaign010 independent reader attempt, preserved before correction",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "reader_source_sha": "fe1319374fa5753e5f1571ce1b5214e781e8fa9c",
+  "reader_source_tree": "2424dc4c542ce95954ce7ff99897f05873e1c288",
+  "run_id": 46307741712,
+  "job_id": 141486878497,
+  "target_native_source": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+  "target_native_run": 46305966077,
+  "target_lane": "element/linux-x86_64",
+  "test_suites": [
+    {
+      "methods": 10,
+      "status": "PASS",
+      "skips": 0
+    },
+    {
+      "methods": 13,
+      "status": "PASS",
+      "skips": 0
+    },
+    {
+      "methods": 21,
+      "status": "PASS",
+      "skips": 0
+    },
+    {
+      "methods": 24,
+      "status": "FAIL",
+      "errors": 1,
+      "skips": 0
+    }
+  ],
+  "failed_test": "test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen",
+  "observed_refusal": "ValueError: '/tmp/controlled-case/restore/restore-state-setup.wav' is not in the subpath of '/tmp/controlled-case/save'",
+  "reason": "The existing PurePath.relative_to containment guard rejected the out-of-phase path. The synthetic test incorrectly expected EvidenceError for that one mutation.",
+  "correction": {
+    "old_test_blob": "9baf00266ea032f764f60c7d370ab0e9e508192b",
+    "new_test_blob": "b2096e6b22bf88374f619e9de9100ec3ef2eafca",
+    "reader_unchanged": "77f988c5cde814fe5b31324c16dac0d6c92a039b",
+    "description": "Expect the actual ValueError only for the outside-phase path mutation; continue requiring EvidenceError for counter, parameter and order mutations."
+  },
+  "artifact_inspection": "NOT_RUN",
+  "native_campaign_changed": false,
+  "failure_log_git_blob": "9d3b372b5c72cceebf6ed48ab65b0a65a73389f6",
+  "evidence_artifact": "NOT_CREATED: inspection/admission steps were not reached; full ordinary CI log preserved."
+}

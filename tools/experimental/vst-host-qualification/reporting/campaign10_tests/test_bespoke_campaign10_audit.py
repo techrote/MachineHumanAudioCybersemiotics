@@ -198,16 +198,16 @@ class BespokeCampaign10Boundaries(unittest.TestCase):
             value = audit.state_setup(reader, "campaign/controlled-case", root, "save", "save",
                                       {"state_setup": state}, case, "linux-x86_64")
             self.assertEqual(value["actual_native_midi"]["total_count"], 17)
-            for mutate in (
-                lambda x: x.update(native_process_calls_before=1),
-                lambda x: x["parameters_before"][0].update(value=.2),
-                lambda x: x.update(order=["silent_native_callback", "initial_parameters_verified",
-                                         "native_session_saved", "primary_render"]),
-                lambda x: x["audio"].update(wav_path=str(root / "restore/restore-state-setup.wav")),
+            for mutate, error in (
+                (lambda x: x.update(native_process_calls_before=1), audit.frozen.EvidenceError),
+                (lambda x: x["parameters_before"][0].update(value=.2), audit.frozen.EvidenceError),
+                (lambda x: x.update(order=["silent_native_callback", "initial_parameters_verified",
+                                          "native_session_saved", "primary_render"]), audit.frozen.EvidenceError),
+                (lambda x: x["audio"].update(wav_path=str(root / "restore/restore-state-setup.wav")), ValueError),
             ):
                 changed = copy.deepcopy(state)
                 mutate(changed)
-                with self.assertRaises(audit.frozen.EvidenceError):
+                with self.assertRaises(error):
                     audit.state_setup(reader, "campaign/controlled-case", root, "save", "save",
                                       {"state_setup": changed}, case, "linux-x86_64")
 

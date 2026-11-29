@@ -1,0 +1,382 @@
+﻿2026-11-29T20:39:37.7765797Z Current runner version: '2.338.2'
+2026-11-29T20:39:37.7784645Z ##[group]Runner Image Provisioner
+2026-11-29T20:39:37.7785428Z Hosted Compute Agent
+2026-11-29T20:39:37.7785843Z Version: 20261111.635
+2026-11-29T20:39:37.7786322Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T20:39:37.7786844Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T20:39:37.7787345Z Worker ID: {552e0030-bee0-4b13-b75a-a9f6ed95dbc2}
+2026-11-29T20:39:37.7787855Z Region: us-east-1
+2026-11-29T20:39:37.7788249Z Cloud: AWS
+2026-11-29T20:39:37.7788770Z ##[endgroup]
+2026-11-29T20:39:37.7789742Z ##[group]Operating System
+2026-11-29T20:39:37.7790226Z Ubuntu
+2026-11-29T20:39:37.7790609Z 24.04.5
+2026-11-29T20:39:37.7790967Z LTS
+2026-11-29T20:39:37.7791554Z ##[endgroup]
+2026-11-29T20:39:37.7792046Z ##[group]Runner Image
+2026-11-29T20:39:37.7792563Z Image: ubuntu-24.04
+2026-11-29T20:39:37.7792986Z Version: 20261122.23.1
+2026-11-29T20:39:37.7793969Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T20:39:37.7795046Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T20:39:37.7795726Z ##[endgroup]
+2026-11-29T20:39:37.7796589Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T20:39:37.7798236Z Actions: read
+2026-11-29T20:39:37.7798669Z Contents: read
+2026-11-29T20:39:37.7799043Z Metadata: read
+2026-11-29T20:39:37.7799448Z ##[endgroup]
+2026-11-29T20:39:37.7800960Z Secret source: Actions
+2026-11-29T20:39:37.7801869Z Cache mode: write
+2026-11-29T20:39:37.7802402Z Prepare workflow directory
+2026-11-29T20:39:37.8032762Z Prepare all required actions
+2026-11-29T20:39:37.8069702Z Getting action download info
+2026-11-29T20:39:37.9804780Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T20:39:39.3523891Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-29T20:39:39.5228339Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T20:39:39.8602298Z Complete job name: Inspect an exact completed lane without waiting for other hosts
+2026-11-29T20:39:39.9286631Z ##[group]Run if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+2026-11-29T20:39:39.9288085Z [36;1mif [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then[0m
+2026-11-29T20:39:39.9289467Z [36;1m  echo 'An immutable 40-hex implementation SHA is required.' >&2[0m
+2026-11-29T20:39:39.9290714Z [36;1m  exit 1[0m
+2026-11-29T20:39:39.9291703Z [36;1mfi[0m
+2026-11-29T20:39:39.9292640Z [36;1mecho "sha=$REQUESTED_SHA" >> "$GITHUB_OUTPUT"[0m
+2026-11-29T20:39:40.4089624Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T20:39:40.4090546Z env:
+2026-11-29T20:39:40.4090890Z   REQUESTED_SHA: fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:40.4091268Z ##[endgroup]
+2026-11-29T20:39:40.4405632Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-29T20:39:40.4406137Z with:
+2026-11-29T20:39:40.4406486Z   repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:40.4406893Z   ref: fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:40.4407230Z   persist-credentials: false
+2026-11-29T20:39:40.4409093Z   token: ***
+2026-11-29T20:39:40.4409379Z   ssh-strict: true
+2026-11-29T20:39:40.4409657Z   ssh-user: git
+2026-11-29T20:39:40.4409953Z   clean: true
+2026-11-29T20:39:40.4410224Z   sparse-checkout-cone-mode: true
+2026-11-29T20:39:40.4410510Z   fetch-depth: 1
+2026-11-29T20:39:40.4410790Z   fetch-tags: false
+2026-11-29T20:39:40.4411071Z   show-progress: true
+2026-11-29T20:39:40.4411340Z   lfs: false
+2026-11-29T20:39:40.4411836Z   submodules: false
+2026-11-29T20:39:40.4412119Z   set-safe-directory: true
+2026-11-29T20:39:40.4412447Z   allow-unsafe-pr-checkout: false
+2026-11-29T20:39:40.4412788Z ##[endgroup]
+2026-11-29T20:39:43.9596416Z Syncing repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:43.9598085Z ##[group]Getting Git version info
+2026-11-29T20:39:43.9598784Z Working directory is '/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics'
+2026-11-29T20:39:43.9599596Z [command]/usr/bin/git version
+2026-11-29T20:39:44.2852518Z git version 2.56.1
+2026-11-29T20:39:44.2870926Z ##[endgroup]
+2026-11-29T20:39:44.2891325Z Temporarily overriding HOME='/home/runner/work/_temp/d6dc6dc1-0834-4496-ac9e-c177dc17c9aa' before making global git config changes
+2026-11-29T20:39:44.2892397Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T20:39:44.2895834Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:44.3339983Z Deleting the contents of '/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics'
+2026-11-29T20:39:44.3342494Z ##[group]Determining repository object format
+2026-11-29T20:39:44.3343510Z ##[endgroup]
+2026-11-29T20:39:44.3343891Z ##[group]Initializing the repository
+2026-11-29T20:39:44.3347823Z [command]/usr/bin/git init /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:44.3456108Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T20:39:44.3456789Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T20:39:44.3457201Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T20:39:44.3457556Z hint: call:
+2026-11-29T20:39:44.3457771Z hint:
+2026-11-29T20:39:44.3458073Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T20:39:44.3458368Z hint:
+2026-11-29T20:39:44.3458696Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T20:39:44.3459118Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T20:39:44.3459473Z hint:
+2026-11-29T20:39:44.3459701Z hint: 	git branch -m <name>
+2026-11-29T20:39:44.3459944Z hint:
+2026-11-29T20:39:44.3460276Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T20:39:44.3461648Z Initialized empty Git repository in /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/
+2026-11-29T20:39:44.3470413Z [command]/usr/bin/git remote add origin https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:44.3509264Z ##[endgroup]
+2026-11-29T20:39:44.3509942Z ##[group]Disabling automatic garbage collection
+2026-11-29T20:39:44.3511857Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T20:39:44.3536011Z ##[endgroup]
+2026-11-29T20:39:44.3536433Z ##[group]Setting up auth
+2026-11-29T20:39:44.3539579Z Removing SSH command configuration
+2026-11-29T20:39:44.3540306Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:39:44.3569276Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:39:44.7472300Z Removing HTTP extra header
+2026-11-29T20:39:44.7481952Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:39:44.7515635Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:39:44.7661717Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:39:44.7666410Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:39:44.7695805Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:39:44.7847502Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T20:39:44.7878217Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path /home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:44.7901531Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:44.7942965Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:44.7949838Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:44.7970809Z ##[endgroup]
+2026-11-29T20:39:44.7971202Z ##[group]Fetching the repository
+2026-11-29T20:39:44.7975716Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:45.5707656Z From https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:45.5708237Z  * branch              fe1319374fa5753e5f1571ce1b5214e781e8fa9c -> FETCH_HEAD
+2026-11-29T20:39:45.5724395Z [command]/usr/bin/git rev-parse --verify --quiet fe1319374fa5753e5f1571ce1b5214e781e8fa9c^{object}
+2026-11-29T20:39:45.5740329Z fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:45.5743728Z ##[endgroup]
+2026-11-29T20:39:45.5744388Z ##[group]Determining the checkout info
+2026-11-29T20:39:45.5745151Z ##[endgroup]
+2026-11-29T20:39:45.5747172Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T20:39:45.5806732Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T20:39:45.5828769Z ##[group]Checking out the ref
+2026-11-29T20:39:45.5832001Z [command]/usr/bin/git checkout --progress --force fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:46.0788859Z Note: switching to 'fe1319374fa5753e5f1571ce1b5214e781e8fa9c'.
+2026-11-29T20:39:46.0789170Z 
+2026-11-29T20:39:46.0789406Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T20:39:46.0790044Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T20:39:46.0790459Z state without impacting any branches by switching back to a branch.
+2026-11-29T20:39:46.0790673Z 
+2026-11-29T20:39:46.0790862Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T20:39:46.0791261Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T20:39:46.0791690Z 
+2026-11-29T20:39:46.0791828Z   git switch -c <new-branch-name>
+2026-11-29T20:39:46.0792158Z 
+2026-11-29T20:39:46.0792542Z Or undo this operation with:
+2026-11-29T20:39:46.0792839Z 
+2026-11-29T20:39:46.0793005Z   git switch -
+2026-11-29T20:39:46.0793176Z 
+2026-11-29T20:39:46.0793492Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T20:39:46.0793762Z 
+2026-11-29T20:39:46.0794107Z HEAD is now at fe131937 Authenticate campaign 010 evidence and admit corrected TTS package intake
+2026-11-29T20:39:46.0812665Z ##[endgroup]
+2026-11-29T20:39:46.0858036Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T20:39:46.0880304Z fe1319374fa5753e5f1571ce1b5214e781e8fa9c
+2026-11-29T20:39:46.0889550Z ##[group]Removing auth
+2026-11-29T20:39:46.0889884Z Removing SSH command configuration
+2026-11-29T20:39:46.0890380Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:39:46.0916264Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:39:46.1092797Z Removing HTTP extra header
+2026-11-29T20:39:46.1095531Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:39:46.1120189Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:39:46.1289861Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:39:46.1293192Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:39:46.1314399Z includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T20:39:46.1315931Z includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T20:39:46.1316580Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T20:39:46.1317019Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T20:39:46.1321584Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T20:39:46.1342052Z /home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:46.1349429Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-fdda8c41\-16b6\-443e\-8ab5\-434878fd9e4f\.config
+2026-11-29T20:39:46.1375166Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T20:39:46.1393155Z /home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:46.1399772Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-fdda8c41\-16b6\-443e\-8ab5\-434878fd9e4f\.config
+2026-11-29T20:39:46.1423304Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T20:39:46.1441722Z /github/runner_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:46.1447169Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fdda8c41\-16b6\-443e\-8ab5\-434878fd9e4f\.config
+2026-11-29T20:39:46.1476820Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T20:39:46.1494063Z /github/runner_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config
+2026-11-29T20:39:46.1498877Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fdda8c41\-16b6\-443e\-8ab5\-434878fd9e4f\.config
+2026-11-29T20:39:46.1523480Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:39:46.1691098Z Removing credentials config '/home/runner/work/_temp/git-credentials-fdda8c41-16b6-443e-8ab5-434878fd9e4f.config'
+2026-11-29T20:39:46.1696811Z ##[endgroup]
+2026-11-29T20:39:46.1850150Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-29T20:39:46.1850529Z with:
+2026-11-29T20:39:46.1850819Z   python-version: 3.12.16
+2026-11-29T20:39:46.1851068Z   check-latest: false
+2026-11-29T20:39:46.1853095Z   token: ***
+2026-11-29T20:39:46.1853336Z   update-environment: true
+2026-11-29T20:39:46.1853600Z   allow-prereleases: false
+2026-11-29T20:39:46.1853898Z   freethreaded: false
+2026-11-29T20:39:46.1854130Z ##[endgroup]
+2026-11-29T20:39:46.2892805Z ##[group]Installed versions
+2026-11-29T20:39:46.3267997Z (node:2236) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T20:39:46.3269024Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T20:39:46.3269422Z Successfully set up CPython (3.12.16)
+2026-11-29T20:39:46.3270073Z ##[endgroup]
+2026-11-29T20:39:46.3383534Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tests -v
+2026-11-29T20:39:46.3384455Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tests -v[0m
+2026-11-29T20:39:46.3774398Z shell: /usr/bin/bash -e {0}
+2026-11-29T20:39:46.3774695Z env:
+2026-11-29T20:39:46.3775138Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:46.3775545Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:39:46.3775964Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:46.3776301Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:46.3776671Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:46.3777037Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:39:46.3777329Z ##[endgroup]
+2026-11-29T20:39:48.2610073Z test_absent_prior_file_is_an_explicit_addition (test_pr_admission.AdmissionTests.test_absent_prior_file_is_an_explicit_addition) ... ok
+2026-11-29T20:39:48.2611207Z test_changed_request_blob_admits_only_that_change (test_pr_admission.AdmissionTests.test_changed_request_blob_admits_only_that_change) ... ok
+2026-11-29T20:39:48.2612265Z test_foreign_repository_is_refused (test_pr_admission.AdmissionTests.test_foreign_repository_is_refused) ... ok
+2026-11-29T20:39:48.2613224Z test_git_object_routes_stay_in_the_read_only_git_namespace (test_pr_admission.AdmissionTests.test_git_object_routes_stay_in_the_read_only_git_namespace) ... ok
+2026-11-29T20:39:48.2614229Z test_malformed_after_or_checkout_never_falls_back_to_base (test_pr_admission.AdmissionTests.test_malformed_after_or_checkout_never_falls_back_to_base) ... ok
+2026-11-29T20:39:48.2615143Z test_missing_current_file_is_not_permission_to_launch (test_pr_admission.AdmissionTests.test_missing_current_file_is_not_permission_to_launch) ... ok
+2026-11-29T20:39:48.2616090Z test_opened_uses_only_its_explicit_valid_base (test_pr_admission.AdmissionTests.test_opened_uses_only_its_explicit_valid_base) ... ok
+2026-11-29T20:39:48.2617047Z test_profile_inventory_cannot_be_extended_by_request (test_pr_admission.AdmissionTests.test_profile_inventory_cannot_be_extended_by_request) ... ok
+2026-11-29T20:39:48.2618111Z test_same_fixed_blobs_skip_an_accumulated_pr_diff (test_pr_admission.AdmissionTests.test_same_fixed_blobs_skip_an_accumulated_pr_diff) ... ok
+2026-11-29T20:39:48.2618967Z test_synchronize_requires_actual_valid_before (test_pr_admission.AdmissionTests.test_synchronize_requires_actual_valid_before) ... ok
+2026-11-29T20:39:48.2619341Z 
+2026-11-29T20:39:48.2619502Z ----------------------------------------------------------------------
+2026-11-29T20:39:48.2619862Z Ran 10 tests in 0.001s
+2026-11-29T20:39:48.2620013Z 
+2026-11-29T20:39:48.2620096Z OK
+2026-11-29T20:39:48.2773884Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/completed_lane_tests -v
+2026-11-29T20:39:48.2774882Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/reporting/completed_lane_tests -v[0m
+2026-11-29T20:39:48.2801058Z shell: /usr/bin/bash -e {0}
+2026-11-29T20:39:48.2801522Z env:
+2026-11-29T20:39:48.2801816Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.2802212Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:39:48.2802629Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.2802963Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.2803298Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.2803645Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:39:48.2804074Z ##[endgroup]
+2026-11-29T20:39:48.4336118Z test_admission_failure_and_contradictory_other_state_are_refused (test_completed_lane.CompletedLaneTests.test_admission_failure_and_contradictory_other_state_are_refused) ... ok
+2026-11-29T20:39:48.4337677Z test_boolean_schema_and_attempt_cannot_impersonate_integer_identity (test_completed_lane.CompletedLaneTests.test_boolean_schema_and_attempt_cannot_impersonate_integer_identity) ... ok
+2026-11-29T20:39:48.4339187Z test_missing_extra_substituted_and_wrong_run_jobs_are_refused (test_completed_lane.CompletedLaneTests.test_missing_extra_substituted_and_wrong_run_jobs_are_refused) ... ok
+2026-11-29T20:39:48.4340575Z test_one_exact_completed_lane_does_not_finalize_other_jobs (test_completed_lane.CompletedLaneTests.test_one_exact_completed_lane_does_not_finalize_other_jobs) ... ok
+2026-11-29T20:39:48.4342109Z test_other_completed_failure_is_observed_without_inspection_credit (test_completed_lane.CompletedLaneTests.test_other_completed_failure_is_observed_without_inspection_credit) ... ok
+2026-11-29T20:39:48.4343594Z test_request_cannot_select_foreign_slot_artifact_name_or_unsafe_case (test_completed_lane.CompletedLaneTests.test_request_cannot_select_foreign_slot_artifact_name_or_unsafe_case) ... ok
+2026-11-29T20:39:48.4344832Z test_selected_unfinished_or_changed_conclusion_is_refused (test_completed_lane.CompletedLaneTests.test_selected_unfinished_or_changed_conclusion_is_refused) ... ok
+2026-11-29T20:39:48.5017811Z test_actual_job_log_requires_exact_suites_and_preserves_skips (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_actual_job_log_requires_exact_suites_and_preserves_skips) ... ok
+2026-11-29T20:39:48.5019633Z test_campaign10_requires_all_three_reviewed_suites_in_order (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_campaign10_requires_all_three_reviewed_suites_in_order) ... ok
+2026-11-29T20:39:48.5025119Z test_graphical_probe_console_selection_is_bounded_and_explicit (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_graphical_probe_console_selection_is_bounded_and_explicit) ... ok
+2026-11-29T20:39:48.5026756Z test_graphical_selection_excludes_profiles_aliases_and_unrelated_files (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_graphical_selection_excludes_profiles_aliases_and_unrelated_files) ... ok
+2026-11-29T20:39:48.5028458Z test_historical_two_suite_requests_keep_their_exact_counts (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_historical_two_suite_requests_keep_their_exact_counts) ... ok
+2026-11-29T20:39:48.5031042Z test_types_and_overflow_cannot_impersonate_counts_or_sequence (test_hosted_suite_inventory.HostedSuiteInventoryTests.test_types_and_overflow_cannot_impersonate_counts_or_sequence) ... ok
+2026-11-29T20:39:48.5032596Z 
+2026-11-29T20:39:48.5032984Z ----------------------------------------------------------------------
+2026-11-29T20:39:48.5033654Z Ran 13 tests in 0.070s
+2026-11-29T20:39:48.5033939Z 
+2026-11-29T20:39:48.5034034Z OK
+2026-11-29T20:39:48.5179615Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign9_tests -v
+2026-11-29T20:39:48.5180252Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign9_tests -v[0m
+2026-11-29T20:39:48.5203529Z shell: /usr/bin/bash -e {0}
+2026-11-29T20:39:48.5203897Z env:
+2026-11-29T20:39:48.5204177Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.5204551Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:39:48.5204968Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.5205314Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.5205654Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.5206004Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:39:48.5206306Z ##[endgroup]
+2026-11-29T20:39:48.6997906Z test_active_state_cannot_use_the_stopped_processor_defaults (test_bespoke_audit.BespokeCampaign9AuditTests.test_active_state_cannot_use_the_stopped_processor_defaults) ... ok
+2026-11-29T20:39:48.6999660Z test_ambiguous_module_delimiter_and_trailing_bytes_are_refused (test_bespoke_audit.BespokeCampaign9AuditTests.test_ambiguous_module_delimiter_and_trailing_bytes_are_refused) ... ok
+2026-11-29T20:39:48.7003300Z test_custom_wrapper_never_proves_attachment_or_authored_control (test_bespoke_audit.BespokeCampaign9AuditTests.test_custom_wrapper_never_proves_attachment_or_authored_control) ... ok
+2026-11-29T20:39:48.7005534Z test_exact_platform_checkout_and_copy_bindings (test_bespoke_audit.BespokeCampaign9AuditTests.test_exact_platform_checkout_and_copy_bindings) ... ok
+2026-11-29T20:39:48.7007033Z test_juce_xml_envelope_requires_exact_length_terminator_and_component (test_bespoke_audit.BespokeCampaign9AuditTests.test_juce_xml_envelope_requires_exact_length_terminator_and_component) ... ok
+2026-11-29T20:39:48.7009699Z test_native_slider_state_is_distinct_from_stopped_processor_defaults (test_bespoke_audit.BespokeCampaign9AuditTests.test_native_slider_state_is_distinct_from_stopped_processor_defaults) ... ok
+2026-11-29T20:39:48.7010857Z test_nonempty_vst3_program_state_is_refused (test_bespoke_audit.BespokeCampaign9AuditTests.test_nonempty_vst3_program_state_is_refused) ... ok
+2026-11-29T20:39:48.7014696Z test_phase_audio_cannot_reference_a_sibling_process (test_bespoke_audit.BespokeCampaign9AuditTests.test_phase_audio_cannot_reference_a_sibling_process) ... ok
+2026-11-29T20:39:48.7016436Z test_raw_slider_value_cannot_hide_different_restored_slider_state (test_bespoke_audit.BespokeCampaign9AuditTests.test_raw_slider_value_cannot_hide_different_restored_slider_state) ... ok
+2026-11-29T20:39:48.7017937Z test_slider_lfo_smoothing_nonfinite_and_truncation_are_refused (test_bespoke_audit.BespokeCampaign9AuditTests.test_slider_lfo_smoothing_nonfinite_and_truncation_are_refused) ... ok
+2026-11-29T20:39:48.7019433Z test_unbound_campaign_cannot_receive_qualification_or_consistency (test_bespoke_audit.BespokeCampaign9AuditTests.test_unbound_campaign_cannot_receive_qualification_or_consistency) ... ok
+2026-11-29T20:39:48.7020946Z test_unbounded_header_string_is_refused_before_allocation (test_bespoke_audit.BespokeCampaign9AuditTests.test_unbounded_header_string_is_refused_before_allocation) ... ok
+2026-11-29T20:39:48.7027119Z test_boolean_native_counters_cannot_impersonate_integer_witnesses (test_element_campaign9_audit.ElementCampaign9AuditTests.test_boolean_native_counters_cannot_impersonate_integer_witnesses) ... ok
+2026-11-29T20:39:48.7028890Z test_default_state_decoder_reports_source_score_and_parameters (test_element_campaign9_audit.ElementCampaign9AuditTests.test_default_state_decoder_reports_source_score_and_parameters) ... ok
+2026-11-29T20:39:48.7031923Z test_phase_specimens_cannot_reuse_sibling_phase_files (test_element_campaign9_audit.ElementCampaign9AuditTests.test_phase_specimens_cannot_reuse_sibling_phase_files) ... ok
+2026-11-29T20:39:48.7033649Z test_relative_and_parent_paths_are_refused_on_both_platforms (test_element_campaign9_audit.ElementCampaign9AuditTests.test_relative_and_parent_paths_are_refused_on_both_platforms) ... ok
+2026-11-29T20:39:48.7049841Z test_runtime_module_and_acquisition_paths_cannot_disagree (test_element_campaign9_audit.ElementCampaign9AuditTests.test_runtime_module_and_acquisition_paths_cannot_disagree) ... ok
+2026-11-29T20:39:48.7051683Z test_truncation_trailing_bytes_and_nonfinite_parameter_are_refused (test_element_campaign9_audit.ElementCampaign9AuditTests.test_truncation_trailing_bytes_and_nonfinite_parameter_are_refused) ... ok
+2026-11-29T20:39:48.7053422Z test_unbound_target_cannot_claim_consistent_or_qualified_evidence (test_element_campaign9_audit.ElementCampaign9AuditTests.test_unbound_target_cannot_claim_consistent_or_qualified_evidence) ... ok
+2026-11-29T20:39:48.7055037Z test_valid_but_different_authored_pronunciation_or_patch_is_refused (test_element_campaign9_audit.ElementCampaign9AuditTests.test_valid_but_different_authored_pronunciation_or_patch_is_refused) ... ok
+2026-11-29T20:39:48.7057415Z test_visible_custom_wrapper_never_proves_native_attachment (test_element_campaign9_audit.ElementCampaign9AuditTests.test_visible_custom_wrapper_never_proves_native_attachment) ... ok
+2026-11-29T20:39:48.7058713Z 
+2026-11-29T20:39:48.7059065Z ----------------------------------------------------------------------
+2026-11-29T20:39:48.7059698Z Ran 21 tests in 0.007s
+2026-11-29T20:39:48.7082216Z 
+2026-11-29T20:39:48.7082477Z OK
+2026-11-29T20:39:48.7195574Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign10_tests -v
+2026-11-29T20:39:48.7196306Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign10_tests -v[0m
+2026-11-29T20:39:48.7220091Z shell: /usr/bin/bash -e {0}
+2026-11-29T20:39:48.7220355Z env:
+2026-11-29T20:39:48.7220617Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.7221079Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:39:48.7221709Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.7222070Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.7222407Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.7222737Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:39:48.7223069Z ##[endgroup]
+2026-11-29T20:39:48.7915315Z test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen) ... ERROR
+2026-11-29T20:39:48.7916585Z test_declared_setup_keeps_primary_notes_separate_and_velocity_transformation_exact (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_declared_setup_keeps_primary_notes_separate_and_velocity_transformation_exact) ... ok
+2026-11-29T20:39:48.7917653Z test_exact_observed_initial_bytes_and_cumulative_counts (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_exact_observed_initial_bytes_and_cumulative_counts) ... ok
+2026-11-29T20:39:48.7918655Z test_exact_published_additive_fixtures_and_original_modes (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_exact_published_additive_fixtures_and_original_modes) ... ok
+2026-11-29T20:39:48.7924398Z test_frozen_campaign9_helpers_and_global_maps_are_unchanged (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_frozen_campaign9_helpers_and_global_maps_are_unchanged) ... ok
+2026-11-29T20:39:48.7929450Z test_new_platform_and_copied_source_hashes_do_not_accept_campaign9_substitution (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_new_platform_and_copied_source_hashes_do_not_accept_campaign9_substitution) ... ok
+2026-11-29T20:39:48.7931312Z test_one_sample_native_scheduling_error_cannot_receive_exact_timing_credit (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_one_sample_native_scheduling_error_cannot_receive_exact_timing_credit) ... ok
+2026-11-29T20:39:48.7933291Z test_original_zero_mode_is_not_relaxed_by_well_formed_pressure_bytes (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_original_zero_mode_is_not_relaxed_by_well_formed_pressure_bytes) ... ok
+2026-11-29T20:39:48.7935909Z test_primary_capture_refuses_unbounded_malformed_and_unordered_observations (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_primary_capture_refuses_unbounded_malformed_and_unordered_observations) ... ok
+2026-11-29T20:39:48.7937624Z test_primary_continuity_cannot_hide_extra_native_callbacks_or_counter_reset (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_primary_continuity_cannot_hide_extra_native_callbacks_or_counter_reset) ... ok
+2026-11-29T20:39:48.7941826Z test_setup_refuses_wrong_bytes_offsets_partial_capture_and_fake_counts (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_setup_refuses_wrong_bytes_offsets_partial_capture_and_fake_counts) ... ok
+2026-11-29T20:39:48.7944076Z test_stopped_primary_inventory_separates_native_initialization_and_six_notes (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_stopped_primary_inventory_separates_native_initialization_and_six_notes) ... ok
+2026-11-29T20:39:48.7945280Z test_unbound_source_never_grants_independent_or_functional_credit (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_unbound_source_never_grants_independent_or_functional_credit) ... ok
+2026-11-29T20:39:48.7953211Z test_additive_empty_setup_uses_actual_typed_counts_and_pre_callback_parameters (test_element_campaign10_audit.ElementCampaign10Boundaries.test_additive_empty_setup_uses_actual_typed_counts_and_pre_callback_parameters) ... ok
+2026-11-29T20:39:48.7954428Z test_descendant_receipt_never_accepts_foreign_signal_or_unreaped_children (test_element_campaign10_audit.ElementCampaign10Boundaries.test_descendant_receipt_never_accepts_foreign_signal_or_unreaped_children) ... ok
+2026-11-29T20:39:48.7960580Z test_exact_new_fixtures_and_immutable_helpers (test_element_campaign10_audit.ElementCampaign10Boundaries.test_exact_new_fixtures_and_immutable_helpers) ... ok
+2026-11-29T20:39:48.8016494Z test_full_graphical_receipt_is_bound_to_actual_probe_and_config_bytes (test_element_campaign10_audit.ElementCampaign10Boundaries.test_full_graphical_receipt_is_bound_to_actual_probe_and_config_bytes) ... ok
+2026-11-29T20:39:48.8017636Z test_native_export_is_exact_bounded_opt_in_and_requires_complete_case (test_element_campaign10_audit.ElementCampaign10Boundaries.test_native_export_is_exact_bounded_opt_in_and_requires_complete_case) ... ok
+2026-11-29T20:39:48.8027442Z test_old_adapter_source_or_wrong_infrastructure_tree_cannot_substitute (test_element_campaign10_audit.ElementCampaign10Boundaries.test_old_adapter_source_or_wrong_infrastructure_tree_cannot_substitute) ... ok
+2026-11-29T20:39:48.8028886Z test_original_strict_zero_scenario_is_not_reinterpreted (test_element_campaign10_audit.ElementCampaign10Boundaries.test_original_strict_zero_scenario_is_not_reinterpreted) ... ok
+2026-11-29T20:39:48.8030127Z test_pending_checkpoint_cannot_receive_completion_credit (test_element_campaign10_audit.ElementCampaign10Boundaries.test_pending_checkpoint_cannot_receive_completion_credit) ... ok
+2026-11-29T20:39:48.8031305Z test_raw_graphical_properties_require_live_manager_self_reference_and_atoms (test_element_campaign10_audit.ElementCampaign10Boundaries.test_raw_graphical_properties_require_live_manager_self_reference_and_atoms) ... ok
+2026-11-29T20:39:48.8038449Z test_runtime_fixture_refuses_boolean_or_undeclared_policy_substitution (test_element_campaign10_audit.ElementCampaign10Boundaries.test_runtime_fixture_refuses_boolean_or_undeclared_policy_substitution) ... ok
+2026-11-29T20:39:48.8039874Z test_unbound_head_does_not_read_or_qualify_any_archive_member (test_element_campaign10_audit.ElementCampaign10Boundaries.test_unbound_head_does_not_read_or_qualify_any_archive_member) ... ok
+2026-11-29T20:39:48.8040432Z 
+2026-11-29T20:39:48.8040641Z ======================================================================
+2026-11-29T20:39:48.8041793Z ERROR: test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen (test_bespoke_campaign10_audit.BespokeCampaign10Boundaries.test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen)
+2026-11-29T20:39:48.8042776Z ----------------------------------------------------------------------
+2026-11-29T20:39:48.8043171Z Traceback (most recent call last):
+2026-11-29T20:39:48.8048971Z   File "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/reporting/campaign10_tests/test_bespoke_campaign10_audit.py", line 211, in test_declared_setup_keeps_parameters_before_callback_and_phase_confined_specimen
+2026-11-29T20:39:48.8049990Z     audit.state_setup(reader, "campaign/controlled-case", root, "save", "save",
+2026-11-29T20:39:48.8050821Z   File "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign10.py", line 802, in state_setup
+2026-11-29T20:39:48.8051974Z     measured, _ = audio(reader, base, root, scope, phase, setup["audio"], case, platform, True)
+2026-11-29T20:39:48.8052393Z                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-29T20:39:48.8053187Z   File "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign9.py", line 516, in audio
+2026-11-29T20:39:48.8053898Z     member = member_for(base, root, scope, value["wav_path"], platform, filename)
+2026-11-29T20:39:48.8054268Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-29T20:39:48.8054959Z   File "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign9.py", line 329, in member_for
+2026-11-29T20:39:48.8055607Z     relative = value.relative_to(directory)
+2026-11-29T20:39:48.8055902Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-29T20:39:48.8056304Z   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 682, in relative_to
+2026-11-29T20:39:48.8056795Z     raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+2026-11-29T20:39:48.8057312Z ValueError: '/tmp/controlled-case/restore/restore-state-setup.wav' is not in the subpath of '/tmp/controlled-case/save'
+2026-11-29T20:39:48.8057678Z 
+2026-11-29T20:39:48.8058051Z ----------------------------------------------------------------------
+2026-11-29T20:39:48.8058385Z Ran 24 tests in 0.016s
+2026-11-29T20:39:48.8058509Z 
+2026-11-29T20:39:48.8058624Z FAILED (errors=1)
+2026-11-29T20:39:48.8139059Z ##[error]Process completed with exit code 1.
+2026-11-29T20:39:48.8220927Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T20:39:48.8221270Z with:
+2026-11-29T20:39:48.8221784Z   name: independent-host-completed-lane-46307741712-1
+2026-11-29T20:39:48.8222216Z   path: completed-lane-admission.json
+completed-lane-evidence/
+
+2026-11-29T20:39:48.8222568Z   if-no-files-found: error
+2026-11-29T20:39:48.8222817Z   retention-days: 30
+2026-11-29T20:39:48.8223066Z   compression-level: 6
+2026-11-29T20:39:48.8223289Z   overwrite: false
+2026-11-29T20:39:48.8223515Z   include-hidden-files: false
+2026-11-29T20:39:48.8223761Z env:
+2026-11-29T20:39:48.8224021Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.8224385Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-29T20:39:48.8224736Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.8225095Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.8225498Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-29T20:39:48.8225852Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-29T20:39:48.8226171Z ##[endgroup]
+2026-11-29T20:39:48.9493756Z (node:2256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T20:39:48.9494354Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T20:39:48.9507652Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-11-29T20:39:48.9508986Z The least common ancestor is /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics. This will be the root directory of the artifact
+2026-11-29T20:39:48.9522924Z ##[error]No files were found with the provided path: completed-lane-admission.json
+completed-lane-evidence/. No artifacts will be uploaded.
+2026-11-29T20:39:48.9675280Z Post job cleanup.
+2026-11-29T20:39:49.0376529Z [command]/usr/bin/git version
+2026-11-29T20:39:49.0406430Z git version 2.56.1
+2026-11-29T20:39:49.0429971Z Temporarily overriding HOME='/home/runner/work/_temp/864de1fd-d948-4d25-985e-c402f482b1ca' before making global git config changes
+2026-11-29T20:39:49.0431189Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T20:39:49.0434245Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics
+2026-11-29T20:39:49.0457169Z Removing SSH command configuration
+2026-11-29T20:39:49.0461892Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T20:39:49.0486512Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T20:39:49.0691176Z Removing HTTP extra header
+2026-11-29T20:39:49.0699110Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T20:39:49.0727822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T20:39:49.0909825Z Removing includeIf entries pointing to credentials config files
+2026-11-29T20:39:49.0914631Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T20:39:49.0935986Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T20:39:49.1276944Z Cleaning up orphan processes
+2026-11-29T20:39:49.1533445Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
