@@ -1,0 +1,2139 @@
+{
+  "additive_default_score_cases": {
+    "polyphoneme-default-score-linux-48k-256-active-state": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "FAIL",
+      "case_group": "original_strict_zero_poly",
+      "case_id": "polyphoneme-default-score-linux-48k-256-active-state",
+      "coverage": {
+        "authored_score_mutation": false,
+        "custom_editor_native_attachment": false,
+        "default_score_parameter_reconstruction": true,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "standard_preset_import": false,
+        "stock_application": false
+      },
+      "distinct_native_invocation_count": 2,
+      "failures": [
+        "save: EvidenceError: Element setup lacks its actual empty-input counter",
+        "restore: EvidenceError: Element setup lacks its actual empty-input counter",
+        "state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit"
+      ],
+      "functional_observations_complete": false,
+      "native_completion_markers": {
+        "negative/malformed-state": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/missing-module": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/no-signal": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/wrong-class": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "restore": {
+          "completion_kind": "COMPLETE",
+          "native_status": "PASS"
+        },
+        "save": {
+          "completion_kind": "COMPLETE",
+          "native_status": "PASS"
+        }
+      },
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Element setup lacks its actual empty-input counter",
+          "completion_state": "COMPLETE",
+          "invocation_id": "2d00aab4-872d-461a-9fd8-b9071afaecbe",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Native custom-editor attachment is not independently observed",
+              "status": "BLOCKED"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Plugin advertises a custom editor; returned visible wrapper exercised, native attachment result is not observed",
+              "status": "BLOCKED"
+            },
+            "editor_control_interaction": {
+              "detail": "No applicable plugin-control interaction recipe",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and values restored without applying case settings",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els decoded and graph/state reconstructed in this fresh process",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "latency_samples": 0,
+            "name": "MHAC POLYPHONEME",
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0.02,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "positive_acquisition_path_binding": {
+            "inner_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/outer/MHAC-VST-TTS-FOUNDRY-003.zip",
+            "metadata_mode": "live-github-api",
+            "module_binary": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3/Contents/x86_64-linux/MHACPolyphoneme.so",
+            "module_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3",
+            "moduleinfo_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json",
+            "outer_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/actions-artifact.zip",
+            "producer_conclusion": "success",
+            "producer_status": "completed",
+            "promotion_authorized": false
+          },
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/restore/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/restore/adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.3149618959999998,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/restore/process.log",
+            "pid": 5999,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 6,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC POLYPHONEME"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Element setup lacks its actual empty-input counter",
+          "completion_state": "COMPLETE",
+          "invocation_id": "634c6ce4-f7a7-4e46-a6d1-9b0f2ab7470f",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Native custom-editor attachment is not independently observed",
+              "status": "BLOCKED"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Plugin advertises a custom editor; returned visible wrapper exercised, native attachment result is not observed",
+              "status": "BLOCKED"
+            },
+            "editor_control_interaction": {
+              "detail": "No applicable plugin-control interaction recipe",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "latency_samples": 0,
+            "name": "MHAC POLYPHONEME",
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0.02,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "positive_acquisition_path_binding": {
+            "inner_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/outer/MHAC-VST-TTS-FOUNDRY-003.zip",
+            "metadata_mode": "live-github-api",
+            "module_binary": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3/Contents/x86_64-linux/MHACPolyphoneme.so",
+            "module_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3",
+            "moduleinfo_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/distribution/MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json",
+            "outer_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/input/actions-artifact.zip",
+            "producer_conclusion": "success",
+            "producer_status": "completed",
+            "promotion_authorized": false
+          },
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.3650595369999792,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/process.log",
+            "pid": 5993,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 6,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC POLYPHONEME"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": null,
+      "reported_status": "PASS"
+    },
+    "polyphoneme-default-score-linux-48k-256-native-initial-midi": {
+      "acquisition_receipt_matches_exact_source_and_distribution": true,
+      "audit_consistency_status": "PASS",
+      "case_group": "additive_native_initial_midi_poly",
+      "case_id": "polyphoneme-default-score-linux-48k-256-native-initial-midi",
+      "coverage": {
+        "authored_score_mutation": false,
+        "custom_editor_native_attachment": false,
+        "default_score_parameter_reconstruction": true,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "standard_preset_import": false,
+        "stock_application": false
+      },
+      "distinct_native_invocation_count": 6,
+      "failures": [],
+      "functional_observations_complete": true,
+      "independent_save_restore_audio_comparison": {
+        "cross_platform_bit_identity_required": false,
+        "exact_float_samples_equal": true,
+        "max_absolute_difference": 0,
+        "same_sample_count": true,
+        "within_fixture_tolerance": true
+      },
+      "native_completion_markers": {
+        "negative/malformed-state": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/missing-module": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/no-signal": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "negative/wrong-class": {
+          "completion_kind": "EARLY_REFUSAL",
+          "native_status": "FAIL"
+        },
+        "restore": {
+          "completion_kind": "COMPLETE",
+          "native_status": "PASS"
+        },
+        "save": {
+          "completion_kind": "COMPLETE",
+          "native_status": "PASS"
+        }
+      },
+      "native_project_export": {
+        "byte_size": 2790,
+        "chunks": [
+          "eNrtXEtzo0gSRnbjnu7p2cNu7GVPjr1N7FoGhCzpNCsZZMmCFkiAhQ/TUTyEeAhkQLaky/7Djf0Jc5yfsVWAHqjlttszseOOwBEZFlWlqqzky/oqC1JDM4rswMdKJ/dmmH7CSyUMw3wwNbFSC+c7zcvTWeAtZ5PAN6fmmWGOwdyLzyI9CM0zz/bnizO67p5R1YszH8T2vXlm+3ZsA+9sahs2FpvTWYCV3r3Bkr+f/+UHsRlhpSMc00wQR4IZtkCIhkUtUBFj39tRkBQdwaLSGysEswn8SgnoqH9UgboqlT4GBrz6sKd6vJzB0rf4FfoaNp/bBlb6O14FF9pFZVyvUppO01UNALqhE5UxZTYInWyA32/G2nIGIqTu8QwpFsWmH8Oro9D0DTPkE52/wyPbtzwTc83lMAZhvJ4UvGZ9A139G00lBH40C6LNnA3TA8vLYDoz/QgOnU4aVXxm5hLuw5EiaCY8NdPfkB3enZTSBpmVvsNn3tyyfWwchFMAtXiPd/3YDH3gYbYBFbfHtglvxQ84mBt2ULb92TzOTPUeb6Ky066PhVAtZIjRVoP//rQuVHcL/fk0+VbXj9aqr4v68zha3/T1XdMN06ibmlap6Q3aqDVAvWHojYv6WK9VLgyt/v829noiBwxu+kDzTAMNjmAghAHE7XTdl+UFGvD4bUWi807DiN18/3g6j831/25i8b22cBaoBfShAIEfTGcQllYb+kfqN6XEbzIAYJEe2rMYfZrbyG1aXqC78GoWhKi0dCQEyCYnNjTZYq2wPgG+b3obfGVOlcAgA8CHDQBOSSxaTrXAQ4VJk0+2/4nExl7wgOwfzGM0C2x/oFJ+oNLTA1GHBqI+GygH+aMXQf5PGeSzLlNNvs80gVh9Nuh/3Qf90QHQY7ugr9cookGRlQu9SpsGpZE0ResNuE5d0FS9XoD+jwT9D1sE7KA+Wx8/QbBsYP8WT1fLl6J+dyTq4EjU/kg52B+/CPYfcGTz3EL/Due7TPeRdf7XF6/zu5CnNQDhTlUrGkXQYNwAYGw2tJoByEYd6NVaAfnfAfKlZ0P+JAHBZs3Lbv8O3r9PGhxe5HMgfPPC7UYCwtzS+z5V45GV99dnrbxPwRCA+pggaxcG3bigASAawKhfUOMxWa+Y2rhWrLx/IAw/bO5/breR4PDgspvDoZHZcQ28E1wZSpUc6P6Dn0+CqXkezqEm4flDELrnPNAntm925lPgJ6i5XGrQAubUDmJbj56snwRRfGbeo2F081yHlgO25Z//hvDiPJnduQGxF9raHOHkHIUswrbL8n0UV/Y9LjXin9PwRuhzqtDpf2R59pAz/XLImX75Ke2puzHZEGrgW1jpx8SWZ/s9n5nVOlEl9MaZedEggFEFGz9rmA3daNBEtUFSdJUmwQVojGtEjTQv6iYsekV+FiXYPzqu4I1avVFWeIezBLtbLpf7/xjfgLA50d0upQV1D9Q7Ay4u252x5AG73lYDmlRhmSypUq/SWfQb5VZf4Vl5WWYBoSu3Mc/qlnijNu6Hg8u6Au5hHy7d1huazRGa3Wu7ssjpVyKrO724MklEcK+GNL+8Xl8/R1jR1RneTa/HTo/tunrH9dJrJu2bpCc9jl5/Z2DcsUNlJTuipbaHiuVqFGuPvmbMQl6B3K/02FlxAt2S4pEnNOmBsMHBKxNJdnor1lFFiEGWnggtuiVDHIpxx+55KsSq5PQElpFkOJc2PbmFc1HisivGviLEjtsTVKc3Y52eWtRv6wsfKCQTj57o9INkcIg/HiTtLtxySiwtr0cPihK6LFDhf7q2Uzeiri/pvf4EdtB028NWUt4S03ZTAcrWn9lLJbZssWPdyG2+zXUJZUSzTnEvvi1R4xErxZXFsEMvBFa31ctXyh8Qh2rcuYJ84Qix4CZ8smQclaNbgw49kJuITwS54IuvrC98oJAtT1Dakk+Fd4f6Th2441LuSDhEzscndzVJ2PKJp3earDQVmWHFSvElZPyC9qnMmmvKrOJ1Pc6ybqS2tQKrETOo6p6sqm1RCVijSRf345sQGF8KKiNSlYkQ3zsq3EuMpvDeMeq0139l97DVdXoSPdEYFH80ZRnufYS4LAseu44/knr1CuK0qXpqzNliLMkFX3ypvvCBQjIhownfbA6Fe4bhms1L7q6z3V947nKYxSYwRplqd9zO3kNbXnd21ooW4fWasiORlnSbnVel/HIvJXu/dbupOOSsgFIVF/KFRY0IdyUi/gi7bePugRzdEasCn69eWqLHM+JE9yBfwLVFXPFwjw/5gxL6D47KdJnhq9kLjJlBwhfZedWSQedV6DxrMUj4AsUfmt1DGO3AvY+cnGctuDbiE7qlFvHJofrCBwrZkZEiurKksrIi3jnLwbZuwN/ttgsXw53v6Tk+Ga1uWyIjd1jpluum5VncAfenC37TrkPCeMMzFEvWZJUZTFlHsuQb+Yr3QBF/fDsC1xK4jyeEJg3X4OS8cjAUmrJw8/ruoT5Yxxco/kB80kF8kfJJGp+05OT5COIT9Hyk4Iun6wsfKCQTKpz0FH0oUxLBy7rN584gosHt+hlI6BKf8cnOmq+SASMJelvkrKuUg8pZ3FFzeiS/4RrdjhRhwJLqUpUVT3TETvfyY9j1NFEtzla/HRkoKP7kRUdFazA6r5yxktCnB0LrtXFIiGLglC9k1lE9ejKCexouef6RxSdkdx1/JOdZ+mXBF0/VFz5QyEZmLDq/Ss+x7sNcbPKxvznDgv+jxc7eY8HfjXff43K1mJHEgXo1CDJ8Nbf/pc33HEpVLFdH8Ycvy9xIvuIUVzaa1nREiEOuiI+/DZFYt9dDz7s0ZuB1GbGqer0hXHsZ0dFfWSwJ0viiPYxHpIj4Qmi6PU93egu47/GS+APyCYpPUPwhZeddcsEXX6ovfKCQzTs1ZXlksUoqLpl7v4oIJ8bmOQhPXO/GJ2SOTybifYcRJUsSggcnLRcyfoF7v9Hm3Y2WdBUQtxu+UNsDyB+3lZGcPP/odKnbB8cFol7EI6/73PNGbG34YiF2VE9ggqkac3BtEVbCjJ6I3GvhESHli+x93QGMnZT0/StGjLmhQBLOJv5wEj5Jnn/IyfP0kSR4kCs7fMEn+frCBwpZ+5fT43eelefe162Q14G7fRershufVBbX/Z13+iYWORAelr0uvwJRkwKx7IEVfdmfjwhJ4i+lUKZQDou0Ytu6S1+WsVk+yex15J3hX847K5UmtmGYvpBkn5V+xPXAj8PA+0T8c/2J3HyiNp8q23y1ty/MFH6P95P8xSfShH9zdvxmnC8nCe+P83YzztFj83m3NtYmI5kHUWyGpxaw/Z1c0I1J91LwUsv3/fWdOPps6OPHprg/9F/T7L+s7Sl56gHfPKAC+dUqvMmrcPSoCh9wCSWHnUZLXz8wMvXVI+P5kY8fHfkvuJQmsYXxaWhGSa7b5wpUnqnAFmAnz0q8PElMfyD1d/92Y9o8Sn5x5Ci5Rp6YQi7J+kzTI9PRhibydRDCWVnmNMntw3HudLB1upNUV/zgz9Lkfngi55Z5/ziYh/9klxSW88AXd7lNm895Ws7CX9Fd/ocHch50SMV9d3+60515v/lNne5kauewfmDm2w4fyxoGoY7wcNwMdaz0JgrmoW6mmb3p3NOSTJ0svzOK1y2M7HpdjxCPHerKeLKro72usOd3VXqiq5RRUjf2oEURt4JZlFEsD2YzSHvo8n+XvB1Q"
+        ],
+        "encoding": "base64",
+        "git_blob": "661205c9015653fcc6315b0f036a09f1d471f2e7",
+        "intended_use": "Draft/HOLD native Element default-score audition witness; absolute CI plugin paths require local regeneration. No stock application or human listening acceptance.",
+        "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/audition.els",
+        "sha256": "851e5b8a7a4e77158d5d6fdf5e129ab3dfca33c8092489384e01a4e4b13485a9"
+      },
+      "native_saved_state": {
+        "decoded": {
+          "authored_generation": 1,
+          "authored_magic": "PP01",
+          "authored_sha256": "a0f0b88b58c53c4ed581652165e3270a893ffffe797aff9450f7abb9b11e997c",
+          "component_magic": "FV01",
+          "component_sha256": "6feb98eeb5e2ba4bc195ebac68484a1b0c987d37a0924269850d0c740215545e",
+          "decoded_parameter_values": [
+            0.6000000238418579,
+            0,
+            0,
+            0
+          ],
+          "default_lanes": [
+            {
+              "character": 0.7,
+              "delay_ms": 0,
+              "excitation": 0,
+              "gain": 0.75,
+              "lane": 0,
+              "pan": -0.85,
+              "phone_count": 12,
+              "phrase_sha256": "b32d460fa59578006fb83d86922c6410dd826ed6de4ded86b30fcb4ac1ddef38",
+              "pitch": -3,
+              "rate": 1,
+              "text": "signal calls"
+            },
+            {
+              "character": 0.7999999999999999,
+              "delay_ms": 900,
+              "excitation": 1,
+              "gain": 0.75,
+              "lane": 1,
+              "pan": -0.6071428571428571,
+              "phone_count": 11,
+              "phrase_sha256": "357a95e91878049f73ce50e71e40a531bb089c71fe9e6f11e73099195091a745",
+              "pitch": -2,
+              "rate": 1,
+              "text": "echo returns"
+            },
+            {
+              "character": 0.8999999999999999,
+              "delay_ms": 1800,
+              "excitation": 2,
+              "gain": 0.75,
+              "lane": 2,
+              "pan": -0.36428571428571427,
+              "phone_count": 16,
+              "phrase_sha256": "84e0b771143dd7d00fba49434f0b94142ca474e258301d87b659b3b3cb64d8c7",
+              "pitch": -1,
+              "rate": 1,
+              "text": "a word in the air"
+            },
+            {
+              "character": 1,
+              "delay_ms": 2700,
+              "excitation": 0,
+              "gain": 0.75,
+              "lane": 3,
+              "pan": -0.12142857142857144,
+              "phone_count": 19,
+              "phrase_sha256": "09208274afdf1110c500bb286483fe0f30d34b9a2f0c30f858a7eb06f3a8e8a7",
+              "pitch": 0,
+              "rate": 1,
+              "text": "another word arrives"
+            },
+            {
+              "character": 1.1,
+              "delay_ms": 3600,
+              "excitation": 1,
+              "gain": 0.75,
+              "lane": 4,
+              "pan": 0.12142857142857144,
+              "phone_count": 14,
+              "phrase_sha256": "c0a8fe6b2c4b46651b0a9fcc6e397b96856f893eb47e82e22d90180b06353f9a",
+              "pitch": 1,
+              "rate": 1,
+              "text": "we make a mouth"
+            },
+            {
+              "character": 1.2,
+              "delay_ms": 4500,
+              "excitation": 2,
+              "gain": 0.75,
+              "lane": 5,
+              "pan": 0.3642857142857142,
+              "phone_count": 15,
+              "phrase_sha256": "f8058bd5232437d197ae9bd0c09c58d22cc720f967fbe60b8154cc18bdab8f57",
+              "pitch": 2,
+              "rate": 1,
+              "text": "we make a world"
+            },
+            {
+              "character": 1.3,
+              "delay_ms": 5400,
+              "excitation": 0,
+              "gain": 0.75,
+              "lane": 6,
+              "pan": 0.6071428571428571,
+              "phone_count": 16,
+              "phrase_sha256": "437ac580e27f11ddd82caa497d43c0a07cd61de973ceee15fcf310d7b0e32c62",
+              "pitch": 3,
+              "rate": 1,
+              "text": "shape becomes song"
+            },
+            {
+              "character": 1.4,
+              "delay_ms": 6300,
+              "excitation": 1,
+              "gain": 0.75,
+              "lane": 7,
+              "pan": 0.85,
+              "phone_count": 20,
+              "phrase_sha256": "ccc4c4300c44527582e9d2dac134da3f77a4a0ab8fc8168c2fc4e9c3f1743830",
+              "pitch": 4,
+              "rate": 1,
+              "text": "the song becomes light"
+            }
+          ],
+          "scope": "Exact source-default score and configured parameters decoded; no authored mutation or runtime voice/cursor continuation is tested."
+        },
+        "immutability_corroborated_by_both_phase_receipts": true,
+        "inspection_xml_sha256": "405b40a35b4dc0bad0f7f4495914777d566d9e20b703f6843c8b37625ca91d31",
+        "limit": "Final .els bytes are independently hashed. Earlier bytes are attested by phase receipts; component decoding uses the host-written inspection XML, not a new full ValueTree deserializer.",
+        "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/audition.els",
+        "restore_time_receipt_sha256": "851e5b8a7a4e77158d5d6fdf5e129ab3dfca33c8092489384e01a4e4b13485a9",
+        "save_time_receipt_sha256": "851e5b8a7a4e77158d5d6fdf5e129ab3dfca33c8092489384e01a4e4b13485a9",
+        "sha256": "851e5b8a7a4e77158d5d6fdf5e129ab3dfca33c8092489384e01a4e4b13485a9",
+        "state_sections": [
+          "IComponent"
+        ]
+      },
+      "negative_controls": {
+        "malformed-state": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "4b491405-d91e-442b-a7ea-5de3f2a415d4",
+          "malformed_state_sha256": "3528833e0c550777169b51b419ebeac9df17ec2290a532ae045ab91b2c7d66f8",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Malformed or incompatible native Element session",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.03177963399991768,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/process.log",
+            "pid": 6062,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "process_log_sha256": "3755e624ebfadad57a49040275c61df7a5ca8040d29419b5d8d494d052770a89",
+          "reported_control_status": "PASS"
+        },
+        "missing-module": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "6672ceaa-2f09-43e9-b577-789b6dcde4cd",
+          "native_checks": {
+            "discovery": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Exact extracted module path does not exist",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.007815807000042696,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/process.log",
+            "pid": 6057,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "process_log_sha256": "0acaa283fe76a512264d1a18cc129f0ebdb094821f2bcf152d0a937000cc3c9e",
+          "reported_control_status": "PASS"
+        },
+        "no-signal": {
+          "audit_consistency_status": "PASS",
+          "independently_measured_refused_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/render.wav",
+            "native_input_midi_events": 0,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0,
+            "reported_input_peak": 0,
+            "rms": 0,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+          },
+          "intended_refusal_observed": true,
+          "invocation_id": "db47bf0c-5828-4588-8e15-0a64bc24f57a",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": "Output RMS below case-specific lower bound",
+          "native_status": "FAIL",
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.06387819300005049,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/process.log",
+            "pid": 6066,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "process_log_sha256": "5228ff696fe336e45a2fbb8e88c582ca5749169bb36883e408a4187cd968df6d",
+          "reported_control_status": "PASS",
+          "state_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block_with_native_initial_midi",
+            "native_input_midi_messages": [],
+            "native_input_midi_overflow": false,
+            "native_input_midi_total_count": 0,
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.600000023841858
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          }
+        },
+        "wrong-class": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "invocation_id": "fe39872e-9647-49a0-b371-d279fd05ea1c",
+          "native_checks": {
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "parameters": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "processing": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "Not reached",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "Actual instantiated VST3 processor CID mismatch",
+          "native_status": "FAIL",
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.031760067000050185,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/process.log",
+            "pid": 6058,
+            "returncode": 1,
+            "timed_out": false
+          },
+          "process_log_sha256": "b0eca049d6bec9cf64d59f9cdf37b101bf54136c498ba75d762a95afc1c0f76d",
+          "reported_control_status": "PASS"
+        }
+      },
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "PASS",
+          "campaign009_windows_primary_hash_observation": {
+            "actual_sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e",
+            "baseline_sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e",
+            "exact_hash_match": true,
+            "scope": "Historical source-specific observation; cross-platform bit identity is not a universal acceptance requirement."
+          },
+          "completion_state": "COMPLETE",
+          "editor": {
+            "authored_control_interaction_observed": false,
+            "limit": "Visible JUCE wrapper, header and bytes only; no IPlugView::attached return, native child pixels or human visual acceptance is inferred.",
+            "native_attachment_observed": false,
+            "png_height": 745,
+            "png_member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/editor.png",
+            "png_sha256": "af3a69fbf33f869807872b7b70c7fb0e91bdc57127303bf6f876784427c02a67",
+            "png_width": 1040,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": true,
+              "custom_editor_advertised": true,
+              "height": 745,
+              "interaction": "JUCE wrapper show/focus/repaint/close; native attachment and plugin control editing not verified",
+              "kind": "advertised_custom_editor_wrapper",
+              "native_attachment": {
+                "detail": "JUCE keeps IPlugView::attached success private; wrapper visibility does not attest native attachment",
+                "status": "BLOCKED"
+              },
+              "screenshot": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/editor.png",
+              "width": 1040,
+              "wrapper_showing": true
+            },
+            "status": "BLOCKED",
+            "wrapper_attempt_available": true
+          },
+          "editor_and_cleanup_completed": true,
+          "functional_observations_complete": true,
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/render.wav",
+            "native_input_midi_events": 6,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.016681190580129623,
+            "reported_input_peak": 0,
+            "rms": 0.0022505825929826167,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e"
+          },
+          "invocation_id": "2a99e60c-b58d-45ac-ae3c-4aabc5b4ff14",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Native custom-editor attachment is not independently observed",
+              "status": "BLOCKED"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Plugin advertises a custom editor; returned visible wrapper exercised, native attachment result is not observed",
+              "status": "BLOCKED"
+            },
+            "editor_control_interaction": {
+              "detail": "No applicable plugin-control interaction recipe",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and values restored without applying case settings",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els decoded and graph/state reconstructed in this fresh process",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "latency_samples": 0,
+            "name": "MHAC POLYPHONEME",
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0.02,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "positive_acquisition_path_binding": {
+            "inner_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/outer/MHAC-VST-TTS-FOUNDRY-003.zip",
+            "metadata_mode": "live-github-api",
+            "module_binary": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3/Contents/x86_64-linux/MHACPolyphoneme.so",
+            "module_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3",
+            "moduleinfo_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json",
+            "outer_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/actions-artifact.zip",
+            "producer_conclusion": "success",
+            "producer_status": "completed",
+            "promotion_authorized": false
+          },
+          "post_render_parameters": [
+            {
+              "id": "2300",
+              "name": "Master gain",
+              "value": 0.400000005960464
+            },
+            {
+              "id": "2301",
+              "name": "MIDI channel 1 lane",
+              "value": 0
+            },
+            {
+              "id": "2302",
+              "name": "Tempo sync",
+              "value": 0
+            },
+            {
+              "id": "2303",
+              "name": "Transport restart",
+              "value": 0
+            }
+          ],
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 0.3150241390000019,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/process.log",
+            "pid": 6051,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block_with_native_initial_midi",
+            "native_input_midi_messages": [],
+            "native_input_midi_overflow": false,
+            "native_input_midi_total_count": 0,
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "native_session_loaded",
+              "restored_parameters_verified",
+              "silent_native_callback",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.600000023841858
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "after_native_restore_and_parameter_verification"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 6,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC POLYPHONEME"
+              }
+            ]
+          }
+        },
+        "save": {
+          "audit_consistency_status": "PASS",
+          "campaign009_windows_primary_hash_observation": {
+            "actual_sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e",
+            "baseline_sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e",
+            "exact_hash_match": true,
+            "scope": "Historical source-specific observation; cross-platform bit identity is not a universal acceptance requirement."
+          },
+          "completion_state": "COMPLETE",
+          "editor": {
+            "authored_control_interaction_observed": false,
+            "limit": "Visible JUCE wrapper, header and bytes only; no IPlugView::attached return, native child pixels or human visual acceptance is inferred.",
+            "native_attachment_observed": false,
+            "png_height": 745,
+            "png_member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/editor.png",
+            "png_sha256": "af3a69fbf33f869807872b7b70c7fb0e91bdc57127303bf6f876784427c02a67",
+            "png_width": 1040,
+            "reported": {
+              "capture_limit": "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion",
+              "creation_path": "element::NodeEditorFactory::createAudioProcessorEditor",
+              "custom": true,
+              "custom_editor_advertised": true,
+              "height": 745,
+              "interaction": "JUCE wrapper show/focus/repaint/close; native attachment and plugin control editing not verified",
+              "kind": "advertised_custom_editor_wrapper",
+              "native_attachment": {
+                "detail": "JUCE keeps IPlugView::attached success private; wrapper visibility does not attest native attachment",
+                "status": "BLOCKED"
+              },
+              "screenshot": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/editor.png",
+              "width": 1040,
+              "wrapper_showing": true
+            },
+            "status": "BLOCKED",
+            "wrapper_attempt_available": true
+          },
+          "editor_and_cleanup_completed": true,
+          "functional_observations_complete": true,
+          "independently_measured_primary_audio": {
+            "bits_per_sample": 32,
+            "channels": 2,
+            "finite": true,
+            "format_tag": 3,
+            "frames": 96000,
+            "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/render.wav",
+            "native_input_midi_events": 6,
+            "native_process_calls": 375,
+            "native_processed_frames": 96000,
+            "peak": 0.016681190580129623,
+            "reported_input_peak": 0,
+            "rms": 0.0022505825929826167,
+            "sample_count": 192000,
+            "sample_rate": 48000,
+            "sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e"
+          },
+          "invocation_id": "7a79dc02-5472-4a91-9e61-dc941b837a93",
+          "native_checks": {
+            "custom_plugin_editor": {
+              "detail": "Native custom-editor attachment is not independently observed",
+              "status": "BLOCKED"
+            },
+            "discovery": {
+              "detail": "Element PluginManager VST3 format scanned only the exact extracted bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Plugin advertises a custom editor; returned visible wrapper exercised, native attachment result is not observed",
+              "status": "BLOCKED"
+            },
+            "editor_control_interaction": {
+              "detail": "No applicable plugin-control interaction recipe",
+              "status": "BLOCKED"
+            },
+            "identity": {
+              "detail": "Runtime VST3 preset processor CID, component controller CID, category and exact loaded path verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stable parameter IDs/names and normalized configuration verified",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "Exact block/frame callback counts witnessed after actual plugin processing in Element GraphNode renderer",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .els saved after one explicitly declared silent callback; stopped-save cases remain separate",
+              "status": "PASS"
+            },
+            "state_setup": {
+              "detail": "One declared silent/no-MIDI native callback observed separately from primary rendering",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Actual Element model/engine node and routing counts verified",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "observed_plugin": {
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "latency_samples": 0,
+            "name": "MHAC POLYPHONEME",
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "tail_seconds": 0.02,
+            "type": "instrument"
+          },
+          "parameter_mismatch": null,
+          "parameters": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.600000023841858
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "positive_acquisition_path_binding": {
+            "inner_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/outer/MHAC-VST-TTS-FOUNDRY-003.zip",
+            "metadata_mode": "live-github-api",
+            "module_binary": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3/Contents/x86_64-linux/MHACPolyphoneme.so",
+            "module_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3",
+            "moduleinfo_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/distribution/MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json",
+            "outer_archive_path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/input/actions-artifact.zip",
+            "producer_conclusion": "success",
+            "producer_status": "completed",
+            "promotion_authorized": false
+          },
+          "post_render_parameters": [
+            {
+              "id": "2300",
+              "name": "Master gain",
+              "value": 0.400000005960464
+            },
+            {
+              "id": "2301",
+              "name": "MIDI channel 1 lane",
+              "value": 0
+            },
+            {
+              "id": "2302",
+              "name": "Tempo sync",
+              "value": 0
+            },
+            {
+              "id": "2303",
+              "name": "Transport restart",
+              "value": 0
+            }
+          ],
+          "process": {
+            "command": [
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+              "--mhac-case",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/case.json",
+              "--mhac-output",
+              "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 0.3146748799999841,
+            "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/process.log",
+            "pid": 6045,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS",
+          "state_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/state-setup/render.wav",
+              "native_input_midi_events": 0,
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "reported_input_peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "midi_event_count": 0,
+            "mode": "one_silent_processing_block_with_native_initial_midi",
+            "native_input_midi_messages": [],
+            "native_input_midi_overflow": false,
+            "native_input_midi_total_count": 0,
+            "native_process_calls_after": 1,
+            "native_process_calls_before": 0,
+            "order": [
+              "initial_parameters_verified",
+              "silent_native_callback",
+              "native_session_saved",
+              "primary_render"
+            ],
+            "parameters_before_any_callback": {
+              "configured_values_match": true,
+              "mismatches": [],
+              "observed": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.600000023841858
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ]
+            },
+            "stimulus_parameter_event_count": 0,
+            "timing": "before_native_save"
+          },
+          "topology": {
+            "arcs": [
+              {
+                "destination_node": 100,
+                "destination_port": 6,
+                "source_node": 3,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 0,
+                "source_node": 100,
+                "source_port": 0
+              },
+              {
+                "destination_node": 2,
+                "destination_port": 1,
+                "source_node": 100,
+                "source_port": 1
+              }
+            ],
+            "nodes": [
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 1,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio In"
+              },
+              {
+                "audio_inputs": 2,
+                "audio_outputs": 0,
+                "id": 2,
+                "midi_inputs": 0,
+                "midi_outputs": 0,
+                "name": "Audio Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 3,
+                "midi_inputs": 0,
+                "midi_outputs": 1,
+                "name": "MIDI In"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 0,
+                "id": 4,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MIDI Out"
+              },
+              {
+                "audio_inputs": 0,
+                "audio_outputs": 2,
+                "id": 100,
+                "midi_inputs": 1,
+                "midi_outputs": 0,
+                "name": "MHAC POLYPHONEME"
+              }
+            ]
+          }
+        }
+      },
+      "reported_qualification_scope": "Declared functional checks for this single-plugin fixture",
+      "reported_reason": null,
+      "reported_status": "PASS"
+    }
+  },
+  "audit_consistency_status": "FAIL",
+  "audit_kind": "independent authenticated-artifact inspection",
+  "cross_scenario_audio_observations": {},
+  "distinct_native_invocation_count": 8,
+  "failures": [
+    "polyphoneme-default-score-linux-48k-256-active-state: save: EvidenceError: Element setup lacks its actual empty-input counter",
+    "polyphoneme-default-score-linux-48k-256-active-state: restore: EvidenceError: Element setup lacks its actual empty-input counter",
+    "polyphoneme-default-score-linux-48k-256-active-state: state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit"
+  ],
+  "frozen_baseline": {
+    "artifact_id": 15320312128,
+    "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+    "audit_consistency_status": "NOT_APPLICABLE",
+    "cases": {},
+    "implementation_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+    "reason": "Original four frozen-catalogue fixtures bind Windows distributions only."
+  },
+  "graphical_facility": {
+    "campaign": {
+      "command_log_sha256": "cc3247e282e64d3da219af1e365ae941d1b68643ef1a1bc9cc8dee7f8ee9e67c",
+      "custom_editor_attachment_credit": false,
+      "display": ":99",
+      "environment_status": "PASS",
+      "native_descendant_cleanup": {
+        "cleanup": {
+          "elapsed_seconds": 0.00013073500008431438,
+          "observed": [],
+          "remaining_pids": [],
+          "scope": "waitable direct/adopted descendants of this wrapper",
+          "status": "PASS"
+        },
+        "scope": "Actual helper receipts; native detached-orphan regression is separately in CI test logs.",
+        "subreaper": {
+          "enabled": true,
+          "previously_enabled": false,
+          "scope": "this process's descendants only"
+        }
+      },
+      "native_manager_cleanup": {
+        "forced_kill": false,
+        "pid": 5957,
+        "returncode": 0,
+        "scope": "owned manager process group",
+        "status": "PASS"
+      },
+      "openbox_version": "Openbox 3.6.1\nCopyright (c) 2004   Mikael Magnusson\nCopyright (c) 2002   Dana Jansens\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nThis is free software, and you are welcome to redistribute it\nunder certain conditions. See the file COPYING for details.",
+      "output_root": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence",
+      "probe_count": 9,
+      "qualification_credit": false,
+      "readiness": {
+        "after_command": {
+          "existing_atoms": {
+            "WM_DELETE_WINDOW": 235,
+            "WM_PROTOCOLS": 232,
+            "WM_TAKE_FOCUS": 236
+          },
+          "live_executable": "/usr/bin/openbox",
+          "manager_name": "Openbox",
+          "manager_pid": 5957,
+          "root_child_self_reference": true,
+          "support_window": "0x40011f"
+        },
+        "before_command": {
+          "existing_atoms": {
+            "WM_DELETE_WINDOW": 235,
+            "WM_PROTOCOLS": 232,
+            "WM_TAKE_FOCUS": 236
+          },
+          "live_executable": "/usr/bin/openbox",
+          "manager_name": "Openbox",
+          "manager_pid": 5957,
+          "root_child_self_reference": true,
+          "support_window": "0x40011f"
+        }
+      },
+      "status": "PASS",
+      "tools": {
+        "openbox": {
+          "path": "/usr/bin/openbox",
+          "sha256": "941e69bf5479d77805bdeae7a6dee17142ff429b8db9e7d0c1b579e9c70a0b52"
+        },
+        "xlsatoms": {
+          "path": "/usr/bin/xlsatoms",
+          "sha256": "d0f5f09c7d4c49caa7b065cf3c81086c99a768387a80cf2f8b937eb916c123a5"
+        },
+        "xprop": {
+          "path": "/usr/bin/xprop",
+          "sha256": "f48d1acc43444538a8a43ec3b76babf3371ac3220cc4a373a702faf2ceeee260"
+        }
+      },
+      "window_manager_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrapped_returncode": 0,
+      "wrapped_status": "PASS"
+    },
+    "startup": {
+      "command_log_sha256": "416ad09379ac6e23090c850fd23319cff4f241cff5ef9ae59500432efaa52e72",
+      "custom_editor_attachment_credit": false,
+      "display": ":99",
+      "environment_status": "PASS",
+      "native_descendant_cleanup": {
+        "cleanup": {
+          "elapsed_seconds": 0.00013264899996556778,
+          "observed": [],
+          "remaining_pids": [],
+          "scope": "waitable direct/adopted descendants of this wrapper",
+          "status": "PASS"
+        },
+        "scope": "Actual helper receipts; native detached-orphan regression is separately in CI test logs.",
+        "subreaper": {
+          "enabled": true,
+          "previously_enabled": false,
+          "scope": "this process's descendants only"
+        }
+      },
+      "native_manager_cleanup": {
+        "forced_kill": false,
+        "pid": 5919,
+        "returncode": 0,
+        "scope": "owned manager process group",
+        "status": "PASS"
+      },
+      "openbox_version": "Openbox 3.6.1\nCopyright (c) 2004   Mikael Magnusson\nCopyright (c) 2002   Dana Jansens\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nThis is free software, and you are welcome to redistribute it\nunder certain conditions. See the file COPYING for details.",
+      "output_root": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence",
+      "probe_count": 11,
+      "qualification_credit": false,
+      "readiness": {
+        "after_command": {
+          "existing_atoms": {
+            "WM_DELETE_WINDOW": 235,
+            "WM_PROTOCOLS": 232,
+            "WM_TAKE_FOCUS": 236
+          },
+          "live_executable": "/usr/bin/openbox",
+          "manager_name": "Openbox",
+          "manager_pid": 5919,
+          "root_child_self_reference": true,
+          "support_window": "0x40011f"
+        },
+        "before_command": {
+          "existing_atoms": {
+            "WM_DELETE_WINDOW": 235,
+            "WM_PROTOCOLS": 232,
+            "WM_TAKE_FOCUS": 236
+          },
+          "live_executable": "/usr/bin/openbox",
+          "manager_name": "Openbox",
+          "manager_pid": 5919,
+          "root_child_self_reference": true,
+          "support_window": "0x40011f"
+        }
+      },
+      "status": "PASS",
+      "tools": {
+        "openbox": {
+          "path": "/usr/bin/openbox",
+          "sha256": "941e69bf5479d77805bdeae7a6dee17142ff429b8db9e7d0c1b579e9c70a0b52"
+        },
+        "xlsatoms": {
+          "path": "/usr/bin/xlsatoms",
+          "sha256": "d0f5f09c7d4c49caa7b065cf3c81086c99a768387a80cf2f8b937eb916c123a5"
+        },
+        "xprop": {
+          "path": "/usr/bin/xprop",
+          "sha256": "f48d1acc43444538a8a43ec3b76babf3371ac3220cc4a373a702faf2ceeee260"
+        }
+      },
+      "window_manager_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wrapped_returncode": 0,
+      "wrapped_status": "PASS"
+    }
+  },
+  "host": {
+    "adapter_files": {
+      "README.md": "067f5e9e802b08b72531b1561087e269bf0b500799687cf00c7fbe6f615a1daf",
+      "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+      "inject.cmake": "be87ffd89860cc8822c73615b8f0eac184aa36ade552178f27dba84b7fc2cf33",
+      "main.cpp": "b20faef179efb308611042426eb47dabfefc6904cfd448d9c96d4b0e5c77a102",
+      "target.cmake": "9e8c82ebf560032b62dfe75cdca81bf16db768f538696700bf5a34ec7cafbfbd"
+    },
+    "adapter_source_sha256": "2fc2ef643bda209ef74f3d53ecc56b8ae852c9da584c0cb736cf7667e99ae4d1",
+    "cache_key": "72fc8310354bed8f9f356aa827fcae9ddfafbef79a234c169ae78714492fac74",
+    "cache_reused": false,
+    "clean_checkout_receipts_verified": 6,
+    "executable_sha256": "5e7d9272ebae64f164bf95b50459007016c87f21f579411bfd46cac27cf5e06c",
+    "generated_overrides": {
+      "mhac-overrides/datapath.cpp": "01c288b9152c309c159e5a0feffad0b248f644a16e29fcdc5dd752ec673575e2",
+      "mhac-overrides/graphbuilder.cpp": "ef7706483ee137eb38b751c4c30ebddcbecc44c05e208253bb5fd2f1e1887d07",
+      "mhac-overrides/graphmanager.cpp": "02b1dc87665499cdf31fcc642249f672deac55ace06708f488587b99b0d05adf"
+    },
+    "qualification_kind": "instrumented-application",
+    "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "host_build_status": "PASS",
+  "inputs": {
+    "campaign-display/command.log": {
+      "byte_size": 28,
+      "sha256": "cc3247e282e64d3da219af1e365ae941d1b68643ef1a1bc9cc8dee7f8ee9e67c"
+    },
+    "campaign-display/graphical-session.json": {
+      "byte_size": 9002,
+      "sha256": "28d3223b81c2335e3dbbc6a70cd04b9488f5ec8bcd5f7cd42ed049da7296a570"
+    },
+    "campaign-display/openbox-rc.xml": {
+      "byte_size": 282,
+      "sha256": "f69d620042fa7910eaf8c7ce8a7249519e42ec17c297d85799f67f3d1df268cf"
+    },
+    "campaign-display/probe-000.log": {
+      "byte_size": 258,
+      "sha256": "67e9c92478d7db943fc8e39b0da65830efc9eeffcffe33b0952e2cfd6a5dea3e"
+    },
+    "campaign-display/probe-001.log": {
+      "byte_size": 98,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41"
+    },
+    "campaign-display/probe-002.log": {
+      "byte_size": 98,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41"
+    },
+    "campaign-display/probe-003.log": {
+      "byte_size": 85,
+      "sha256": "93fe93a24e4b7f92c4bffe57d1ef3430c36ff6a023365db8e85a1a4a5ed66c0e"
+    },
+    "campaign-display/probe-004.log": {
+      "byte_size": 93,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563"
+    },
+    "campaign-display/probe-005.log": {
+      "byte_size": 56,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be"
+    },
+    "campaign-display/probe-006.log": {
+      "byte_size": 85,
+      "sha256": "93fe93a24e4b7f92c4bffe57d1ef3430c36ff6a023365db8e85a1a4a5ed66c0e"
+    },
+    "campaign-display/probe-007.log": {
+      "byte_size": 93,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563"
+    },
+    "campaign-display/probe-008.log": {
+      "byte_size": 56,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be"
+    },
+    "campaign-display/window-manager.log": {
+      "byte_size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "campaign/campaign.json": {
+      "byte_size": 755,
+      "sha256": "655142bc4b56290904b35e507ce2b2cedc6f2484d59534341786c4dfbdebcb9d"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/negative/malformed-state/adapter.json": {
+      "byte_size": 909,
+      "sha256": "c1f5028d77ed5fcd3eeddf60ae4c31a1be6bc38bb320a4c23190d177541b3c37"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/negative/missing-module/adapter.json": {
+      "byte_size": 724,
+      "sha256": "f9376b12d7e6ee4d3de7bd2d60d269e3d20d0b894dddd65013e13e9da10baffa"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/negative/no-signal/adapter.json": {
+      "byte_size": 4512,
+      "sha256": "1329fd076703b2d52119d2204576ed7a75b24504484088fc95c09d7c961a01fa"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/negative/wrong-class/adapter.json": {
+      "byte_size": 1179,
+      "sha256": "7cf404817b1fe8d228d3f5efb287ae1e0aa0432c04391271cc3a1a41f934aa42"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/restore/adapter.json": {
+      "byte_size": 6755,
+      "sha256": "9dc4d36a44d618affe6e7b7c16efdfa092869816f4ad55be4e7a62536794c0b8"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/restore/case.json": {
+      "byte_size": 7001,
+      "sha256": "848b0be5f0e1dd1811c1b620695aa9aa73c5b390f2199a7bed41944488382722"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json": {
+      "byte_size": 75483,
+      "sha256": "8a419af98f1db195976cc2eee3bb934daab47041629ec181d5e30949125255cc"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json": {
+      "byte_size": 6727,
+      "sha256": "a3e90a276fa6b8cfa854d17ca8b1237b31d10dee13ed42039a500045d347561b"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json": {
+      "byte_size": 7001,
+      "sha256": "6288f2f3752afb0292170eaad6390c3633584f5d9b930868e16994cd972a4c25"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/audition.els": {
+      "byte_size": 2790,
+      "sha256": "851e5b8a7a4e77158d5d6fdf5e129ab3dfca33c8092489384e01a4e4b13485a9"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/adapter.json": {
+      "byte_size": 941,
+      "sha256": "588762c1f42200828e046f0b80a1a2ea986e38d3d63ecfe2857179a872fbf137"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/case.json": {
+      "byte_size": 9240,
+      "sha256": "00dd387180207dd51fe5c69aa9fb2600a2fdd0e2ea913d7bea23a50a01949e48"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/negative.els": {
+      "byte_size": 42,
+      "sha256": "3528833e0c550777169b51b419ebeac9df17ec2290a532ae045ab91b2c7d66f8"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/malformed-state/process.log": {
+      "byte_size": 141,
+      "sha256": "3755e624ebfadad57a49040275c61df7a5ca8040d29419b5d8d494d052770a89"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/adapter.json": {
+      "byte_size": 731,
+      "sha256": "8187cb3aebeb85b5c53f3bd8467be1bc2f56e165efad035fdac1e37bcb9d1656"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/case.json": {
+      "byte_size": 9243,
+      "sha256": "639f37d613c4f60d81116c93d6ecc0f75749e4122fd6daff25d399d3e1057974"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/missing-module/process.log": {
+      "byte_size": 43,
+      "sha256": "0acaa283fe76a512264d1a18cc129f0ebdb094821f2bcf152d0a937000cc3c9e"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/adapter.json": {
+      "byte_size": 4679,
+      "sha256": "37234a9c979fc3452a6c111f4e27a3f6ee6d3cb250676e86c503367077c6fdf6"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/case.json": {
+      "byte_size": 8377,
+      "sha256": "3ce043d096f7e5fad97f3294ebbe6e53ee1b0944544fa5d30fa0639fb94fd997"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/process.log": {
+      "byte_size": 135,
+      "sha256": "5228ff696fe336e45a2fbb8e88c582ca5749169bb36883e408a4187cd968df6d"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/render.wav": {
+      "byte_size": 768104,
+      "sha256": "38b34d0eb3938b996004335fe2826e7d36ec0b80d3ce81268c2b8b0391534c94"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/no-signal/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/adapter.json": {
+      "byte_size": 1218,
+      "sha256": "0b08c65c81fc5fe2c02bc3e8088e8493579f7db9f6f83e3b51236a8f5c5e2086"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/case.json": {
+      "byte_size": 9236,
+      "sha256": "5f3b38abdaedcd5fa6e71afa159116e37b1caf350d23adb81272aaa11f25ddca"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/negative/wrong-class/process.log": {
+      "byte_size": 140,
+      "sha256": "b0eca049d6bec9cf64d59f9cdf37b101bf54136c498ba75d762a95afc1c0f76d"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/adapter.json": {
+      "byte_size": 6929,
+      "sha256": "6b64c19fed2fe0ed51471daea2ab7487e46fb5a369d343db65469d085941ad27"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/case.json": {
+      "byte_size": 9215,
+      "sha256": "c8c80891d7b34940033b0b56a9fb6dca46d6666d1baccc06eaea1be32269fabe"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/editor.png": {
+      "byte_size": 3829,
+      "sha256": "af3a69fbf33f869807872b7b70c7fb0e91bdc57127303bf6f876784427c02a67"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/render.wav": {
+      "byte_size": 768104,
+      "sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/restore/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/result.json": {
+      "byte_size": 76241,
+      "sha256": "f711cc6f506852c15c491ca163ad206ae30a1292cd10a511feaca531d6eaba94"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/adapter.json": {
+      "byte_size": 6901,
+      "sha256": "a981c6d2bfa648dc50de83767159954a4c5c626465c9be5b314209afafc204f1"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/case.json": {
+      "byte_size": 9215,
+      "sha256": "8eeaa481e41e3c28f2040b2d6776105a98f62d9c54d39d0e37d3965585ebbd49"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/editor.png": {
+      "byte_size": 3829,
+      "sha256": "af3a69fbf33f869807872b7b70c7fb0e91bdc57127303bf6f876784427c02a67"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/render.wav": {
+      "byte_size": 768104,
+      "sha256": "a3600a14f681611274a8d90bdb3c43fc8f5f72bcedfccac058ea40f87a436a9e"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/session-inspect.xml": {
+      "byte_size": 20296,
+      "sha256": "405b40a35b4dc0bad0f7f4495914777d566d9e20b703f6843c8b37625ca91d31"
+    },
+    "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/state-setup/render.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "host-build.json": {
+      "byte_size": 55504,
+      "sha256": "6a4b38af51db652f61cbba97e9a731f73b23b65391d0cb84805bab1d0759f526"
+    },
+    "infrastructure.json": {
+      "byte_size": 728,
+      "sha256": "746d106913de1bcfb515dc85862090af3320b6a639cf7c0c643fbcb7bcb313b4"
+    },
+    "startup-display/command.log": {
+      "byte_size": 120,
+      "sha256": "416ad09379ac6e23090c850fd23319cff4f241cff5ef9ae59500432efaa52e72"
+    },
+    "startup-display/graphical-session.json": {
+      "byte_size": 9893,
+      "sha256": "42d8927b9d0a9c09e8aa7bf25d62c29970e6b57993993d9393a8e765a27c646c"
+    },
+    "startup-display/openbox-rc.xml": {
+      "byte_size": 282,
+      "sha256": "f69d620042fa7910eaf8c7ce8a7249519e42ec17c297d85799f67f3d1df268cf"
+    },
+    "startup-display/probe-000.log": {
+      "byte_size": 258,
+      "sha256": "67e9c92478d7db943fc8e39b0da65830efc9eeffcffe33b0952e2cfd6a5dea3e"
+    },
+    "startup-display/probe-001.log": {
+      "byte_size": 98,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41"
+    },
+    "startup-display/probe-002.log": {
+      "byte_size": 98,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41"
+    },
+    "startup-display/probe-003.log": {
+      "byte_size": 64,
+      "sha256": "ed53b7a43f73acd6aaa6d2b8b4a353926001118cadb4c63c9627b09fe10aa556"
+    },
+    "startup-display/probe-004.log": {
+      "byte_size": 64,
+      "sha256": "ed53b7a43f73acd6aaa6d2b8b4a353926001118cadb4c63c9627b09fe10aa556"
+    },
+    "startup-display/probe-005.log": {
+      "byte_size": 85,
+      "sha256": "6aabc00159e9b90b6f62154f79b279561d09f4a565f4ae7feb5cab9d1bb0cbcb"
+    },
+    "startup-display/probe-006.log": {
+      "byte_size": 93,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563"
+    },
+    "startup-display/probe-007.log": {
+      "byte_size": 56,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be"
+    },
+    "startup-display/probe-008.log": {
+      "byte_size": 85,
+      "sha256": "6aabc00159e9b90b6f62154f79b279561d09f4a565f4ae7feb5cab9d1bb0cbcb"
+    },
+    "startup-display/probe-009.log": {
+      "byte_size": 93,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563"
+    },
+    "startup-display/probe-010.log": {
+      "byte_size": 56,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be"
+    },
+    "startup-display/window-manager.log": {
+      "byte_size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "platform": "linux-x86_64",
+  "prior_auditor_sources": {
+    "campaign007_008": {
+      "byte_size": 67585,
+      "git_blob": "83d0b3bcffcbf9da6b7d4c82e55803d3ac549be0",
+      "sha256": "c9320f45c81c9f39eb4b9fe3566ac1ddd119fd1b21d5fc978387590bd2365ad4"
+    },
+    "campaign009": {
+      "byte_size": 69334,
+      "git_blob": "d56e4ef082d6cc837c485baa062c5aea46077c34",
+      "sha256": "fc090866b55f18c5e4a87b9c694d88d0df1b9e952df99989bbe4d5fb389e3a56"
+    }
+  },
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "reported_module_campaign_status": "PASS",
+  "schema_version": 1,
+  "scope": "Exact campaign10: unchanged campaign006 Windows baselines, original strict-zero Poly and separately declared native-initial-MIDI Poly; custom attachment remains BLOCKED.",
+  "target_campaign_sequence": 10,
+  "target_infrastructure_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f"
+}

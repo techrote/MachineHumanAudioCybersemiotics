@@ -1,0 +1,280 @@
+{
+  "cleanup": {
+    "forced_kill": false,
+    "pid": 5957,
+    "returncode": 0,
+    "scope": "owned manager process group",
+    "status": "PASS"
+  },
+  "command": {
+    "command": [
+      "python",
+      "tools/experimental/vst-host-qualification/orchestration/campaign.py",
+      "--request",
+      "campaign-request.json",
+      "--host",
+      "element",
+      "--platform",
+      "linux-x86_64",
+      "--host-receipt",
+      "host-evidence/host-build.json",
+      "--output",
+      "host-evidence/campaign"
+    ],
+    "elapsed_seconds": 14.008745678999958,
+    "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/command.log",
+    "pid": 5966,
+    "returncode": 0,
+    "timed_out": false
+  },
+  "config": {
+    "path": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/openbox-rc.xml",
+    "sha256": "f69d620042fa7910eaf8c7ce8a7249519e42ec17c297d85799f67f3d1df268cf"
+  },
+  "descendant_cleanup": {
+    "elapsed_seconds": 0.00013073500008431438,
+    "observed": [],
+    "remaining_pids": [],
+    "scope": "waitable direct/adopted descendants of this wrapper",
+    "status": "PASS"
+  },
+  "display": ":99",
+  "elapsed_seconds": 14.157670028000098,
+  "environment_status": "PASS",
+  "manager_environment_keys": [
+    "DISPLAY",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "TMPDIR",
+    "XAUTHORITY",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_RUNTIME_DIR",
+    "XDG_STATE_HOME"
+  ],
+  "openbox_version": "Openbox 3.6.1\nCopyright (c) 2004   Mikael Magnusson\nCopyright (c) 2002   Dana Jansens\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nThis is free software, and you are welcome to redistribute it\nunder certain conditions. See the file COPYING for details.",
+  "probes": [
+    {
+      "byte_size": 258,
+      "command": [
+        "/usr/bin/openbox",
+        "--version"
+      ],
+      "elapsed_seconds": 0.007848679000062475,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-000.log",
+      "pid": 5955,
+      "returncode": 0,
+      "sha256": "67e9c92478d7db943fc8e39b0da65830efc9eeffcffe33b0952e2cfd6a5dea3e",
+      "timed_out": false
+    },
+    {
+      "byte_size": 98,
+      "command": [
+        "/usr/bin/xprop",
+        "-root",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_OPENBOX_PID"
+      ],
+      "elapsed_seconds": 0.0034602829999812457,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-001.log",
+      "pid": 5956,
+      "returncode": 0,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41",
+      "timed_out": false
+    },
+    {
+      "byte_size": 98,
+      "command": [
+        "/usr/bin/xprop",
+        "-root",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_OPENBOX_PID"
+      ],
+      "elapsed_seconds": 0.01573734900000545,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-002.log",
+      "pid": 5958,
+      "returncode": 0,
+      "sha256": "2f3b0451e4aaa4ffbecc1ced6e35d2f9c01290912e6e995142eec76e3e492e41",
+      "timed_out": false
+    },
+    {
+      "byte_size": 85,
+      "command": [
+        "/usr/bin/xprop",
+        "-root",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_OPENBOX_PID"
+      ],
+      "elapsed_seconds": 0.003678333000038947,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-003.log",
+      "pid": 5963,
+      "returncode": 0,
+      "sha256": "93fe93a24e4b7f92c4bffe57d1ef3430c36ff6a023365db8e85a1a4a5ed66c0e",
+      "timed_out": false
+    },
+    {
+      "byte_size": 93,
+      "command": [
+        "/usr/bin/xprop",
+        "-id",
+        "0x40011f",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_NET_WM_NAME"
+      ],
+      "elapsed_seconds": 0.001447882999968897,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-004.log",
+      "pid": 5964,
+      "returncode": 0,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563",
+      "timed_out": false
+    },
+    {
+      "byte_size": 56,
+      "command": [
+        "/usr/bin/xlsatoms",
+        "-name",
+        "WM_PROTOCOLS",
+        "-name",
+        "WM_DELETE_WINDOW",
+        "-name",
+        "WM_TAKE_FOCUS"
+      ],
+      "elapsed_seconds": 0.001358846000016456,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-005.log",
+      "pid": 5965,
+      "returncode": 0,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be",
+      "timed_out": false
+    },
+    {
+      "byte_size": 85,
+      "command": [
+        "/usr/bin/xprop",
+        "-root",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_OPENBOX_PID"
+      ],
+      "elapsed_seconds": 0.0036564540000654233,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-006.log",
+      "pid": 6070,
+      "returncode": 0,
+      "sha256": "93fe93a24e4b7f92c4bffe57d1ef3430c36ff6a023365db8e85a1a4a5ed66c0e",
+      "timed_out": false
+    },
+    {
+      "byte_size": 93,
+      "command": [
+        "/usr/bin/xprop",
+        "-id",
+        "0x40011f",
+        "_NET_SUPPORTING_WM_CHECK",
+        "_NET_WM_NAME"
+      ],
+      "elapsed_seconds": 0.001434502000051907,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-007.log",
+      "pid": 6071,
+      "returncode": 0,
+      "sha256": "322f65e2e8e68bb671941786535798247543a6adef024ead991ac3cee88cc563",
+      "timed_out": false
+    },
+    {
+      "byte_size": 56,
+      "command": [
+        "/usr/bin/xlsatoms",
+        "-name",
+        "WM_PROTOCOLS",
+        "-name",
+        "WM_DELETE_WINDOW",
+        "-name",
+        "WM_TAKE_FOCUS"
+      ],
+      "elapsed_seconds": 0.0013277740000603444,
+      "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/probe-008.log",
+      "pid": 6072,
+      "returncode": 0,
+      "sha256": "06f2583745effd87d249fa81004c1c85412d86c41f2bb21b8e5ce9fa5ac0d8be",
+      "timed_out": false
+    }
+  ],
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "readiness": {
+    "after_command": {
+      "existing_atoms": {
+        "WM_DELETE_WINDOW": 235,
+        "WM_PROTOCOLS": 232,
+        "WM_TAKE_FOCUS": 236
+      },
+      "live_executable": "/usr/bin/openbox",
+      "manager_name": "Openbox",
+      "manager_pid": 5957,
+      "root_child_self_reference": true,
+      "support_window": "0x40011f"
+    },
+    "before_command": {
+      "existing_atoms": {
+        "WM_DELETE_WINDOW": 235,
+        "WM_PROTOCOLS": 232,
+        "WM_TAKE_FOCUS": 236
+      },
+      "live_executable": "/usr/bin/openbox",
+      "manager_name": "Openbox",
+      "manager_pid": 5957,
+      "root_child_self_reference": true,
+      "support_window": "0x40011f"
+    }
+  },
+  "schema_version": 1,
+  "scope": "Real X11 window-manager facility only; native editor attachment remains separately qualified.",
+  "status": "PASS",
+  "subreaper": {
+    "enabled": true,
+    "previously_enabled": false,
+    "scope": "this process's descendants only"
+  },
+  "tools": {
+    "openbox": {
+      "path": "/usr/bin/openbox",
+      "sha256": "941e69bf5479d77805bdeae7a6dee17142ff429b8db9e7d0c1b579e9c70a0b52"
+    },
+    "xlsatoms": {
+      "path": "/usr/bin/xlsatoms",
+      "sha256": "d0f5f09c7d4c49caa7b065cf3c81086c99a768387a80cf2f8b937eb916c123a5"
+    },
+    "xprop": {
+      "path": "/usr/bin/xprop",
+      "sha256": "f48d1acc43444538a8a43ec3b76babf3371ac3220cc4a373a702faf2ceeee260"
+    }
+  },
+  "window_manager": {
+    "byte_size": 0,
+    "command": [
+      "/usr/bin/openbox",
+      "--sm-disable",
+      "--config-file",
+      "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/openbox-rc.xml"
+    ],
+    "log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/host-evidence/campaign-display/window-manager.log",
+    "pid": 5957,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "window_manager_environment_policy": "explicit sanitized allowlist; separate HOME/XDG/TMP",
+  "wrapped_command": [
+    "python",
+    "tools/experimental/vst-host-qualification/orchestration/campaign.py",
+    "--request",
+    "campaign-request.json",
+    "--host",
+    "element",
+    "--platform",
+    "linux-x86_64",
+    "--host-receipt",
+    "host-evidence/host-build.json",
+    "--output",
+    "host-evidence/campaign"
+  ],
+  "wrapped_environment_policy": "inherited unchanged"
+}

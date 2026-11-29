@@ -215,10 +215,10 @@ def poly_setup(reader, base: str, root, scope: str, report: dict[str, Any],
          type(setup.get("midi_event_count")) is int and setup["midi_event_count"] == 0 and
          type(setup.get("stimulus_parameter_event_count")) is int and setup["stimulus_parameter_event_count"] == 0,
          "Setup contains undeclared or incorrectly typed stimuli")
-    need(type(setup.get("native_input_midi_total_count")) is int and
-         setup["native_input_midi_total_count"] == 0,
-         "Element setup lacks its actual empty-input counter")
     if setup["mode"] == NATIVE_INITIAL_SETUP:
+        need(type(setup.get("native_input_midi_total_count")) is int and
+             setup["native_input_midi_total_count"] == 0,
+             "Element setup lacks its actual empty-input counter")
         need(strict_json_equal(case.get("state_setup_midi_by_host"), DECLARED_INITIAL_MIDI),
              "Different explicitly reviewed host-initialization sequence")
         need(setup.get("native_input_midi_messages") == [] and
@@ -226,6 +226,7 @@ def poly_setup(reader, base: str, root, scope: str, report: dict[str, Any],
              "Observed Element setup is nonempty, missing or truncated")
     else:
         need("state_setup_midi_by_host" not in case and
+             "native_input_midi_total_count" not in setup and
              "native_input_midi_messages" not in setup and
              "native_input_midi_overflow" not in setup,
              "Original strict-zero scenario acquired undeclared initialization policy")
@@ -235,9 +236,10 @@ def poly_setup(reader, base: str, root, scope: str, report: dict[str, Any],
             "parameters_before_any_callback": observed,
             "native_process_calls_before": 0, "native_process_calls_after": 1,
             "midi_event_count": 0, "stimulus_parameter_event_count": 0,
-            "native_input_midi_total_count": setup["native_input_midi_total_count"],
-            "native_input_midi_messages": setup.get("native_input_midi_messages"),
-            "native_input_midi_overflow": setup.get("native_input_midi_overflow"),
+            **({"native_input_midi_total_count": setup["native_input_midi_total_count"],
+                "native_input_midi_messages": setup["native_input_midi_messages"],
+                "native_input_midi_overflow": setup["native_input_midi_overflow"]}
+               if setup["mode"] == NATIVE_INITIAL_SETUP else {}),
             "independently_measured_audio": measured}
 
 

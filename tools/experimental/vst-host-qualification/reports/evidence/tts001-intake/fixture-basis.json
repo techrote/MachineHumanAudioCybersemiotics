@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "scope": "Derived fixture basis from successful authenticated data-only #838 package intake",
+  "intake": {
+    "implementation_sha": "fe1319374fa5753e5f1571ce1b5214e781e8fa9c",
+    "workflow_run_id": 46307741798,
+    "job_id": 141486878479,
+    "reader_git_blob": "cd88d7028cf3f2ba7d6f969d99efa3328489b078",
+    "request_git_blob": "41068a13992171d5ba6c2f59e80ed25fe22c34cf"
+  },
+  "source": {
+    "jobs": [
+      {
+        "id": 141471689660,
+        "name": "sanitizer"
+      },
+      {
+        "id": 141471689683,
+        "name": "native (ubuntu-latest)"
+      },
+      {
+        "id": 141471689701,
+        "name": "vst3 (ubuntu-latest)"
+      },
+      {
+        "id": 141471689732,
+        "name": "native (windows-2022)"
+      },
+      {
+        "id": 141471689733,
+        "name": "vst3 (windows-2022)"
+      }
+    ],
+    "repository_id": 1404342627,
+    "run_attempt": 1,
+    "run_id": 46302923248,
+    "source_sha": "672c3384f9c0162eb4fb83f7ec4685e7aee2ab23",
+    "source_tree": "5371c70eed80e2a6d1813942f6a928597cefb132",
+    "workflow_path": ".github/workflows/mhac-vst-tts-foundry-001.yml"
+  },
+  "integrity_status": "PASS",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "packages": [
+    {
+      "platform": "linux-x86_64",
+      "artifact": {
+        "id": 15326706757,
+        "inner_sha256": "5feb9f0c16079071385d5cea7a5929061dee41726efc84634659996a4fb2c17a",
+        "inner_size_in_bytes": 8084177,
+        "job_id": 141471689701,
+        "job_name": "vst3 (ubuntu-latest)",
+        "manifest_files": 76,
+        "manifest_sha256": "05d03d617372d53b567996a98d4d20064b0dd6ea32c440a1687f87206f0fb7e6",
+        "name": "MHAC-VST-TTS-PACKAGE-CLOSURE-001-Linux",
+        "platform": "linux-x86_64",
+        "sha256": "bd8946ebdcd5ccbe3b6ded36d3d7814556c8855fdbe76befba9354c884d810b8",
+        "size_in_bytes": 9309719
+      },
+      "inner_archive": {
+        "byte_size": 8084177,
+        "path": "MHAC-VST-TTS-FOUNDRY-002.zip",
+        "sha256": "5feb9f0c16079071385d5cea7a5929061dee41726efc84634659996a4fb2c17a"
+      },
+      "manifest_files_verified": 76,
+      "modules": [
+        {
+          "architecture": {
+            "format": "ELF64",
+            "machine": "x86_64",
+            "needed_libraries": [
+              "libxcb.so.1",
+              "libxcb-util.so.1",
+              "libxcb-cursor.so.0",
+              "libxcb-xkb.so.1",
+              "libxkbcommon.so.0",
+              "libxkbcommon-x11.so.0",
+              "libglib-2.0.so.0",
+              "libcairo.so.2",
+              "libpangocairo-1.0.so.0",
+              "libpangoft2-1.0.so.0",
+              "libpango-1.0.so.0",
+              "libfontconfig.so.1",
+              "libgobject-2.0.so.0",
+              "libexpat.so.1",
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "rpath": [],
+            "runpath": [],
+            "scope": "Static direct dependencies only; no dynamic loader or plugin code executed"
+          },
+          "bundle_path": "MHACLogos.vst3",
+          "expected_plugin": {
+            "class_id": "E3B14C6F32DA44F1A221D9836F4AC587",
+            "controller_id": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+            "name": "MHAC LOGOS",
+            "parameters": [
+              {
+                "id": "2100",
+                "name": "Pitch (-24..24 st)"
+              },
+              {
+                "id": "2101",
+                "name": "Speech rate"
+              },
+              {
+                "id": "2102",
+                "name": "Whisper"
+              },
+              {
+                "id": "2103",
+                "name": "Formant shift"
+              },
+              {
+                "id": "2104",
+                "name": "Articulation"
+              },
+              {
+                "id": "2105",
+                "name": "Phrase program"
+              },
+              {
+                "id": "2106",
+                "name": "Gain"
+              }
+            ],
+            "type": "instrument"
+          },
+          "loaded_instance_observed": false,
+          "module_binary": "Contents/x86_64-linux/MHACLogos.so",
+          "module_binary_sha256": "068bd05521ecca68977ba23e31c82a3f48b6ee8427e761364dae7cd91b53b301",
+          "moduleinfo_sha256": "ce65ca483d0cf9ac445e71de75094ef394ac59074eee6b9becf4dea91cbb0449",
+          "packaging_processor_identity": {
+            "CID": "E3B14C6F32DA44F1A221D9836F4AC587",
+            "Cardinality": 2147483647,
+            "Category": "Audio Module Class",
+            "Class Flags": 1,
+            "Name": "MHAC LOGOS",
+            "SDKVersion": "VST 3.8.0",
+            "Snapshots": [],
+            "Sub Categories": [
+              "Instrument",
+              "Synth"
+            ],
+            "Vendor": "MHAC",
+            "Version": "0.2.0"
+          },
+          "parameter_identity_scope": "Seven IDs were asserted by the exact pinned producer probe in built/first/final extracted modules and both reloads. Names are source-reviewed expectations. This intake loads no instance.",
+          "payload": {
+            "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+            "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+            "Contents/Resources/logos.uidesc": "b2721fe876d770cb579879dc9e34f9631a904ef9a8f1f7e73912feb4059b2044",
+            "Contents/Resources/moduleinfo.json": "ce65ca483d0cf9ac445e71de75094ef394ac59074eee6b9becf4dea91cbb0449",
+            "Contents/x86_64-linux/MHACLogos.so": "068bd05521ecca68977ba23e31c82a3f48b6ee8427e761364dae7cd91b53b301"
+          },
+          "producer_factory_receipts": [
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/built-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "b0e0abbebf807dcf18a83fe60fa55d2f30247eb320bd0b08ce65ec5cbf051bd4",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "built"
+            },
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/extracted-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "b0e0abbebf807dcf18a83fe60fa55d2f30247eb320bd0b08ce65ec5cbf051bd4",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "extracted"
+            },
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/final-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "b0e0abbebf807dcf18a83fe60fa55d2f30247eb320bd0b08ce65ec5cbf051bd4",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "final"
+            }
+          ],
+          "qualification_credit": false,
+          "sdk_trailing_commas": 7
+        },
+        {
+          "architecture": {
+            "format": "ELF64",
+            "machine": "x86_64",
+            "needed_libraries": [
+              "libxcb.so.1",
+              "libxcb-util.so.1",
+              "libxcb-cursor.so.0",
+              "libxcb-xkb.so.1",
+              "libxkbcommon.so.0",
+              "libxkbcommon-x11.so.0",
+              "libglib-2.0.so.0",
+              "libcairo.so.2",
+              "libpangocairo-1.0.so.0",
+              "libpangoft2-1.0.so.0",
+              "libpango-1.0.so.0",
+              "libfontconfig.so.1",
+              "libgobject-2.0.so.0",
+              "libexpat.so.1",
+              "libstdc++.so.6",
+              "libm.so.6",
+              "libgcc_s.so.1",
+              "libc.so.6"
+            ],
+            "rpath": [],
+            "runpath": [],
+            "scope": "Static direct dependencies only; no dynamic loader or plugin code executed"
+          },
+          "bundle_path": "MHACArticulum.vst3",
+          "expected_plugin": {
+            "class_id": "5F86D4A1C7284A91B8C12F7DE09A6354",
+            "controller_id": "D21A8E9063CF4B109A287E5B4471C2DF",
+            "name": "MHAC ARTICULUM",
+            "parameters": [
+              {
+                "id": "2200",
+                "name": "Tongue front/back"
+              },
+              {
+                "id": "2201",
+                "name": "Tongue height"
+              },
+              {
+                "id": "2202",
+                "name": "Lip round"
+              },
+              {
+                "id": "2203",
+                "name": "Aspiration"
+              },
+              {
+                "id": "2204",
+                "name": "Nasal coupling"
+              },
+              {
+                "id": "2205",
+                "name": "Pitch (-24..24 st)"
+              },
+              {
+                "id": "2206",
+                "name": "Gain"
+              }
+            ],
+            "type": "instrument"
+          },
+          "loaded_instance_observed": false,
+          "module_binary": "Contents/x86_64-linux/MHACArticulum.so",
+          "module_binary_sha256": "06cac296c79236cdae238836d8c63ad08a4463b1f2eace8d1436fcab6f2a8599",
+          "moduleinfo_sha256": "6f9146f4ce641582a2f09b2a46899d5b6b232089fa52b9ddffa4a5c42aae4feb",
+          "packaging_processor_identity": {
+            "CID": "5F86D4A1C7284A91B8C12F7DE09A6354",
+            "Cardinality": 2147483647,
+            "Category": "Audio Module Class",
+            "Class Flags": 1,
+            "Name": "MHAC ARTICULUM",
+            "SDKVersion": "VST 3.8.0",
+            "Snapshots": [],
+            "Sub Categories": [
+              "Instrument",
+              "Synth"
+            ],
+            "Vendor": "MHAC",
+            "Version": "0.2.0"
+          },
+          "parameter_identity_scope": "Seven IDs were asserted by the exact pinned producer probe in built/first/final extracted modules and both reloads. Names are source-reviewed expectations. This intake loads no instance.",
+          "payload": {
+            "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+            "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+            "Contents/Resources/articulum.uidesc": "fb750c6e9b95131d73aee65173611b93856c8f929f1a9be9ab5e42bd4dc893c8",
+            "Contents/Resources/moduleinfo.json": "6f9146f4ce641582a2f09b2a46899d5b6b232089fa52b9ddffa4a5c42aae4feb",
+            "Contents/x86_64-linux/MHACArticulum.so": "06cac296c79236cdae238836d8c63ad08a4463b1f2eace8d1436fcab6f2a8599"
+          },
+          "producer_factory_receipts": [
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/built-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "93e8958166141090136d12cec6ad8366a8188188ec8b2aec10632b70d7d1748d",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "built"
+            },
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/extracted-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "93e8958166141090136d12cec6ad8366a8188188ec8b2aec10632b70d7d1748d",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "extracted"
+            },
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/final-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "93e8958166141090136d12cec6ad8366a8188188ec8b2aec10632b70d7d1748d",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "final"
+            }
+          ],
+          "qualification_credit": false,
+          "sdk_trailing_commas": 7
+        }
+      ]
+    },
+    {
+      "platform": "windows-x64",
+      "artifact": {
+        "id": 15326294815,
+        "inner_sha256": "57588b5eafcceaa7cc9e8303564a8d0795f06e1657b2ae407dffbe4bdcd9e6f7",
+        "inner_size_in_bytes": 8856724,
+        "job_id": 141471689733,
+        "job_name": "vst3 (windows-2022)",
+        "manifest_files": 77,
+        "manifest_sha256": "11b6e73536cb68582bdc9fcb71eb15392772183bb658866114fc9eb5f30c5988",
+        "name": "MHAC-VST-TTS-PACKAGE-CLOSURE-001-Windows",
+        "platform": "windows-x64",
+        "sha256": "92cf28ea09f78149b31d9fad9b7ac0d4001d50511f8b7f9425ae72fe252b5093",
+        "size_in_bytes": 10047507
+      },
+      "inner_archive": {
+        "byte_size": 8856724,
+        "path": "MHAC-VST-TTS-FOUNDRY-002.zip",
+        "sha256": "57588b5eafcceaa7cc9e8303564a8d0795f06e1657b2ae407dffbe4bdcd9e6f7"
+      },
+      "manifest_files_verified": 77,
+      "modules": [
+        {
+          "architecture": {
+            "delay_import_table_present": false,
+            "dll": true,
+            "format": "PE32+",
+            "imported_libraries": [
+              "KERNEL32.dll",
+              "USER32.dll",
+              "GDI32.dll",
+              "SHELL32.dll",
+              "ole32.dll",
+              "MSVCP140.dll",
+              "MSVCP140_CODECVT_IDS.dll",
+              "d2d1.dll",
+              "DWrite.dll",
+              "d3d11.dll",
+              "SHLWAPI.dll",
+              "IMM32.dll",
+              "dwmapi.dll",
+              "OPENGL32.dll",
+              "VCRUNTIME140.dll",
+              "VCRUNTIME140_1.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-utility-l1-1-0.dll",
+              "api-ms-win-crt-time-l1-1-0.dll"
+            ],
+            "machine": "AMD64",
+            "scope": "Static ordinary imports only; delay/transitive resolution and execution are not performed"
+          },
+          "bundle_path": "MHACLogos.vst3",
+          "expected_plugin": {
+            "class_id": "E3B14C6F32DA44F1A221D9836F4AC587",
+            "controller_id": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+            "name": "MHAC LOGOS",
+            "parameters": [
+              {
+                "id": "2100",
+                "name": "Pitch (-24..24 st)"
+              },
+              {
+                "id": "2101",
+                "name": "Speech rate"
+              },
+              {
+                "id": "2102",
+                "name": "Whisper"
+              },
+              {
+                "id": "2103",
+                "name": "Formant shift"
+              },
+              {
+                "id": "2104",
+                "name": "Articulation"
+              },
+              {
+                "id": "2105",
+                "name": "Phrase program"
+              },
+              {
+                "id": "2106",
+                "name": "Gain"
+              }
+            ],
+            "type": "instrument"
+          },
+          "loaded_instance_observed": false,
+          "module_binary": "Contents/x86_64-win/MHACLogos.vst3",
+          "module_binary_sha256": "2637d0d09989a690a0b1359b6e9ad4392e947d05d8b1b284ee4ab8c586f56d2e",
+          "moduleinfo_sha256": "b0d6d01e1e9eb612d59329bac443481f4d83f216eb843cdc05502a81f2ef840f",
+          "packaging_processor_identity": {
+            "CID": "E3B14C6F32DA44F1A221D9836F4AC587",
+            "Cardinality": 2147483647,
+            "Category": "Audio Module Class",
+            "Class Flags": 1,
+            "Name": "MHAC LOGOS",
+            "SDKVersion": "VST 3.8.0",
+            "Snapshots": [],
+            "Sub Categories": [
+              "Instrument",
+              "Synth"
+            ],
+            "Vendor": "MHAC",
+            "Version": "0.2.0"
+          },
+          "parameter_identity_scope": "Seven IDs were asserted by the exact pinned producer probe in built/first/final extracted modules and both reloads. Names are source-reviewed expectations. This intake loads no instance.",
+          "payload": {
+            "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+            "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+            "Contents/Resources/logos.uidesc": "71110118b551c71b6ccba0c20d258d88d24ad3961240f99e8cfa7c9292efeecc",
+            "Contents/Resources/moduleinfo.json": "b0d6d01e1e9eb612d59329bac443481f4d83f216eb843cdc05502a81f2ef840f",
+            "Contents/x86_64-win/MHACLogos.vst3": "2637d0d09989a690a0b1359b6e9ad4392e947d05d8b1b284ee4ab8c586f56d2e",
+            "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+            "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+          },
+          "producer_factory_receipts": [
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/built-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "0bd5f9c5aa48795157239e3aaad301f19ea603f888297b3ff145f4fc79831e27",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "built"
+            },
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/extracted-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "0bd5f9c5aa48795157239e3aaad301f19ea603f888297b3ff145f4fc79831e27",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "extracted"
+            },
+            {
+              "controller_cid": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+              "outer_member": "validation/final-MHACLogos-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2100,
+                2101,
+                2102,
+                2103,
+                2104,
+                2105,
+                2106
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "E3B14C6F32DA44F1A221D9836F4AC587",
+              "receipt_sha256": "0bd5f9c5aa48795157239e3aaad301f19ea603f888297b3ff145f4fc79831e27",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 1,
+                  "tail_samples": 0
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 0,
+                  "reload_pass": 2,
+                  "tail_samples": 0
+                }
+              ],
+              "stage": "final"
+            }
+          ],
+          "qualification_credit": false,
+          "sdk_trailing_commas": 7
+        },
+        {
+          "architecture": {
+            "delay_import_table_present": false,
+            "dll": true,
+            "format": "PE32+",
+            "imported_libraries": [
+              "KERNEL32.dll",
+              "USER32.dll",
+              "GDI32.dll",
+              "SHELL32.dll",
+              "ole32.dll",
+              "MSVCP140.dll",
+              "MSVCP140_CODECVT_IDS.dll",
+              "d2d1.dll",
+              "DWrite.dll",
+              "d3d11.dll",
+              "SHLWAPI.dll",
+              "IMM32.dll",
+              "dwmapi.dll",
+              "OPENGL32.dll",
+              "VCRUNTIME140.dll",
+              "VCRUNTIME140_1.dll",
+              "api-ms-win-crt-runtime-l1-1-0.dll",
+              "api-ms-win-crt-math-l1-1-0.dll",
+              "api-ms-win-crt-string-l1-1-0.dll",
+              "api-ms-win-crt-heap-l1-1-0.dll",
+              "api-ms-win-crt-convert-l1-1-0.dll",
+              "api-ms-win-crt-stdio-l1-1-0.dll",
+              "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "api-ms-win-crt-utility-l1-1-0.dll",
+              "api-ms-win-crt-time-l1-1-0.dll"
+            ],
+            "machine": "AMD64",
+            "scope": "Static ordinary imports only; delay/transitive resolution and execution are not performed"
+          },
+          "bundle_path": "MHACArticulum.vst3",
+          "expected_plugin": {
+            "class_id": "5F86D4A1C7284A91B8C12F7DE09A6354",
+            "controller_id": "D21A8E9063CF4B109A287E5B4471C2DF",
+            "name": "MHAC ARTICULUM",
+            "parameters": [
+              {
+                "id": "2200",
+                "name": "Tongue front/back"
+              },
+              {
+                "id": "2201",
+                "name": "Tongue height"
+              },
+              {
+                "id": "2202",
+                "name": "Lip round"
+              },
+              {
+                "id": "2203",
+                "name": "Aspiration"
+              },
+              {
+                "id": "2204",
+                "name": "Nasal coupling"
+              },
+              {
+                "id": "2205",
+                "name": "Pitch (-24..24 st)"
+              },
+              {
+                "id": "2206",
+                "name": "Gain"
+              }
+            ],
+            "type": "instrument"
+          },
+          "loaded_instance_observed": false,
+          "module_binary": "Contents/x86_64-win/MHACArticulum.vst3",
+          "module_binary_sha256": "c94a3615febcc458477fdcd5cb26289dd63e801490097f02b4e513ba1f1f2b92",
+          "moduleinfo_sha256": "2b32e32efabee84ee135fce49f7ed4a85f87f3834e5c00d3b6f504611b234e41",
+          "packaging_processor_identity": {
+            "CID": "5F86D4A1C7284A91B8C12F7DE09A6354",
+            "Cardinality": 2147483647,
+            "Category": "Audio Module Class",
+            "Class Flags": 1,
+            "Name": "MHAC ARTICULUM",
+            "SDKVersion": "VST 3.8.0",
+            "Snapshots": [],
+            "Sub Categories": [
+              "Instrument",
+              "Synth"
+            ],
+            "Vendor": "MHAC",
+            "Version": "0.2.0"
+          },
+          "parameter_identity_scope": "Seven IDs were asserted by the exact pinned producer probe in built/first/final extracted modules and both reloads. Names are source-reviewed expectations. This intake loads no instance.",
+          "payload": {
+            "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+            "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+            "Contents/Resources/articulum.uidesc": "09cbfd04d98395ba68f1043914d748705d1473df9111adbb8df416b6b40fde2f",
+            "Contents/Resources/moduleinfo.json": "2b32e32efabee84ee135fce49f7ed4a85f87f3834e5c00d3b6f504611b234e41",
+            "Contents/x86_64-win/MHACArticulum.vst3": "c94a3615febcc458477fdcd5cb26289dd63e801490097f02b4e513ba1f1f2b92",
+            "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+            "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+          },
+          "producer_factory_receipts": [
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/built-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "5f86fb75169003e677981f46ef04a1f87bbcbc60e7683a6abdb50e8cf0645506",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "built"
+            },
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/extracted-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "5f86fb75169003e677981f46ef04a1f87bbcbc60e7683a6abdb50e8cf0645506",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "extracted"
+            },
+            {
+              "controller_cid": "D21A8E9063CF4B109A287E5B4471C2DF",
+              "outer_member": "validation/final-MHACArticulum-host.txt",
+              "parameter_ids_asserted_by_pinned_probe": [
+                2200,
+                2201,
+                2202,
+                2203,
+                2204,
+                2205,
+                2206
+              ],
+              "parameter_name_observation": "Not printed by producer probe; names are reviewed source expectations",
+              "probe_source_blob": "fdfca75d2c683f9befa5ef4423f3715df39a24ea",
+              "processor_cid": "5F86D4A1C7284A91B8C12F7DE09A6354",
+              "receipt_sha256": "5f86fb75169003e677981f46ef04a1f87bbcbc60e7683a6abdb50e8cf0645506",
+              "reloads": [
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 1,
+                  "tail_samples": 14882
+                },
+                {
+                  "configurations": 4,
+                  "latency_samples": 2,
+                  "reload_pass": 2,
+                  "tail_samples": 14882
+                }
+              ],
+              "stage": "final"
+            }
+          ],
+          "qualification_credit": false,
+          "sdk_trailing_commas": 7
+        }
+      ]
+    }
+  ]
+}

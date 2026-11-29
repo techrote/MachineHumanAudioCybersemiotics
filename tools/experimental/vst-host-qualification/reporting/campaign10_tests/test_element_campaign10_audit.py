@@ -44,14 +44,13 @@ def setup_fixture(case=NEW):
         "native_process_calls_before": 0, "native_process_calls_after": 1,
         "parameters_before": [{**item, "value": values[item["id"]]} for item in case["plugin"]["parameters"]],
         "input_peak": 0, "midi_event_count": 0, "stimulus_parameter_event_count": 0,
-        "native_input_midi_total_count": 0,
         "audio": {"frames": 256, "channels": 2, "sample_rate": 48000.0, "finite": True,
                   "rms": 0, "peak": 0, "input_peak": 0, "native_process_calls": 1,
                   "native_processed_frames": 256, "native_input_midi_events": 0,
                   "wav_path": "/case/save/state-setup/render.wav"},
     }
     if case["state_setup"] == audit.NATIVE_INITIAL_SETUP:
-        setup.update(native_input_midi_messages=[], native_input_midi_overflow=False)
+        setup.update(native_input_midi_total_count=0, native_input_midi_messages=[], native_input_midi_overflow=False)
     return setup, {"campaign/case/save/state-setup/render.wav": wav}
 
 
@@ -175,11 +174,14 @@ class ElementCampaign10Boundaries(unittest.TestCase):
             result = audit.poly_setup(reader, "campaign/case", audit.ppath("/case", PLATFORM), "save",
                                       {"state_setup": setup}, OLD, "save", PLATFORM)
             self.assertEqual(result["mode"], audit.ORIGINAL_SETUP)
-            changed = copy.deepcopy(setup)
-            changed["native_input_midi_messages"] = []
-            with self.assertRaises(audit.frozen.EvidenceError):
-                audit.poly_setup(reader, "campaign/case", audit.ppath("/case", PLATFORM), "save",
-                                 {"state_setup": changed}, OLD, "save", PLATFORM)
+            self.assertNotIn("native_input_midi_total_count", result)
+            for key, value in (("native_input_midi_total_count", 0),
+                               ("native_input_midi_messages", []), ("native_input_midi_overflow", False)):
+                changed = copy.deepcopy(setup)
+                changed[key] = value
+                with self.assertRaises(audit.frozen.EvidenceError):
+                    audit.poly_setup(reader, "campaign/case", audit.ppath("/case", PLATFORM), "save",
+                                     {"state_setup": changed}, OLD, "save", PLATFORM)
 
     def test_pending_checkpoint_cannot_receive_completion_credit(self):
         pending = {"status": "FAIL", "completion_state": audit.PENDING, "error": audit.PENDING_ERROR}
