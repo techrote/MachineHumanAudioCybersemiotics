@@ -38,7 +38,7 @@ jobs:
           @'
           import hashlib, pathlib, subprocess, sys
           b=subprocess.check_output(['git','show','HEAD:tools/experimental/integration-512-pcm-relay/storage-evaluation-v79/stage-and-run.py'])
-          if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!='0380fb8a01d4c8f0c2b10c66bcb1e5c59083b493':
+          if hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()!='1afe119ede3a4a236fed9c9ad16993c7b4078981':
               raise SystemExit('Evaluator blob mismatch')
           pathlib.Path(sys.argv[1]).write_bytes(b)
           '@ | python - $script

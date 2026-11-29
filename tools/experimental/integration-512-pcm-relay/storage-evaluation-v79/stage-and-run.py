@@ -11,6 +11,7 @@ OVERLAY = {
     'portable-store-v79.cjs': '2fd3c5f5e9453273095b67e48fa711d3727eaaee',
     'test-storage-cuts-v79.cjs': '4657ff1cf8b398367ab78bfbfd583e83ce43318a',
     'test-storage-repair-v79.cjs': '300e29c94495aa85c790a6669804969b7a51fcb9',
+    'test-compare-paths-v79.cjs': '0a094f349f2c2638d433e5e3ab98b6be008b37a8',
 }
 
 def blob(b):
