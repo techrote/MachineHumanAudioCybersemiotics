@@ -28,7 +28,7 @@ Score score(bool loop=true) {
         l.patch.pitch=double(i)-3;
         l.patch.excitation=static_cast<Excitation>(i%3);
         l.delayMs=0;
-        check(edit_phone(l.phrase,0,l.phrase.phones[0],120+static_cast<std::uint16_t>(i)*10,20,static_cast<std::int16_t>(i*40)),"edit phone");
+        check(edit_phone(l.phrase,0,l.phrase.phones[0],static_cast<std::uint16_t>(120+i*10),20,static_cast<std::int16_t>(i*40)),"edit phone");
     }
     return s;
 }
