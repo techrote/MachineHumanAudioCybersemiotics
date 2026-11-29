@@ -68,8 +68,9 @@ jobs:
           if ($probe.Count -ne 1) { throw 'Expected one Release SDK replay executable' }
           & $probe[0].FullName $env:BUNDLE 2>&1 | Tee-Object -FilePath borrowed-sdk.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (-not (Select-String -Path borrowed-sdk.txt -SimpleMatch 'BORROWED_SDK_PASS cases=24 renders=48')) { throw 'Missing score completion receipt' }
-          if (@(Select-String -Path borrowed-sdk.txt -Pattern '^BORROWED_SDK_CASE ').Count -ne 24) { throw 'Missing score case rows' }
+          if (-not (Select-String -Path borrowed-sdk.txt -SimpleMatch 'BORROWED_SDK_PASS cases=36 renders=72')) { throw 'Missing score completion receipt' }
+          if (@(Select-String -Path borrowed-sdk.txt -Pattern '^BORROWED_SDK_CASE .* pressure=0 ').Count -ne 24) { throw 'Missing legacy score case rows' }
+          if (@(Select-String -Path borrowed-sdk.txt -Pattern '^BORROWED_SDK_CASE .* pressure=1 ').Count -ne 12) { throw 'Missing pressure score case rows' }
       - name: Package portable bundle and evidence
         run: |
           New-Item -ItemType Directory -Path delivery | Out-Null
@@ -81,6 +82,7 @@ jobs:
           "source=$(git rev-parse HEAD)" | Out-File delivery/BUILD-SOURCE.txt -Append -Encoding utf8
           Copy-Item validator.txt delivery/
           Copy-Item borrowed-sdk.txt delivery/
+          Copy-Item tools/experimental/instrument-foundry/guest-organ-622/WITHDRAWAL.md delivery/
           Copy-Item tools/experimental/instrument-foundry/guest-organ-622/README.md delivery/
           Copy-Item tools/experimental/instrument-foundry/guest-organ-622/LIVE.md delivery/GUEST-ORGAN-LIVE.md
           foreach ($part in @('base','pluginterfaces','public.sdk','cmake')) {

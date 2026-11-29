@@ -29,16 +29,17 @@ void setPatch(Engine& e,const Params& p){for(unsigned i=0;i<p.size();++i)e.param
 int sample(int tick,int rate){return int(std::llround(double(tick)*rate/ticksPerSecond));}
 bool exact(Frame a,Frame b){return a.left==b.left&&a.right==b.right&&a.base==b.base&&a.counter==b.counter;}
 struct Event {int at;unsigned note;int type;};
-std::vector<Event> events(int rate){
+std::vector<Event> events(int rate,bool pressure=false){
     std::vector<Event> e;for(unsigned i=0;i<score.size();++i){const auto& n=score[i];e.push_back({sample(n.on-24,rate),i,0});e.push_back({sample(n.on,rate),i,1});e.push_back({sample(n.off,rate),i,2});}
+    if(pressure){e.push_back({sample(1800,rate),1,3});e.push_back({sample(2200,rate),3,3});e.push_back({sample(2600,rate),1,4});e.push_back({sample(3100,rate),3,4});}
     std::sort(e.begin(),e.end(),[](Event a,Event b){return a.at<b.at;});return e;
 }
 void admit(Engine& e,Event v,bool baseline=false,bool invert=false){
     const auto& n=score[v.note];const int id=int(v.note)+1;
-    if(v.type==0)setPatch(e,params(n,baseline,invert));else if(v.type==1)check(e.on(id,n.pitch,0,n.velocity/127.),"note admission");else e.off(id);
+    if(v.type==0)setPatch(e,params(n,baseline,invert));else if(v.type==1)check(e.on(id,n.pitch,0,n.velocity/127.),"note admission");else if(v.type==2)e.off(id);else check(e.pressure(id,v.type==3?1.:0.),"pressure admission");
 }
-std::vector<Frame> render(int rate,int block,bool baseline=false,bool invert=false){
-    Engine e;check(e.prepare(rate),"prepare");const auto ev=events(rate);std::size_t next=0;const int end=sample(duration,rate);std::vector<Frame> out;out.reserve(std::size_t(end));
+std::vector<Frame> render(int rate,int block,bool baseline=false,bool invert=false,bool pressure=false){
+    Engine e;check(e.prepare(rate),"prepare");const auto ev=events(rate,pressure);std::size_t next=0;const int end=sample(duration,rate);std::vector<Frame> out;out.reserve(std::size_t(end));
     for(int start=0;start<end;start+=block)for(int s=start;s<std::min(start+block,end);++s){while(next<ev.size()&&ev[next].at==s)admit(e,ev[next++],baseline,invert);out.push_back(e.tick());}
     check(next==ev.size(),"event consumption");return out;
 }

@@ -29,17 +29,18 @@ void note(EventList& list,const borrowed::Event& v,int pos){
     const auto& n=borrowed::score[v.note]; Steinberg::Vst::Event e{};
     e.busIndex=0;e.sampleOffset=v.at-pos;
     if(v.type==1){e.type=Steinberg::Vst::Event::kNoteOnEvent;e.noteOn.channel=0;e.noteOn.pitch=int16(n.pitch);e.noteOn.noteId=int32(v.note)+1;e.noteOn.velocity=float(n.velocity/127.);}
+    else if(v.type==3||v.type==4){e.type=Steinberg::Vst::Event::kPolyPressureEvent;e.polyPressure.channel=0;e.polyPressure.pitch=int16(n.pitch);e.polyPressure.noteId=int32(v.note)+1;e.polyPressure.pressure=v.type==3?1.f:0.f;}
     else{e.type=Steinberg::Vst::Event::kNoteOffEvent;e.noteOff.channel=0;e.noteOff.pitch=int16(n.pitch);e.noteOff.noteId=int32(v.note)+1;}
     ok(list.addEvent(e),"note event");
 }
 using Sample=std::array<double,4>;
 using Audio=std::vector<Sample>;
-template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostApplication* host,int rate,int block,bool stereo,bool baseline,const std::vector<guest::Frame>& ref){
+template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostApplication* host,int rate,int block,bool stereo,bool baseline,bool pressure,const std::vector<guest::Frame>& ref){
     using borrowed::check;
     const auto& factory=module->getFactory();factory.setHostContext(host);
     for(const auto& info:factory.classInfos()){
         if(info.category()!=kVstAudioEffectClass)continue;
-        check(info.name()=="MHAC Guest Organ"&&info.version()=="0.3.1","factory identity");
+        check(info.name()=="MHAC Guest Organ"&&info.version()=="0.4.0","factory identity");
         auto c=factory.createInstance<IComponent>(info.ID());check(bool(c),"component");
         FUnknownPtr<IAudioProcessor> proc(c.get());check(proc.getInterface()!=nullptr,"processor");
         Life life{c.get(),proc.getInterface()};
@@ -66,14 +67,14 @@ template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostAppl
         else{outs[0].channelBuffers64=main;outs[1].channelBuffers64=base;outs[2].channelBuffers64=counter;}
         ParameterChanges params(11);EventList events(16);
         ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=fmt;d.numOutputs=3;d.outputs=outs;d.inputEvents=&events;d.inputParameterChanges=&params;
-        const auto scoreEvents=borrowed::events(rate);size_t next=0;unsigned points=0,notes=0;
+        const auto scoreEvents=borrowed::events(rate,pressure);size_t next=0;unsigned points=0,notes=0,pressures=0;
         double err=0;
         for(int pos=0;pos<total;pos+=block){
             const int n=std::min(block,total-pos);d.numSamples=n;params.clearQueue();events.clear();
             while(next<scoreEvents.size()&&scoreEvents[next].at<pos+n){
                 const auto v=scoreEvents[next++];check(v.at>=pos,"event offset");
                 if(v.type==0){const auto patch=borrowed::params(borrowed::score[v.note],baseline);for(unsigned k=0;k<patch.size();++k){point(params,1200+k,v.at-pos,patch[k]);++points;}}
-                else{note(events,v,pos);++notes;}
+                else{note(events,v,pos);if(v.type==3||v.type==4)++pressures;else ++notes;}
             }
             for(auto& v:buffers)std::fill_n(v.data(),n,T(9));
             for(auto& out:outs)out.silenceFlags=0;
@@ -94,7 +95,7 @@ template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostAppl
             }
             for(unsigned i=0;i<3;++i)check(outs[i].silenceFlags==flags[i],"silence flags");
         }
-        check(points==66&&notes==12&&next==scoreEvents.size(),"complete score admission");
+        check(points==66&&notes==12&&pressures==(pressure?4u:0u)&&next==scoreEvents.size(),"complete score admission");
         // SDK note velocities are float, native reference uses double; allow only sub-PCM error.
         check(err<2e-7,"native reference disagreement");
         MemoryStream state;ok(c->getState(&state),"get state");
@@ -105,12 +106,13 @@ template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostAppl
     throw std::runtime_error("no audio factory");
 }
 template<class T> void matrix(const VST3::Hosting::Module::Ptr& module,HostApplication* host,int rate,unsigned& cases){
-    for(bool stereo:{false,true})for(bool baseline:{false,true}){
-        const auto ref=borrowed::render(rate,257,baseline);
-        auto a=replay<T>(module,host,rate,257,stereo,baseline,ref);
-        auto b=replay<T>(module,host,rate,1024,stereo,baseline,ref);
+    for(bool stereo:{false,true})for(int scenario:{0,1,2}){
+        const bool baseline=scenario==0,pressure=scenario==2;
+        const auto ref=borrowed::render(rate,257,baseline,false,pressure);
+        auto a=replay<T>(module,host,rate,257,stereo,baseline,pressure,ref);
+        auto b=replay<T>(module,host,rate,1024,stereo,baseline,pressure,ref);
         borrowed::check(a==b,"partition comparison");
-        std::cout<<"BORROWED_SDK_CASE rate="<<rate<<" bits="<<sizeof(T)*8<<" stereo="<<stereo<<" baseline="<<baseline<<" frames="<<a.size()<<std::endl;
+        std::cout<<"BORROWED_SDK_CASE rate="<<rate<<" bits="<<sizeof(T)*8<<" stereo="<<stereo<<" baseline="<<baseline<<" pressure="<<pressure<<" frames="<<a.size()<<std::endl;
         ++cases;
     }
 }
@@ -121,7 +123,7 @@ int main(int argc,char** argv){
         std::string error;auto module=VST3::Hosting::Module::create(argv[1],error);if(!module)throw std::runtime_error(error);
         auto host=owned(new HostApplication);unsigned cases=0;
         for(int rate:{44100,48000,96000}){matrix<float>(module,host.get(),rate,cases);matrix<double>(module,host.get(),rate,cases);}
-        borrowed::check(cases==24,"case count");
-        std::cout<<"BORROWED_SDK_PASS cases=24 renders=48"<<std::endl;return 0;
+        borrowed::check(cases==36,"case count");
+        std::cout<<"BORROWED_SDK_PASS cases=36 renders=72"<<std::endl;return 0;
     }catch(const std::exception& e){std::cerr<<"BORROWED_SDK_FAIL "<<e.what()<<std::endl;return 1;}
 }

@@ -43,6 +43,7 @@ public:
     void parameter(unsigned i,double x) noexcept {if(i>=Count||!std::isfinite(x))return;p[i]=normalized(i,x);sync();}
     bool on(int id,int note,double tuning,double velocity) noexcept{return e.on(id,note,tuning,velocity);}
     void off(int id) noexcept{e.off(id);}
+    bool pressure(int id,double value) noexcept{return e.pressure(id,value);}
     Frame tick() noexcept{return e.tick();}
 };
 template<class T> void write(Frame f,T** main,unsigned channels,T* base,T* counter,unsigned i) noexcept {
