@@ -1,0 +1,921 @@
+﻿2026-11-29T17:21:38.0503896Z Current runner version: '2.338.2'
+2026-11-29T17:21:38.0528348Z ##[group]Runner Image Provisioner
+2026-11-29T17:21:38.0529139Z Hosted Compute Agent
+2026-11-29T17:21:38.0529658Z Version: 20261111.635
+2026-11-29T17:21:38.0530248Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T17:21:38.0530899Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T17:21:38.0531576Z Worker ID: {4c7fe270-44fe-4d9b-97d8-69d5debbe4d7}
+2026-11-29T17:21:38.0532219Z Region: westcentralus
+2026-11-29T17:21:38.0532704Z Cloud: Azure
+2026-11-29T17:21:38.0533190Z ##[endgroup]
+2026-11-29T17:21:38.0534337Z ##[group]Operating System
+2026-11-29T17:21:38.0534899Z Microsoft Windows Server 2022
+2026-11-29T17:21:38.0535463Z 10.0.20348
+2026-11-29T17:21:38.0535887Z Datacenter
+2026-11-29T17:21:38.0536350Z ##[endgroup]
+2026-11-29T17:21:38.0536841Z ##[group]Runner Image
+2026-11-29T17:21:38.0537434Z Image: windows-2022
+2026-11-29T17:21:38.0537992Z Version: 20261123.376.1
+2026-11-29T17:21:38.0539382Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-29T17:21:38.0540804Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-29T17:21:38.0541680Z ##[endgroup]
+2026-11-29T17:21:38.0542726Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T17:21:38.0545072Z Actions: read
+2026-11-29T17:21:38.0545588Z Contents: read
+2026-11-29T17:21:38.0546035Z Metadata: read
+2026-11-29T17:21:38.0546495Z ##[endgroup]
+2026-11-29T17:21:38.0548368Z Secret source: Actions
+2026-11-29T17:21:38.0549159Z Cache mode: write
+2026-11-29T17:21:38.0549777Z Prepare workflow directory
+2026-11-29T17:21:38.1078359Z Prepare all required actions
+2026-11-29T17:21:38.1127445Z Getting action download info
+2026-11-29T17:21:38.4658658Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T17:21:38.5603245Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-29T17:21:38.6727138Z Download action repository 'ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756' (SHA:0b201ec74fa43914dc39ae48a89fd1d8cb592756)
+2026-11-29T17:21:39.0998929Z Download action repository 'actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-11-29T17:21:39.2225371Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T17:21:39.5479432Z Uses: techrote/MachineHumanAudioCybersemiotics/.github/workflows/vst-independent-hosts.yml@refs/pull/832/merge (1f14ec09c6b0a7bac8cb9453af1ea5a297814f45)
+2026-11-29T17:21:39.5484039Z ##[group] Inputs
+2026-11-29T17:21:39.5484661Z   infrastructure_sha: 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:39.5485397Z   request: campaign-request.json
+2026-11-29T17:21:39.5485943Z   case_id: 
+2026-11-29T17:21:39.5486372Z ##[endgroup]
+2026-11-29T17:21:39.5486913Z Complete job name: qualification / bespoke / windows-x64
+2026-11-29T17:21:39.7190510Z ##[group]Run if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+2026-11-29T17:21:39.7191951Z [36;1mif [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then[0m
+2026-11-29T17:21:39.7192843Z [36;1m  echo 'An immutable 40-hex infrastructure SHA is required.' >&2[0m
+2026-11-29T17:21:39.7193565Z [36;1m  exit 1[0m
+2026-11-29T17:21:39.7194093Z [36;1mfi[0m
+2026-11-29T17:21:39.7196668Z [36;1mecho "sha=$REQUESTED_INFRASTRUCTURE_SHA" >> "$GITHUB_OUTPUT"[0m
+2026-11-29T17:21:39.7234501Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:21:39.7235570Z env:
+2026-11-29T17:21:39.7236000Z   HOST_NAME: bespoke
+2026-11-29T17:21:39.7236494Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:39.7237249Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:39.7237924Z   TARGET_CASE: 
+2026-11-29T17:21:39.7240669Z   PYTHONUTF8: 1
+2026-11-29T17:21:39.7241760Z   REQUESTED_INFRASTRUCTURE_SHA: 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:39.7242604Z ##[endgroup]
+2026-11-29T17:21:40.2767937Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-29T17:21:40.2768830Z with:
+2026-11-29T17:21:40.2769418Z   repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T17:21:40.2770131Z   ref: 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:40.2770719Z   persist-credentials: false
+2026-11-29T17:21:40.2774582Z   token: ***
+2026-11-29T17:21:40.2774990Z   ssh-strict: true
+2026-11-29T17:21:40.2775478Z   ssh-user: git
+2026-11-29T17:21:40.2775922Z   clean: true
+2026-11-29T17:21:40.2776348Z   sparse-checkout-cone-mode: true
+2026-11-29T17:21:40.2776872Z   fetch-depth: 1
+2026-11-29T17:21:40.2777287Z   fetch-tags: false
+2026-11-29T17:21:40.2777725Z   show-progress: true
+2026-11-29T17:21:40.2778190Z   lfs: false
+2026-11-29T17:21:40.2778582Z   submodules: false
+2026-11-29T17:21:40.2779054Z   set-safe-directory: true
+2026-11-29T17:21:40.2779544Z   allow-unsafe-pr-checkout: false
+2026-11-29T17:21:40.2780093Z env:
+2026-11-29T17:21:40.2780574Z   HOST_NAME: bespoke
+2026-11-29T17:21:40.2781034Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:40.2781548Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:40.2782120Z   TARGET_CASE: 
+2026-11-29T17:21:40.2782548Z   PYTHONUTF8: 1
+2026-11-29T17:21:40.2782951Z ##[endgroup]
+2026-11-29T17:21:40.4269044Z Syncing repository: techrote/MachineHumanAudioCybersemiotics
+2026-11-29T17:21:40.4270921Z ##[group]Getting Git version info
+2026-11-29T17:21:40.4271819Z Working directory is 'D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics'
+2026-11-29T17:21:40.5068661Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-29T17:21:40.8308296Z git version 2.56.1.windows.1
+2026-11-29T17:21:40.8352401Z ##[endgroup]
+2026-11-29T17:21:40.8367093Z Temporarily overriding HOME='D:\a\_temp\0133c8bb-fd1c-43f4-abce-fe8d5dd49131' before making global git config changes
+2026-11-29T17:21:40.8370149Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T17:21:40.8378433Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics
+2026-11-29T17:21:40.9053683Z Deleting the contents of 'D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics'
+2026-11-29T17:21:40.9058120Z ##[group]Determining repository object format
+2026-11-29T17:21:40.9060527Z ##[endgroup]
+2026-11-29T17:21:40.9062238Z ##[group]Initializing the repository
+2026-11-29T17:21:40.9071790Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics
+2026-11-29T17:21:40.9744861Z Initialized empty Git repository in D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/
+2026-11-29T17:21:40.9785505Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T17:21:41.0401012Z ##[endgroup]
+2026-11-29T17:21:41.0403169Z ##[group]Disabling automatic garbage collection
+2026-11-29T17:21:41.0410386Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-29T17:21:41.0728030Z ##[endgroup]
+2026-11-29T17:21:41.0729974Z ##[group]Setting up auth
+2026-11-29T17:21:41.0731463Z Removing SSH command configuration
+2026-11-29T17:21:41.0738355Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:21:41.1061171Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:21:42.1762820Z Removing HTTP extra header
+2026-11-29T17:21:42.1773232Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:21:42.2072986Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:21:42.7160499Z Removing includeIf entries pointing to credentials config files
+2026-11-29T17:21:42.7171651Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T17:21:42.7469270Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-29T17:21:43.2392095Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-29T17:21:43.2708637Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:43.3006865Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:43.3370475Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:43.3681016Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:43.3977138Z ##[endgroup]
+2026-11-29T17:21:43.3978283Z ##[group]Fetching the repository
+2026-11-29T17:21:43.3988796Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:45.7306224Z From https://github.com/techrote/MachineHumanAudioCybersemiotics
+2026-11-29T17:21:45.7307182Z  * branch              1f8418b074e70e0f26278789d109d5e9aa6272e6 -> FETCH_HEAD
+2026-11-29T17:21:45.7360851Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 1f8418b074e70e0f26278789d109d5e9aa6272e6^{object}
+2026-11-29T17:21:45.7650264Z 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:45.7681973Z ##[endgroup]
+2026-11-29T17:21:45.7682817Z ##[group]Determining the checkout info
+2026-11-29T17:21:45.7683578Z ##[endgroup]
+2026-11-29T17:21:45.7691373Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-29T17:21:45.8023686Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-29T17:21:45.8322501Z ##[group]Checking out the ref
+2026-11-29T17:21:45.8330513Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:46.8859878Z Updating files:  33% (8331/24663)
+2026-11-29T17:21:46.9181972Z Updating files:  34% (8386/24663)
+2026-11-29T17:21:46.9453212Z Updating files:  35% (8633/24663)
+2026-11-29T17:21:46.9713049Z Updating files:  36% (8879/24663)
+2026-11-29T17:21:46.9974763Z Updating files:  37% (9126/24663)
+2026-11-29T17:21:47.0246197Z Updating files:  38% (9372/24663)
+2026-11-29T17:21:47.0494470Z Updating files:  39% (9619/24663)
+2026-11-29T17:21:47.0743301Z Updating files:  40% (9866/24663)
+2026-11-29T17:21:47.0998347Z Updating files:  41% (10112/24663)
+2026-11-29T17:21:47.1249463Z Updating files:  42% (10359/24663)
+2026-11-29T17:21:47.1509718Z Updating files:  43% (10606/24663)
+2026-11-29T17:21:47.1780089Z Updating files:  44% (10852/24663)
+2026-11-29T17:21:47.2038381Z Updating files:  45% (11099/24663)
+2026-11-29T17:21:47.2301116Z Updating files:  46% (11345/24663)
+2026-11-29T17:21:47.2554175Z Updating files:  47% (11592/24663)
+2026-11-29T17:21:47.2815242Z Updating files:  48% (11839/24663)
+2026-11-29T17:21:47.3085638Z Updating files:  49% (12085/24663)
+2026-11-29T17:21:47.3340937Z Updating files:  50% (12332/24663)
+2026-11-29T17:21:47.3596170Z Updating files:  51% (12579/24663)
+2026-11-29T17:21:47.3850646Z Updating files:  52% (12825/24663)
+2026-11-29T17:21:47.4118518Z Updating files:  53% (13072/24663)
+2026-11-29T17:21:47.4361567Z Updating files:  54% (13319/24663)
+2026-11-29T17:21:47.4615403Z Updating files:  55% (13565/24663)
+2026-11-29T17:21:47.4861640Z Updating files:  56% (13812/24663)
+2026-11-29T17:21:47.5102132Z Updating files:  57% (14058/24663)
+2026-11-29T17:21:47.5350675Z Updating files:  58% (14305/24663)
+2026-11-29T17:21:47.5592101Z Updating files:  59% (14552/24663)
+2026-11-29T17:21:47.5833052Z Updating files:  60% (14798/24663)
+2026-11-29T17:21:47.6084157Z Updating files:  61% (15045/24663)
+2026-11-29T17:21:47.6333248Z Updating files:  62% (15292/24663)
+2026-11-29T17:21:47.6578856Z Updating files:  63% (15538/24663)
+2026-11-29T17:21:47.7303711Z Updating files:  64% (15785/24663)
+2026-11-29T17:21:47.9132079Z Updating files:  65% (16031/24663)
+2026-11-29T17:21:47.9329364Z Updating files:  65% (16112/24663)
+2026-11-29T17:21:47.9587990Z Updating files:  66% (16278/24663)
+2026-11-29T17:21:47.9854567Z Updating files:  67% (16525/24663)
+2026-11-29T17:21:48.0113714Z Updating files:  68% (16771/24663)
+2026-11-29T17:21:48.0363152Z Updating files:  69% (17018/24663)
+2026-11-29T17:21:48.0610182Z Updating files:  70% (17265/24663)
+2026-11-29T17:21:48.0865834Z Updating files:  71% (17511/24663)
+2026-11-29T17:21:48.1112371Z Updating files:  72% (17758/24663)
+2026-11-29T17:21:48.1364090Z Updating files:  73% (18004/24663)
+2026-11-29T17:21:48.1607076Z Updating files:  74% (18251/24663)
+2026-11-29T17:21:48.1873033Z Updating files:  75% (18498/24663)
+2026-11-29T17:21:48.2299059Z Updating files:  76% (18744/24663)
+2026-11-29T17:21:48.2571487Z Updating files:  77% (18991/24663)
+2026-11-29T17:21:48.2839557Z Updating files:  78% (19238/24663)
+2026-11-29T17:21:48.3098060Z Updating files:  79% (19484/24663)
+2026-11-29T17:21:48.3341058Z Updating files:  80% (19731/24663)
+2026-11-29T17:21:48.3582184Z Updating files:  81% (19978/24663)
+2026-11-29T17:21:48.3817554Z Updating files:  82% (20224/24663)
+2026-11-29T17:21:48.4057512Z Updating files:  83% (20471/24663)
+2026-11-29T17:21:48.4304463Z Updating files:  84% (20717/24663)
+2026-11-29T17:21:48.4548575Z Updating files:  85% (20964/24663)
+2026-11-29T17:21:48.4798223Z Updating files:  86% (21211/24663)
+2026-11-29T17:21:48.5054909Z Updating files:  87% (21457/24663)
+2026-11-29T17:21:48.5313706Z Updating files:  88% (21704/24663)
+2026-11-29T17:21:48.5557644Z Updating files:  89% (21951/24663)
+2026-11-29T17:21:48.6022791Z Updating files:  90% (22197/24663)
+2026-11-29T17:21:48.6253263Z Updating files:  91% (22444/24663)
+2026-11-29T17:21:48.6559226Z Updating files:  92% (22690/24663)
+2026-11-29T17:21:48.6819809Z Updating files:  93% (22937/24663)
+2026-11-29T17:21:48.7051542Z Updating files:  94% (23184/24663)
+2026-11-29T17:21:48.7277695Z Updating files:  95% (23430/24663)
+2026-11-29T17:21:48.7520093Z Updating files:  96% (23677/24663)
+2026-11-29T17:21:48.7840940Z Updating files:  97% (23924/24663)
+2026-11-29T17:21:48.8952880Z Updating files:  98% (24170/24663)
+2026-11-29T17:21:48.9254800Z Updating files:  98% (24252/24663)
+2026-11-29T17:21:48.9672867Z Updating files:  99% (24417/24663)
+2026-11-29T17:21:48.9673437Z Updating files: 100% (24663/24663)
+2026-11-29T17:21:48.9673743Z Updating files: 100% (24663/24663), done.
+2026-11-29T17:21:49.0011825Z Note: switching to '1f8418b074e70e0f26278789d109d5e9aa6272e6'.
+2026-11-29T17:21:49.0012382Z 
+2026-11-29T17:21:49.0012716Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T17:21:49.0013307Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T17:21:49.0013853Z state without impacting any branches by switching back to a branch.
+2026-11-29T17:21:49.0014437Z 
+2026-11-29T17:21:49.0014814Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T17:21:49.0015356Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T17:21:49.0015772Z 
+2026-11-29T17:21:49.0015930Z   git switch -c <new-branch-name>
+2026-11-29T17:21:49.0016128Z 
+2026-11-29T17:21:49.0016246Z Or undo this operation with:
+2026-11-29T17:21:49.0016460Z 
+2026-11-29T17:21:49.0016582Z   git switch -
+2026-11-29T17:21:49.0016720Z 
+2026-11-29T17:21:49.0016946Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T17:21:49.0017245Z 
+2026-11-29T17:21:49.0017581Z HEAD is now at 1f8418b0 Qualify pinned Windows software graphics through read-only host workflow reuse
+2026-11-29T17:21:49.0113101Z ##[endgroup]
+2026-11-29T17:21:49.0456545Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-29T17:21:49.0730153Z 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:49.0767254Z ##[group]Removing auth
+2026-11-29T17:21:49.0767614Z Removing SSH command configuration
+2026-11-29T17:21:49.0775654Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:21:49.1070200Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:21:49.6120189Z Removing HTTP extra header
+2026-11-29T17:21:49.6130240Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:21:49.6430995Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:21:50.1126998Z Removing includeIf entries pointing to credentials config files
+2026-11-29T17:21:50.1135140Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T17:21:50.1409447Z includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T17:21:50.1410634Z includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T17:21:50.1411349Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T17:21:50.1411814Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T17:21:50.1446704Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path
+2026-11-29T17:21:50.1713870Z D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:50.1752363Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git.path D\:\\a\\_temp\\git\-credentials\-1fc5edaf\-5e5d\-496a\-8fe8\-a4d0559f8ce2\.config
+2026-11-29T17:21:50.2057181Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path
+2026-11-29T17:21:50.2318761Z D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:50.2355722Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-1fc5edaf\-5e5d\-496a\-8fe8\-a4d0559f8ce2\.config
+2026-11-29T17:21:50.2656473Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T17:21:50.2920359Z /github/runner_temp/git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:50.2958129Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1fc5edaf\-5e5d\-496a\-8fe8\-a4d0559f8ce2\.config
+2026-11-29T17:21:50.3266112Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T17:21:50.3532402Z /github/runner_temp/git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config
+2026-11-29T17:21:50.3566936Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1fc5edaf\-5e5d\-496a\-8fe8\-a4d0559f8ce2\.config
+2026-11-29T17:21:50.3866880Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-29T17:21:50.8783057Z Removing credentials config 'D:\a\_temp\git-credentials-1fc5edaf-5e5d-496a-8fe8-a4d0559f8ce2.config'
+2026-11-29T17:21:50.8794968Z ##[endgroup]
+2026-11-29T17:21:50.9131407Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-29T17:21:50.9131927Z with:
+2026-11-29T17:21:50.9132256Z   python-version: 3.12.10
+2026-11-29T17:21:50.9132596Z   check-latest: false
+2026-11-29T17:21:50.9134966Z   token: ***
+2026-11-29T17:21:50.9135272Z   update-environment: true
+2026-11-29T17:21:50.9135605Z   allow-prereleases: false
+2026-11-29T17:21:50.9135926Z   freethreaded: false
+2026-11-29T17:21:50.9136218Z env:
+2026-11-29T17:21:50.9136514Z   HOST_NAME: bespoke
+2026-11-29T17:21:50.9136829Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:50.9137169Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:50.9137512Z   TARGET_CASE: 
+2026-11-29T17:21:50.9137781Z   PYTHONUTF8: 1
+2026-11-29T17:21:50.9138036Z ##[endgroup]
+2026-11-29T17:21:51.0677124Z ##[group]Installed versions
+2026-11-29T17:21:51.0721377Z (node:5340) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T17:21:51.0722620Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T17:21:51.0723870Z Successfully set up CPython (3.12.10)
+2026-11-29T17:21:51.0724541Z ##[endgroup]
+2026-11-29T17:21:51.1001320Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+2026-11-29T17:21:51.1002525Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json[0m
+2026-11-29T17:21:51.1017618Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:21:51.1018091Z env:
+2026-11-29T17:21:51.1018354Z   HOST_NAME: bespoke
+2026-11-29T17:21:51.1018680Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:51.1019018Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:51.1019408Z   TARGET_CASE: 
+2026-11-29T17:21:51.1019694Z   PYTHONUTF8: 1
+2026-11-29T17:21:51.1020030Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:51.1020593Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:21:51.1021203Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:51.1021699Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:51.1022154Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:51.1022637Z   EXPECTED_INFRASTRUCTURE_SHA: 1f8418b074e70e0f26278789d109d5e9aa6272e6
+2026-11-29T17:21:51.1023074Z ##[endgroup]
+2026-11-29T17:21:52.6062311Z ##[group]Run ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+2026-11-29T17:21:52.6062821Z with:
+2026-11-29T17:21:52.6063067Z   arch: x64
+2026-11-29T17:21:52.6063349Z env:
+2026-11-29T17:21:52.6063624Z   HOST_NAME: bespoke
+2026-11-29T17:21:52.6063906Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:52.6064406Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:52.6064744Z   TARGET_CASE: 
+2026-11-29T17:21:52.6065008Z   PYTHONUTF8: 1
+2026-11-29T17:21:52.6065349Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:52.6065855Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:21:52.6066373Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:52.6066873Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:52.6067329Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:52.6067707Z ##[endgroup]
+2026-11-29T17:21:53.1707111Z Found with vswhere: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat
+2026-11-29T17:21:58.8794232Z ##[group]Environment variables
+2026-11-29T17:21:58.8794704Z Setting CommandPromptType
+2026-11-29T17:21:58.8804838Z Setting DevEnvDir
+2026-11-29T17:21:58.8808658Z Setting ExtensionSdkDir
+2026-11-29T17:21:58.8810765Z Setting EXTERNAL_INCLUDE
+2026-11-29T17:21:58.8815394Z Setting Framework40Version
+2026-11-29T17:21:58.8817605Z Setting FrameworkDir
+2026-11-29T17:21:58.8819351Z Setting FrameworkDir64
+2026-11-29T17:21:58.8821019Z Setting FrameworkVersion
+2026-11-29T17:21:58.8822905Z Setting FrameworkVersion64
+2026-11-29T17:21:58.8824929Z Setting FSHARPINSTALLDIR
+2026-11-29T17:21:58.8828229Z Setting HTMLHelpDir
+2026-11-29T17:21:58.8829831Z Setting IFCPATH
+2026-11-29T17:21:58.8831521Z Setting INCLUDE
+2026-11-29T17:21:58.8834400Z Setting is_x64_arch
+2026-11-29T17:21:58.8836239Z Setting LIB
+2026-11-29T17:21:58.8837977Z Setting LIBPATH
+2026-11-29T17:21:58.8839951Z Setting NETFXSDKDir
+2026-11-29T17:21:58.8841841Z Setting Path
+2026-11-29T17:21:58.8845119Z Setting Platform
+2026-11-29T17:21:58.8847100Z Setting UCRTVersion
+2026-11-29T17:21:58.8848535Z Setting UniversalCRTSdkDir
+2026-11-29T17:21:58.8850586Z Setting VCIDEInstallDir
+2026-11-29T17:21:58.8852059Z Setting VCINSTALLDIR
+2026-11-29T17:21:58.8853366Z Setting VCPKG_ROOT
+2026-11-29T17:21:58.8854757Z Setting VCToolsInstallDir
+2026-11-29T17:21:58.8855957Z Setting VCToolsRedistDir
+2026-11-29T17:21:58.8857003Z Setting VCToolsVersion
+2026-11-29T17:21:58.8858424Z Setting VisualStudioVersion
+2026-11-29T17:21:58.8859679Z Setting VS170COMNTOOLS
+2026-11-29T17:21:58.8861045Z Setting VSCMD_ARG_app_plat
+2026-11-29T17:21:58.8862449Z Setting VSCMD_ARG_HOST_ARCH
+2026-11-29T17:21:58.8863811Z Setting VSCMD_ARG_TGT_ARCH
+2026-11-29T17:21:58.8865124Z Setting VSCMD_VER
+2026-11-29T17:21:58.8866912Z Setting VSINSTALLDIR
+2026-11-29T17:21:58.8868091Z Setting VSSDK150INSTALL
+2026-11-29T17:21:58.8869394Z Setting VSSDKINSTALL
+2026-11-29T17:21:58.8870913Z Setting WindowsLibPath
+2026-11-29T17:21:58.8872402Z Setting WindowsSdkBinPath
+2026-11-29T17:21:58.8873590Z Setting WindowsSdkDir
+2026-11-29T17:21:58.8874969Z Setting WindowsSDKLibVersion
+2026-11-29T17:21:58.8876351Z Setting WindowsSdkVerBinPath
+2026-11-29T17:21:58.8877540Z Setting WindowsSDKVersion
+2026-11-29T17:21:58.8879075Z Setting WindowsSDK_ExecutablePath_x64
+2026-11-29T17:21:58.8880208Z Setting WindowsSDK_ExecutablePath_x86
+2026-11-29T17:21:58.8881616Z Setting __DOTNET_ADD_64BIT
+2026-11-29T17:21:58.8882910Z Setting __DOTNET_PREFERRED_BITNESS
+2026-11-29T17:21:58.8884095Z Setting __VSCMD_PREINIT_PATH
+2026-11-29T17:21:58.8886861Z ##[endgroup]
+2026-11-29T17:21:58.8887274Z Configured Developer Command Prompt
+2026-11-29T17:21:58.9150167Z ##[group]Run python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
+2026-11-29T17:21:58.9150893Z [36;1mpython -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3[0m
+2026-11-29T17:21:58.9162125Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:21:58.9162577Z env:
+2026-11-29T17:21:58.9162833Z   HOST_NAME: bespoke
+2026-11-29T17:21:58.9163133Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:21:58.9163457Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:21:58.9163929Z   TARGET_CASE: 
+2026-11-29T17:21:58.9164220Z   PYTHONUTF8: 1
+2026-11-29T17:21:58.9164559Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:58.9165076Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:21:58.9165650Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:58.9166223Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:58.9166693Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:21:58.9167084Z   CommandPromptType: Native
+2026-11-29T17:21:58.9167536Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:21:58.9168105Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:21:58.9170427Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:21:58.9172592Z   Framework40Version: v4.0
+2026-11-29T17:21:58.9172918Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:21:58.9173352Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:21:58.9173755Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:21:58.9174086Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:21:58.9174666Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:21:58.9175315Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:21:58.9175876Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:21:58.9178218Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:21:58.9180298Z   is_x64_arch: true
+2026-11-29T17:21:58.9181537Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:21:58.9185553Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:21:58.9187270Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:21:58.9202148Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:21:58.9217509Z   Platform: x64
+2026-11-29T17:21:58.9217816Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:21:58.9218258Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:21:58.9218872Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:21:58.9219606Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:21:58.9220233Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:21:58.9220961Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:21:58.9221749Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:21:58.9222344Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:21:58.9222700Z   VisualStudioVersion: 17.0
+2026-11-29T17:21:58.9223248Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:21:58.9223794Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:21:58.9224125Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:21:58.9224468Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:21:58.9224803Z   VSCMD_VER: 17.14.45
+2026-11-29T17:21:58.9225242Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:21:58.9225870Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:21:58.9226446Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:21:58.9227291Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:21:58.9228014Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:21:58.9228512Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:21:58.9228897Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:21:58.9229312Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:21:58.9229812Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:21:58.9230356Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:21:58.9231122Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:21:58.9231667Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:21:58.9231960Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:21:58.9241123Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:21:58.9250650Z ##[endgroup]
+2026-11-29T17:22:02.4955880Z Collecting cmake==3.31.6
+2026-11-29T17:22:02.7052894Z   Downloading cmake-3.31.6-py3-none-win_amd64.whl.metadata (6.3 kB)
+2026-11-29T17:22:02.7821917Z Collecting ninja==1.11.1.3
+2026-11-29T17:22:02.8051448Z   Downloading ninja-1.11.1.3-py3-none-win_amd64.whl.metadata (5.3 kB)
+2026-11-29T17:22:02.8536610Z Downloading cmake-3.31.6-py3-none-win_amd64.whl (36.4 MB)
+2026-11-29T17:22:03.5694275Z    ---------------------------------------- 36.4/36.4 MB 57.8 MB/s  0:00:00
+2026-11-29T17:22:03.5928710Z Downloading ninja-1.11.1.3-py3-none-win_amd64.whl (296 kB)
+2026-11-29T17:22:04.0040700Z Installing collected packages: ninja, cmake
+2026-11-29T17:22:08.2988516Z 
+2026-11-29T17:22:08.3002987Z Successfully installed cmake-3.31.6 ninja-1.11.1.3
+2026-11-29T17:22:08.3784847Z ##[group]Run python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
+2026-11-29T17:22:08.3785948Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/tests -v[0m
+2026-11-29T17:22:08.3786883Z [36;1mpython -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v[0m
+2026-11-29T17:22:08.3798968Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:22:08.3799412Z env:
+2026-11-29T17:22:08.3799659Z   HOST_NAME: bespoke
+2026-11-29T17:22:08.3799974Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:22:08.3800299Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:22:08.3800620Z   TARGET_CASE: 
+2026-11-29T17:22:08.3800887Z   PYTHONUTF8: 1
+2026-11-29T17:22:08.3801230Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:08.3801739Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:22:08.3802301Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:08.3802751Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:08.3803183Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:08.3803716Z   CommandPromptType: Native
+2026-11-29T17:22:08.3804142Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:22:08.3804688Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:22:08.3807038Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:08.3809099Z   Framework40Version: v4.0
+2026-11-29T17:22:08.3809494Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:08.3809905Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:08.3810252Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:22:08.3810595Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:22:08.3811166Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:22:08.3811784Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:22:08.3812305Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:22:08.3814470Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:08.3816535Z   is_x64_arch: true
+2026-11-29T17:22:08.3819357Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:22:08.3821838Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:22:08.3823511Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:22:08.3838196Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:08.3852976Z   Platform: x64
+2026-11-29T17:22:08.3853328Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:22:08.3853783Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:08.3854475Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:22:08.3855164Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:22:08.3855803Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:08.3856512Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:22:08.3857327Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:22:08.3857921Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:22:08.3858810Z   VisualStudioVersion: 17.0
+2026-11-29T17:22:08.3859362Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:22:08.3859916Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:22:08.3860280Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:22:08.3860610Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:22:08.3860889Z   VSCMD_VER: 17.14.45
+2026-11-29T17:22:08.3861281Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:22:08.3861825Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:08.3862435Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:08.3863203Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:22:08.3863903Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:22:08.3864405Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:08.3864798Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:22:08.3865244Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:22:08.3865763Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:22:08.3866363Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:22:08.3867153Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:22:08.3867723Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:22:08.3868030Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:22:08.3877064Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:22:08.3886210Z ##[endgroup]
+2026-11-29T17:22:09.2490311Z test_extract_only_headers_license_then_verify_cache_against_archive (test_boost_source.BoostSourceTests.test_extract_only_headers_license_then_verify_cache_against_archive) ... ok
+2026-11-29T17:22:09.2508315Z test_selected_traversal_and_symlink_are_refused_before_write (test_boost_source.BoostSourceTests.test_selected_traversal_and_symlink_are_refused_before_write) ... ok
+2026-11-29T17:22:09.9048917Z test_head_pin_does_not_hide_untracked_ignored_or_staged_source (test_build_sources.BuildSourceTests.test_head_pin_does_not_hide_untracked_ignored_or_staged_source) ... ok
+2026-11-29T17:22:10.8114085Z test_only_exact_declared_patch_and_adapter_copies_are_accepted (test_build_sources.BuildSourceTests.test_only_exact_declared_patch_and_adapter_copies_are_accepted) ... ok
+2026-11-29T17:22:10.8115792Z test_delete_response_alone_cannot_claim_verified_removal (test_cache_retirement.CacheRetirementTests.test_delete_response_alone_cannot_claim_verified_removal) ... ok
+2026-11-29T17:22:10.8117733Z test_exact_host_key_and_ref_scope_excludes_all_near_matches (test_cache_retirement.CacheRetirementTests.test_exact_host_key_and_ref_scope_excludes_all_near_matches) ... ok
+2026-11-29T17:22:10.8119485Z test_inventory_only_never_deletes_and_denied_write_never_escalates (test_cache_retirement.CacheRetirementTests.test_inventory_only_never_deletes_and_denied_write_never_escalates) ... ok
+2026-11-29T17:22:11.2779546Z test_exact_native_text_only_is_copied_with_original_digest (test_native_crash_diagnostics.NativeCrashDiagnosticsTests.test_exact_native_text_only_is_copied_with_original_digest) ... ok
+2026-11-29T17:22:11.2877295Z test_regular_text_bounds_and_symlink_refusal_are_explicit (test_native_crash_diagnostics.NativeCrashDiagnosticsTests.test_regular_text_bounds_and_symlink_refusal_are_explicit) ... ok
+2026-11-29T17:22:11.5982500Z test_active_state_setup_is_separate_measured_block (test_qualification.GateTests.test_active_state_setup_is_separate_measured_block) ... ok
+2026-11-29T17:22:11.6008618Z test_archive_expansion_limits_and_existing_root (test_qualification.GateTests.test_archive_expansion_limits_and_existing_root) ... ok
+2026-11-29T17:22:11.6272150Z test_archive_symlinks_case_collisions_and_prefix_collisions (test_qualification.GateTests.test_archive_symlinks_case_collisions_and_prefix_collisions) ... C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\zipfile\__init__.py:1611: UserWarning: Duplicate name: 'dup'
+2026-11-29T17:22:11.6273413Z   return self._open_to_write(zinfo, force_zip64=force_zip64)
+2026-11-29T17:22:11.6282236Z ok
+2026-11-29T17:22:11.6399690Z test_archive_traversal_platform_aliases_and_device_names (test_qualification.GateTests.test_archive_traversal_platform_aliases_and_device_names) ... ok
+2026-11-29T17:22:11.8354989Z test_bounded_process_timeout_and_crash_have_adverse_receipts (test_qualification.GateTests.test_bounded_process_timeout_and_crash_have_adverse_receipts) ... ok
+2026-11-29T17:22:11.8388545Z test_case_contract_rejects_unpinned_and_invalid_stimuli (test_qualification.GateTests.test_case_contract_rejects_unpinned_and_invalid_stimuli) ... ok
+2026-11-29T17:22:11.9954181Z test_editor_optional_status_is_preserved_and_required_editor_blocks (test_qualification.GateTests.test_editor_optional_status_is_preserved_and_required_editor_blocks) ... ok
+2026-11-29T17:22:11.9955499Z test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio (test_qualification.GateTests.test_fresh_restore_cannot_read_save_settings_or_reuse_save_audio)
+2026-11-29T17:22:12.2051661Z Synthetic process fixture attacks the real orchestration boundary. ... ok
+2026-11-29T17:22:12.2059484Z test_hashing_rejects_special_files (test_qualification.GateTests.test_hashing_rejects_special_files) ... ok
+2026-11-29T17:22:12.2060571Z test_initial_blocked_report_cannot_conceal_native_crash (test_qualification.GateTests.test_initial_blocked_report_cannot_conceal_native_crash)
+2026-11-29T17:22:12.3667772Z Reproduce the observed Bespoke Windows 0xC0000005 classification bug. ... ok
+2026-11-29T17:22:12.3681164Z test_junit_cannot_hide_aggregate_failure (test_qualification.GateTests.test_junit_cannot_hide_aggregate_failure) ... ok
+2026-11-29T17:22:12.4705701Z test_malformed_json_shapes_produce_contract_failures (test_qualification.GateTests.test_malformed_json_shapes_produce_contract_failures) ... ok
+2026-11-29T17:22:12.6736844Z test_native_callback_count_and_active_automation_must_be_witnessed (test_qualification.GateTests.test_native_callback_count_and_active_automation_must_be_witnessed) ... ok
+2026-11-29T17:22:12.6887608Z test_positive_archive_and_exact_payload_tampering (test_qualification.GateTests.test_positive_archive_and_exact_payload_tampering) ... ok
+2026-11-29T17:22:12.6896337Z test_producer_identity_rejects_stale_failed_expired_substituted (test_qualification.GateTests.test_producer_identity_rejects_stale_failed_expired_substituted) ... ok
+2026-11-29T17:22:12.8910320Z test_report_metrics_are_recomputed_from_actual_audio (test_qualification.GateTests.test_report_metrics_are_recomputed_from_actual_audio) ... ok
+2026-11-29T17:22:13.1165400Z test_report_rejects_scan_only_stale_path_nonce_class_and_parameter (test_qualification.GateTests.test_report_rejects_scan_only_stale_path_nonce_class_and_parameter) ... ok
+2026-11-29T17:22:13.1273362Z test_runtime_environment_does_not_expose_tokens_or_user_settings (test_qualification.GateTests.test_runtime_environment_does_not_expose_tokens_or_user_settings) ... ok
+2026-11-29T17:22:13.2787510Z test_runtime_path_may_name_only_bundle_or_exact_declared_binary (test_qualification.GateTests.test_runtime_path_may_name_only_bundle_or_exact_declared_binary) ... ok
+2026-11-29T17:22:13.2814072Z test_sdk_trailing_comma_extension_does_not_rewrite_strings (test_qualification.GateTests.test_sdk_trailing_comma_extension_does_not_rewrite_strings) ... ok
+2026-11-29T17:22:13.4362450Z test_setup_audio_must_belong_to_its_fresh_process_phase (test_qualification.GateTests.test_setup_audio_must_belong_to_its_fresh_process_phase) ... ok
+2026-11-29T17:22:14.0920895Z test_setup_cannot_mask_pre_callback_restore_failure_or_wrong_order (test_qualification.GateTests.test_setup_cannot_mask_pre_callback_restore_failure_or_wrong_order) ... ok
+2026-11-29T17:22:14.3077651Z test_setup_cannot_reuse_main_audio_or_enter_a_stopped_fixture (test_qualification.GateTests.test_setup_cannot_reuse_main_audio_or_enter_a_stopped_fixture) ... ok
+2026-11-29T17:22:14.3103641Z test_strict_json_rejects_duplicate_overflow_nonfinite (test_qualification.GateTests.test_strict_json_rejects_duplicate_overflow_nonfinite) ... ok
+2026-11-29T17:22:15.6163522Z test_successful_parent_cannot_leave_background_child (test_qualification.GateTests.test_successful_parent_cannot_leave_background_child) ... ok
+2026-11-29T17:22:15.6181761Z test_wave_nonfinite_and_truncated_data_fail (test_qualification.GateTests.test_wave_nonfinite_and_truncated_data_fail) ... ok
+2026-11-29T17:22:15.6183695Z test_error_substrings_cannot_forge_an_expected_refusal (test_review_regressions.IndependentReviewRegressions.test_error_substrings_cannot_forge_an_expected_refusal) ... ok
+2026-11-29T17:22:15.6186571Z test_identity_refusal_cannot_satisfy_missing_module_control (test_review_regressions.IndependentReviewRegressions.test_identity_refusal_cannot_satisfy_missing_module_control) ... ok
+2026-11-29T17:22:15.6188423Z test_missing_report_schema_is_not_accepted (test_review_regressions.IndependentReviewRegressions.test_missing_report_schema_is_not_accepted) ... ok
+2026-11-29T17:22:15.6190348Z test_same_stage_unrelated_failure_is_not_negative_control_success (test_review_regressions.IndependentReviewRegressions.test_same_stage_unrelated_failure_is_not_negative_control_success) ... ok
+2026-11-29T17:22:15.6379929Z test_exact_adjacent_payload_rejects_missing_extra_tampered_and_unpinned (test_runtime_libraries.RuntimeLibraryTests.test_exact_adjacent_payload_rejects_missing_extra_tampered_and_unpinned) ... ok
+2026-11-29T17:22:15.6539297Z test_inherited_mesa_version_and_driver_overrides_do_not_reach_process (test_runtime_libraries.RuntimeLibraryTests.test_inherited_mesa_version_and_driver_overrides_do_not_reach_process) ... ok
+2026-11-29T17:22:15.6596647Z test_system_or_stale_loaded_dll_and_wrong_driver_cannot_pass (test_runtime_libraries.RuntimeLibraryTests.test_system_or_stale_loaded_dll_and_wrong_driver_cannot_pass) ... ok
+2026-11-29T17:22:15.6597561Z 
+2026-11-29T17:22:15.6597857Z ----------------------------------------------------------------------
+2026-11-29T17:22:15.6598328Z Ran 42 tests in 6.424s
+2026-11-29T17:22:15.6598585Z 
+2026-11-29T17:22:15.6598686Z OK
+2026-11-29T17:22:15.8977378Z test_exact_unused_link_is_recorded_but_never_created_or_followed (test_windows_opengl.ArchiveBoundaryTests.test_exact_unused_link_is_recorded_but_never_created_or_followed) ... ok
+2026-11-29T17:22:15.8996247Z test_pe_header_rejects_x86_and_non_dll (test_windows_opengl.ArchiveBoundaryTests.test_pe_header_rejects_x86_and_non_dll) ... ok
+2026-11-29T17:22:15.9016997Z test_runtime_copy_refuses_a_dangling_destination_symlink (test_windows_opengl.ArchiveBoundaryTests.test_runtime_copy_refuses_a_dangling_destination_symlink) ... ok
+2026-11-29T17:22:15.9092263Z test_tar_refuses_expansion_bound_before_reading_payload (test_windows_opengl.ArchiveBoundaryTests.test_tar_refuses_expansion_bound_before_reading_payload) ... ok
+2026-11-29T17:22:15.9419249Z test_tar_rejects_unexpected_links_and_case_collision (test_windows_opengl.ArchiveBoundaryTests.test_tar_rejects_unexpected_links_and_case_collision) ... ok
+2026-11-29T17:22:15.9437906Z test_zip_rejects_symlink (test_windows_opengl.ArchiveBoundaryTests.test_zip_rejects_symlink) ... ok
+2026-11-29T17:22:15.9533720Z test_zip_rejects_traversal_ads_device_and_case_collision (test_windows_opengl.ArchiveBoundaryTests.test_zip_rejects_traversal_ads_device_and_case_collision) ... ok
+2026-11-29T17:22:15.9534509Z 
+2026-11-29T17:22:15.9534679Z ----------------------------------------------------------------------
+2026-11-29T17:22:15.9535090Z Ran 7 tests in 0.140s
+2026-11-29T17:22:15.9535225Z 
+2026-11-29T17:22:15.9535360Z OK
+2026-11-29T17:22:15.9856045Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+2026-11-29T17:22:15.9856915Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/build_host.py \[0m
+2026-11-29T17:22:15.9857689Z [36;1m  --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json[0m
+2026-11-29T17:22:15.9870432Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:22:15.9870869Z env:
+2026-11-29T17:22:15.9871169Z   HOST_NAME: bespoke
+2026-11-29T17:22:15.9872279Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:22:15.9872627Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:22:15.9872982Z   TARGET_CASE: 
+2026-11-29T17:22:15.9873276Z   PYTHONUTF8: 1
+2026-11-29T17:22:15.9873654Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:15.9874203Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:22:15.9875067Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:15.9875607Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:15.9876073Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:15.9876493Z   CommandPromptType: Native
+2026-11-29T17:22:15.9876951Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:22:15.9877551Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:22:15.9879949Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:15.9882133Z   Framework40Version: v4.0
+2026-11-29T17:22:15.9882493Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:15.9882893Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:15.9883282Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:22:15.9883583Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:22:15.9884140Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:22:15.9884779Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:22:15.9885348Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:22:15.9887643Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:15.9889882Z   is_x64_arch: true
+2026-11-29T17:22:15.9892431Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:22:15.9894985Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:22:15.9896803Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:22:15.9911730Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:15.9926556Z   Platform: x64
+2026-11-29T17:22:15.9926864Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:22:15.9927396Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:15.9928134Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:22:15.9928865Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:22:15.9929571Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:15.9930353Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:22:15.9931104Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:22:15.9931708Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:22:15.9932086Z   VisualStudioVersion: 17.0
+2026-11-29T17:22:15.9932626Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:22:15.9933151Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:22:15.9933520Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:22:15.9933827Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:22:15.9934171Z   VSCMD_VER: 17.14.45
+2026-11-29T17:22:15.9934641Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:22:15.9935299Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:15.9935898Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:15.9936662Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:22:15.9937456Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:22:15.9937939Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:15.9938360Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:22:15.9938872Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:22:15.9939371Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:22:15.9940025Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:22:15.9940829Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:22:15.9941939Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:22:15.9942258Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:22:15.9951754Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:22:15.9961553Z ##[endgroup]
+2026-11-29T17:22:16.8237940Z ba88e0c9707f78040dafc7a8aa3e39abccd9fd6c8a1bc1798a0d4e9a0c2b18b9
+2026-11-29T17:22:16.8511930Z ##[group]Run python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+2026-11-29T17:22:16.8512805Z [36;1mpython tools/experimental/vst-host-qualification/orchestration/build_host.py \[0m
+2026-11-29T17:22:16.8513429Z [36;1m  --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \[0m
+2026-11-29T17:22:16.8513882Z [36;1m  --output host-evidence/host-build.json --jobs 3[0m
+2026-11-29T17:22:16.8526373Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:22:16.8526781Z env:
+2026-11-29T17:22:16.8527099Z   HOST_NAME: bespoke
+2026-11-29T17:22:16.8527400Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:22:16.8527753Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:22:16.8528127Z   TARGET_CASE: 
+2026-11-29T17:22:16.8528409Z   PYTHONUTF8: 1
+2026-11-29T17:22:16.8528770Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:16.8529357Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:22:16.8529882Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:16.8530376Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:16.8530851Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:22:16.8531234Z   CommandPromptType: Native
+2026-11-29T17:22:16.8531659Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:22:16.8532225Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:22:16.8534531Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:16.8536775Z   Framework40Version: v4.0
+2026-11-29T17:22:16.8537145Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:16.8537611Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:22:16.8538010Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:22:16.8538313Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:22:16.8538915Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:22:16.8539574Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:22:16.8540134Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:22:16.8542803Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:22:16.8544891Z   is_x64_arch: true
+2026-11-29T17:22:16.8547762Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:22:16.8550445Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:22:16.8552065Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:22:16.8566585Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:16.8580986Z   Platform: x64
+2026-11-29T17:22:16.8581307Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:22:16.8581733Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:16.8582314Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:22:16.8583086Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:22:16.8583689Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:22:16.8584441Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:22:16.8585187Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:22:16.8585777Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:22:16.8586206Z   VisualStudioVersion: 17.0
+2026-11-29T17:22:16.8586712Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:22:16.8587304Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:22:16.8587679Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:22:16.8587976Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:22:16.8588330Z   VSCMD_VER: 17.14.45
+2026-11-29T17:22:16.8588739Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:22:16.8589348Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:16.8589993Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:22:16.8590827Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:22:16.8591646Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:22:16.8592705Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:22:16.8593208Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:22:16.8593910Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:22:16.8594401Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:22:16.8594969Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:22:16.8595819Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:22:16.8596367Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:22:16.8596703Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:22:16.8606392Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:22:16.8616205Z ##[endgroup]
+2026-11-29T17:36:31.9004188Z ##[error]Process completed with exit code 1.
+2026-11-29T17:36:31.9181003Z ##[group]Run arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
+2026-11-29T17:36:31.9181853Z [36;1marguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \[0m
+2026-11-29T17:36:31.9182485Z [36;1m  --host-receipt host-evidence/host-build.json --output host-evidence/campaign)[0m
+2026-11-29T17:36:31.9183047Z [36;1mif [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi[0m
+2026-11-29T17:36:31.9183457Z [36;1mif [ "$RUNNER_OS" = Linux ]; then[0m
+2026-11-29T17:36:31.9183867Z [36;1m  xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \[0m
+2026-11-29T17:36:31.9184444Z [36;1m    python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"[0m
+2026-11-29T17:36:31.9184959Z [36;1melse[0m
+2026-11-29T17:36:31.9185393Z [36;1m  python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"[0m
+2026-11-29T17:36:31.9186053Z [36;1mfi[0m
+2026-11-29T17:36:31.9197364Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:36:31.9197774Z env:
+2026-11-29T17:36:31.9198011Z   HOST_NAME: bespoke
+2026-11-29T17:36:31.9198271Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:36:31.9198575Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:36:31.9198895Z   TARGET_CASE: 
+2026-11-29T17:36:31.9199169Z   PYTHONUTF8: 1
+2026-11-29T17:36:31.9199493Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:31.9199973Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:36:31.9200435Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:31.9200869Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:31.9201302Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:31.9201675Z   CommandPromptType: Native
+2026-11-29T17:36:31.9202095Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:36:31.9202684Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:36:31.9205451Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:31.9207515Z   Framework40Version: v4.0
+2026-11-29T17:36:31.9208068Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:31.9208454Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:31.9208809Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:36:31.9209097Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:36:31.9209638Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:36:31.9210250Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:36:31.9210752Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:36:31.9214380Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:31.9216434Z   is_x64_arch: true
+2026-11-29T17:36:31.9217631Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:36:31.9220092Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:36:31.9221708Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:36:31.9237494Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:31.9251524Z   Platform: x64
+2026-11-29T17:36:31.9251853Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:36:31.9252285Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:31.9252930Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:36:31.9253600Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:36:31.9254339Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:31.9255061Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:36:31.9255876Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:36:31.9256501Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:36:31.9257101Z   VisualStudioVersion: 17.0
+2026-11-29T17:36:31.9257874Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:36:31.9258515Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:36:31.9259060Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:36:31.9259391Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:36:31.9259712Z   VSCMD_VER: 17.14.45
+2026-11-29T17:36:31.9260154Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:36:31.9260786Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:31.9261480Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:31.9262242Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:36:31.9263299Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:36:31.9263750Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:31.9264124Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:36:31.9264549Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:36:31.9265015Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:36:31.9265671Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:36:31.9266405Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:36:31.9266961Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:36:31.9267253Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:36:31.9276113Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:36:31.9288192Z   GH_TOKEN: ***
+2026-11-29T17:36:31.9288487Z   LIBGL_ALWAYS_SOFTWARE: 1
+2026-11-29T17:36:31.9288758Z ##[endgroup]
+2026-11-29T17:36:32.0388274Z bespoke/windows-x64: FAIL host build failed; see host-build.json and log
+2026-11-29T17:36:32.0520350Z ##[error]Process completed with exit code 1.
+2026-11-29T17:36:32.0698406Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T17:36:32.0698919Z with:
+2026-11-29T17:36:32.0699243Z   name: independent-host-bespoke-windows-x64-46289075343-1
+2026-11-29T17:36:32.0700202Z   path: host-evidence/
+!host-evidence/**/input/actions-artifact.zip
+!host-evidence/**/input/outer/**
+!host-evidence/**/input/distribution/**
+!host-evidence/**/isolated/**
+
+2026-11-29T17:36:32.0700940Z   if-no-files-found: error
+2026-11-29T17:36:32.0701212Z   retention-days: 30
+2026-11-29T17:36:32.0701471Z   compression-level: 6
+2026-11-29T17:36:32.0701736Z   overwrite: false
+2026-11-29T17:36:32.0701999Z   include-hidden-files: false
+2026-11-29T17:36:32.0702298Z env:
+2026-11-29T17:36:32.0702550Z   HOST_NAME: bespoke
+2026-11-29T17:36:32.0702844Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:36:32.0703185Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:36:32.0703498Z   TARGET_CASE: 
+2026-11-29T17:36:32.0703750Z   PYTHONUTF8: 1
+2026-11-29T17:36:32.0704166Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:32.0704659Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:36:32.0705151Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:32.0705595Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:32.0706038Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:32.0706426Z   CommandPromptType: Native
+2026-11-29T17:36:32.0706829Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:36:32.0707430Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:36:32.0709722Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:32.0711919Z   Framework40Version: v4.0
+2026-11-29T17:36:32.0712241Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:32.0712639Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:32.0713000Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:36:32.0713294Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:36:32.0713843Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:36:32.0714468Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:36:32.0715013Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:36:32.0717268Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:32.0719560Z   is_x64_arch: true
+2026-11-29T17:36:32.0722353Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:36:32.0724919Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:36:32.0726638Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:36:32.0740912Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:32.0755292Z   Platform: x64
+2026-11-29T17:36:32.0755580Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:36:32.0756013Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:32.0756676Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:36:32.0757371Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:36:32.0757985Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:32.0758708Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:36:32.0759557Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:36:32.0760179Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:36:32.0760511Z   VisualStudioVersion: 17.0
+2026-11-29T17:36:32.0761058Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:36:32.0761618Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:36:32.0761943Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:36:32.0762349Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:36:32.0762669Z   VSCMD_VER: 17.14.45
+2026-11-29T17:36:32.0763034Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:36:32.0763697Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:32.0764277Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:32.0765021Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:36:32.0765748Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:36:32.0766193Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:32.0766642Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:36:32.0767075Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:36:32.0767536Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:36:32.0768070Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:36:32.0768799Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:36:32.0769349Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:36:32.0769911Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:36:32.0779544Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:36:32.0788830Z ##[endgroup]
+2026-11-29T17:36:32.2640398Z (node:3476) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T17:36:32.2641175Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T17:36:32.2729113Z With the provided path, there will be 7 files uploaded
+2026-11-29T17:36:32.2733729Z Artifact name is valid!
+2026-11-29T17:36:32.2736035Z Root directory input is valid!
+2026-11-29T17:36:32.5791572Z Beginning upload of artifact content to blob storage
+2026-11-29T17:36:32.6116873Z (node:3476) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T17:36:32.8606604Z Uploaded bytes 32989
+2026-11-29T17:36:32.9195133Z Finished uploading artifact content to blob storage!
+2026-11-29T17:36:32.9196036Z SHA256 digest of uploaded artifact zip is 638bd22408eeee372c9e11a4ea9fabe83f0bef5c5374c2587363823f1e04812c
+2026-11-29T17:36:32.9198925Z Finalizing artifact upload
+2026-11-29T17:36:33.2774863Z Artifact independent-host-bespoke-windows-x64-46289075343-1.zip successfully finalized. Artifact ID 15320984348
+2026-11-29T17:36:33.2775845Z Artifact independent-host-bespoke-windows-x64-46289075343-1 has been successfully uploaded! Final size is 32989 bytes. Artifact ID is 15320984348
+2026-11-29T17:36:33.2785092Z Artifact download URL: https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46289075343/artifacts/15320984348
+2026-11-29T17:36:33.3078379Z ##[group]Run python tools/experimental/vst-host-qualification/reporting/summary.py \
+2026-11-29T17:36:33.3079158Z [36;1mpython tools/experimental/vst-host-qualification/reporting/summary.py \[0m
+2026-11-29T17:36:33.3079776Z [36;1m  --input host-evidence --output "$GITHUB_STEP_SUMMARY"[0m
+2026-11-29T17:36:33.3091765Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:36:33.3092221Z env:
+2026-11-29T17:36:33.3092469Z   HOST_NAME: bespoke
+2026-11-29T17:36:33.3092749Z   HOST_PLATFORM: windows-x64
+2026-11-29T17:36:33.3093099Z   CAMPAIGN_REQUEST: campaign-request.json
+2026-11-29T17:36:33.3093422Z   TARGET_CASE: 
+2026-11-29T17:36:33.3093677Z   PYTHONUTF8: 1
+2026-11-29T17:36:33.3094011Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:33.3094565Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-29T17:36:33.3095136Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:33.3095590Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:33.3096023Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-29T17:36:33.3096435Z   CommandPromptType: Native
+2026-11-29T17:36:33.3096841Z   DevEnvDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\
+2026-11-29T17:36:33.3097404Z   ExtensionSdkDir: C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs
+2026-11-29T17:36:33.3099766Z   EXTERNAL_INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:33.3101882Z   Framework40Version: v4.0
+2026-11-29T17:36:33.3102243Z   FrameworkDir: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:33.3102647Z   FrameworkDir64: C:\Windows\Microsoft.NET\Framework64\
+2026-11-29T17:36:33.3103007Z   FrameworkVersion: v4.0.30319
+2026-11-29T17:36:33.3103305Z   FrameworkVersion64: v4.0.30319
+2026-11-29T17:36:33.3103904Z   FSHARPINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools
+2026-11-29T17:36:33.3104522Z   HTMLHelpDir: C:\Program Files (x86)\HTML Help Workshop
+2026-11-29T17:36:33.3105028Z   IFCPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ifc\x64
+2026-11-29T17:36:33.3107975Z   INCLUDE: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\include;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\VS\include;C:\Program Files (x86)\Windows Kits\10\include\10.0.26100.0\ucrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\um;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\shared;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\winrt;C:\Program Files (x86)\Windows Kits\10\\include\10.0.26100.0\\cppwinrt;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+2026-11-29T17:36:33.3109984Z   is_x64_arch: true
+2026-11-29T17:36:33.3112680Z   LIB: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\lib\um\x64;C:\Program Files (x86)\Windows Kits\10\lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\\lib\10.0.26100.0\\um\x64
+2026-11-29T17:36:33.3115153Z   LIBPATH: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\ATLMFC\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\lib\x86\store\references;C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0;C:\Windows\Microsoft.NET\Framework64\v4.0.30319
+2026-11-29T17:36:33.3116796Z   NETFXSDKDir: C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\
+2026-11-29T17:36:33.3130914Z   Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\VCPackages;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\bin\Roslyn;C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\;C:\Program Files (x86)\HTML Help Workshop;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\Tools;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Team Tools\DiagnosticsHub\Collector;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\Extensions\Microsoft\CodeCoverage.Console;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\Llvm\x64\bin;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\\x64;C:\Program Files (x86)\Windows Kits\10\bin\\x64;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\\MSBuild\Current\Bin\amd64;C:\Windows\Microsoft.NET\Framework64\v4.0.30319;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\;C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\Linux\bin\ConnectionManagerExe;C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:33.3145356Z   Platform: x64
+2026-11-29T17:36:33.3145722Z   UCRTVersion: 10.0.26100.0
+2026-11-29T17:36:33.3146157Z   UniversalCRTSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:33.3146759Z   VCIDEInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\VC\
+2026-11-29T17:36:33.3147434Z   VCINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\
+2026-11-29T17:36:33.3148109Z   VCPKG_ROOT: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\vcpkg
+2026-11-29T17:36:33.3148806Z   VCToolsInstallDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\
+2026-11-29T17:36:33.3149601Z   VCToolsRedistDir: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC\14.44.35112\
+2026-11-29T17:36:33.3150247Z   VCToolsVersion: 14.44.35207
+2026-11-29T17:36:33.3150598Z   VisualStudioVersion: 17.0
+2026-11-29T17:36:33.3151095Z   VS170COMNTOOLS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\
+2026-11-29T17:36:33.3151649Z   VSCMD_ARG_app_plat: Desktop
+2026-11-29T17:36:33.3152028Z   VSCMD_ARG_HOST_ARCH: x64
+2026-11-29T17:36:33.3152364Z   VSCMD_ARG_TGT_ARCH: x64
+2026-11-29T17:36:33.3152682Z   VSCMD_VER: 17.14.45
+2026-11-29T17:36:33.3153122Z   VSINSTALLDIR: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\
+2026-11-29T17:36:33.3153758Z   VSSDK150INSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:33.3154338Z   VSSDKINSTALL: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VSSDK
+2026-11-29T17:36:33.3155078Z   WindowsLibPath: C:\Program Files (x86)\Windows Kits\10\UnionMetadata\10.0.26100.0;C:\Program Files (x86)\Windows Kits\10\References\10.0.26100.0
+2026-11-29T17:36:33.3155893Z   WindowsSdkBinPath: C:\Program Files (x86)\Windows Kits\10\bin\
+2026-11-29T17:36:33.3156374Z   WindowsSdkDir: C:\Program Files (x86)\Windows Kits\10\
+2026-11-29T17:36:33.3156754Z   WindowsSDKLibVersion: 10.0.26100.0\
+2026-11-29T17:36:33.3157178Z   WindowsSdkVerBinPath: C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\
+2026-11-29T17:36:33.3157675Z   WindowsSDKVersion: 10.0.26100.0\
+2026-11-29T17:36:33.3158219Z   WindowsSDK_ExecutablePath_x64: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\
+2026-11-29T17:36:33.3158957Z   WindowsSDK_ExecutablePath_x86: C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\
+2026-11-29T17:36:33.3159474Z   __DOTNET_ADD_64BIT: 1
+2026-11-29T17:36:33.3159804Z   __DOTNET_PREFERRED_BITNESS: 64
+2026-11-29T17:36:33.3169124Z   __VSCMD_PREINIT_PATH: C:\Users\runneradmin\AppData\Roaming\Python\Python312\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\Program Files\MongoDB\Server\7.0\bin;C:\aliyun-cli;C:\vcpkg;C:\Program Files (x86)\NSIS\;C:\tools\zstd;C:\Program Files\Mercurial\;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.11\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\8.0.512-9\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\TortoiseSVN\bin;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\Microsoft Visual Studio\Installer
+2026-11-29T17:36:33.3178603Z ##[endgroup]
+2026-11-29T17:36:33.4329493Z Post job cleanup.
+2026-11-29T17:36:33.6411942Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-29T17:36:33.6819987Z git version 2.56.1.windows.1
+2026-11-29T17:36:33.6905941Z Temporarily overriding HOME='D:\a\_temp\6fbf00d9-6622-43a1-a4ed-31a9216cd4b2' before making global git config changes
+2026-11-29T17:36:33.6906845Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T17:36:33.6918796Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics
+2026-11-29T17:36:33.7227203Z Removing SSH command configuration
+2026-11-29T17:36:33.7238863Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:36:33.7594216Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:36:34.3165663Z Removing HTTP extra header
+2026-11-29T17:36:34.3178413Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:36:34.3498724Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:36:34.8636168Z Removing includeIf entries pointing to credentials config files
+2026-11-29T17:36:34.8649654Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T17:36:34.8970989Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-29T17:36:35.4304798Z Cleaning up orphan processes
+2026-11-29T17:36:35.4707054Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02, ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

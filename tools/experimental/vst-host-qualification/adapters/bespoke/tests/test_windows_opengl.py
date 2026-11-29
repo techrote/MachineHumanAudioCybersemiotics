@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import lzma
+import os
 from pathlib import Path
 import stat
 import struct
@@ -109,6 +110,37 @@ class ArchiveBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'refusing to replace'):
             PROVIDER.install_runtime_library(compiled, destination)
         self.assertFalse(outside.exists())
+
+
+    def msvc_path_fixture(self, missing=None):
+        git_bin, msvc_bin = self.root / 'git-bin', self.root / 'msvc-bin'
+        git_bin.mkdir()
+        msvc_bin.mkdir()
+        shadow = git_bin / 'link.exe'
+        shadow.write_bytes(b'GNU file-link utility')
+        shadow.chmod(0o755)
+        for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe']:
+            if name != missing:
+                tool = msvc_bin / name
+                tool.write_bytes(('Microsoft fixture ' + name).encode('ascii'))
+                tool.chmod(0o755)
+        return git_bin, msvc_bin, os.pathsep.join(map(str, [git_bin, msvc_bin]))
+
+    def test_msvc_linker_is_bound_beside_cl_despite_git_path_shadow(self):
+        git_bin, msvc_bin, search_path = self.msvc_path_fixture()
+        self.assertEqual(Path(PROVIDER.shutil.which('link.exe', path=search_path)),
+                         git_bin / 'link.exe')
+        tools = PROVIDER.resolve_msvc_tools(search_path)
+        self.assertEqual(set(tools), {'cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe'})
+        for name, item in tools.items():
+            self.assertEqual(Path(item['path']), (msvc_bin / name).resolve())
+            self.assertEqual(item['sha256'], PROVIDER.digest(msvc_bin / name))
+        self.assertNotEqual(tools['link.exe']['sha256'], PROVIDER.digest(git_bin / 'link.exe'))
+
+    def test_missing_msvc_linker_refuses_git_path_fallback(self):
+        _, _, search_path = self.msvc_path_fixture(missing='link.exe')
+        with self.assertRaisesRegex(ValueError, 'MSVC companion unavailable beside cl.exe: link.exe'):
+            PROVIDER.resolve_msvc_tools(search_path)
 
 
 if __name__ == '__main__':

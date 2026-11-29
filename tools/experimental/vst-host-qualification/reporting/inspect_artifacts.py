@@ -255,7 +255,7 @@ def preserve_text(lane, member, raw, *, tail=False):
     record(item)
     return {key: value for key, value in item.items() if key != "content"}
 
-def inspect_job_log(raw):
+def inspect_job_log(raw, expected_counts):
     text = raw.decode("utf-8-sig")
     begin = text.find("##[group]GITHUB_TOKEN Permissions")
     end = text.find("##[endgroup]", begin)
@@ -277,7 +277,7 @@ def inspect_job_log(raw):
         suites.append({"tests_run": int(match.group(1)), "duration_seconds": float(match.group(2)),
                        "summary": outcome.group(1), "skipped": skipped,
                        "executed_test_methods": int(match.group(1)) - skipped})
-    require([suite["tests_run"] for suite in suites] == [42, 7], "actual test suite inventory changed")
+    require([suite["tests_run"] for suite in suites] == expected_counts, "actual test suite inventory differs from the reviewed request")
     require(all(suite["summary"].startswith("OK") for suite in suites), "actual test suite failed")
     return {"token_permissions": permissions, "suites": suites,
             "skip_lines": [line for line in lines if "... skipped " in line],
@@ -300,7 +300,7 @@ def inspect_lane(lane, expected, host_lock):
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_bytes(job_log)
     result["actual_job_log"] = {"byte_size": len(job_log), "sha256": sha256(job_log),
-                                **inspect_job_log(job_log)}
+                                **inspect_job_log(job_log, expected["test_suite_counts"])}
     preserve_text(name, "job.log", job_log)
     metadata = api_json("/actions/artifacts/" + str(artifact_id), name + "-artifact.json")
     producer = metadata.get("workflow_run", {})
@@ -351,7 +351,7 @@ def inspect_lane(lane, expected, host_lock):
                 "actual gate/caller infrastructure receipt differs")
         build, campaign = receipt("host-build.json"), receipt("campaign/campaign.json")
         require(build.get("host") == lane["host"] and campaign.get("host") == lane["host"] and
-                campaign.get("platform") == lane["platform"] and campaign.get("sequence") == 7 and
+                campaign.get("platform") == lane["platform"] and campaign.get("sequence") == expected["campaign_sequence"] and
                 campaign.get("promotion_authorized") is False, "campaign identity/scope differs")
         if build.get("status") == "PASS":
             pin = host_lock["hosts"][lane["host"]]
@@ -371,7 +371,8 @@ def inspect_lane(lane, expected, host_lock):
                                  "graphics": startup.get("adapter_report", {}).get("startup_graphics")}
         if lane["host"] == "element" and lane["platform"] == "windows-x64":
             from audit_element import audit_element
-            audit = audit_element(archive, prefix="")
+            audit = audit_element(archive, prefix="", infrastructure_sha=expected["head_sha"],
+                                  campaign_sequence=expected["campaign_sequence"])
             write_json(OUT / name / "independent-element-audit.json", audit)
             record({"type": "independent_element_audit", "lane": name, "audit": audit})
             result["independent_element_audit"] = audit
@@ -406,7 +407,15 @@ def main():
     request = strict_json(args.request.read_bytes())
     require(request.get("schema_version") == 1 and request.get("repository") == REPOSITORY,
             "inspection request scope invalid")
-    expected, lanes = request["expected"], request["lanes"]
+    expected, lanes = dict(request["expected"]), request["lanes"]
+    # Defaults preserve the original, immutable campaign-007 inspection request.
+    expected.setdefault("campaign_sequence", 7)
+    expected.setdefault("test_suite_counts", [42, 7])
+    require(type(expected["campaign_sequence"]) is int and 1 <= expected["campaign_sequence"] <= 1000000,
+            "reviewed campaign sequence is invalid")
+    require(isinstance(expected["test_suite_counts"], list) and len(expected["test_suite_counts"]) == 2 and
+            all(type(count) is int and 1 <= count <= 10000 for count in expected["test_suite_counts"]),
+            "reviewed test suite inventory is invalid")
     require(len(lanes) == 4 and {(lane["host"], lane["platform"]) for lane in lanes} ==
             {(host, platform) for host in ("element", "bespoke") for platform in ("linux-x86_64", "windows-x64")},
             "request must name exactly four host/platform lanes")
@@ -468,7 +477,9 @@ def main():
         record({"type": "lane_finding", "finding": result})
     summary = {"schema_version": 1, "inspection_status": "PASS" if all(result["inspection_status"] == "PASS" for result in results) else "FAIL",
                "inspector_sha": inspector_sha, "target_run_id": expected["run_id"], "target_head_sha": expected["head_sha"],
-               "target_run_conclusion": "failure", "qualification_credit": False, "promotion_authorized": False,
+               "target_run_conclusion": "failure", "target_campaign_sequence": expected["campaign_sequence"],
+               "expected_test_suite_counts": expected["test_suite_counts"],
+               "qualification_credit": False, "promotion_authorized": False,
                "scope": "Independent inspection of existing authenticated evidence; no host or plugin is executed",
                "lanes": results}
     write_json(OUT / "inspection.json", summary)

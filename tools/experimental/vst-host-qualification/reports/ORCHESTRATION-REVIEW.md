@@ -14,10 +14,12 @@ Runtime evidence below identifies
 `908215dea7a91f42fcee6fdedc298b58b16c5e4f` (campaign 5) and
 `5e8e907fdb40d266d6aa8dcb35472b42a50b8aad` (campaign 6) separately.
 Campaign 6 establishes the two narrower active-state cases in Element/Windows;
-the original stopped-state failures remain. The Windows Mesa contingency and
-read-only reusable caller are prepared for the next actual campaign; their
-source review and synthetic tests do not establish runtime success. Subsequent
-edits do not change earlier evidence retroactively.
+the original stopped-state failures remain. Campaign 7 subsequently validates the read-only reusable invocation and repeats
+the Element result at `1f8418b074e70e0f26278789d109d5e9aa6272e6`.
+Its Bespoke/Windows native executable links, but the source-built Mesa dependency
+fails during setup because the provider selects Git's GNU `link.exe`. The
+separately reviewed compiler-sibling resolution correction awaits a new actual
+campaign. Subsequent edits do not change earlier evidence retroactively.
 
 ## Integration boundary inspected
 
@@ -217,6 +219,107 @@ its sources and notices, and binds its exact loaded libraries and real context.
 No system driver installation, graphics-version override, host-binary upload or
 Bespoke binary-cache publication is introduced.
 
+
+## Actual campaign 7 and authenticated evidence recovery
+
+The exact implementation `1f8418b074e70e0f26278789d109d5e9aa6272e6`,
+tree `c9a383f2c95a6a5c751a67001cd53b29001742f3`, ran through the real
+relative reusable call in
+[run 46289075343](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46289075343).
+All four actual job logs record only Actions, Contents and Metadata read
+permissions. The called workflow reference is
+`1f14ec09c6b0a7bac8cb9453af1ea5a297814f45`; its bytes equal the reviewed
+head workflow, SHA-256
+`998493919999ebb3fe02bc20368af743d8cf143a1d78a519065e5394698664f3`.
+This is a reusable invocation witness, not a successful four-lane plugin campaign.
+
+The shared local executor disconnected during evidence collection. Instead of
+inferring per-case outcomes from aggregate job status, a separate read-only
+inspector at `264420a7a3664ec2294ad32181b27f157ec49fed` authenticated the
+completed original jobs, artifact metadata, exact ZIP bytes and every member
+CRC in
+[inspection run 46292163450](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46292163450).
+It neither extracted nor executed artifact content. Its sources are
+[`inspect_artifacts.py`](https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/264420a7a3664ec2294ad32181b27f157ec49fed/tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py)
+and the separately developed
+[`audit_element.py`](https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/264420a7a3664ec2294ad32181b27f157ec49fed/tools/experimental/vst-host-qualification/reporting/audit_element.py).
+
+| Lane | Original artifact / authenticated ZIP SHA-256 | Actual result |
+|---|---|---|
+| Element/Windows | `15321762267` / `b99a56d5cf4907bcf2d10c3e891cb122013bc8f703aa8f82691223ee19f2ba4c` | Build PASS; both active-state cases PASS; both stopped cases FAIL; overall campaign FAIL. |
+| Element/Linux | `15321841287` / `fc074c50f8fe7d32177e3d82ab18f1b2126bc685492ae59f00f8af0d36c55718` | Build PASS; missing-path preflight PASS before Element Context construction; module campaign BLOCKED without an eligible Linux distribution. |
+| Bespoke/Linux | `15321169143` / `b203c5eaf7f5690d3a1b9c4a5af6e01cd19e2ce077aeabdb983b01eab9379673` | Build PASS; genuine graphical/application startup diagnostic PASS; module campaign BLOCKED without an eligible Linux distribution. |
+| Bespoke/Windows | `15320984348` / `638bd22408eeee372c9e11a4ea9fabe83f0bef5c5374c2587363823f1e04812c` | Native Bespoke links at 443/443; the combined host/provider build FAILS during Mesa setup; no startup or module qualification follows. |
+
+The independent Element audit records 67 accessed members, 16 distinct
+invocations and zero consistency failures. Both active-state primary save/restore
+sample arrays have maximum difference exactly zero and their full primary WAV
+hashes reproduce campaign 6. The declared setup remains exactly one silent
+256-frame native callback in each phase, with zero observed input MIDI and
+restored parameters verified before any callback. All eight deliberate controls
+produce their specific native refusal and normal Element exit 1. The original
+stopped parameter failures remain unchanged. Actual saved native bytes were
+hashed and compared with both phase receipts; full native component payloads
+were inspected without claiming an invented complete Element serializer parser.
+An audit-consistency PASS does not relabel the reported module campaign FAIL.
+
+Bespoke/Linux actually reports OpenGL
+`4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5`, renderer
+`llvmpipe (LLVM 20.1.2, 256 bits)`, vendor Mesa. Its expected missing-module
+diagnostic takes about 2.32 seconds. It consumes no MHAC artifact and receives
+no negative-control qualification credit.
+
+Every original lane ran 42 common tests and seven provider tests successfully,
+with **zero skips**. In particular, both Windows logs explicitly record the
+dangling-destination-symlink regression as executed and passing. This distinguishes
+a successful test step from an assumption that every method ran.
+
+The authenticated Bespoke/Windows build log is 65,381 bytes with SHA-256
+`7f84fb8fac80048999eeb8811ea4c31e062f0046c0729ca87e4672dd1b91c5da`.
+It records Mesa's refusal of
+`C:/Program Files/Git/usr/bin/link.exe` as GNU's tool rather than MSVC's
+linker. The original provider had explicitly obtained that path from PATH and
+written it into Meson's native configuration. Source/wheel acquisition succeeded;
+the failure is not evidence of an OpenGL runtime attempt. The reviewed correction
+resolves and hashes `link.exe`, `lib.exe` and `dumpbin.exe` beside the
+actual selected MSVC `cl.exe`, prepends that directory and refuses a missing
+companion instead of falling back to Git's tool. Two additional provider
+regressions model this exact shadowing and missing-companion case. Their next
+Windows execution remains required.
+
+The inspector emitted 77 valid, bounded JSON records with no parse failures:
+71 byte-faithful raw text records, four lane findings, one independent Element
+audit and one summary. Each raw text record carries original SHA-256, byte size
+and Git blob SHA-1; output was enclosed by a fresh unpredictable GitHub
+`stop-commands` token. The original authenticated ZIPs and complete raw inputs
+remain in inspection artifact `15322078977`, whose API-declared archive
+SHA-256 is
+`217950a2dbdb44a7f1cecb5e8f1bef4d4a0748bebbc3289cd8502e9a6673830e`.
+That latter hash is the service metadata for the new inspection artifact;
+it is not presented as a locally downloaded rehash.
+
+### Prior-head admission correction
+
+Publishing the evidence-only inspector also triggered the original host wrapper
+as [run 46292163362](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46292163362),
+although the campaign request was unchanged. GitHub's
+[documented PR path comparison](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons)
+uses the accumulated three-dot pull-request diff, which still contains the
+request added earlier in this branch. That run is identified as an unintended
+duplicate; it is not a separately requested campaign.
+
+The prepared admission helper compares only fixed watched Git blob IDs at the
+actual synchronize event's `before` and current `head`. It verifies the
+immutable checkout and fixed repository, reads complete regular-file Git trees
+using bounded read-only API calls, and fails closed if prior-head evidence is
+missing or malformed. Both the host wrapper and evidence workflow preserve its
+decision and run their expensive step only on the literal admitted output.
+Ten pure regressions cover unchanged/changed/missing blobs, malformed event
+heads, foreign repositories and exact Git-object API routes. Specialist B
+independently confirmed the API-route correction. Local execution was unavailable,
+so actual event/API admission and those new tests remain CI verification items;
+no cancellation authority or token write permission was introduced.
+
 ## Actual retirement of this mission's old Bespoke caches
 
 Campaign 5's separate [maintenance job](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46282067556/job/141406261028)
@@ -243,9 +346,9 @@ allows called workflows to retain or reduce caller token permissions. Retaining
 the completed job's write request would impose an unnecessary caller constraint;
 the documentation does not establish an exception for a conditionally skipped
 job. This removal preserves the actual historical retirement evidence and keeps
-the current qualification interface read-only. No live `workflow_call` execution
-has yet validated the corrected interface, so reusable invocation remains an
-explicit M2 verification requirement.
+the current qualification interface read-only. Campaign 7 subsequently validated
+the actual reusable call with read-only token permissions in all four lanes;
+the module outcomes remain separately failed or blocked as recorded above.
 
 To obtain that witness without running two duplicate matrices, a minimal
 pull-request wrapper now calls `./.github/workflows/vst-independent-hosts.yml`
@@ -253,8 +356,9 @@ with the exact PR head input and read-only permissions. The main workflow retain
 `workflow_call` and manual dispatch but no direct PR trigger. GitHub explicitly
 documents that this relative reference resolves to the caller workflow's same
 commit. Local YAML and trigger/permission inspection establish the intended
-structure; only the next actual reusable execution can establish server-side
-validation and runtime behavior.
+structure; campaign 7 supplies the subsequent server-side invocation witness.
+The prior-head guard described above addresses the observed accumulated PR-diff
+trigger separately.
 
 ## Remaining limits and successor requirements
 
@@ -262,8 +366,10 @@ validation and runtime behavior.
   eligible native distribution and actual loaded-instance evidence. Linux still
   needs an admitted distribution. Element/Windows has two narrower active-state
   round trips and deliberate refusals but still fails stopped restoration.
-  Bespoke/Windows campaign 6 identifies insufficient actual OpenGL capability;
-  the source-built software graphics correction still needs actual validation.
+  Bespoke/Windows campaign 6 identifies insufficient actual OpenGL capability.
+  Campaign 7 then exposes a concrete Mesa build-tool selection defect; its
+  reviewed correction and eventual software-graphics runtime still need actual
+  validation.
 - **No full M1 closure from the initial two fixtures.** They exercise one
   instrument or one effect, a fixed stereo path, initial parameter state,
   deterministic stimuli and explicit active versus stopped restoration.

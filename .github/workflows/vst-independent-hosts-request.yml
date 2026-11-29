@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - tools/experimental/vst-host-qualification/campaign-request.json
+      - tools/experimental/vst-host-qualification/reporting/pr_admission.py
+      - tools/experimental/vst-host-qualification/reporting/tests/test_pr_admission.py
       - .github/workflows/vst-independent-hosts.yml
       - .github/workflows/vst-independent-hosts-request.yml
 
@@ -12,10 +14,61 @@ permissions:
   actions: read
 
 jobs:
+  admission:
+    name: Admit only a changed campaign request or workflow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      infrastructure_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - name: Validate immutable implementation head
+        id: source
+        env:
+          REQUESTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'An immutable 40-hex implementation SHA is required.' >&2
+            exit 1
+          fi
+          echo "sha=$REQUESTED_SHA" >> "$GITHUB_OUTPUT"
+      - name: Exact principal-repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Exact Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+      - name: Exercise prior-head admission regressions
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tests -v
+      - name: Compare fixed watched Git blobs at the actual event heads
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          EXPECTED_HEAD_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python tools/experimental/vst-host-qualification/reporting/pr_admission.py
+          --profile hosts
+          --output host-request-admission.json
+      - name: Preserve the admission decision
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-host-request-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: host-request-admission.json
+          if-no-files-found: error
+          retention-days: 30
   qualification:
+    needs: admission
+    if: needs.admission.outputs.run == 'true'
     # GitHub resolves this reusable workflow from the caller's same commit.
-    # The implementation checkout is separately fixed to the literal PR head.
+    # The implementation checkout is separately fixed to the validated PR head.
     uses: ./.github/workflows/vst-independent-hosts.yml
     with:
-      infrastructure_sha: ${{ github.event.pull_request.head.sha }}
+      infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json

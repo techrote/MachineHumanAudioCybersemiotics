@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent read-only audit of the four Element Windows campaign-007 cases.
+"""Independent read-only audit of four Element Windows cases against campaign 006.
 
 The caller must authenticate the exact GitHub run/head, ZIP size/digest and all
 member safety/CRC/expansion limits before calling audit_element. This module
@@ -1474,11 +1474,14 @@ def negative_observation(reader: Members, base: str, kind: str, expected: dict[s
     output["intended_refusal_observed"] = True
 
 
-def audit_element(archive: zipfile.ZipFile, *, prefix: str = "") -> dict[str, Any]:
+def audit_element(archive: zipfile.ZipFile, *, prefix: str = "",
+                  infrastructure_sha: str = INFRASTRUCTURE_SHA,
+                  campaign_sequence: int = 7) -> dict[str, Any]:
     reader = Members(archive, prefix)
     output: dict[str, Any] = {
         "schema_version": 1, "audit_kind": "independent authenticated-artifact inspection",
-        "scope": "Four exact Element Windows campaign-007 fixtures; not a new hosting run or promotion gate.",
+        "scope": "Four exact Element Windows fixtures against frozen campaign-006 baselines; target head/sequence supplied by the authenticated inspector request.",
+        "target_infrastructure_sha": infrastructure_sha, "target_campaign_sequence": campaign_sequence,
         "qualification_credit": False, "promotion_authorized": False,
         "baseline": {"implementation_sha": BASELINE_IMPLEMENTATION_SHA,
                      "artifact_id": BASELINE_ARTIFACT_ID, "artifact_sha256": BASELINE_ARTIFACT_SHA256},
@@ -1487,8 +1490,12 @@ def audit_element(archive: zipfile.ZipFile, *, prefix: str = "") -> dict[str, An
     failures = output["failures"]
     nonces: set[str] = set()
     try:
+        need(isinstance(infrastructure_sha, str) and re.fullmatch("[0-9a-f]{40}", infrastructure_sha),
+             "Invalid explicit infrastructure SHA")
+        need(type(campaign_sequence) is int and 1 <= campaign_sequence <= 1000000,
+             "Invalid explicit campaign sequence")
         infrastructure = reader.json("infrastructure.json")
-        need(infrastructure.get("infrastructure_sha") == INFRASTRUCTURE_SHA and
+        need(infrastructure.get("infrastructure_sha") == infrastructure_sha and
              infrastructure.get("status") == "PASS", "Different infrastructure input")
         host = reader.json("host-build.json")
         need(host.get("status") == "PASS" and host.get("host") == "element" and
@@ -1502,7 +1509,7 @@ def audit_element(archive: zipfile.ZipFile, *, prefix: str = "") -> dict[str, An
                                                    "cache_key", "cache_reused", "qualification_kind")}
         campaign = reader.json("campaign/campaign.json")
         output["reported_module_campaign_status"] = campaign.get("status")
-        need(campaign.get("sequence") == 7 and campaign.get("host") == "element" and
+        need(campaign.get("sequence") == campaign_sequence and campaign.get("host") == "element" and
              campaign.get("platform") == "windows-x64" and campaign.get("status") == "FAIL" and
              campaign.get("promotion_authorized") is False, "Campaign envelope/outcome differs")
         rows = campaign.get("cases")

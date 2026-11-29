@@ -62,6 +62,25 @@ def regular(path):
     return stat.S_ISREG(info.st_mode) and not (getattr(info, 'st_file_attributes', 0) & 0x400)
 
 
+def resolve_msvc_tools(search_path):
+    """Bind MSVC companion programs to the selected compiler's own directory.
+
+    Git for Windows also ships a link.exe.  Its earlier PATH entry must never
+    select the GNU file-link utility as Meson's native Microsoft linker.
+    """
+    selected = shutil.which('cl.exe', path=search_path)
+    if not selected or not regular(selected):
+        raise ValueError('required MSVC compiler unavailable: cl.exe')
+    compiler = Path(selected).resolve()
+    result = {}
+    for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe']:
+        candidate = compiler.parent / name
+        if not candidate.is_file() or not regular(candidate):
+            raise ValueError(f'required MSVC companion unavailable beside cl.exe: {name}')
+        result[name] = {'path': str(candidate.resolve()), 'sha256': digest(candidate)}
+    return result
+
+
 def tree_payload(root):
     payload = {}
     total = 0
@@ -290,8 +309,13 @@ def provision(work_parent, destination, output, jobs):
         requirements.write_text(''.join(f"{x['name']}=={x['version']} --hash=sha256:{x['sha256']}\n" for x in LOCK['python_wheels']), encoding='utf-8')
         run([python, '-m', 'pip', '--isolated', 'install', '--no-index', '--no-deps', '--no-compile',
              '--require-hashes', '--find-links', archives, '-r', requirements], env, receipt['commands'])
-        tools = {}
-        for name in ['cl.exe', 'link.exe', 'lib.exe', 'rc.exe', 'ninja.exe', 'dumpbin.exe', 'win_flex.exe', 'win_bison.exe']:
+        tools = resolve_msvc_tools(env['PATH'])
+        msvc_bin = str(Path(tools['cl.exe']['path']).parent)
+        env['PATH'] = msvc_bin + os.pathsep + env['PATH']
+        receipt['msvc_tool_selection'] = {
+            'policy': 'cl.exe, link.exe, lib.exe and dumpbin.exe from one observed MSVC directory',
+            'directory': msvc_bin, 'path_prepend': True}
+        for name in ['rc.exe', 'ninja.exe', 'win_flex.exe', 'win_bison.exe']:
             path = shutil.which(name, path=env['PATH'])
             if not path or not regular(path):
                 raise ValueError(f'required compiler/generator tool unavailable: {name}')
@@ -302,7 +326,8 @@ def provision(work_parent, destination, output, jobs):
         receipt['tools'] = tools
         receipt['python_version'] = run([python, '--version'], env, receipt['commands'], capture=True).strip()
         receipt['python_packages'] = json.loads(run([python, '-m', 'pip', 'list', '--format=json', '--disable-pip-version-check'], env, receipt['commands'], capture=True))
-        receipt['msvc_environment'] = {k: env.get(k, '') for k in ['VCToolsVersion', 'WindowsSDKVersion', 'WindowsSdkDir', 'VCToolsInstallDir', 'INCLUDE', 'LIB', 'LIBPATH', 'CL', '_CL_', 'LINK', '_LINK_']}
+        environment_by_uppercase = {key.upper(): value for key, value in env.items()}
+        receipt['msvc_environment'] = {k: environment_by_uppercase.get(k.upper(), '') for k in ['VCToolsVersion', 'WindowsSDKVersion', 'WindowsSdkDir', 'VCToolsInstallDir', 'INCLUDE', 'LIB', 'LIBPATH', 'CL', '_CL_', 'LINK', '_LINK_']}
         native = work / 'native.ini'
         bindings = {'c': tools['cl.exe']['path'], 'cpp': tools['cl.exe']['path'],
                     'c_ld': tools['link.exe']['path'], 'cpp_ld': tools['link.exe']['path'],
