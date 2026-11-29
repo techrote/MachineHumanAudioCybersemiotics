@@ -421,6 +421,13 @@ def main():
             "request must name exactly four host/platform lanes")
     require(len({lane["artifact_id"] for lane in lanes}) == 4 and len({lane["job_id"] for lane in lanes}) == 4,
             "duplicate requested artifact/job")
+    admission_job = request.get("admission_job")
+    if admission_job is not None:
+        require(isinstance(admission_job, dict) and type(admission_job.get("id")) is int and admission_job["id"] > 0 and
+                admission_job.get("name") == "Admit only a changed campaign request or workflow" and
+                admission_job.get("conclusion") == "success" and
+                admission_job["id"] not in {lane["job_id"] for lane in lanes},
+                "reviewed additional admission-job identity invalid")
     for lane in lanes:
         require(lane["lane"] == lane["host"] + ("-linux" if lane["platform"] == "linux-x86_64" else "-windows") and
                 isinstance(lane["artifact_id"], int) and lane["artifact_id"] > 0 and
@@ -452,6 +459,20 @@ def main():
             run.get("event") == "pull_request" and run.get("run_attempt") == 1 and
             run.get("path") == ".github/workflows/vst-independent-hosts-request.yml",
             "live workflow run/source/conclusion differs")
+    expected_jobs = {lane["job_id"]: {"name": lane["job_name"], "conclusion": "failure"} for lane in lanes}
+    if admission_job is not None:
+        expected_jobs[admission_job["id"]] = {"name": admission_job["name"], "conclusion": admission_job["conclusion"]}
+    jobs_response = api_json("/actions/runs/"+str(expected["run_id"])+"/jobs?filter=latest&per_page=100",
+                             "reviewed-job-inventory.json")
+    actual_jobs = jobs_response.get("jobs")
+    require(isinstance(actual_jobs, list) and jobs_response.get("total_count") == len(actual_jobs) == len(expected_jobs) and
+            {job.get("id") for job in actual_jobs} == set(expected_jobs),
+            "actual run has missing, extra or unreviewed jobs")
+    for job in actual_jobs:
+        reviewed = expected_jobs[job["id"]]
+        require(job.get("run_id") == expected["run_id"] and job.get("name") == reviewed["name"] and
+                job.get("status") == "completed" and job.get("conclusion") == reviewed["conclusion"],
+                "actual job inventory identity/outcome differs")
     referenced = run.get("referenced_workflows")
     require(isinstance(referenced, list) and len(referenced) == 1 and
             referenced[0].get("sha") == expected["called_workflow_sha"] and
@@ -479,6 +500,7 @@ def main():
                "inspector_sha": inspector_sha, "target_run_id": expected["run_id"], "target_head_sha": expected["head_sha"],
                "target_run_conclusion": "failure", "target_campaign_sequence": expected["campaign_sequence"],
                "expected_test_suite_counts": expected["test_suite_counts"],
+               "reviewed_job_inventory": [{"id": job_id, **value} for job_id, value in expected_jobs.items()],
                "qualification_credit": False, "promotion_authorized": False,
                "scope": "Independent inspection of existing authenticated evidence; no host or plugin is executed",
                "lanes": results}

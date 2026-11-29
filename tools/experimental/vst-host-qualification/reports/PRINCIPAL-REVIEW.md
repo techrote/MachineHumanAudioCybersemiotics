@@ -174,7 +174,7 @@ NanoVG and plugin discovery because the real application requests desktop
 OpenGL 3.2. The original Windows access violations from campaign 005 are still
 FAIL; this later observation does not retrospectively prove their cause.
 
-## Campaign 007 candidate review: source-built graphics and read-only reuse
+## Pre-campaign 007 review: source-built graphics and read-only reuse
 
 The candidate supplies an opt-in Windows-only Mesa 26.2.8 WGL/softpipe source
 build beside the isolated Bespoke executable. It does not modify system DLLs,
@@ -202,8 +202,127 @@ The candidate also removes the completed one-time write-permission cache
 cleanup job from the reusable workflow. A separate read-only PR caller invokes
 the same-commit reusable workflow, passing the literal implementation SHA.
 This avoids requiring a future read-only distribution caller to grant cache
-deletion rights. Campaign 007 must independently demonstrate this actual
-workflow invocation and the Windows graphics build before either is credited.
+deletion rights. At this source-review checkpoint, actual workflow invocation
+and the Windows graphics build still required execution. Their subsequent
+outcomes are recorded below.
+
+## Actual campaign 007: repeated Element slice and precise Windows provider failure
+
+[Run 46289075343](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46289075343)
+tested implementation `1f8418b074e70e0f26278789d109d5e9aa6272e6`,
+tree `c9a383f2c95a6a5c751a67001cd53b29001742f3`. The actual relative
+reusable call expanded all four host/platform lanes. Their job logs contain
+only Actions, Contents and Metadata read permissions, and each executed
+42 common tests plus seven provider tests successfully with zero skips.
+The evaluated reusable workflow at merge SHA
+`1f14ec09c6b0a7bac8cb9453af1ea5a297814f45` has the same bytes as the
+reviewed head workflow, SHA-256
+`998493919999ebb3fe02bc20368af743d8cf143a1d78a519065e5394698664f3`.
+
+| Lane | Actual result |
+|---|---|
+| Element / Windows | Native build PASS. Both active-state cases and their eight deliberate controls PASS again. Both original stopped-state cases remain FAIL. |
+| Element / Linux | Native build PASS and bounded missing-path preflight PASS. The preflight refuses the absent path before constructing Element Context; it is not an engine or plugin witness. Actual module campaign BLOCKED without a pinned Linux input. |
+| Bespoke / Linux | Native build PASS; actual OpenGL/NanoVG/ModularSynth startup and intended missing-module refusal PASS. Module campaign BLOCKED without a pinned Linux input. |
+| Bespoke / Windows | Native Bespoke links at 443/443. The combined host/provider build FAILS during Mesa setup. Startup and plugin cases are not executed. |
+
+The separate [Element campaign-007 review](element/CAMPAIGN-007-WINDOWS-REVIEW.md)
+and [byte audit](evidence/campaign-007/element-windows-independent-audit.json)
+retain exact case and artifact identities. All 16 save, restore and negative
+nonces are distinct. The active-state native parameters, topology, explicit
+silent setup, primary native callback counts and intended refusal diagnostics
+agree. Independent decoding of the actual primary WAV samples gives exact
+save/restore equality and reproduces the complete campaign-006 WAV hashes.
+Final native project bytes match the hashes observed by each phase; component
+state is inspected through the real host-written inspection data without
+inventing a complete independent parser for every Element serialization field.
+
+Bespoke/Linux observes OpenGL
+`4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5`,
+renderer `llvmpipe (LLVM 20.1.2, 256 bits)`, vendor Mesa.
+Its approximately 2.32-second missing-module diagnostic consumes no MHAC
+distribution and earns no application-level negative-control qualification.
+
+The exact Windows provider cause is recorded in
+[the separate diagnosis](bespoke/campaign7-windows-linker-selection-failure.json).
+Although CMake completed the Bespoke executable with MSVC, the provider
+independently searched PATH for `link.exe` and explicitly bound Git's GNU
+file-link utility in Meson's native file. Mesa rejects it before compiling.
+The original host-build log is 65,381 bytes, SHA-256
+`7f84fb8fac80048999eeb8811ea4c31e062f0046c0729ca87e4672dd1b91c5da`.
+This is a build-tool selection failure, not an attempted Mesa runtime result.
+
+### Independent evidence recovery after the local executor outage
+
+The shared local executor disconnected during evidence collection. A separate
+ordinary read-only GitHub Actions inspector, implementation
+`264420a7a3664ec2294ad32181b27f157ec49fed`,
+[run 46292163450](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46292163450),
+downloaded and authenticated all four original evidence ZIPs. It verified
+run/head/tree, artifact ID/name/size/digest, safe archive member identities,
+complete CRC reads, actual job permissions/test totals and evaluated workflow
+bytes. It did not extract or execute artifact contents.
+
+A separately developed Element auditor reads actual WAV samples, native
+component-state observations, parameters, routing and negative reports without
+importing the qualification validator. The principal agent reviewed both
+implementations, matched their embedded case definitions and frozen WAV
+baselines to published source/evidence, and read the resulting full audit.
+The inspector's consistency PASS does not change any hosting FAIL or BLOCKED.
+
+The [origin record](evidence/campaign-007/ORIGIN.json) identifies each original
+archive and preserved member. The inspector emitted 77 bounded JSON records:
+71 raw text records, four lane findings, the independent Element audit and its
+summary. The principal agent published the 71 original text/JSON/XML/log files,
+totaling 1,357,378 bytes, only after every returned Git blob ID matched the
+original-byte ID calculated in the CI audit. Windows CRLF bytes remain intact.
+Parsed summary/audit JSON files are separately labelled derived materializations.
+Campaign-007 WAV, PNG and native project binaries remain in the exact original
+CI artifacts; the earlier campaign-006 binary collection is already in the
+repository. Actions retention is finite.
+
+Publishing the inspector also caused an unintended full-host repeat,
+[46292163362](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46292163362),
+which completed failure. PR path filters had matched the accumulated branch
+diff even though the campaign request had not changed in that push. The run is
+identified as an unrequested duplicate, with no additional qualification claim.
+
+## Campaign 008: reviewed correction and actual admission
+
+The next tested candidate is
+`bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8`,
+tree `730cad9a5ccb6dbc95631d734b25063dd16b2a88`,
+[run 46294286126](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46294286126).
+Its narrow provider correction resolves `link.exe`, `lib.exe` and
+`dumpbin.exe` beside the actual selected MSVC `cl.exe`, hashes each,
+prepends that compiler directory and refuses a missing companion instead of
+falling back to another PATH entry. Two new regressions exercise the observed
+GNU-tool shadow and missing-companion cases. Source, lock, native host
+implementation, original fixture bytes and MHAC binaries remain unchanged.
+The actual Windows combined host/provider build subsequently failed before startup; all 42 common and nine provider tests passed. The precise inner failure still requires the authenticated campaign-008 artifact inspection in this checkpoint. Both Linux host builds/startup diagnostics completed successfully but their immutable request still has no admitted module input. Element/Windows completed with aggregate FAIL; its per-case evidence is not inferred from that job status.
+
+The new prior-head admission helper validates the principal repository and
+literal checkout head, reads bounded regular Git trees through read-only API
+requests, and compares only fixed watched blob IDs at the actual synchronize
+event's before/head. Missing or malformed prior-head evidence fails closed.
+The workflow launches expensive work only on a literal admitted output.
+
+The principal agent read the completed host admission job
+`141444619829`: ten regressions executed and passed with zero skips;
+the actual comparison was `264420a7…` to `bcb255c7…`;
+14 read-only API requests identified changes only in the campaign request and
+host wrapper. The resulting RUN decision expanded exactly four host lanes.
+The [decoded log and derived decision](evidence/campaign-008/admission/)
+preserve that witness. A later unchanged-input push must still establish
+actual SKIP behavior.
+
+The generalized inspector/auditor also executed successfully at candidate008
+in [run 46294286118](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46294286118).
+Its unchanged request still targeted exact campaign007, sequence7 and test
+counts[42,7]. All 71 repeated raw records matched their original byte identities,
+the separate Element audit again passed, and the original case/lane outcomes
+remained unchanged. This is backward-compatibility evidence for the inspector,
+not another hosted plugin campaign.
 
 ## Findings that remain qualification boundaries
 

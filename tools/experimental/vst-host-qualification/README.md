@@ -96,17 +96,24 @@ actual loaded DLL paths and bytes and the native context; an unavailable context
 produces BLOCKED evidence. The source build and its context checks must succeed
 before this configuration can supply an application qualification result.
 
-On Ubuntu, install the source-build and virtual-display dependencies:
+On Ubuntu 24.04, install the source-build and virtual-display dependencies,
+then create and activate a Python environment from the repository root:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends build-essential pkg-config \
+sudo apt-get install -y --no-install-recommends build-essential pkg-config python3-venv \
   libboost-dev libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
   libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
   libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
   libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install cmake==3.31.6 ninja==1.11.1.3
 ```
+
+Use the activated environment for the Linux commands below; in a new shell,
+run `. .venv/bin/activate` again. This follows
+[Ubuntu's Python environment guidance](https://documentation.ubuntu.com/ubuntu-for-developers/tutorials/python-use/).
 
 Use a fresh checkout of the reviewed infrastructure commit. The original MHAC
 distribution source is specified separately in each manifest and need not equal
@@ -238,9 +245,14 @@ stopped cases and do not establish continuation of transient DSP history.
 
 The workflow defines Element/Linux, Element/Windows, Bespoke/Linux and
 Bespoke/Windows independently. `fail-fast: false` preserves all lane outcomes.
-On this draft branch, an explicit change to the reviewed request triggers a
-small PR caller, which invokes the same-commit reusable workflow and passes the
-literal PR head as its infrastructure checkout. Both caller and qualification
+On this draft branch, the PR caller compares fixed watched Git blob IDs at the
+actual synchronize event's previous and current heads. It launches a campaign
+only when the reviewed request or relevant workflow changed in that update;
+missing or malformed prior-head evidence fails closed. Change the request's
+sequence to request another campaign. Documentation/evidence-only updates keep
+a SKIP admission receipt instead of repeating the native matrix. An admitted
+request invokes the same-commit reusable workflow and passes the literal PR head
+as its infrastructure checkout. Both caller and qualification
 workflow request only contents/actions read permissions. The completed one-time
 write-scoped cache cleanup is removed from the reusable interface; its code,
 tests and actual receipts remain historical evidence. Workflow dispatch is also

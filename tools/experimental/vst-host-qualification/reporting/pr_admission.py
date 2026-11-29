@@ -20,6 +20,9 @@ WATCHED = {
               ".github/workflows/vst-independent-hosts-request.yml"),
     "inspection": (BASE + "inspection-request.json", BASE + "reporting/inspect_artifacts.py",
                    BASE + "reporting/audit_element.py", ".github/workflows/vst-independent-hosts-evidence.yml"),
+    "distribution": (BASE + "distribution-inspection-request.json", BASE + "reporting/inspect_distribution.py",
+                     BASE + "reporting/inspect_artifacts.py", BASE + "orchestration/common.py",
+                     ".github/workflows/vst-independent-hosts-distribution-inspection.yml"),
 }
 
 def require(value, message):

@@ -1,26 +1,31 @@
 {
   "schema_version": 1,
   "repository": "techrote/MachineHumanAudioCybersemiotics",
-  "purpose": "Recover and independently inspect exact campaign-007 evidence while the local executor is unavailable; no host/plugin execution and no qualification or promotion credit",
+  "purpose": "Independently inspect the exact completed campaign-008 evidence, including the authentic Bespoke Windows provider failure, while the local executor is unavailable. No host/plugin execution and no qualification or promotion credit.",
   "expected": {
     "repository_id": 1404342627,
-    "run_id": 46289075343,
-    "head_sha": "1f8418b074e70e0f26278789d109d5e9aa6272e6",
-    "head_tree": "c9a383f2c95a6a5c751a67001cd53b29001742f3",
-    "called_workflow_sha": "1f14ec09c6b0a7bac8cb9453af1ea5a297814f45",
-    "called_workflow_sha256": "998493919999ebb3fe02bc20368af743d8cf143a1d78a519065e5394698664f3"
+    "run_id": 46294286126,
+    "head_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "head_tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88",
+    "called_workflow_sha": "2555a8176b610873705ff99ba60777e47a8f35a3",
+    "called_workflow_sha256": "998493919999ebb3fe02bc20368af743d8cf143a1d78a519065e5394698664f3",
+    "campaign_sequence": 8,
+    "test_suite_counts": [
+      42,
+      9
+    ]
   },
   "lanes": [
     {
       "lane": "bespoke-windows",
       "host": "bespoke",
       "platform": "windows-x64",
-      "job_id": 141428286265,
+      "job_id": 141444717685,
       "job_name": "qualification / bespoke / windows-x64",
-      "artifact_id": 15320984348,
-      "artifact_name": "independent-host-bespoke-windows-x64-46289075343-1",
-      "size_in_bytes": 32989,
-      "sha256": "638bd22408eeee372c9e11a4ea9fabe83f0bef5c5374c2587363823f1e04812c",
+      "artifact_id": 15323672184,
+      "artifact_name": "independent-host-bespoke-windows-x64-46294286126-1",
+      "size_in_bytes": 33615,
+      "sha256": "c1b2fab23a10559dcd8a1a27cb5989a44febec6bd57584a572742e31c0296931",
       "required_receipts": [
         "infrastructure.json",
         "host-build.json",
@@ -39,12 +44,12 @@
       "lane": "element-linux",
       "host": "element",
       "platform": "linux-x86_64",
-      "job_id": 141428286226,
+      "job_id": 141444717759,
       "job_name": "qualification / element / linux-x86_64",
-      "artifact_id": 15321841287,
-      "artifact_name": "independent-host-element-linux-x86_64-46289075343-1",
-      "size_in_bytes": 56928,
-      "sha256": "fc074c50f8fe7d32177e3d82ab18f1b2126bc685492ae59f00f8af0d36c55718",
+      "artifact_id": 15323451614,
+      "artifact_name": "independent-host-element-linux-x86_64-46294286126-1",
+      "size_in_bytes": 49442,
+      "sha256": "ac2c21d80a9c4c2fcda96970152538925284878d2586627e1ce929a7fe7f0b4c",
       "required_receipts": [
         "infrastructure.json",
         "host-build.json",
@@ -63,12 +68,12 @@
       "lane": "bespoke-linux",
       "host": "bespoke",
       "platform": "linux-x86_64",
-      "job_id": 141428286272,
+      "job_id": 141444717696,
       "job_name": "qualification / bespoke / linux-x86_64",
-      "artifact_id": 15321169143,
-      "artifact_name": "independent-host-bespoke-linux-x86_64-46289075343-1",
-      "size_in_bytes": 97752,
-      "sha256": "b203c5eaf7f5690d3a1b9c4a5af6e01cd19e2ce077aeabdb983b01eab9379673",
+      "artifact_id": 15324210859,
+      "artifact_name": "independent-host-bespoke-linux-x86_64-46294286126-1",
+      "size_in_bytes": 98050,
+      "sha256": "3b6843503ea66988eb70776d151b768f32a00258739e564a183933c024e21c22",
       "required_receipts": [
         "infrastructure.json",
         "host-build.json",
@@ -87,12 +92,12 @@
       "lane": "element-windows",
       "host": "element",
       "platform": "windows-x64",
-      "job_id": 141428285985,
+      "job_id": 141444717681,
       "job_name": "qualification / element / windows-x64",
-      "artifact_id": 15321762267,
-      "artifact_name": "independent-host-element-windows-x64-46289075343-1",
-      "size_in_bytes": 1336397,
-      "sha256": "b99a56d5cf4907bcf2d10c3e891cb122013bc8f703aa8f82691223ee19f2ba4c",
+      "artifact_id": 15322504702,
+      "artifact_name": "independent-host-element-windows-x64-46294286126-1",
+      "size_in_bytes": 1329652,
+      "sha256": "4f6a7f29c39afbf662bbf54705b772d1fc4b9605934556697096836ba879554d",
       "required_receipts": [
         "infrastructure.json",
         "host-build.json",
@@ -107,5 +112,10 @@
       ],
       "build_log_tail": false
     }
-  ]
+  ],
+  "admission_job": {
+    "id": 141444619829,
+    "name": "Admit only a changed campaign request or workflow",
+    "conclusion": "success"
+  }
 }
