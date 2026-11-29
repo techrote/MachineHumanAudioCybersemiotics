@@ -24,7 +24,7 @@ void render_first_wave(const char* bundle,const char* mode,const std::filesystem
     require(logos||std::string_view(mode)=="articulum","instrument");
     const FUID cid=logos?FUID(0xE3B14C6F,0x32DA44F1,0xA221D983,0x6F4AC587):
                          FUID(0x5F86D4A1,0xC7284A91,0xB8C12F7D,0xE09A6354);
-    const std::string expected=logos?"E3B14C6F32DA44F1A221D9836F4AC587":"5F86D4A1C7284A91B8C12F7D0E09A6354";
+    const std::string expected=logos?"E3B14C6F32DA44F1A221D9836F4AC587":"5F86D4A1C7284A91B8C12F7DE09A6354";
     const std::string expectedCtrl=logos?"8D4750C2B91E4F36A3F7C0125EDE2B9A":"D21A8E9063CF4B109A287E5B4471C2DF";
     auto host=owned(new HostApplication);std::string error;
     auto module=VST3::Hosting::Module::create(bundle,error);
