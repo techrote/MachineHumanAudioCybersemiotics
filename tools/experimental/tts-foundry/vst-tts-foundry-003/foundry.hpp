@@ -130,7 +130,8 @@ struct Voice {
     bool active=false,releasing=false;
     Identity identity{};
     unsigned lane=0,phone=0;
-    std::uint32_t frame=0,delay=0,release=0,seed=1;
+    double frame=0,delay=0;
+    std::uint32_t release=0,seed=1;
     std::uint64_t serial=0;
     double phase=0,baseHz=0,velocity=0;
     std::array<ComplexMode,3> modes{};
@@ -139,7 +140,7 @@ class Polyphoneme {
     CompiledScore score_{};
     std::array<Voice,capacity> voices_{};
     std::uint64_t serial_=0,steals_=0;
-    double sr_=48000;
+    double sr_=48000,speed_=1;
     std::uint32_t tail_=960;
     unsigned steal_slot() const noexcept {
         unsigned best=0;
@@ -158,13 +159,16 @@ class Polyphoneme {
             releaseGain=double(v.release)/tail_;
             --v.release;
         }
-        if(v.delay) {
-            --v.delay;
+        if(v.delay>0) {
+            v.delay=std::max(0.0,v.delay-speed_);
             return 0;
         }
         const auto& l=score_.lanes[v.lane];
         const auto& u=l.units[v.phone];
-        const double f=std::min(v.baseHz*u.ratio,sr_*.42);
+        const auto next=v.phone+1<l.count?v.phone+1:(l.loop?0:v.phone);
+        const double glide=std::clamp((v.frame/u.frames-.8)*5,0.0,1.0);
+        const double ratio=u.ratio+(l.units[next].ratio-u.ratio)*glide;
+        const double f=std::min(v.baseHz*ratio,sr_*.42);
         v.phase+=f/sr_;
         if(v.phase>=1) v.phase-=1;
         const double angle=tau*v.phase;
@@ -182,8 +186,9 @@ class Polyphoneme {
         const double attack=std::min(1.0,v.frame/(sr_*.004+1));
         const double end=std::min(1.0,(u.frames-v.frame)/(sr_*.006+1));
         const double y=(.24*e+.76*resonance)*u.gain*attack*end*v.velocity*releaseGain;
-        if(++v.frame>=u.frames) {
-            v.frame=0;
+        v.frame+=speed_;
+        if(v.frame>=u.frames) {
+            v.frame-=u.frames;
             if(++v.phone>=l.count) {
                 if(l.loop&&!v.releasing) v.phone=0;
                 else v=Voice{};
@@ -196,9 +201,18 @@ public:
     bool adopt_stopped(const Score& s,double sr) noexcept {
         CompiledScore prepared{};
         if(!compile_score(s,sr,prepared)||s.generation<=score_.generation) return false;
-        reset(); score_=prepared; sr_=sr;
-        tail_=static_cast<std::uint32_t>(std::ceil(sr*.02));
+        replace_prepared(prepared);
         return true;
+    }
+    // Accept only a plan constructed by compile_score and held by a safe publisher.
+    // Bounded copy, no allocation or compilation on the audio thread.
+    void replace_prepared(const CompiledScore& prepared) noexcept {
+        reset();score_=prepared;sr_=prepared.sampleRate;
+        tail_=static_cast<std::uint32_t>(std::ceil(sr_*.02));
+    }
+    bool set_tempo(double bpm,bool sync) noexcept {
+        if(sync&&!in(bpm,30,480))return false;
+        speed_=sync?bpm/120:1;return true;
     }
     void reset() noexcept { voices_={};serial_=0;steals_=0; }
     std::uint32_t generation() const noexcept { return score_.generation; }
@@ -380,8 +394,8 @@ inline bool compile_dialogue(const Scenario& scenario,double sr,Dialogue& result
 struct Speaking {
     bool active=false;
     unsigned index=0,phone=0;
-    std::uint32_t frame=0,seed=1;
-    double phase=0;
+    std::uint32_t seed=1;
+    double frame=0,phase=0;
     std::array<double,3> modalPhase{};
 };
 // Different realization from POLYPHONEME: voiced amplitude-gated spectral
@@ -389,7 +403,7 @@ struct Speaking {
 class SemanticVoices {
     Dialogue plan_{};
     std::array<Speaking,roleCapacity> roles_{};
-    std::uint64_t clock_=0;
+    double clock_=0,speed_=1;
     unsigned next_=0;
     bool playing_=false;
     static double wrap(double x) noexcept { return x-std::floor(x); }
@@ -415,8 +429,9 @@ class SemanticVoices {
         double y=spectral*gate*voiced+.35*aspiration*std::max(u.hiss,style==Style::Breathy?.7:0.);
         if(style==Style::Cue) y=std::sin(tau*v.phase)*u.gain;
         y*=u.gain*std::min(1.0,v.frame/(sr*.004+1))*std::min(1.0,(u.frames-v.frame)/(sr*.006+1));
-        if(++v.frame>=u.frames) {
-            v.frame=0;
+        v.frame+=speed_;
+        if(v.frame>=u.frames) {
+            v.frame-=u.frames;
             if(++v.phone>=utterance.lane.count) v=Speaking{};
         }
         return y;
@@ -426,7 +441,13 @@ public:
         if(s.generation<=plan_.generation) return false;
         std::unique_ptr<Dialogue> d(new(std::nothrow) Dialogue{});
         if(!d||!compile_dialogue(s,sr,*d)) return false;
-        cancel();plan_=*d;return true;
+        replace_prepared(*d);return true;
+    }
+    // Compiled plans are immutable; this bounded copy is an adoption, not planning.
+    void replace_prepared(const Dialogue& prepared) noexcept {cancel();plan_=prepared;}
+    bool set_tempo(double bpm,bool sync) noexcept {
+        if(sync&&!in(bpm,30,480))return false;
+        speed_=sync?bpm/120:1;return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
     void cancel() noexcept { roles_={};playing_=false;clock_=0;next_=0; }
@@ -451,7 +472,7 @@ public:
             const double y=render(v)/roleCapacity;
             out.l+=lane.left*y;out.r+=lane.right*y;any=any||v.active;
         }
-        ++clock_;
+        clock_+=speed_;
         if(!any&&next_==plan_.count) playing_=false;
         return out;
     }
