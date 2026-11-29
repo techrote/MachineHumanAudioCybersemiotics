@@ -10,11 +10,14 @@ not independent human acceptance. The reviewed published baseline was
 of the commit containing this report. The principal campaign report retains
 authority over live per-platform outcomes.
 Runtime evidence below identifies
-`788efad88aa16aa5a325c426a811249ebc7f8263` (campaign 4) and
-`908215dea7a91f42fcee6fdedc298b58b16c5e4f` (campaign 5) separately. The additional
-explicit active-state cases and crash-classification correction are prepared
-for campaign 6; source review and synthetic tests do not establish their actual
-host results. Subsequent edits do not change earlier evidence retroactively.
+`788efad88aa16aa5a325c426a811249ebc7f8263` (campaign 4),
+`908215dea7a91f42fcee6fdedc298b58b16c5e4f` (campaign 5) and
+`5e8e907fdb40d266d6aa8dcb35472b42a50b8aad` (campaign 6) separately.
+Campaign 6 establishes the two narrower active-state cases in Element/Windows;
+the original stopped-state failures remain. The Windows Mesa contingency and
+read-only reusable caller are prepared for the next actual campaign; their
+source review and synthetic tests do not establish runtime success. Subsequent
+edits do not change earlier evidence retroactively.
 
 ## Integration boundary inspected
 
@@ -62,19 +65,25 @@ instance callback observer was added to close that specific gap.
 | Reusable gate could check out caller plugin source | `workflow_call` could select a producer commit instead of the intended gate implementation. | A literal `infrastructure_sha` is mandatory for reusable invocation, checkout is fixed to the infrastructure repository, and the actual source/tree are recorded independently of plugin source provenance. |
 | Startup crash inherited initial BLOCKED status | Campaign 5 Bespoke/Windows wrote its initial BLOCKED receipt and then exited with access violation `3221225477` (`0xC0000005`). The main case runner kept BLOCKED, although the separate startup probe correctly failed. | The runner now requires the adapter's exact normal exit code before accepting any reported status. An unexpected exit remains phase and aggregate FAIL, retaining the initial reported status separately. A focused synthetic regression covers the observed code, POSIX signal exit, another unexpected exit and the legitimate Bespoke BLOCKED exit 2. Deliberate negatives use the same exit check. |
 | An implicit prelude could hide stopped-state loss | Processing before save can publish queued parameter changes that the frozen plugins otherwise omit from their stopped component state. Reapplying requested values after load could hide restoration failure. | Original stopped fixtures remain byte-identical and in the campaign. Separate active-state manifests explicitly request one silent native block; their checker requires restored parameters observed before any callback, exact absolute callback count 0→1, actual empty native MIDI input, a separate phase-local 256-frame WAV and exact operation order. Main rendering still requires 375 calls/96,000 frames and fresh-process sample comparison. |
+| Completed maintenance still requested write permission in the reusable workflow | A caller granting only contents/actions read could encounter a permission-validation failure from the cleanup job's write request, even though qualification itself needs no such grant. | After actual legacy cache retirement, the one-time job was removed; helper, tests, historical workflow and original receipts remain. All active jobs now request read permissions only. GitHub documents that called workflows cannot elevate the caller token; no skipped-job exception or actual caller validation is assumed. |
+| Software graphics could select an unrecorded DLL or advertise a false version | An adjacent or system graphics library, inherited Mesa override, or extra dependency could make a graphical result irreproducible. | The Windows Bespoke profile now binds the official Mesa source, generator and wheel lock; exact two-DLL hashes, AMD64 headers and adjacency; and actual native loaded paths plus context strings. Runtime version overrides are removed and only the exact softpipe driver choice is allowed. Synthetic tests reject missing, extra, changed, outside-root and system DLLs and false driver/version witnesses. Actual Windows validation remains pending. |
+| Mesa's SDK dependency was absent from the initial allowlist | The pinned source always requests the Windows SDK `synchronization` import library at its default minimum Windows 8 setting, so the initial introspection policy would refuse the intended build. | Both host specialists independently inspected the pinned source; the provider now permits that exact SDK import library separately from its system-DLL list. The provider also records effective MSVC search inputs and clears inherited compiler/linker flag overrides. No arbitrary dependency fallback was added. |
 
 ## Verification recorded by this workstream
 
-The standard-library test suite passed **39 tests on Linux** after the fresh-root,
+The standard-library common suite passed **42 tests on Linux** after the fresh-root,
 phase-WAV, malformed-container, cached-source, exact inner-binary path, scoped
 cache-retirement, explicit active-state, abnormal-exit and bounded native crash
-text preservation corrections. The tests use
+text preservation and exact software-graphics runtime corrections. A separate
+seven-test Bespoke provider suite checks its actual archive, DLL-copy and PE parsing boundaries;
+the workflow runs both suites on each platform. The tests use
 explicitly synthetic files, temporary Git repositories and ordinary child
 processes. They are evidence about the checker and process controls, not MHAC
 application hosting. Run the same suite locally with:
 
 ```sh
 python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
+python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
 ```
 
 Acquisition of the authentic frozen #819 Windows package passed locally against
@@ -139,8 +148,8 @@ applies requested parameters; restore verifies actual values before the declared
 native callback. Continuous callback observers and render deltas keep setup and
 primary evidence separate. Synthetic regressions reject parameter reapplication
 order, a nonzero pre-callback count, extra callbacks, MIDI, reused or out-of-phase
-specimens, and a hidden prelude in an original stopped case. Actual campaign 6
-results remain necessary to establish that scenario.
+specimens, and a hidden prelude in an original stopped case. Campaign 6's actual
+results establish the narrower scenario as detailed below.
 
 Read-only inspection of Bespoke's pinned startup clarified a diagnostic limit:
 Release `ofLog` messages use a disabled `DBG` path, so an empty process log does
@@ -150,7 +159,63 @@ correctly excludes as a whole profile. A narrowly bounded collector now preserve
 only those regular text files after each process, with complete or explicitly
 truncated-prefix SHA-256 receipts. Synthetic tests demonstrate filename scope,
 link/special/binary refusal, byte/count limits and unchanged crash FAIL outcomes.
-No actual native stack from the forthcoming campaign is asserted here.
+The actual campaign 6 Linux startup receipts report no matching native crash text;
+no native stack is inferred from an empty collector result.
+
+## Actual campaign 6 cross-check
+
+The exact tested implementation is `5e8e907fdb40d266d6aa8dcb35472b42a50b8aad`,
+tree `5b8f407e0cb9d09677d6ec65a4d6aa6afa702bab`, in
+[run 46285046658](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46285046658).
+Specialist C independently checked the raw Element/Windows evidence supplied by
+specialist A and downloaded, verified and inspected both Linux lane archives.
+The detailed [common decision audit](evidence/campaign-006/element-windows-common-review.json)
+records the native project, phase specimen and invocation checks.
+
+| Lane | Evidence artifact / archive SHA-256 | Observed result |
+|---|---|---|
+| Element/Windows | `15320312128` / `c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722` | Both explicit active-state cases PASS with equal fresh-process sample arrays and all eight intended negative refusals. Both original stopped cases FAIL at restored parameter verification. Overall campaign FAIL. |
+| Element/Linux | `15319159298` / `f3f09417f28ab917428e86ae4baee5468c1f0bc1715d57bd7ca11fc9d5a755e1` | Actual host build PASS and bounded module-path preflight diagnostic PASS. Module qualification BLOCKED because no eligible Linux distribution was supplied. |
+| Bespoke/Linux | `15319644648` / `aaa9cc251ccdcc809ce0580bcc01904365fda5296a9c1046261f9c95055b7b4d` | Actual host build PASS and native graphical/application startup diagnostic PASS. Module qualification BLOCKED because no eligible Linux distribution was supplied. |
+
+The active Golden Receipt and Freeze Socket cases each preserve initial
+parameters before any native callback, execute exactly one silent 256-frame
+setup block in each fresh process, then execute 375 primary callbacks totaling
+96,000 frames. Independent WAV decoding found a maximum save/restore sample
+difference of exactly zero. Their primary RMS values are respectively
+`0.006726826942893022` and `0.06218820451246941`; each save/restore native project
+hash remains unchanged. All 16 save, restore and negative invocation nonces are
+distinct. The negative reports contain their intended native refusal reasons,
+normal Element exit 1 and matching invocation identities, rather than crashes,
+timeouts or unrelated failures. Generic editor interaction is separately recorded;
+custom-plugin editors, broad M1, stock-application operation and owner audition
+remain unqualified.
+
+The unchanged stopped cases still expose actual restored values: Golden Receipt
+parameter 202 is `0.399999976` instead of the configured `0.5`; Freeze Socket
+parameter 101 is `0.800000012` instead of `0.5`. The new explicit setup scenario
+therefore supplies additional evidence without concealing the stopped-save defect.
+
+The preserved [Element/Linux origin](evidence/campaign-006/element-linux/EVIDENCE-ORIGIN.json)
+and [Bespoke/Linux origin](evidence/campaign-006/bespoke-linux/EVIDENCE-ORIGIN.json)
+bind each artifact to its raw file hashes. Source pins, recursive dependency pins,
+every build-helper byte and complete Linux package inventory digests agree with
+the exact tested revision. Bespoke's real startup reached Mesa
+`4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5`, renderer
+`llvmpipe (LLVM 20.1.2, 256 bits)`, vendor Mesa, then returned the exact intended
+missing-module refusal in about 3.22 seconds. These artifacts exclude complete
+isolated profiles and contain no host executables or copied fonts. Neither
+diagnostic consumes a plugin distribution or earns hosting/negative-control credit.
+
+Bespoke/Windows campaign 6 separately observed the actual Microsoft `GDI Generic`
+OpenGL `1.1.0` context and returned structured BLOCKED before NanoVG, as retained
+in the [specialist's runtime report](bespoke/REVIEW-AND-BUILD-20261129.md).
+This replaces speculation about the earlier access violation with a precise
+facility witness; it does not establish that source-built software WGL will work.
+The reviewed next-campaign provider builds official Mesa 26.2.8 locally, preserves
+its sources and notices, and binds its exact loaded libraries and real context.
+No system driver installation, graphics-version override, host-binary upload or
+Bespoke binary-cache publication is introduced.
 
 ## Actual retirement of this mission's old Bespoke caches
 
@@ -172,17 +237,37 @@ before/after inventory difference agree exactly. This proves the narrow actual
 retirement at the receipt's timestamp; it does not resolve the font permission
 gap or permit new Bespoke binary-cache publication.
 
+The one-time cleanup job was subsequently removed from the reusable workflow.
+GitHub's [official permission reference](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+allows called workflows to retain or reduce caller token permissions. Retaining
+the completed job's write request would impose an unnecessary caller constraint;
+the documentation does not establish an exception for a conditionally skipped
+job. This removal preserves the actual historical retirement evidence and keeps
+the current qualification interface read-only. No live `workflow_call` execution
+has yet validated the corrected interface, so reusable invocation remains an
+explicit M2 verification requirement.
+
+To obtain that witness without running two duplicate matrices, a minimal
+pull-request wrapper now calls `./.github/workflows/vst-independent-hosts.yml`
+with the exact PR head input and read-only permissions. The main workflow retains
+`workflow_call` and manual dispatch but no direct PR trigger. GitHub explicitly
+documents that this relative reference resolves to the caller workflow's same
+commit. Local YAML and trigger/permission inspection establish the intended
+structure; only the next actual reusable execution can establish server-side
+validation and runtime behavior.
+
 ## Remaining limits and successor requirements
 
 - **No four-lane M0 completion from build receipts.** Each platform/host needs an
   eligible native distribution and actual loaded-instance evidence. Linux still
-  needs an admitted distribution. Element/Windows has actual save processing but
-  fails stopped restoration; Bespoke/Windows campaign 5 builds successfully but
-  crashes before native startup. Local Linux tests cannot stand in for either
-  missing runtime witness.
+  needs an admitted distribution. Element/Windows has two narrower active-state
+  round trips and deliberate refusals but still fails stopped restoration.
+  Bespoke/Windows campaign 6 identifies insufficient actual OpenGL capability;
+  the source-built software graphics correction still needs actual validation.
 - **No full M1 closure from the initial two fixtures.** They exercise one
-  instrument or one effect, a fixed stereo path, stopped parameter state,
-  deterministic stimuli and fresh restoration. Instrument-to-effect chains,
+  instrument or one effect, a fixed stereo path, initial parameter state,
+  deterministic stimuli and explicit active versus stopped restoration.
+  Instrument-to-effect chains,
   simultaneous instances, serial/parallel buses, latency/tails, bypass and
   configuration-specific expectations remain separate work. Delivering
   overlapping note-on/off stimuli does not establish per-note ownership or

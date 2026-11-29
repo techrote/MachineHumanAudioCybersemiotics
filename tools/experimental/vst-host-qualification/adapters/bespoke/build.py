@@ -13,9 +13,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 PIN = 'e5195c38fdb2a7de5372a5e6d86fc63a0e433450'
 HERE = Path(__file__).resolve().parent
+BUILD_STARTED = time.time()
 SYSTEM_DEPENDENCY_SWITCHES = ('BESPOKE_SYSTEM_JUCE','BESPOKE_DEVENDORED_SYSTEM_JUCE','BESPOKE_SYSTEM_PYBIND11','BESPOKE_SYSTEM_JSONCPP','BESPOKE_SYSTEM_TUNING_LIBRARY','BESPOKE_SYSTEM_ABLETONLINK','BESPOKE_SYSTEM_READERWRITERQUEUE')
 DEPENDENCIES = {
  'libs/JUCE': '4f43011b96eb0636104cb3e433894cda98243626',
@@ -50,8 +52,10 @@ def main():
  p.add_argument('--generator',default='Ninja')
  p.add_argument('--parallel','--jobs',dest='parallel',type=int,default=2)
  p.add_argument('--cmake-arg',action='append',default=[])
+ p.add_argument('--windows-software-opengl',action='store_true',help='source-build pinned Mesa softpipe WGL beside the isolated Windows application')
  a=p.parse_args(); source=a.source.resolve(); build=a.build.resolve()
  if not 1<=a.parallel<=32: p.error('--jobs/--parallel must be between 1 and 32')
+ if a.windows_software_opengl and os.name!='nt': p.error('--windows-software-opengl is Windows only')
  os.environ['CMAKE_BUILD_PARALLEL_LEVEL']=str(a.parallel)
  sha=run(['git','rev-parse','HEAD'],source,True).strip()
  if sha!=PIN: raise RuntimeError(f'Bespoke pin mismatch: {sha}')
@@ -66,7 +70,7 @@ def main():
  allowed_copies={'Source/MHACQualification.h','Source/MHACQualification.cpp'}
  if not untracked.issubset(allowed_copies): raise RuntimeError(f'unexpected untracked upstream source: {sorted(untracked-allowed_copies)}')
  patch=HERE/'upstream.patch'
- inputs={x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py']}
+ inputs={x.name:digest(x) for x in [patch,HERE/'MHACQualification.h',HERE/'MHACQualification.cpp',HERE/'build.py',HERE/'provision_windows_opengl.py',HERE/'windows-opengl-lock.json']}
  applied=subprocess.run(['git','apply','--reverse','--check',str(patch)],cwd=source,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
  if not applied:
   if run(['git','status','--porcelain','--untracked-files=no'],source,True).strip():
@@ -122,6 +126,14 @@ def main():
   payload[relative]=digest(path)
   if payload[relative]!=digest(source/'resource'/relative): raise RuntimeError(f'native resource copy differs from pinned source: {relative}')
  if set(payload)!=expected_resources: raise RuntimeError('native resource copy is incomplete')
+ graphics=None
+ if a.windows_software_opengl:
+  from provision_windows_opengl import provision
+  graphics_work=(Path(os.environ.get('RUNNER_TEMP',str(build.parent)))/'mhac-opengl-builds').resolve()
+  if graphics_work==source or source in graphics_work.parents: raise RuntimeError('graphics source/build staging must remain outside the pristine host source')
+  graphics=provision(graphics_work,exe.parent,a.output.parent/'windows-opengl-receipt.json',min(a.parallel,8))
+ elif any((exe.parent/name).exists() for name in ['opengl32.dll','libgallium_wgl.dll']):
+  raise RuntimeError('adjacent software graphics DLLs require explicit --windows-software-opengl provenance')
  if any(digest(HERE/name)!=value for name,value in inputs.items()): raise RuntimeError('adapter source changed during build')
  if any(digest(source/'Source'/name)!=inputs[name] for name in ['MHACQualification.h','MHACQualification.cpp']): raise RuntimeError('compiled adapter copy changed during build')
  receipt={'schema_version':1,'host':'bespoke','status':'PASS','source_sha':PIN,'source_tree':run(['git','rev-parse','HEAD^{tree}'],source,True).strip(),'build_options':command[7:],'executable':str(exe),
@@ -133,6 +145,10 @@ def main():
   'adapter_files':inputs,
   'configure_command':command,'cmake_version':run([a.cmake,'--version'],capture=True),
   'qualification_kind':'instrumented-application','modified_host_binary_redistribution':'not-authorized-by-this-build-receipt'}
+ if graphics:
+  receipt['windows_software_opengl']=graphics
+  receipt['runtime_libraries']=graphics['runtime_libraries']
+  receipt['build_options'].append('--windows-software-opengl')
  a.output.parent.mkdir(parents=True,exist_ok=True)
  a.output.write_text(json.dumps(receipt,indent=2)+'\n')
  print(json.dumps({'executable':str(exe),'receipt':str(a.output)}))
@@ -143,5 +159,9 @@ if __name__=='__main__':
   if '--output' in sys.argv:
    output=Path(sys.argv[sys.argv.index('--output')+1])
    output.parent.mkdir(parents=True,exist_ok=True)
-   output.write_text(json.dumps({'schema_version':1,'host':'bespoke','status':'FAIL','source_sha':PIN,'error':str(error)},indent=2)+'\n')
+   failure={'schema_version':1,'host':'bespoke','status':'FAIL','source_sha':PIN,'error':str(error)}
+   graphics=output.parent/'windows-opengl-receipt.json'
+   if '--windows-software-opengl' in sys.argv and graphics.is_file() and graphics.stat().st_mtime>=BUILD_STARTED and graphics.stat().st_size<16*1024*1024:
+    failure['windows_software_opengl']=json.loads(graphics.read_text(encoding='utf-8'))
+   output.write_text(json.dumps(failure,indent=2)+'\n')
   raise

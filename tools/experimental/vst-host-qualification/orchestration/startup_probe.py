@@ -15,7 +15,9 @@ import uuid
 
 from common import QualificationError, bounded_process, load_json, require, write_json
 from diagnostics import collect_bespoke_crash_text
-from run import (check_status, isolated_environment, validate_report,
+from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
+                               verify_runtime_libraries)
+from run import (ROOT, check_status, isolated_environment, validate_report,
                  verify_host_receipt, write_junit)
 
 
@@ -73,6 +75,7 @@ def probe(host, receipt, output, *, timeout=90):
         case_path, report_path = output / "runtime-case.json", output / "adapter.json"
         write_json(case_path, case)
         environment = isolated_environment(output / "isolated", receipt.get("environment"))
+        apply_runtime_environment(environment, receipt)
         if host == "bespoke":
             environment["BESPOKE_DATA_DIR"] = str(output / "isolated" / "bespoke")
         result["isolation_root"] = environment["MHAC_QUALIFICATION_ROOT"]
@@ -84,6 +87,7 @@ def probe(host, receipt, output, *, timeout=90):
         result["process"] = process
         if host == "bespoke":
             process["native_crash_diagnostics"] = collect_bespoke_crash_text(environment, output)
+        verify_runtime_libraries(receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"][host])
         report = load_json(report_path) if report_path.is_file() else None
         if report is not None:
             result["adapter_report"] = report
@@ -99,6 +103,7 @@ def probe(host, receipt, output, *, timeout=90):
         expected_code, expected_reason = REFUSALS[host]
         require(process["returncode"] == expected_code,
                 f"startup exit {process['returncode']} differs from the native refusal exit {expected_code}")
+        result["runtime_library_observation"] = verify_loaded_runtime_libraries(report, receipt)
         diagnostic = report.get("error") or report.get("reason") or report.get("detail")
         require(isinstance(diagnostic, str) and bool(diagnostic), "structured startup diagnostic absent")
         if verified["status"] == "BLOCKED":

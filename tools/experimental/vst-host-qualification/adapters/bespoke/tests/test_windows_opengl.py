@@ -1,0 +1,115 @@
+"""Adversarial archive and PE-boundary checks; no Windows runtime is simulated."""
+import importlib.util
+import io
+import lzma
+from pathlib import Path
+import stat
+import struct
+import tarfile
+import tempfile
+import unittest
+import zipfile
+
+HELPER = Path(__file__).resolve().parents[1] / 'provision_windows_opengl.py'
+SPEC = importlib.util.spec_from_file_location('mhac_windows_opengl_tested', HELPER)
+PROVIDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(PROVIDER)
+
+
+class ArchiveBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_zip_rejects_traversal_ads_device_and_case_collision(self):
+        for index, names in enumerate([['../escape'], ['C:/escape'], ['a:stream'],
+                                       ['a/NUL.txt'], ['a/trailing.'], ['a/trailing '],
+                                       ['Case.txt', 'case.txt']]):
+            archive = self.root / f'bad-{index}.zip'
+            with zipfile.ZipFile(archive, 'w') as bundle:
+                for name in names:
+                    bundle.writestr(name, b'payload')
+            with self.assertRaises(ValueError):
+                PROVIDER.extract_generators(archive, self.root / f'out-{index}')
+        self.assertFalse((self.root.parent / 'escape').exists())
+
+    def test_zip_rejects_symlink(self):
+        archive = self.root / 'link.zip'
+        member = zipfile.ZipInfo('link')
+        member.create_system = 3
+        member.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with zipfile.ZipFile(archive, 'w') as bundle:
+            bundle.writestr(member, '../outside')
+        with self.assertRaises(ValueError):
+            PROVIDER.extract_generators(archive, self.root / 'out')
+
+    def tar(self, filename, members):
+        archive = self.root / filename
+        with tarfile.open(archive, 'w:xz') as bundle:
+            for name, kind, link in members:
+                info = tarfile.TarInfo(PROVIDER.LOCK['source']['prefix'] + '/' + name)
+                info.type = kind
+                info.linkname = link
+                info.size = 0 if kind != tarfile.REGTYPE else 7
+                bundle.addfile(info, io.BytesIO(b'payload') if info.size else None)
+        return archive
+
+    def test_tar_rejects_unexpected_links_and_case_collision(self):
+        for index, members in enumerate([
+            [('link', tarfile.SYMTYPE, '../escape')],
+            [('link', tarfile.LNKTYPE, '../escape')],
+            [('Case', tarfile.REGTYPE, ''), ('case', tarfile.REGTYPE, '')],
+            [('../escape', tarfile.REGTYPE, '')],
+        ]):
+            archive = self.tar(f'bad-{index}.tar.xz', members)
+            with self.assertRaises(ValueError):
+                PROVIDER.extract_mesa(archive, self.root / f'out-{index}', {})
+
+    def test_exact_unused_link_is_recorded_but_never_created_or_followed(self):
+        archive = self.tar('unused.tar.xz', [('unused', tarfile.SYMTYPE, '../outside'),
+                                           ('kept', tarfile.REGTYPE, '')])
+        payload = PROVIDER.extract_mesa(archive, self.root / 'out', {'unused': '../outside'})
+        self.assertEqual(set(payload), {'kept'})
+        self.assertFalse((self.root / 'out/unused').exists())
+        self.assertFalse((self.root / 'outside').exists())
+
+    def test_tar_refuses_expansion_bound_before_reading_payload(self):
+        member = tarfile.TarInfo(PROVIDER.LOCK['source']['prefix'] + '/oversize')
+        member.size = 64 * 1024 * 1024 + 1
+        archive = self.root / 'oversize.tar.xz'
+        archive.write_bytes(lzma.compress(member.tobuf() + bytes(1024)))
+        with self.assertRaisesRegex(ValueError, 'unsafe tar member'):
+            PROVIDER.extract_mesa(archive, self.root / 'out', {})
+
+    def test_pe_header_rejects_x86_and_non_dll(self):
+        for machine, flags in [(0x14c, 0x2000), (0x8664, 0)]:
+            data = bytearray(256)
+            data[:2] = b'MZ'
+            struct.pack_into('<I', data, 0x3c, 64)
+            data[64:68] = b'PE\0\0'
+            struct.pack_into('<H', data, 68, machine)
+            struct.pack_into('<H', data, 86, flags)
+            path = self.root / 'wrong.dll'
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, 'AMD64 DLL'):
+                PROVIDER.pe_amd64_dll(path)
+
+    def test_runtime_copy_refuses_a_dangling_destination_symlink(self):
+        compiled = self.root / 'compiled.dll'
+        compiled.write_bytes(b'compiled bytes')
+        destination = self.root / 'opengl32.dll'
+        outside = self.root / 'outside.dll'
+        try:
+            destination.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest('This process cannot create a filesystem symlink')
+        with self.assertRaisesRegex(ValueError, 'refusing to replace'):
+            PROVIDER.install_runtime_library(compiled, destination)
+        self.assertFalse(outside.exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

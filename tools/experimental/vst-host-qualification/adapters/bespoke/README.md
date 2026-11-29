@@ -18,13 +18,23 @@
 The complete recursive gitlink map is pinned in `build.py` and the shared host lock. The adapter does not write into submodules. Its exact parent-source patch is verified before each build. Build receipts include the original source tree, recursive source commits, adapter and patch hashes, configure command, executable path/hash, adjacent runtime resource payload hashes and CMake version. The shared builder adds toolchain and cache identities.
 
 ```sh
-git clone https://github.com/BespokeSynth/BespokeSynth.git bespoke-source
+git clone -c core.autocrlf=false https://github.com/BespokeSynth/BespokeSynth.git bespoke-source
 git -C bespoke-source checkout --detach e5195c38fdb2a7de5372a5e6d86fc63a0e433450
 git -C bespoke-source submodule update --init --recursive
 python adapters/bespoke/build.py --source bespoke-source --build bespoke-build --output bespoke-build.json --jobs 2
 ```
 
-Run Windows commands from an x64 Visual Studio developer shell with CMake and Ninja available. The same Python entry point works on Windows. No proprietary VST2/ASIO SDK is required by this build. The opt-in MSVC C++ target uses `/Zc:preprocessor`, but actual Windows campaign 4 showed that this flag alone did not resolve the disabled Python raw-string failure. The patch additionally rewords one directive-shaped Python comment without changing the parsed Python syntax tree; Windows validation remains tied to the successor campaign. The observed failures and correction are recorded in [build evidence](../../reports/bespoke/REVIEW-AND-BUILD-20261129.md).
+Run Windows commands from an x64 Visual Studio developer shell with CMake and Ninja available. The same Python entry point works on Windows. No proprietary VST2/ASIO SDK is required by this build. The opt-in MSVC C++ target uses `/Zc:preprocessor`, but actual Windows campaign 4 showed that this flag alone did not resolve the disabled Python raw-string failure. The patch additionally rewords one directive-shaped Python comment without changing the parsed Python syntax tree; actual campaigns 5 and 6 compiled the native Windows host successfully. The observed failures and correction are recorded in [build evidence](../../reports/bespoke/REVIEW-AND-BUILD-20261129.md).
+
+Windows campaign 6 observed the hosted runner's real `1.1.0 / GDI Generic / Microsoft Corporation` context and refused it before NanoVG initialization. This is a graphics BLOCKED result, with no plugin discovery or processing credit. Campaign 5's earlier access violation remains separate adverse evidence; the later observation does not retroactively prove its cause.
+
+The Windows CI successor opts into a confined source-built software renderer:
+
+```sh
+python adapters/bespoke/build.py --source bespoke-source --build bespoke-build --output bespoke-build.json --jobs 3 --windows-software-opengl
+```
+
+This option requires Windows x64 CPython **3.12.10**, the initialized MSVC/Windows SDK environment and Ninja. `windows-opengl-lock.json` pins official Mesa **26.2.8** source, the upstream WinFlexBison generator archive and all Python build-tool wheels. `provision_windows_opengl.py` verifies each archive, builds only WGL softpipe with download-disabled Meson subprojects, and copies **`opengl32.dll` and `libgallium_wgl.dll` beside the isolated application**. Configure and compile processes are bounded; source/tool trees, effective options, imports, notices and DLL hashes are receipted. It uses a short per-job temporary source/build directory outside the host checkout. It does not change the registry or system OpenGL files. The common runner verifies the actual loaded DLL paths and software-renderer/version witness. The implementation is a pending Windows experiment until an actual successor campaign records those results; the research and limits are in [the source review](../../reports/bespoke/MESA-WINDOWS-CONTINGENCY.md).
 
 Linux requires the pinned source dependencies plus the usual JUCE audio/X11/OpenGL development packages: ALSA, JACK, curl, FreeType, X11/XComposite/XCursor/XExt/Xinerama/XRandR/XRender, OpenGL/GLU and libusb. The shared CI installs these explicitly. Qualification needs a working display/OpenGL context: use Xvfb with software Mesa on Linux. There is no physical audio-device dependency in this mode. Keep `CMAKE_BUILD_PARALLEL_LEVEL` bounded: JUCE's configure-time juceaide build otherwise may use unbounded parallelism.
 

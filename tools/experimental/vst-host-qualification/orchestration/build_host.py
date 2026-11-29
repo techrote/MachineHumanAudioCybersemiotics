@@ -11,6 +11,7 @@ import sys
 
 from common import QualificationError, bounded_process, canonical_hash, load_json, require, sha256, write_json
 from run import ROOT, hash_adapter, verify_host_receipt
+from runtime_libraries import software_opengl_lock
 
 
 def capture(args, *, cwd=None, required=True, strip=True):
@@ -35,7 +36,9 @@ def toolchain_identity():
             "ninja": capture(["ninja", "--version"]), "installed_packages_sha256": canonical_hash(packages),
             "installed_packages_text": packages, "installed_packages_hash_format": "canonical-json-string-utf8",
             "boost_version": os.environ.get("MHAC_BOOST_VERSION"), "boost_headers_sha256": os.environ.get("MHAC_BOOST_HEADERS_SHA256"),
-            "compiler_environment": {key: os.environ.get(key) for key in ("CC", "CXX", "CFLAGS", "CXXFLAGS", "LDFLAGS", "VCToolsVersion", "WindowsSDKVersion")}}
+            "compiler_environment": {key: os.environ.get(key) for key in (
+                "CC", "CXX", "CFLAGS", "CXXFLAGS", "LDFLAGS", "CL", "_CL_", "LINK", "_LINK_", "INCLUDE", "LIB", "LIBPATH",
+                "VCToolsVersion", "WindowsSDKVersion")}}
 
 
 def fingerprint(host):
@@ -44,6 +47,8 @@ def fingerprint(host):
         os.environ.update(prepare(ROOT.parents[2] / ".mhac-build-deps/boost-1.87.0",
                                   ROOT.parents[2] / ".mhac-build-deps/boost-source.json"))
     lock = load_json(ROOT / "HOST-LOCK.json")["hosts"][host]
+    if host == "bespoke":
+        software_opengl_lock(lock.get("windows_software_opengl"))
     build_helpers = {path.relative_to(ROOT / "orchestration").as_posix(): sha256(path)
                      for path in sorted((ROOT / "orchestration").rglob("*"))
                      if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"}
@@ -178,6 +183,8 @@ def build(host, root, output, jobs=3):
     raw_path = root / "adapter-build.json"
     command = [sys.executable, str(ROOT / lock["build_script"]), "--source", str(source), "--build", str(build_dir),
                "--output", str(raw_path), "--jobs", str(jobs)]
+    if host == "bespoke" and os.name == "nt":
+        command.append("--windows-software-opengl")
     result = bounded_process(command, cwd=ROOT, log_path=output.parent / "host-build.log", timeout=7200)
     require(raw_path.is_file(), "adapter build produced no receipt")
     raw = load_json(raw_path)
@@ -198,6 +205,7 @@ def build(host, root, output, jobs=3):
     executable = Path(raw["executable"]).resolve()
     source_verification = verify_source_state(root, host, lock)
     receipt = {**raw, "dependencies": normalize_dependencies(raw["dependencies"], lock["dependencies"]),
+               "platform": "windows-x64" if os.name == "nt" else "linux-x86_64",
                "toolchain": identity["toolchain"], "cache_key": identity["cache_key"],
                "adapter_source_sha256": identity["adapter_source_sha256"], "cache_reused": False,
                "executable": str(executable), "executable_sha256": sha256(executable),

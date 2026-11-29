@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "archive/PE validation unit tests and actual pinned archive extraction, not a Windows Mesa build",
+  "tests": 7,
+  "test_log_sha256": "14ba29e13cfa5e3674a76d410af7b10388c4932904da3532064a48e7d8fe8bf1",
+  "input_files": {
+    "provision_windows_opengl.py": "a6485fcbb40a8ec2585f4a96baebd25d071d99e695274ab48736f7ee92dbce85",
+    "windows-opengl-lock.json": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+    "tests/test_windows_opengl.py": "b656f069f11ccec8aa11573939b7a8ff920f9171624c4588801d1c0974ec0375"
+  },
+  "actual_archive_extraction": {
+    "mesa_archive_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+    "mesa_regular_files": 12812,
+    "exact_skipped_symlinks": 10,
+    "winflex_archive_sha256": "39c6086ce211d5415500acc5ed2d8939861ca1696aee48909c7f6daf5122b505",
+    "winflex_regular_files": 56
+  },
+  "meson_native_file_parse": {
+    "version": "1.9.1",
+    "status": "PASS",
+    "wheel_sha256": "f824ab770c041a202f532f69e114c971918ed2daff7ea56583d80642564598d0"
+  },
+  "independent_review": {
+    "specialists": [
+      "element",
+      "orchestration"
+    ],
+    "corrected_findings": [
+      "bounded venv subprocess",
+      "explicit empty Mesa Git stamp plus generated header check",
+      "exact selected MSVC compiler and linker binding",
+      "Windows SDK synchronization import-library allowance",
+      "observed MSVC INCLUDE/LIB/LIBPATH receipt",
+      "dangling adjacent DLL symlink refusal with exclusive creation"
+    ],
+    "windows_build_status": "NOT_EXECUTED"
+  }
+}

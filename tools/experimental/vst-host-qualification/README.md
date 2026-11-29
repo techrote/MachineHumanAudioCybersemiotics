@@ -58,6 +58,7 @@ change during restoration, and executes declared negative controls.
 | [Campaign runner](orchestration/campaign.py) | Explicit platform admission, optional single-case targeting and campaign JSON/JUnit. |
 | [Campaign request](campaign-request.json) | Reviewed explicit request; change its sequence to request a new PR campaign. |
 | [Workflow](../../../.github/workflows/vst-independent-hosts.yml) | Four independent hosted lanes with failure-preserving evidence. |
+| [PR caller](../../../.github/workflows/vst-independent-hosts-request.yml) | Explicit reviewed PR campaigns call the reusable workflow with the exact infrastructure head and read-only permissions. |
 | [Initial reconciliation](reports/RECONCILIATION-20261129.md) | Repository/programme ownership, admission decisions and independent byte audit. |
 | [Principal review](reports/PRINCIPAL-REVIEW.md) | Independent checks, actual native processing, stopped-state failure, Windows startup crash and retained evidence. |
 
@@ -210,9 +211,13 @@ stopped cases and do not establish continuation of transient DSP history.
 
 The workflow defines Element/Linux, Element/Windows, Bespoke/Linux and
 Bespoke/Windows independently. `fail-fast: false` preserves all lane outcomes.
-On this draft branch, an explicit change to the reviewed request triggers a PR
-campaign. Workflow dispatch and reusable-workflow interfaces are also defined;
-their future default-branch availability is not presumed before merge.
+On this draft branch, an explicit change to the reviewed request triggers a
+small PR caller, which invokes the same-commit reusable workflow and passes the
+literal PR head as its infrastructure checkout. Both caller and qualification
+workflow request only contents/actions read permissions. The completed one-time
+write-scoped cache cleanup is removed from the reusable interface; its code,
+tests and actual receipts remain historical evidence. Workflow dispatch is also
+defined; its future default-branch availability is not presumed before merge.
 
 Evidence uploads exclude the downloaded plugin archives/extraction and host
 executables. Element build caches retain source, recursive dependencies, notices and

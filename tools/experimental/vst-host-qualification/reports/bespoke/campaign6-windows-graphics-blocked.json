@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "implementation_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+  "workflow_run": 46285046658,
+  "job_id": 141415648829,
+  "artifact_id": 15320420903,
+  "artifact_sha256": "c82ac2ac08cb74dcac922d14b4931e7bb18c554d9add6486bb8e74656270a16b",
+  "host_build_status": "PASS",
+  "startup_status": "BLOCKED",
+  "startup_graphics": {
+    "opengl_version": "1.1.0",
+    "renderer": "GDI Generic",
+    "vendor": "Microsoft Corporation"
+  },
+  "startup_returncode": 2,
+  "startup_elapsed_seconds": 0.5619999999998981,
+  "cases": [
+    {
+      "case_id": "freeze-socket-windows-48k-256",
+      "status": "BLOCKED",
+      "returncode": 2,
+      "elapsed_seconds": 0.29700000000002547,
+      "graphics": {
+        "opengl_version": "1.1.0",
+        "renderer": "GDI Generic",
+        "vendor": "Microsoft Corporation"
+      },
+      "error": "Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: 1.1.0"
+    },
+    {
+      "case_id": "freeze-socket-windows-48k-256-active-state",
+      "status": "BLOCKED",
+      "returncode": 2,
+      "elapsed_seconds": 0.29700000000002547,
+      "graphics": {
+        "opengl_version": "1.1.0",
+        "renderer": "GDI Generic",
+        "vendor": "Microsoft Corporation"
+      },
+      "error": "Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: 1.1.0"
+    },
+    {
+      "case_id": "golden-receipt-windows-48k-256",
+      "status": "BLOCKED",
+      "returncode": 2,
+      "elapsed_seconds": 0.28099999999994907,
+      "graphics": {
+        "opengl_version": "1.1.0",
+        "renderer": "GDI Generic",
+        "vendor": "Microsoft Corporation"
+      },
+      "error": "Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: 1.1.0"
+    },
+    {
+      "case_id": "golden-receipt-windows-48k-256-active-state",
+      "status": "BLOCKED",
+      "returncode": 2,
+      "elapsed_seconds": 0.2960000000000491,
+      "graphics": {
+        "opengl_version": "1.1.0",
+        "renderer": "GDI Generic",
+        "vendor": "Microsoft Corporation"
+      },
+      "error": "Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: 1.1.0"
+    }
+  ],
+  "scope": "Observed insufficient native Windows OpenGL before NanoVG; no discovery, plugin instance, audio or project qualification. Does not retroactively diagnose campaign5 access violation.",
+  "raw_evidence": "reports/evidence/campaign-006/bespoke-windows",
+  "raw_files": {
+    "host-build.json": "caf298a5bd2cdccba4641a78b81018463a1dbc27801e475309efaa9f78680d5b",
+    "startup/adapter.json": "49a93e4ea19e482e8f9d9065ad9b8c006a9923a41ad99940b50c8ac6a3f7a5ab",
+    "startup/startup-probe.json": "82616343cf7db79c4c3a701425ec468160331619fada0a2bb2d070aee59e5438",
+    "startup/save-startup-trace.jsonl": "394f0df9550057f8b5e0c1165874d15901c54cdbf94011bd5c90d7dd51873980",
+    "startup/save-windows-exceptions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "startup/native-crash/collection.json": "effe5feafa1672e988fa4792ad12d80ce65ba861c5ac2cfddd53fd951e859a8a",
+    "campaign/campaign.json": "8fb8bb84d10fbaca061d3e3f1fbba609c515ad9017519633c1371d38662b30c0"
+  }
+}

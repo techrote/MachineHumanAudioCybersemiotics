@@ -257,6 +257,33 @@ source headers and the license for compilation, hashes the complete selected
 tree, and keeps the original complete source archive. It does not assume the
 runner has Boost installed or consume a binary installer. Bespoke has no Boost
 provisioning dependency.
+
+The reviewed Windows Bespoke profile additionally requires the exact
+[`windows-opengl-lock.json`](adapters/bespoke/windows-opengl-lock.json) dependency
+lock, whose SHA-256 is bound by `HOST-LOCK.json`. It specifies the official Mesa
+26.2.8 source archive, WinFlexBison generator archive, five exact Python wheels,
+Python 3.12.10 and all Meson options. The opt-in provider builds only software
+WGL/softpipe with MSVC and Ninja, disables automatic dependency selection and
+downloads, and records actual configured options, compilers, tool hashes,
+source/tool inventories, source notices and PE imports. Its two DLLs are copied
+beside the isolated Bespoke executable; it does not install a system driver or
+change system DLLs. The original archives and complete extracted source remain
+in the recorded local build work root. Bespoke binary publication remains held.
+
+The common verifier requires the exact adjacent `opengl32.dll` and
+`libgallium_wgl.dll` inventory, AMD64 architecture and hashes before and after
+each process. Actual native `GetModuleHandleW` / `GetModuleFileNameW` observations
+must identify those same files, and the actual OpenGL context must identify
+the locked Mesa version and softpipe renderer. A version string alone cannot
+establish the dependency identity. The isolated runtime forces
+`GALLIUM_DRIVER=softpipe` and forbids Mesa GL/GLES/GLSL/extension/version-stamp
+override environment variables. Compiler provenance explicitly includes the
+small MSVC flag/search-path set `CL`, `_CL_`, `LINK`, `_LINK_`, `INCLUDE`, `LIB`
+and `LIBPATH`; the Mesa subbuild separately clears inherited flag overrides
+and records its effective search inputs. Source review and synthetic dependency
+tests do not establish a successful Windows OpenGL build or application launch;
+those require the campaign's actual build, loaded-DLL and graphics receipts.
+
 No approximate restore-key fallback is used. Cached receipts and executable
 hashes are reverified before use. Bespoke's external runtime resource tree is
 also inventoried and rehashed before cache reuse and application execution;
@@ -281,17 +308,20 @@ hosted-cache qualification is BLOCKED. Source builds, local build-tree reuse and
 all runtime campaigns continue. Receipts distinguish local binary presence from
 hosted cache publication permission. Earlier internal cache publication remains
 historical evidence; this policy does not retroactively claim it did not occur.
-A separate maintenance job can retire only keys matching
+A separate one-time maintenance job retired only keys matching
 `mhac-host-v1-(linux-x86_64|windows-x64)-bespoke-[0-9a-f]{64}` on
-`refs/pull/832/merge` or `refs/heads/mhac-vst-independent-hosts-001`. It executes
-only trusted exact mission code, with its own `actions: write` job token and no
-host/plugin execution. It uses the documented
+`refs/pull/832/merge` or `refs/heads/mhac-vst-independent-hosts-001`. It executed
+trusted exact mission code, with its own `actions: write` job token and no
+host/plugin execution, using the documented
 [cache list/delete API](https://docs.github.com/en/rest/actions/cache) and
 [job-local cleanup permission](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manage-caches).
-The receipt retains initial inventory, selected IDs, every deletion outcome and
-final inventory. A permission denial remains BLOCKED without escalation;
-historical caches are considered retired only when the actual final inventory
-proves their absence. Other hosts, key shapes and refs are outside its scope.
+The [actual campaign 5 receipt](reports/evidence/campaign-005/cache-retirement/retirement.json)
+retains initial inventory, selected IDs, every deletion outcome and final
+inventory proving absence of the two matching caches. Other hosts, key shapes
+and refs were outside its scope. After successful retirement, the cleanup job
+was removed from the reusable workflow. Its bounded helper, tests, original
+receipts and exact historical workflow remain reviewable; no routine
+qualification caller needs Actions write permission for completed maintenance.
 
 The four CI lanes build their hosts independently. The first campaign's two
 Windows fixtures consume the audited frozen #819 archive. Both Linux host builds
@@ -308,8 +338,15 @@ and cannot turn missing-distribution BLOCKED into a hosting PASS. An adverse
 startup result is retained separately and also preserves a failing CI outcome;
 the artifact campaign still runs so both facts remain inspectable.
 
-The workflow supports explicit pull-request campaign requests,
-`workflow_dispatch` and `workflow_call`, plus an optional exact `case_id` filter.
+The small [pull-request caller](../../../.github/workflows/vst-independent-hosts-request.yml)
+handles explicit campaign-request or workflow changes and calls the four-lane
+[reusable workflow](../../../.github/workflows/vst-independent-hosts.yml).
+The latter has only `workflow_call` and `workflow_dispatch` triggers, avoiding a
+duplicate direct pull-request campaign. The caller uses GitHub's supported
+[same-commit relative workflow reference](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows),
+passes the literal PR head as `infrastructure_sha`, and grants contents/actions
+read permissions only. The reusable workflow also supports an exact `case_id`
+filter for targeted execution.
 Reusable callers must supply a literal `infrastructure_sha`; checkout is fixed
 to the principal infrastructure repository and verifies that exact commit/tree.
 This is separate from the plugin producer SHA/tree in each manifest. Callers
@@ -319,8 +356,14 @@ currently exposes manual dispatch or reusable invocation; those routes require
 their own actual execution witness before adoption.
 Qualification jobs use free hosted Windows/Linux runners with read-only
 contents/actions permissions, bounded job/process duration and failure-preserving
-evidence uploads. The separate narrowly scoped cache-maintenance job is the only
-job requesting Actions write permission. Isolated application profiles are
+evidence uploads. All active jobs request only read permissions. GitHub's
+[reusable workflow permission rule](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
+permits a called workflow to retain or reduce caller token permissions; the
+completed write-scoped cleanup job is no longer part of this interface. An actual
+read-only reusable caller execution is still required before claiming that
+invocation route qualified. The caller and checked-out implementation identities
+remain separately visible in the existing `github_workflow_ref`,
+`github_workflow_sha` and infrastructure commit/tree receipt fields. Isolated application profiles are
 excluded from evidence uploads because they may contain stock examples or driver
 caches; requested native projects, audio and process reports remain outside those
 profiles and are retained.

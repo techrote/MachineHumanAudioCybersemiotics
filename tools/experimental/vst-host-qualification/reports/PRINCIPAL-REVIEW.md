@@ -132,6 +132,79 @@ failures using a verified exact Element build cache. Its two primary WAV files
 are byte-identical to campaign 004. Full case results correctly remain FAIL;
 negative controls receive no credit from these failed round trips.
 
+## Campaign 006: completed active-state vertical slice and observed graphics boundary
+
+[Campaign 006](https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46285046658)
+tested implementation `5e8e907fdb40d266d6aa8dcb35472b42a50b8aad`.
+Its original Windows stopped-state fixtures still FAIL. Their bytes and their
+adverse native state remain unchanged. The two additive `-active-state` cases
+explicitly declare one silent, no-MIDI 256-frame setup callback before native
+save and before primary rendering in the fresh restore process. Restore checks
+the saved parameters before that callback and never reapplies the requested
+configuration. Setup specimens and actual callback/MIDI counters are separate
+from the 375-callback, 96,000-frame primary specimens.
+
+Both Element active-state cases PASS the full round trip: exact distribution
+and runtime identity, complete parameter identities and values, native graph
+and project restoration, actual processing, measured signal, exact sample
+agreement between processes, immutable saved project, and generic-editor
+interaction. Golden Receipt's primary RMS is `0.006726826942893022`, peak
+`0.03938128426671028`; Freeze Socket's RMS is `0.06218820451246941`, peak
+`0.10000000149011612`. Maximum save/restore sample delta is zero for each.
+All eight deliberate controls pass through the correct structured refusals:
+missing module, wrong class, malformed native state and no signal, for each
+qualified active-state baseline. A crash, timeout or unrelated failure cannot
+satisfy these controls. Custom plugin editors remain SKIP.
+
+The Element specialist independently decoded the authentic native projects and
+audited both state modes; the orchestration specialist independently checked
+the complete invocation and control evidence. Raw original files, hashes and
+reviews are preserved in [campaign-006](evidence/campaign-006/) and
+[the Element review](element/CAMPAIGN-006-WINDOWS-REVIEW.md).
+The [native audition collection](../projects/element/) contains the two genuine
+saved `.els` files and the exact provenance needed to regenerate them at stable
+owner-local plugin paths. A passing instrumented round trip is not a stock
+application or human listening witness.
+
+Both Linux hosts built and passed their specifically scoped startup probes;
+actual MHAC module hosting remains BLOCKED by missing eligible Linux input.
+Bespoke Windows built successfully and its new early receipt observed
+`1.1.0 | GDI Generic | Microsoft Corporation`. It then reported BLOCKED before
+NanoVG and plugin discovery because the real application requests desktop
+OpenGL 3.2. The original Windows access violations from campaign 005 are still
+FAIL; this later observation does not retrospectively prove their cause.
+
+## Campaign 007 candidate review: source-built graphics and read-only reuse
+
+The candidate supplies an opt-in Windows-only Mesa 26.2.8 WGL/softpipe source
+build beside the isolated Bespoke executable. It does not modify system DLLs,
+registry entries or plugin implementations. The exact source archive, five
+Python wheels, generator archive, build options and ten omitted non-build
+source links are locked. Unknown links, traversal, Windows aliases, case
+collisions, special files and oversized extraction are refused. Meson downloads
+are disabled. Compiler/linker paths and hashes, selected options/dependencies,
+PE architecture/imports, source integrity, license inventory and the empty
+release-archive Git stamp are verified and recorded.
+
+Independent review by the Element and orchestration specialists corrected the
+missing `synchronization` Windows SDK dependency allowlist entry, bounded venv
+creation, and tightened compiler and version-stamp binding. A final review also
+refused dangling destination DLL links and changed new copies to exclusive
+creation. The principal agent read the complete provider and common integration
+and reran all 42 common tests and seven provider tests successfully. These are extraction, provenance and
+orchestration checks; they are not a Windows Mesa build or runtime witness.
+The native application records actual loaded DLL paths. Common gates compare
+them with the exact adjacent DLL receipts, rehash the files after execution,
+require the observed Mesa version and softpipe renderer, and remove version
+overrides from the child environment. Bespoke cache publication remains held.
+
+The candidate also removes the completed one-time write-permission cache
+cleanup job from the reusable workflow. A separate read-only PR caller invokes
+the same-commit reusable workflow, passing the literal implementation SHA.
+This avoids requiring a future read-only distribution caller to grant cache
+deletion rights. Campaign 007 must independently demonstrate this actual
+workflow invocation and the Windows graphics build before either is credited.
+
 ## Findings that remain qualification boundaries
 
 The initial Windows fixtures are infrastructure witnesses from a frozen
@@ -148,9 +221,9 @@ Saving a nondefault parameter configuration while no audio callbacks occur is
 a deliberately strong state test. The actual stopped-state failure above must
 remain visible. The adapter must not silently render, reset or reapply requested
 parameters merely to turn that comparison green. A separately named active-state
-case, if implemented, must declare every setup callback and verify restored
-parameters before any such callback. Its result cannot supersede the stopped
-case or claim full DSP-history continuation.
+case must declare every setup callback and verify restored parameters before
+any such callback. Campaign 006 now demonstrates that narrower case; its result
+does not supersede the stopped case or claim full DSP-history continuation.
 
 Single-plugin cases, even if they pass, do not establish serial/parallel chains,
 multiple instances, broad channel layouts, latency compensation, bypass, all

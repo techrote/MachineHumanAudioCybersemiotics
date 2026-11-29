@@ -19,6 +19,8 @@ from common import (QualificationError, STATUSES, bounded_process, canonical_has
                     confined, load_json, require, sha256, validate_manifest,
                     verify_payload, write_json)
 from diagnostics import collect_bespoke_crash_text
+from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
+                               verify_runtime_libraries)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -248,6 +250,8 @@ def verify_host_receipt(receipt, host):
     require(receipt.get("source_tree") == lock["tree"], "host source tree mismatch")
     require(receipt.get("dependencies") == lock["dependencies"], "host recursive dependency receipt mismatch")
     require(receipt.get("adapter_source_sha256") == hash_adapter(host), "host adapter source changed since build")
+    expected_platform = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
+    require(receipt.get("platform") == expected_platform, "host receipt platform differs from current execution platform")
     executable = Path(receipt.get("executable", ""))
     require(executable.is_file() and not executable.is_symlink(), "host executable missing/symlink")
     require(sha256(executable) == receipt.get("executable_sha256"), "host executable changed since build")
@@ -257,6 +261,7 @@ def verify_host_receipt(receipt, host):
     for resource in resources:
         require(isinstance(resource, dict) and Path(resource.get("root", "")).is_absolute(), "invalid host runtime resource root")
         verify_payload(resource["root"], resource.get("payload"))
+    verify_runtime_libraries(receipt, executable, lock)
     return executable.resolve()
 
 
@@ -314,6 +319,7 @@ def negative_controls(case, host, receipt, output, timeout):
         directory = Path(output) / "negative" / name
         directory.mkdir(parents=True)
         environment = isolated_environment(directory / "isolated", receipt.get("environment"))
+        apply_runtime_environment(environment, receipt)
         if host == "bespoke":
             environment["BESPOKE_DATA_DIR"] = str(directory / "isolated" / "bespoke")
         phase = "save"
@@ -349,6 +355,7 @@ def negative_controls(case, host, receipt, output, timeout):
         item = {"status": "FAIL", "process": process, "expected_rejection_check": blocked_check, "policy": policy,
                 "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
         try:
+            verify_runtime_libraries(receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"][host])
             require(not process["timed_out"] and report_path.is_file(), "negative control hung/crashed without structured refusal")
             report = load_json(report_path)
             require(isinstance(report, dict), "negative report must be an object")
@@ -357,6 +364,7 @@ def negative_controls(case, host, receipt, output, timeout):
             require(report.get("status") == "FAIL" and process["returncode"] != 0 and
                     bool(report.get("error") or report.get("reason")), "negative control was not a structured failing refusal")
             require_adapter_exit(host, "FAIL", process["returncode"], "negative " + name)
+            item["runtime_library_observation"] = verify_loaded_runtime_libraries(report, receipt)
             require(check_status(report, blocked_check) != "PASS", "negative control passed its rejection stage")
             require(all(check_status(report, check) == "PASS" for check in prior_checks), "negative failed before reaching its intended stage")
             require(check_status(report, "processing") != "PASS", "negative control nevertheless passed processing")
@@ -427,6 +435,7 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             # The native session is the only persisted host state carried into
             # restore. User preferences/plugin caches cannot supply its state.
             environment = isolated_environment(phase_dir / "isolated", host_receipt.get("environment"))
+            apply_runtime_environment(environment, host_receipt)
             if host == "bespoke":
                 environment["BESPOKE_DATA_DIR"] = str(phase_dir / "isolated" / "bespoke")
             case_path, report_path = phase_dir / "case.json", phase_dir / "adapter.json"
@@ -438,6 +447,7 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
                 process["native_crash_diagnostics"] = collect_bespoke_crash_text(environment, phase_dir)
             result["phases"][phase] = {"status": "FAIL", "process": process,
                                         "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
+            verify_runtime_libraries(host_receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"][host])
             require(not process["timed_out"], f"{phase} host exceeded timeout")
             require(report_path.is_file(), f"{phase} host produced no report (exit {process['returncode']})")
             report = load_json(report_path)
@@ -445,6 +455,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             verified, samples = validate_report(report, runtime_case, host, phase, phase_dir)
             result["phases"][phase].update(adapter_report_status=verified["status"], checks=verified["checks"])
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
+            if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
+                verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
             verified["process"] = process
             verified["isolation_root"] = environment["MHAC_QUALIFICATION_ROOT"]
             result["phases"][phase] = verified

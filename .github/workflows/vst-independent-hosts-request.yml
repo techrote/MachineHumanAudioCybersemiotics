@@ -1,0 +1,21 @@
+name: MHAC independent hosts campaign request
+
+on:
+  pull_request:
+    paths:
+      - tools/experimental/vst-host-qualification/campaign-request.json
+      - .github/workflows/vst-independent-hosts.yml
+      - .github/workflows/vst-independent-hosts-request.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qualification:
+    # GitHub resolves this reusable workflow from the caller's same commit.
+    # The implementation checkout is separately fixed to the literal PR head.
+    uses: ./.github/workflows/vst-independent-hosts.yml
+    with:
+      infrastructure_sha: ${{ github.event.pull_request.head.sha }}
+      request: campaign-request.json

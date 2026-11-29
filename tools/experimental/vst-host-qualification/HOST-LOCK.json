@@ -4,8 +4,8 @@
     "bespoke": {
       "actions_cache_policy": {
         "publication_allowed": false,
-        "status": "BLOCKED",
-        "reason": "A redistribution grant has not yet been identified for resource/frabk.ttf and resource/frabk_m.ttf. This is a mission evidence gap, not a claim that upstream lacks rights. Hosted binary cache restore/save is held; local source builds and reuse remain allowed."
+        "reason": "A redistribution grant has not yet been identified for resource/frabk.ttf and resource/frabk_m.ttf. This is a mission evidence gap, not a claim that upstream lacks rights. Hosted binary cache restore/save is held; local source builds and reuse remain allowed.",
+        "status": "BLOCKED"
       },
       "build_options_policy": {
         "asio": false,
@@ -67,13 +67,21 @@
       "repository": "https://github.com/BespokeSynth/BespokeSynth.git",
       "sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
       "stock_application_required_separately": true,
-      "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
+      "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+      "windows_software_opengl": {
+        "lock_file": "adapters/bespoke/windows-opengl-lock.json",
+        "lock_sha256": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+        "name": "mesa-wgl-softpipe",
+        "required": true,
+        "source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+        "version": "26.2.8"
+      }
     },
     "element": {
       "actions_cache_policy": {
         "publication_allowed": true,
-        "status": "ALLOWED",
-        "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published."
+        "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published.",
+        "status": "ALLOWED"
       },
       "build_options_policy": {
         "asio": false,

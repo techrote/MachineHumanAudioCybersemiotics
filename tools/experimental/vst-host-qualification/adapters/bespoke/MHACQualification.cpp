@@ -474,11 +474,20 @@ void StartupCheckpoint(const char* stage,const juce::String& detail){
  lastStartupStage.store(stage);if(context->startupEvents.fetch_add(1)>=64)return;
  const std::lock_guard<std::mutex> lock(startupTraceMutex);
  var event=Object();Put(event,"stage",stage);Put(event,"detail",detail.substring(0,512));Put(event,"monotonic_ms",juce::Time::getMillisecondCounterHiRes());
- context->startupTrace.appendText(juce::JSON::toString(event,false)+"\n",false,false,"\n");
+ context->startupTrace.appendText(juce::JSON::toString(event,true)+"\n",false,false,"\n");
 }
 bool VerifyGraphics(const juce::String& version,const juce::String& renderer,const juce::String& vendor){
  if(!context)return true;
  StartupCheckpoint("opengl_context_observed",version+" | "+renderer+" | "+vendor);
+#if defined(_WIN32)
+ juce::Array<var> libraries;
+ for(const wchar_t* name:{L"opengl32.dll",L"libgallium_wgl.dll"}){
+  var item=Object();Put(item,"name",juce::String(name));wchar_t path[32768]{};
+  const auto module=GetModuleHandleW(name);const DWORD length=module?GetModuleFileNameW(module,path,32768):0;
+  Put(item,"path",length>0&&length<32768?juce::String(path):juce::String());Put(item,"loaded",module!=nullptr);libraries.add(item);
+ }
+ Put(context->report,"loaded_runtime_libraries",var(libraries));
+#endif
  var graphics=Object();Put(graphics,"opengl_version",version);Put(graphics,"renderer",renderer);Put(graphics,"vendor",vendor);Put(context->report,"startup_graphics",graphics);Persist();
  int major=0,minor=0;const bool supported=std::sscanf(version.toRawUTF8(),"%d.%d",&major,&minor)==2&&(major>3||(major==3&&minor>=2));
  if(!supported){context->graphicsRejected.store(true);Finish("BLOCKED","Observed OpenGL context does not meet Bespoke's requested desktop OpenGL 3.2 requirement: "+version);}
