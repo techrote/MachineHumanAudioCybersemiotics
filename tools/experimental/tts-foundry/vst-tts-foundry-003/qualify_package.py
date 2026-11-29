@@ -73,9 +73,9 @@ def main():
             p=resources/name
             need(p.is_file() and sha(p)==sha(original),f"missing or changed authentic resource: {p}")
         info=resources/"moduleinfo.json"
-        if info.is_file():
-            cids=re.findall(r'"CID"\s*:\s*"([0-9A-Fa-f]{32})"',info.read_text(encoding="utf-8"))
-            need(set(x.upper() for x in cids)=={processor,controller},f"incorrect moduleinfo identities {cids}")
+        need(info.is_file(),f"missing SDK moduleinfo: {info}")
+        cids=re.findall(r'"CID"\s*:\s*"([0-9A-Fa-f]{32})"',info.read_text(encoding="utf-8"))
+        need(len(cids)==2 and set(x.upper() for x in cids)=={processor,controller},f"incorrect moduleinfo identities {cids}")
         arch="x86_64-win" if WINDOWS else "x86_64-linux"
         suffix=".vst3" if WINDOWS else ".so"
         binary=bundle/"Contents"/arch/(bundle.stem+suffix)

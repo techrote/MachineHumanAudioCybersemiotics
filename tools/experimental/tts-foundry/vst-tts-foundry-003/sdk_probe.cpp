@@ -120,6 +120,10 @@ void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double r
     ProcessSetup setup{kRealtime,kSample32,block,rate};ok(proc->setupProcessing(setup),"setup");ok(c->setActive(true),"active");ok(proc->setProcessing(true),"processing");
     const auto original=save(c);ParameterChanges changes(1);int32 qi=0,pi=0;auto* q=changes.addParameterData(first,qi);require(q,"param queue");ok(q->addPoint(0,.731,pi),"param point");ProcessData flush{};flush.processMode=kRealtime;flush.symbolicSampleSize=kSample32;flush.inputParameterChanges=&changes;ok(proc->process(flush),"flush");const auto changed=save(c);require(changed!=original,"state did not change");restore(c,original);
     EventList events;events.setMaxSize(16);auto restored=render(proc,block,1,events);require(restored.lastPeak==0,"state restoration did not silence engine");require(save(c)==original,"restore roundtrip");reject_restore(c,original);
+    auto trailing=original;trailing.push_back(0);
+    MemoryStream trailingStream(trailing.data(),TSize(trailing.size()));
+    require(c->setState(&trailingStream)!=kResultOk,"FV01 trailing bytes accepted");
+    require(save(c)==original,"rejected restore mutated accepted state");
     ParameterChanges bad(1);int32 bqi=0,bpi=0;auto* bq=bad.addParameterData(first,bqi);require(bq,"bad param queue");ok(bq->addPoint(0,std::numeric_limits<ParamValue>::quiet_NaN(),bpi),"bad param point");ProcessData badFlush{};badFlush.processMode=kRealtime;badFlush.symbolicSampleSize=kSample32;badFlush.inputParameterChanges=&bad;require(proc->process(badFlush)!=kResultOk,"nonfinite automation accepted");restore(c,original);render(proc,block,1,events);
 
     add_on(events,60,.8f,1);auto a=render(proc,block,blocks_for(1024,block),events);require(a.energy>1e-8&&a.nonzero>0,"first note silent");

@@ -3,8 +3,12 @@
 **Draft/HOLD, unqualified until exact-head checks.** Refs #823/#824; stacked on #833
 at 6b13897578d1842d195540b4ae7828d85be89ce6. Accepted main at inspection:
 495a98ca12bae467a507031f04931aa4254b1866. Preserve #826, #828/#830, #819,
-comparative #834 and independent hosts #832. Independent review branch was
-not visible by name at inspection; reconcile its exact findings before delivery.
+comparative #834 and independent hosts #832. Independent review #836 subsequently became visible; its exact candidate
+79dd4425cce5970a828f23d4bc539f9d901392fe completed native (46285266172),
+module/extraction (46285266212) and integrity (46285266253) successfully.
+This branch reconciles that exact corrective source and retained tests.
+It does not mark the independent review closed or claim qualification of
+the combined tree. See WORKSHOP-RECONCILIATION.md.
 
 ## M1 design
 

@@ -1,4 +1,5 @@
 #include "authoring.hpp"
+#include <thread>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -77,6 +78,11 @@ void poly_tests() {
         check(e->note_on({-1,2,60},0,.6)&&e->note_on({-1,2,60},1,.6),"anonymous same pitch");
         check(e->note_off({-1,2,60})&&e->owns({-1,2,60}),"anonymous FIFO");
         check(e->note_off({-1,2,60})&&!e->owns({-1,2,60}),"anonymous second release");
+        e->reset();
+        check(e->note_on({2000000000,15,55,true},0,.8),"internal audition note");
+        check(!e->note_off({2000000000,15,55})&&e->owns({2000000000,15,55,true}),"host cannot release internal note");
+        check(e->note_on({2000000000,15,55},1,.8)&&e->active()==2,"host and internal ID coexist");
+        check(e->note_off({2000000000,15,55})&&e->owns({2000000000,15,55,true}),"host release isolated");
         auto bad=s;bad.generation=2;bad.lanes[0].patch.rate=std::numeric_limits<double>::infinity();
         check(!e->adopt_stopped(bad,sr)&&e->generation()==1,"invalid candidate leaves score unchanged");
         s.generation=2;s.lanes[0].delayMs=50;
@@ -284,8 +290,55 @@ void profile(const fs::path& dir) {
         std::cout<<"profile voices "<<n<<" block "<<block<<" max us "<<times.back()<<" misses "<<misses<<'\n';
     }
 }
+void publication_tests() {
+    struct Witness {std::uint32_t generation=0;std::array<std::uint32_t,128> data{};};
+    auto box=std::make_unique<PlanMailbox<Witness>>();
+    Witness one{};one.generation=1;one.data.fill(1);
+    Witness two{};two.generation=2;two.data.fill(2);
+    check(!box->publish(one),"initial publication not superseded");
+    const auto* old=box->publish(two);
+    check(old&&old->generation==1,"actual displaced publication");
+    const auto* consumed=box->consume();
+    check(consumed&&consumed->generation==2,"latest publication");
+    check(!box->publish(one),"consumed publication not superseded");
+    (void)box->consume();
+    // Keep the last consumed front stable during concurrent producer writes.
+    constexpr std::uint32_t last=100000;
+    std::thread producer([&]{
+        for(std::uint32_t g=3;g<=last;++g) {
+            Witness w{};w.generation=g;w.data.fill(g);box->publish(w);
+        }
+    });
+    std::uint32_t seen=2;
+    while(seen<last) {
+        if(const auto* w=box->consume()) {
+            check(w->generation>seen,"mailbox monotonic generations");
+            seen=w->generation;
+            for(auto v:w->data)check(v==seen,"mailbox coherent payload");
+        } else std::this_thread::yield();
+    }
+    producer.join();
+    ParameterSnapshot snapshot;
+    snapshot.publish({{{0.,0.,0.,0.}},0});
+    std::thread writer([&]{
+        for(std::uint32_t g=1;g<=last;++g) {
+            const double v=double(g)/last;
+            snapshot.publish({{{v,v,v,v}},g});
+        }
+    });
+    std::uint32_t generation=0;
+    while(generation<last) {
+        const auto state=snapshot.read();
+        check(state.restoreEpoch>=generation,"snapshot monotonic epochs");
+        generation=state.restoreEpoch;
+        const double expected=double(generation)/last;
+        for(double v:state.params)check(v==expected,"snapshot coherent parameters and epoch");
+    }
+    writer.join();
+    std::cout<<"PASS: concurrent mailbox publication and coherent parameter snapshots\n";
+}
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();wire_tests();workshop_tests();
+    poly_tests();dialogue_tests();wire_tests();publication_tests();workshop_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;
