@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <memory>
+#include <new>
 #include <string_view>
 
 namespace mhac::tts::foundry3 {
@@ -316,7 +318,10 @@ inline bool compile_dialogue(const Scenario& scenario,double sr,Dialogue& result
         const auto& r=scenario.roles[i];
         if(!r.patch.valid()||r.note>127||static_cast<unsigned>(r.style)>5) return false;
     }
-    Dialogue out{};
+    // Large plan scratch lives off the limited Windows thread stack.
+    std::unique_ptr<Dialogue> scratch(new(std::nothrow) Dialogue{});
+    if(!scratch) return false;
+    auto& out=*scratch;
     out.generation=scenario.generation;out.sampleRate=sr;out.receiptCount=scenario.count;
     std::array<bool,eventCapacity> superseded{};
     for(unsigned i=0;i<scenario.count;++i) {
@@ -418,9 +423,10 @@ class SemanticVoices {
     }
 public:
     bool adopt_stopped(const Scenario& s,double sr) noexcept {
-        Dialogue d{};
-        if(!compile_dialogue(s,sr,d)||s.generation<=plan_.generation) return false;
-        cancel();plan_=d;return true;
+        if(s.generation<=plan_.generation) return false;
+        std::unique_ptr<Dialogue> d(new(std::nothrow) Dialogue{});
+        if(!d||!compile_dialogue(s,sr,*d)) return false;
+        cancel();plan_=*d;return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
     void cancel() noexcept { roles_={};playing_=false;clock_=0;next_=0; }
