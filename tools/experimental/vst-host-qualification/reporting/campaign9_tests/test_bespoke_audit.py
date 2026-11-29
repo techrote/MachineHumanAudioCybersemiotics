@@ -64,7 +64,7 @@ def project(*, component=None, program=b"", bad_slider=False, extra_separator=Fa
     layout = {"modules": [
         {"name": "mhac_keyboard", "type": "keyboarddisplay", "target": "mhac_plugin"},
         {"name": "mhac_output", "type": "output"},
-        {"name": "mhac_plugin", "type": "vstplugin", "target": "mhac_output",
+        {"name": "mhac_plugin", "type": "plugin", "target": "mhac_output",
          "parameterversion": 1, "pluginId": "synthetic-parser-fixture"}], "ui_modules": []}
     head = string("bskfile") + struct.pack("<ii", 427, 0) + string(json.dumps(layout)) + struct.pack("<ii", 427, 3)
     # Binary order intentionally differs from JSON order.
@@ -82,6 +82,10 @@ class BespokeCampaign9AuditTests(unittest.TestCase):
         self.assertEqual(plugin["program_state_size"], 0)
         self.assertEqual(set(result["modules"]), {"mhac_plugin", "mhac_keyboard", "mhac_output"})
         audit.layout_projection(result["layout"], CASE)
+        legacy = copy.deepcopy(result["layout"])
+        next(module for module in legacy["modules"] if module["name"] == "mhac_plugin")["type"] = "vstplugin"
+        with self.assertRaises(audit.frozen.EvidenceError):
+            audit.layout_projection(legacy, CASE)
 
     def test_active_state_cannot_use_the_stopped_processor_defaults(self):
         case = copy.deepcopy(CASE)

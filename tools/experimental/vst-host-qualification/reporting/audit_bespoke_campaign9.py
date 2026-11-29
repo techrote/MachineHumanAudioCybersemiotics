@@ -476,7 +476,7 @@ def layout_projection(layout, case):
              "Invalid/duplicate native layout module")
         result[value["name"]] = {key: value.get(key, "") for key in ("name", "type", "target")}
     expected = {"mhac_output": {"name": "mhac_output", "type": "output", "target": ""},
-                "mhac_plugin": {"name": "mhac_plugin", "type": "vstplugin", "target": "mhac_output"}}
+                "mhac_plugin": {"name": "mhac_plugin", "type": "plugin", "target": "mhac_output"}}
     if case["plugin"]["type"] == "instrument":
         expected["mhac_keyboard"] = {"name": "mhac_keyboard", "type": "keyboarddisplay", "target": "mhac_plugin"}
     else:

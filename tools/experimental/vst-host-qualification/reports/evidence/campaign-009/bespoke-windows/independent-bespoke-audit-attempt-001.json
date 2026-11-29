@@ -1,0 +1,1730 @@
+{
+  "audit_consistency_status": "FAIL",
+  "audit_kind": "independent authenticated-artifact inspection",
+  "cases": {
+    "freeze-socket-windows-48k-256": {
+      "audit_consistency_status": "FAIL",
+      "case_id": "freeze-socket-windows-48k-256",
+      "coverage": {
+        "authored_control_interaction": false,
+        "custom_editor_native_attachment": false,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "primary_input_midi_total_and_bytes": false,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 2,
+      "failures": [
+        "save: EvidenceError: Native serialized patch routing differs",
+        "restore: EvidenceError: Native serialized patch routing differs",
+        "native state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit"
+      ],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "actual_plugin": {
+            "category": "Fx|Modulation",
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "input_channels": 2,
+            "juce_unique_id": "851e53ad",
+            "name": "MHAC Freeze Socket",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "type": "effect"
+          },
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Native serialized patch routing differs",
+          "functional_observations_complete": false,
+          "graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "invocation_id": "afe09325-e7b5-4083-b28f-3e8a6d6d92cd",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native project restored parameter values before rendering or reassignment",
+              "status": "PASS"
+            },
+            "plugin_custom_editor": {
+              "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised",
+              "status": "SKIP"
+            },
+            "processing": {
+              "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Fresh application used native LoadState and VSTPlugin pending-state restoration",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "parameters_before_primary_render": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 1.405999999999949,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\restore\\isolated",
+            "pid": 4600,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Fx|Modulation",
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "input_channels": 2,
+            "juce_unique_id": "851e53ad",
+            "name": "MHAC Freeze Socket",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "type": "effect"
+          },
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Native serialized patch routing differs",
+          "functional_observations_complete": false,
+          "graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "invocation_id": "d4327bda-b009-450a-892e-075b0834a229",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stopped-host Bespoke parameter-slider gestures accepted before native save",
+              "status": "PASS"
+            },
+            "plugin_custom_editor": {
+              "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised",
+              "status": "SKIP"
+            },
+            "processing": {
+              "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin before processing",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "parameters_before_primary_render": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 1.421999999999798,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\save\\isolated",
+            "pid": 1176,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS"
+        }
+      },
+      "reported_reason": null,
+      "reported_state_mode": "stopped-save",
+      "reported_status": "PASS"
+    },
+    "freeze-socket-windows-48k-256-active-state": {
+      "audit_consistency_status": "PASS",
+      "case_id": "freeze-socket-windows-48k-256-active-state",
+      "coverage": {
+        "authored_control_interaction": false,
+        "custom_editor_native_attachment": false,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "primary_input_midi_total_and_bytes": false,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 1,
+      "failures": [],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "functional_observations_complete": false,
+          "native_status": "NOT_RUN"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Fx|Modulation",
+            "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+            "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+            "input_channels": 2,
+            "juce_unique_id": "851e53ad",
+            "name": "MHAC Freeze Socket",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ],
+            "type": "effect"
+          },
+          "adverse_native_phase_preserved": true,
+          "audit_consistency_status": "PASS",
+          "functional_observations_complete": false,
+          "independently_checked_partial_identity": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "100",
+                "name": "Rate (log)",
+                "value": 0.5
+              },
+              {
+                "id": "101",
+                "name": "Depth",
+                "value": 0.5
+              },
+              {
+                "id": "102",
+                "name": "Mix",
+                "value": 0.5
+              },
+              {
+                "id": "103",
+                "name": "Freeze contract",
+                "value": 0
+              },
+              {
+                "id": "104",
+                "name": "Hold",
+                "value": 0
+              },
+              {
+                "id": "105",
+                "name": "Step A",
+                "value": 0.25
+              },
+              {
+                "id": "106",
+                "name": "Step B",
+                "value": 0.5
+              },
+              {
+                "id": "107",
+                "name": "Step C",
+                "value": 0.75
+              },
+              {
+                "id": "108",
+                "name": "Step D",
+                "value": 1
+              },
+              {
+                "id": "109",
+                "name": "Bypass",
+                "value": 0
+              }
+            ]
+          },
+          "invocation_id": "f98c8916-6ff3-4462-89ee-892afc875c19",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "execution": {
+              "detail": "declared silent state setup received native MIDI input",
+              "status": "FAIL"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native parameter-slider values verified before the explicitly declared silent callback",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "declared silent state setup received native MIDI input",
+          "native_status": "FAIL",
+          "partial_audio": null,
+          "partial_declared_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/freeze-socket-windows-48k-256-active-state/save/save-state-setup.wav",
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "qualification_credit": false,
+            "reported": {
+              "audio": {
+                "channels": 2,
+                "finite": true,
+                "frames": 256,
+                "native_process_calls": 1,
+                "native_processed_frames": 256,
+                "peak": 0,
+                "rms": 0,
+                "sample_rate": 48000,
+                "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\save-state-setup.wav"
+              },
+              "input_peak": 0,
+              "midi_event_count": 17,
+              "mode": "one_silent_processing_block",
+              "native_input_midi_events_after": 17,
+              "native_input_midi_events_before": 0,
+              "native_process_calls_after": 1,
+              "native_process_calls_before": 0,
+              "order": [
+                "initial_parameters_verified",
+                "silent_native_callback"
+              ],
+              "parameters_before": [
+                {
+                  "id": "100",
+                  "name": "Rate (log)",
+                  "value": 0.5
+                },
+                {
+                  "id": "101",
+                  "name": "Depth",
+                  "value": 0.5
+                },
+                {
+                  "id": "102",
+                  "name": "Mix",
+                  "value": 0.5
+                },
+                {
+                  "id": "103",
+                  "name": "Freeze contract",
+                  "value": 0
+                },
+                {
+                  "id": "104",
+                  "name": "Hold",
+                  "value": 0
+                },
+                {
+                  "id": "105",
+                  "name": "Step A",
+                  "value": 0.25
+                },
+                {
+                  "id": "106",
+                  "name": "Step B",
+                  "value": 0.5
+                },
+                {
+                  "id": "107",
+                  "name": "Step C",
+                  "value": 0.75
+                },
+                {
+                  "id": "108",
+                  "name": "Step D",
+                  "value": 1
+                },
+                {
+                  "id": "109",
+                  "name": "Bypass",
+                  "value": 0
+                }
+              ],
+              "stimulus_parameter_event_count": 0,
+              "timing": "before_native_save"
+            },
+            "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."
+          },
+          "partial_graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 1.219000000000051,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256-active-state\\save\\isolated",
+            "pid": 8028,
+            "returncode": 2,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "unexpected_exit_or_timeout": false
+        }
+      },
+      "reported_reason": "save application integration is FAIL",
+      "reported_state_mode": "active-save-after-one-silent-block",
+      "reported_status": "FAIL"
+    },
+    "golden-receipt-windows-48k-256": {
+      "audit_consistency_status": "FAIL",
+      "case_id": "golden-receipt-windows-48k-256",
+      "coverage": {
+        "authored_control_interaction": false,
+        "custom_editor_native_attachment": false,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "primary_input_midi_total_and_bytes": false,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 2,
+      "failures": [
+        "save: EvidenceError: Native serialized patch routing differs",
+        "restore: EvidenceError: Native serialized patch routing differs",
+        "native state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit"
+      ],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "input_channels": 0,
+            "juce_unique_id": "8ec8835",
+            "name": "MHAC Golden Receipt",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "type": "instrument"
+          },
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Native serialized patch routing differs",
+          "functional_observations_complete": false,
+          "graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "invocation_id": "bb46c085-c8be-466a-aa20-51a101fe8022",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native project restored parameter values before rendering or reassignment",
+              "status": "PASS"
+            },
+            "plugin_custom_editor": {
+              "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised",
+              "status": "SKIP"
+            },
+            "processing": {
+              "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Fresh application used native LoadState and VSTPlugin pending-state restoration",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "parameters_before_primary_render": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\adapter.json",
+              "--mhac-phase",
+              "restore"
+            ],
+            "elapsed_seconds": 1.4529999999999745,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\restore\\isolated",
+            "pid": 6596,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "input_channels": 0,
+            "juce_unique_id": "8ec8835",
+            "name": "MHAC Golden Receipt",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "type": "instrument"
+          },
+          "audit_consistency_status": "FAIL",
+          "audit_error": "EvidenceError: Native serialized patch routing differs",
+          "functional_observations_complete": false,
+          "graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "invocation_id": "78460799-b928-427e-b542-1faacc8f3dd8",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "Actual Bespoke generic editor control changed and restored an observed plugin parameter",
+              "status": "PASS"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Stopped-host Bespoke parameter-slider gestures accepted before native save",
+              "status": "PASS"
+            },
+            "plugin_custom_editor": {
+              "detail": "Plugin has no custom view; Bespoke's real generic editor is separately exercised",
+              "status": "SKIP"
+            },
+            "processing": {
+              "detail": "Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process",
+              "status": "PASS"
+            },
+            "state": {
+              "detail": "Native .bsk saved through ModularSynth/ModuleContainer/VSTPlugin before processing",
+              "status": "PASS"
+            },
+            "topology": {
+              "detail": "Native audio graph and instrument keyboard note-cable receiver identities inspected",
+              "status": "PASS"
+            }
+          },
+          "native_error": null,
+          "native_status": "PASS",
+          "parameters_before_primary_render": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 1.5470000000000255,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\save\\isolated",
+            "pid": 7176,
+            "returncode": 0,
+            "timed_out": false
+          },
+          "reported_status": "PASS"
+        }
+      },
+      "reported_reason": null,
+      "reported_state_mode": "stopped-save",
+      "reported_status": "PASS"
+    },
+    "golden-receipt-windows-48k-256-active-state": {
+      "audit_consistency_status": "PASS",
+      "case_id": "golden-receipt-windows-48k-256-active-state",
+      "coverage": {
+        "authored_control_interaction": false,
+        "custom_editor_native_attachment": false,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "primary_input_midi_total_and_bytes": false,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 1,
+      "failures": [],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "functional_observations_complete": false,
+          "native_status": "NOT_RUN"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+            "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+            "input_channels": 0,
+            "juce_unique_id": "8ec8835",
+            "name": "MHAC Golden Receipt",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ],
+            "type": "instrument"
+          },
+          "adverse_native_phase_preserved": true,
+          "audit_consistency_status": "PASS",
+          "functional_observations_complete": false,
+          "independently_checked_partial_identity": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "200",
+                "name": "Motif shape",
+                "value": 0
+              },
+              {
+                "id": "201",
+                "name": "Missing onset",
+                "value": 0
+              },
+              {
+                "id": "202",
+                "name": "Span (0.2-1.5 s)",
+                "value": 0.5
+              },
+              {
+                "id": "203",
+                "name": "Pulse width (15-80 ms)",
+                "value": 0.5
+              },
+              {
+                "id": "204",
+                "name": "Gain",
+                "value": 0.5
+              }
+            ]
+          },
+          "invocation_id": "bb139f6d-5568-4b54-ae1b-492dfb907f22",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "execution": {
+              "detail": "declared silent state setup received native MIDI input",
+              "status": "FAIL"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native parameter-slider values verified before the explicitly declared silent callback",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "declared silent state setup received native MIDI input",
+          "native_status": "FAIL",
+          "partial_audio": null,
+          "partial_declared_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/golden-receipt-windows-48k-256-active-state/save/save-state-setup.wav",
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "qualification_credit": false,
+            "reported": {
+              "audio": {
+                "channels": 2,
+                "finite": true,
+                "frames": 256,
+                "native_process_calls": 1,
+                "native_processed_frames": 256,
+                "peak": 0,
+                "rms": 0,
+                "sample_rate": 48000,
+                "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\save-state-setup.wav"
+              },
+              "input_peak": 0,
+              "midi_event_count": 17,
+              "mode": "one_silent_processing_block",
+              "native_input_midi_events_after": 17,
+              "native_input_midi_events_before": 0,
+              "native_process_calls_after": 1,
+              "native_process_calls_before": 0,
+              "order": [
+                "initial_parameters_verified",
+                "silent_native_callback"
+              ],
+              "parameters_before": [
+                {
+                  "id": "200",
+                  "name": "Motif shape",
+                  "value": 0
+                },
+                {
+                  "id": "201",
+                  "name": "Missing onset",
+                  "value": 0
+                },
+                {
+                  "id": "202",
+                  "name": "Span (0.2-1.5 s)",
+                  "value": 0.5
+                },
+                {
+                  "id": "203",
+                  "name": "Pulse width (15-80 ms)",
+                  "value": 0.5
+                },
+                {
+                  "id": "204",
+                  "name": "Gain",
+                  "value": 0.5
+                }
+              ],
+              "stimulus_parameter_event_count": 0,
+              "timing": "before_native_save"
+            },
+            "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."
+          },
+          "partial_graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 1.265999999999849,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256-active-state\\save\\isolated",
+            "pid": 5420,
+            "returncode": 2,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "unexpected_exit_or_timeout": false
+        }
+      },
+      "reported_reason": "save application integration is FAIL",
+      "reported_state_mode": "active-save-after-one-silent-block",
+      "reported_status": "FAIL"
+    },
+    "polyphoneme-default-score-windows-48k-256-active-state": {
+      "audit_consistency_status": "PASS",
+      "case_id": "polyphoneme-default-score-windows-48k-256-active-state",
+      "coverage": {
+        "authored_control_interaction": false,
+        "custom_editor_native_attachment": false,
+        "full_note_ownership": false,
+        "instrumented_application": true,
+        "physical_owner_audition": false,
+        "primary_input_midi_total_and_bytes": false,
+        "separate_pre_save_counter": false,
+        "single_plugin_graph": true,
+        "stock_application": false
+      },
+      "distinct_invocation_count": 1,
+      "failures": [],
+      "functional_observations_complete": false,
+      "negative_controls": {},
+      "phases": {
+        "restore": {
+          "audit_consistency_status": "BLOCKED",
+          "functional_observations_complete": false,
+          "native_status": "NOT_RUN"
+        },
+        "save": {
+          "actual_plugin": {
+            "category": "Instrument|Synth",
+            "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+            "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+            "input_channels": 0,
+            "juce_unique_id": "e690ad5a",
+            "name": "MHAC POLYPHONEME",
+            "output_channels": 2,
+            "parameters": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ],
+            "type": "instrument"
+          },
+          "adverse_native_phase_preserved": true,
+          "audit_consistency_status": "PASS",
+          "functional_observations_complete": false,
+          "independently_checked_partial_identity": {
+            "configured_values_match": true,
+            "mismatches": [],
+            "observed": [
+              {
+                "id": "2300",
+                "name": "Master gain",
+                "value": 0.6000000238418579
+              },
+              {
+                "id": "2301",
+                "name": "MIDI channel 1 lane",
+                "value": 0
+              },
+              {
+                "id": "2302",
+                "name": "Tempo sync",
+                "value": 0
+              },
+              {
+                "id": "2303",
+                "name": "Transport restart",
+                "value": 0
+              }
+            ]
+          },
+          "invocation_id": "87276c2d-eab2-48b9-a1bb-a84e469d34b0",
+          "native_checks": {
+            "discovery": {
+              "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle",
+              "status": "PASS"
+            },
+            "editor": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "execution": {
+              "detail": "declared silent state setup received native MIDI input",
+              "status": "FAIL"
+            },
+            "identity": {
+              "detail": "Runtime VST3 processor/controller CIDs, path, category, channels and all parameter identities verified",
+              "status": "PASS"
+            },
+            "parameters": {
+              "detail": "Native parameter-slider values verified before the explicitly declared silent callback",
+              "status": "PASS"
+            },
+            "processing": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "state": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            },
+            "topology": {
+              "detail": "not yet executed",
+              "status": "BLOCKED"
+            }
+          },
+          "native_error": "declared silent state setup received native MIDI input",
+          "native_status": "FAIL",
+          "partial_audio": null,
+          "partial_declared_setup": {
+            "independently_measured_audio": {
+              "bits_per_sample": 32,
+              "channels": 2,
+              "finite": true,
+              "format_tag": 3,
+              "frames": 256,
+              "member": "campaign/polyphoneme-default-score-windows-48k-256-active-state/save/save-state-setup.wav",
+              "native_process_calls": 1,
+              "native_processed_frames": 256,
+              "peak": 0,
+              "rms": 0,
+              "sample_count": 512,
+              "sample_rate": 48000,
+              "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+            },
+            "qualification_credit": false,
+            "reported": {
+              "audio": {
+                "channels": 2,
+                "finite": true,
+                "frames": 256,
+                "native_process_calls": 1,
+                "native_processed_frames": 256,
+                "peak": 0,
+                "rms": 0,
+                "sample_rate": 48000,
+                "wav_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\save\\save-state-setup.wav"
+              },
+              "input_peak": 0,
+              "midi_event_count": 17,
+              "mode": "one_silent_processing_block",
+              "native_input_midi_events_after": 17,
+              "native_input_midi_events_before": 0,
+              "native_process_calls_after": 1,
+              "native_process_calls_before": 0,
+              "order": [
+                "initial_parameters_verified",
+                "silent_native_callback"
+              ],
+              "parameters_before": [
+                {
+                  "id": "2300",
+                  "name": "Master gain",
+                  "value": 0.6000000238418579
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane",
+                  "value": 0
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync",
+                  "value": 0
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart",
+                  "value": 0
+                }
+              ],
+              "stimulus_parameter_event_count": 0,
+              "timing": "before_native_save"
+            },
+            "scope": "Adverse setup evidence retained; observed nonzero MIDI is not accepted as the original zero-MIDI setup."
+          },
+          "partial_graphics": {
+            "context_requirement_met": true,
+            "limit": "Archive audit binds observed loaded paths to source-build/hash receipts; it does not redistribute or independently reload DLL binaries.",
+            "loaded_runtime_libraries": [
+              {
+                "loaded": true,
+                "name": "opengl32.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll"
+              },
+              {
+                "loaded": true,
+                "name": "libgallium_wgl.dll",
+                "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll"
+              }
+            ],
+            "observed": {
+              "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+              "renderer": "softpipe",
+              "vendor": "Mesa"
+            }
+          },
+          "process": {
+            "command": [
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+              "--mhac-case",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\save\\case.json",
+              "--mhac-output",
+              "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\save\\adapter.json",
+              "--mhac-phase",
+              "save"
+            ],
+            "elapsed_seconds": 1.265999999999849,
+            "isolation_root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\save\\isolated",
+            "pid": 5432,
+            "returncode": 2,
+            "timed_out": false
+          },
+          "reported_status": "FAIL",
+          "unexpected_exit_or_timeout": false
+        }
+      },
+      "reported_reason": "save application integration is FAIL",
+      "reported_state_mode": "active-save-after-one-silent-block",
+      "reported_status": "FAIL"
+    }
+  },
+  "distinct_native_invocation_count": 7,
+  "failures": [
+    "golden-receipt-windows-48k-256: save: EvidenceError: Native serialized patch routing differs",
+    "golden-receipt-windows-48k-256: restore: EvidenceError: Native serialized patch routing differs",
+    "golden-receipt-windows-48k-256: native state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit",
+    "freeze-socket-windows-48k-256: save: EvidenceError: Native serialized patch routing differs",
+    "freeze-socket-windows-48k-256: restore: EvidenceError: Native serialized patch routing differs",
+    "freeze-socket-windows-48k-256: native state/comparison: EvidenceError: Incomplete positive baseline received qualification/control credit"
+  ],
+  "functional_observations_complete": false,
+  "host": {
+    "adapter_files": {
+      "MHACQualification.cpp": "eebbfe187f0524bd58926f68647c08ae61070d3bef1441bb8ac7d0de73dfaecd",
+      "MHACQualification.h": "e59d6f4657d2df15ffa7038b1e57f353427d3c97afab116607ccefe3585d7d40",
+      "build.py": "8b345eb6221be750ceb17c3479185997940c0752ebdd1a0735f69553720de40f",
+      "provision_windows_opengl.py": "97dc140e32ff9775b3a9241c79ee197f6f660696bd78afab12a8e7397e931e68",
+      "upstream.patch": "a36e2c957abf2efc3ed1bb351bfe901178eb7b9453725985153180f2e16efcbf",
+      "windows-opengl-lock.json": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4"
+    },
+    "adapter_source_sha256": "9d541734837e3cb311276757ba27a6255507c7baf4234524ba7b1a8cda222f94",
+    "cache_key": "859a06dcea9da76c6fd736720a9ceaba3776a535baace1ebd998ddd438593b3f",
+    "cache_reused": false,
+    "executable_sha256": "309c731f11fd87d8ec7ca5ac0e92c798a9cc86968fd23e9d4c87e31d1d9eca8e",
+    "qualification_kind": "instrumented-application",
+    "source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+    "source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035"
+  },
+  "inputs": {
+    "campaign/campaign.json": {
+      "byte_size": 1405,
+      "sha256": "2399c97bed0faf4cfdea4d42f85eb3aaa301155a67a5ab939e3170cd34648beb"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/result.json": {
+      "byte_size": 125942,
+      "sha256": "045c1d1b6e0d7c24d97e44d47b318c4d781acfde21380eb46e7ad9954297f88a"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/adapter.json": {
+      "byte_size": 6597,
+      "sha256": "0527b285fab20533918e5dba654c536abf86e47dc3e814fce2c2974a10194bd0"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/case.json": {
+      "byte_size": 6406,
+      "sha256": "de2591225def20f8a2bf65b4b492cd92dbf8effabec6498873d0ee18fa8ba8ec"
+    },
+    "campaign/freeze-socket-windows-48k-256-active-state/save/save-state-setup.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/freeze-socket-windows-48k-256/restore/adapter.json": {
+      "byte_size": 8406,
+      "sha256": "bb54cc8d2a13c7d0c10ee55520e6ddae7973df0be9d40c2955f82949a1a8c579"
+    },
+    "campaign/freeze-socket-windows-48k-256/restore/case.json": {
+      "byte_size": 5861,
+      "sha256": "dff32481f8d8a9109680b9444bb2a2609cfc44c21e12b696f5ad78e176c37231"
+    },
+    "campaign/freeze-socket-windows-48k-256/restore/restore-native-layout.json": {
+      "byte_size": 1269,
+      "sha256": "35218d47174fe9722833d32e7d97ca8ab84f9615c33fe9b0cf03d8067b042b81"
+    },
+    "campaign/freeze-socket-windows-48k-256/result.json": {
+      "byte_size": 146450,
+      "sha256": "999a5833da7ce4df152f061b1dbd6e3a76e2b7a8b464fd47f8abe193d9f180b8"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/adapter.json": {
+      "byte_size": 8383,
+      "sha256": "b134b19e2ee4c9030cf732e92ef769ce4445ae0b6ff08f7c5ea7275a33e26ff1"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/case.json": {
+      "byte_size": 5861,
+      "sha256": "eb34424de107e4190e63d6cb946b41acdafa8b8c151c30170bfc1d91a9526479"
+    },
+    "campaign/freeze-socket-windows-48k-256/save/save-native-layout.json": {
+      "byte_size": 1269,
+      "sha256": "35218d47174fe9722833d32e7d97ca8ab84f9615c33fe9b0cf03d8067b042b81"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/result.json": {
+      "byte_size": 125971,
+      "sha256": "f1b8f685a82f8b0c42d26fbc2bf2ebac4212f8d12418ec5012a5c22e469983e7"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/adapter.json": {
+      "byte_size": 5777,
+      "sha256": "cc9c311dd6ee5049a578512febb502ce49f65de6808148417c3e3a63c3861193"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/case.json": {
+      "byte_size": 6609,
+      "sha256": "ab6efa7ce75c7df4dd6c219b4ffe97c105cd4c8517e4eed559c07c127e9ce076"
+    },
+    "campaign/golden-receipt-windows-48k-256-active-state/save/save-state-setup.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "campaign/golden-receipt-windows-48k-256/restore/adapter.json": {
+      "byte_size": 8020,
+      "sha256": "a39e2fc2d130c11c43c89643afc55f1382792421a39436095c6d583db50ab7c4"
+    },
+    "campaign/golden-receipt-windows-48k-256/restore/case.json": {
+      "byte_size": 6064,
+      "sha256": "322971161431b89cf1fbbd15cdbbb1f6e5602a5ae58df183b4429e2ec33da57f"
+    },
+    "campaign/golden-receipt-windows-48k-256/restore/restore-native-layout.json": {
+      "byte_size": 1479,
+      "sha256": "18cb393c5382155f6c56751cffee0df7e004403efd1ab8c28f5ad72511475931"
+    },
+    "campaign/golden-receipt-windows-48k-256/result.json": {
+      "byte_size": 145596,
+      "sha256": "8fd206cc5e7054396c2fde1a17a0a5f5cade28693c5b6b61d6a3454fafa195c1"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/adapter.json": {
+      "byte_size": 7997,
+      "sha256": "1f7dbb6b60262b5f473ef72bdf96ed73f44fb7512a3fdc5ff6eeade4bd8102c7"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/case.json": {
+      "byte_size": 6064,
+      "sha256": "35cddd359fd12a8d33b0c26254eb325d1f3bca5115f5ab986be0d9fda6d4b1f2"
+    },
+    "campaign/golden-receipt-windows-48k-256/save/save-native-layout.json": {
+      "byte_size": 1479,
+      "sha256": "18cb393c5382155f6c56751cffee0df7e004403efd1ab8c28f5ad72511475931"
+    },
+    "campaign/polyphoneme-default-score-windows-48k-256-active-state/result.json": {
+      "byte_size": 126232,
+      "sha256": "da5e3b55bf3c97ae22fec16fe04e4508ebc957e3bdb76e6d920963edcbfba5f5"
+    },
+    "campaign/polyphoneme-default-score-windows-48k-256-active-state/save/adapter.json": {
+      "byte_size": 5636,
+      "sha256": "fd5763b649b49120a762d9c24cea80635f4389b1debf9f6a65a071a454114d92"
+    },
+    "campaign/polyphoneme-default-score-windows-48k-256-active-state/save/case.json": {
+      "byte_size": 7378,
+      "sha256": "1b2738165db493836c55a4e614b7ee80bee1f4c1526e24c62e09407993b12e92"
+    },
+    "campaign/polyphoneme-default-score-windows-48k-256-active-state/save/save-state-setup.wav": {
+      "byte_size": 2152,
+      "sha256": "34c1595598f81d58a52c50a9b350f53930f899b9f1000bc0ee1406175ccc39a1"
+    },
+    "host-build.json": {
+      "byte_size": 114115,
+      "sha256": "e787b9fbaf582d7b32f8f7ddfe372ddc328b25cf04aaa1861c28034ab9e729fe"
+    },
+    "infrastructure.json": {
+      "byte_size": 740,
+      "sha256": "13281f0e77fdba3f78f5b1a3043e35bf6844d025dcb36531b354ccce4c0c3d7c"
+    }
+  },
+  "platform": "windows-x64",
+  "promotion_authorized": false,
+  "qualification_credit": false,
+  "reported_module_campaign_status": "FAIL",
+  "schema_version": 1,
+  "scope": "Bespoke campaign009 only; module outcomes remain separate from evidence consistency",
+  "source_bound_helpers": {
+    "audit_element": {
+      "git_blob": "83d0b3bcffcbf9da6b7d4c82e55803d3ac549be0",
+      "sha256": "c9320f45c81c9f39eb4b9fe3566ac1ddd119fd1b21d5fc978387590bd2365ad4"
+    },
+    "audit_element_campaign9": {
+      "git_blob": "d56e4ef082d6cc837c485baa062c5aea46077c34",
+      "sha256": "fc090866b55f18c5e4a87b9c694d88d0df1b9e952df99989bbe4d5fb389e3a56"
+    }
+  },
+  "target_campaign_sequence": 9,
+  "target_infrastructure_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35"
+}
