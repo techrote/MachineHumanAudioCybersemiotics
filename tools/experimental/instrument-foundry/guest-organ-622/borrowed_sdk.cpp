@@ -12,6 +12,8 @@
 #include <iomanip>
 #include <iostream>
 #include <type_traits>
+#include <atomic>
+#include <thread>
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 namespace {
@@ -35,7 +37,7 @@ void note(EventList& list,const borrowed::Event& v,int pos){
 }
 using Sample=std::array<double,4>;
 using Audio=std::vector<Sample>;
-template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostApplication* host,int rate,int block,bool stereo,bool baseline,bool pressure,const std::vector<guest::Frame>& ref){
+template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostApplication* host,int rate,int block,bool stereo,bool baseline,bool pressure,const std::vector<guest::Frame>& ref,bool narrow=false){
     using borrowed::check;
     const auto& factory=module->getFactory();factory.setHostContext(host);
     for(const auto& info:factory.classInfos()){
@@ -62,9 +64,9 @@ template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostAppl
         Audio result(static_cast<size_t>(total));
         std::array<std::vector<T>,4> buffers;for(auto& v:buffers)v.resize(size_t(block));
         T* main[]={buffers[0].data(),buffers[1].data()};T* base[]={stereo?buffers[2].data():nullptr};T* counter[]={stereo?buffers[3].data():nullptr};
-        AudioBusBuffers outs[3]{};outs[0].numChannels=stereo?2:1;outs[1].numChannels=outs[2].numChannels=1;
-        if constexpr(std::is_same_v<T,float>){outs[0].channelBuffers32=main;outs[1].channelBuffers32=base;outs[2].channelBuffers32=counter;}
-        else{outs[0].channelBuffers64=main;outs[1].channelBuffers64=base;outs[2].channelBuffers64=counter;}
+        AudioBusBuffers outs[3]{};outs[0].numChannels=stereo?2:1;outs[1].numChannels=outs[2].numChannels=narrow?0:1;
+        if constexpr(std::is_same_v<T,float>){outs[0].channelBuffers32=main;outs[1].channelBuffers32=narrow?nullptr:base;outs[2].channelBuffers32=narrow?nullptr:counter;}
+        else{outs[0].channelBuffers64=main;outs[1].channelBuffers64=narrow?nullptr:base;outs[2].channelBuffers64=narrow?nullptr:counter;}
         ParameterChanges params(11);EventList events(16);
         ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=fmt;d.numOutputs=3;d.outputs=outs;d.inputEvents=&events;d.inputParameterChanges=&params;
         const auto scoreEvents=borrowed::events(rate,pressure);size_t next=0;unsigned points=0,notes=0,pressures=0;
@@ -79,7 +81,7 @@ template<class T> Audio replay(const VST3::Hosting::Module::Ptr& module,HostAppl
             for(auto& v:buffers)std::fill_n(v.data(),n,T(9));
             for(auto& out:outs)out.silenceFlags=0;
             ok(proc->process(d),"process");
-            std::array<uint64,3> flags{stereo?3u:1u,1u,1u};
+            std::array<uint64,3> flags{stereo?3u:1u,narrow?0u:1u,narrow?0u:1u};
             for(int j=0;j<n;++j){
                 const auto f=ref[size_t(pos+j)];
                 const Sample expected=stereo?Sample{f.left,f.right,f.base,f.counter}:Sample{(f.left+f.right)*.5,0,0,0};
@@ -112,9 +114,63 @@ template<class T> void matrix(const VST3::Hosting::Module::Ptr& module,HostAppli
         auto a=replay<T>(module,host,rate,257,stereo,baseline,pressure,ref);
         auto b=replay<T>(module,host,rate,1024,stereo,baseline,pressure,ref);
         borrowed::check(a==b,"partition comparison");
+        if(!stereo&&pressure){
+            auto n1=replay<T>(module,host,rate,257,false,baseline,pressure,ref,true);
+            auto n2=replay<T>(module,host,rate,1024,false,baseline,pressure,ref,true);
+            borrowed::check(n1==a&&n2==b,"inactive aux zero-channel profile");
+            std::cout<<"GUEST_NARROW_AUX_PASS rate="<<rate<<" bits="<<sizeof(T)*8<<" renders=2"<<std::endl;
+        }
         std::cout<<"BORROWED_SDK_CASE rate="<<rate<<" bits="<<sizeof(T)*8<<" stereo="<<stereo<<" baseline="<<baseline<<" pressure="<<pressure<<" frames="<<a.size()<<std::endl;
         ++cases;
     }
+}
+struct HeldChanges final:ParameterChanges {
+    std::atomic<bool> entered{false},proceed{false};
+    HeldChanges():ParameterChanges(11){}
+    int32 PLUGIN_API getParameterCount() override {
+        entered.store(true);while(!proceed.load())std::this_thread::yield();
+        return ParameterChanges::getParameterCount();
+    }
+};
+void restore(IComponent* c,const guest::control::Params& patch){
+    auto bytes=guest::control::encode(patch);
+    MemoryStream stream(bytes.data(),TSize(bytes.size()));ok(c->setState(&stream),"restore");
+}
+guest::control::State save(IComponent* c){
+    MemoryStream stream;ok(c->getState(&stream),"save");guest::control::State bytes{};
+    borrowed::check(stream.getSize()==TSize(bytes.size()),"state size");
+    std::memcpy(bytes.data(),stream.getData(),bytes.size());return bytes;
+}
+void overlap(const VST3::Hosting::Module::Ptr& module,HostApplication* host){
+    using borrowed::check;using guest::control::encode;
+    const auto& factory=module->getFactory();factory.setHostContext(host);
+    for(const auto& info:factory.classInfos()){
+        if(info.category()!=kVstAudioEffectClass)continue;
+        auto c=factory.createInstance<IComponent>(info.ID());check(bool(c),"component");
+        FUnknownPtr<IAudioProcessor> proc(c.get());check(proc.getInterface()!=nullptr,"processor");
+        Life life{c.get(),proc.getInterface()};ok(c->initialize(host),"initialize");life.initialized=true;
+        auto A=guest::control::defaults,B=A,C=A,D=A;A[5]=.25;B[5]=.75;C[5]=.125;D=B;D[5]=.5;
+        restore(c.get(),B);check(save(c.get())==encode(B),"stopped restore readback");
+        ProcessSetup setup{kRealtime,kSample32,257,48000.};
+        ok(proc->setupProcessing(setup),"setup");ok(c->setActive(true),"activate");life.active=true;
+        ok(proc->setProcessing(true),"start");life.running=true;
+        ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample32;d.numSamples=1;
+        for(unsigned i=0;i<48;++i){
+            d.inputParameterChanges=nullptr;restore(c.get(),A);ok(proc->process(d),"admit A");restore(c.get(),B);
+            HeldChanges q;point(q,1205,0,.5);d.inputParameterChanges=&q;
+            std::atomic<bool> done{false};tresult result=kResultFalse;
+            std::thread worker([&]{result=proc->process(d);done.store(true);});
+            while(!q.entered.load()&&!done.load())std::this_thread::yield();
+            const bool witnessed=q.entered.load();bool visible=false;
+            try{if(witnessed){visible=save(c.get())==encode(B);if(i%3==1)restore(c.get(),C);if(i%3==2)restore(c.get(),B);}}
+            catch(...){q.proceed.store(true);worker.join();throw;}
+            q.proceed.store(true);worker.join();check(witnessed&&visible,"held restore visibility");ok(result,"held process");
+            const auto expected=i%3==0?D:i%3==1?C:B;check(save(c.get())==encode(expected),"completion precedence");
+            d.inputParameterChanges=nullptr;ok(proc->process(d),"next admission");check(save(c.get())==encode(expected),"next restore");
+        }
+        life.finish();std::cout<<"GUEST_SDK_RESTORE_PASS cases=48"<<std::endl;return;
+    }
+    throw std::runtime_error("no audio factory");
 }
 }
 int main(int argc,char** argv){
@@ -123,7 +179,7 @@ int main(int argc,char** argv){
         std::string error;auto module=VST3::Hosting::Module::create(argv[1],error);if(!module)throw std::runtime_error(error);
         auto host=owned(new HostApplication);unsigned cases=0;
         for(int rate:{44100,48000,96000}){matrix<float>(module,host.get(),rate,cases);matrix<double>(module,host.get(),rate,cases);}
-        borrowed::check(cases==36,"case count");
+        borrowed::check(cases==36,"case count");overlap(module,host.get());
         std::cout<<"BORROWED_SDK_PASS cases=36 renders=72"<<std::endl;return 0;
     }catch(const std::exception& e){std::cerr<<"BORROWED_SDK_FAIL "<<e.what()<<std::endl;return 1;}
 }

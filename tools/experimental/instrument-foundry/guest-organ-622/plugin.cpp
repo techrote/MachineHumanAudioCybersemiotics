@@ -1,3 +1,5 @@
+#include "state_bridge.hpp"
+#include "inactive_aux.hpp"
 #include "control.hpp"
 #include <type_traits>
 #include "public.sdk/source/vst/vstaudioeffect.h"
@@ -43,6 +45,9 @@ struct Events {
 };
 class Processor final: public AudioEffect {
     guest::control::Engine engine;double sr=48000.;
+    mhac::mainline::StateBridge<guest::control::Params> state{engine.parameters()};
+    void applyPending() noexcept { guest::control::Params p{};if(state.take(p)) { (void)(engine.restore(p)); } }
+    void publishState() noexcept { state.publish(engine.parameters()); }
     using Cursors=std::array<Cursor,guest::control::Count>;
     guest::Frame step(Cursors& c,Events& ev,int32 i){for(unsigned k=0;k<guest::control::Count;++k)c[k].apply(engine,k,i);ev.apply(engine,i);return engine.tick();}
     template<class T> tresult audio(ProcessData& d,Cursors& c,Events& ev){
@@ -53,11 +58,11 @@ class Processor final: public AudioEffect {
             auto& out=d.outputs[bus];auto* info=getAudioOutput(bus);
             if(!info||out.numChannels<0||out.numChannels>(bus==0?2:1))return kResultFalse;
             const auto expected=SpeakerArr::getChannelCount(info->getArrangement());
-            if(out.numChannels!=expected)return kResultFalse;
-            channels[bus]=unsigned(out.numChannels);silence[bus]=(uint64(1)<<channels[bus])-1;
             T** ptr=nullptr;
             if constexpr(std::is_same_v<T,Sample32>)ptr=out.channelBuffers32;
             else ptr=out.channelBuffers64;
+            if(!mhac::mainline::acceptsOutputShape<2>(bus,info->isActive(),expected,out.numChannels,ptr==nullptr))return kResultFalse;
+            channels[bus]=unsigned(out.numChannels);silence[bus]=(uint64(1)<<channels[bus])-1;
             for(unsigned ch=0;ch<channels[bus];++ch){
                 if(info->isActive()&&(!ptr||!ptr[ch]))return kResultFalse;
                 // Inactive buses may have null sample pointers. If the host supplies valid
@@ -93,15 +98,18 @@ public:
     tresult PLUGIN_API canProcessSampleSize(int32 size) override{return size==kSample32||size==kSample64?kResultTrue:kResultFalse;}
     tresult PLUGIN_API setupProcessing(ProcessSetup& setup) override {
         if(!std::isfinite(setup.sampleRate)||setup.sampleRate<1000||setup.sampleRate>2000000)return kResultFalse;
-        const auto r=AudioEffect::setupProcessing(setup);if(r==kResultOk){sr=setup.sampleRate;engine.prepare(sr);}return r;
+        const auto r=AudioEffect::setupProcessing(setup);if(r==kResultOk){sr=setup.sampleRate;applyPending();engine.prepare(sr);publishState();}return r;
     }
-    tresult PLUGIN_API setActive(TBool active) override {const auto r=AudioEffect::setActive(active);if(r==kResultOk)engine.reset();return r;}
+    tresult PLUGIN_API setActive(TBool active) override {const auto r=AudioEffect::setActive(active);if(r==kResultOk){applyPending();engine.reset();publishState();}return r;}
     tresult PLUGIN_API setProcessing(TBool active) override {if(!active)engine.reset();return kResultOk;}
     uint32 PLUGIN_API getLatencySamples() override{return 0;}
     uint32 PLUGIN_API getTailSamples() override{return uint32(std::ceil(sr*.032));}
-    tresult PLUGIN_API setState(IBStream* s) override {guest::control::Params p{};if(!readParams(s,p))return kResultFalse;engine.restore(p);return kResultOk;}
-    tresult PLUGIN_API getState(IBStream* s) override {if(!s)return kResultFalse;auto bytes=guest::control::encode(engine.parameters());int32 n=0;return s->write(bytes.data(),int32(bytes.size()),&n)==kResultOk&&n==int32(bytes.size())?kResultOk:kResultFalse;}
+    tresult PLUGIN_API setState(IBStream* s) override {guest::control::Params p{};if(!readParams(s,p))return kResultFalse;state.request(p);return kResultOk;}
+    tresult PLUGIN_API getState(IBStream* s) override {if(!s)return kResultFalse;auto bytes=guest::control::encode(state.snapshot());int32 n=0;return s->write(bytes.data(),int32(bytes.size()),&n)==kResultOk&&n==int32(bytes.size())?kResultOk:kResultFalse;}
     tresult PLUGIN_API process(ProcessData& d) override {
+        if(d.numSamples<0)return kResultFalse;
+        applyPending();
+        struct Publish { Processor& owner; ~Publish(){owner.publishState();} } publish{*this};
         if(d.numSamples<0||d.numInputs!=0||d.numOutputs<0||d.numOutputs>3)return kResultFalse;
         Cursors c{};
         if(d.inputParameterChanges)for(int32 i=0;i<d.inputParameterChanges->getParameterCount();++i){
