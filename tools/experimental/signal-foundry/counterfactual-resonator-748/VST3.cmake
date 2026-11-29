@@ -110,3 +110,12 @@ if(MHAC_BUILD_VST3 AND WIN32)
     target_include_directories(bank_sdk_replay PRIVATE "${SDK_ROOT}")
     target_link_libraries(bank_sdk_replay PRIVATE sdk_hosting Threads::Threads)
 endif()
+
+if(MHAC_BUILD_VST3 AND MHAC_BUILD_AXIS_MEMORY AND WIN32)
+    add_executable(axis_sdk_replay axis_sdk_replay.cpp
+        "${SDK_ROOT}/public.sdk/source/vst/hosting/module_win32.cpp"
+        "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+    target_compile_definitions(axis_sdk_replay PRIVATE NOMINMAX)
+    target_include_directories(axis_sdk_replay PRIVATE "${SDK_ROOT}")
+    target_link_libraries(axis_sdk_replay PRIVATE sdk_hosting sdk Threads::Threads)
+endif()

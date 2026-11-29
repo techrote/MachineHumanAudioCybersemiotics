@@ -50,7 +50,7 @@ jobs:
         run: |
           cmake -S tools/experimental/signal-foundry/counterfactual-resonator-748 -B build-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_BUILD_AXIS_MEMORY=ON -DMHAC_VALIDATE_POST_BUILD=OFF "-DMHAC_VST3_SDK=$env:SDK380"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cmake --build build-vst --config Release --target MHACCounterfactualResonator MHACHarmonicMemoryBank validator bank_sdk_replay MHACAxisMemory
+          cmake --build build-vst --config Release --target MHACCounterfactualResonator MHACHarmonicMemoryBank validator bank_sdk_replay MHACAxisMemory axis_sdk_replay
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Official validator (mandatory)
         run: |
@@ -177,7 +177,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Select-String -Path axis-validator.txt -Pattern 'Result:\s+[1-9][0-9]* tests passed, 0 tests failed')) { throw 'Missing successful Axis validator summary' }
           if (Select-String -Path axis-validator.txt -Pattern 'ERROR:') { throw 'Explicit Axis validator error' }
-          New-Item -ItemType Directory -Path axis-delivery,axis-delivery/Audio | Out-Null
+          New-Item -ItemType Directory -Path axis-delivery,axis-delivery/Audio,axis-delivery/Presets | Out-Null
+          & build-core/Release/counterfactual_axis_presets.exe axis-delivery/Presets | Tee-Object -FilePath axis-delivery/preset-receipt.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Select-String -Path axis-delivery/preset-receipt.txt -SimpleMatch 'AXIS_PRESETS_PASS presets=6 renders=6')) { throw 'Missing Axis preset receipt' }
+          & build-vst/Release/axis_sdk_replay.exe $bundles[0].FullName axis-delivery/Presets 2>&1 | Tee-Object -FilePath axis-sdk-replay.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Select-String -Path axis-sdk-replay.txt -Pattern '^AXIS_SDK_PASS renders=96 presets=6 restore=48$')) { throw 'Missing Axis actual-module completion' }
+          if (@(Select-String -Path axis-sdk-replay.txt -Pattern '^AXIS_SDK_PAIR ').Count -ne 48 -or @(Select-String -Path axis-sdk-replay.txt -Pattern '^AXIS_SDK_PRESET ').Count -ne 6) { throw 'Incomplete Axis actual-module transcript' }
+          if (-not (Select-String -Path axis-sdk-replay.txt -Pattern '^AXIS_SDK_RESTORE_PASS cases=48$')) { throw 'Missing Axis overlapping restore completion' }
+          Copy-Item axis-sdk-replay.txt axis-delivery/
           Copy-Item -Recurse $bundles[0].FullName axis-delivery/
           Copy-Item delivery/SDK-*.txt,delivery/Steinberg-SDK-LICENSE.txt,delivery/BUILD-SOURCE.txt axis-delivery/
           Copy-Item axis-validator.txt axis-delivery/
@@ -196,7 +205,9 @@ jobs:
         if: always()
         with:
           name: MHACAxisMemory-validator-log
-          path: axis-validator.txt
+          path: |
+            axis-validator.txt
+            axis-sdk-replay.txt
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
