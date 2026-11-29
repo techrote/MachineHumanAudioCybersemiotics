@@ -1,4 +1,5 @@
 """Adversarial archive and PE-boundary checks; no Windows runtime is simulated."""
+import copy
 import importlib.util
 import io
 import lzma
@@ -119,7 +120,7 @@ class ArchiveBoundaryTests(unittest.TestCase):
         shadow = git_bin / 'link.exe'
         shadow.write_bytes(b'GNU file-link utility')
         shadow.chmod(0o755)
-        for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe']:
+        for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe', 'ml64.exe']:
             if name != missing:
                 tool = msvc_bin / name
                 tool.write_bytes(('Microsoft fixture ' + name).encode('ascii'))
@@ -131,7 +132,7 @@ class ArchiveBoundaryTests(unittest.TestCase):
         self.assertEqual(Path(PROVIDER.shutil.which('link.exe', path=search_path)),
                          git_bin / 'link.exe')
         tools = PROVIDER.resolve_msvc_tools(search_path)
-        self.assertEqual(set(tools), {'cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe'})
+        self.assertEqual(set(tools), {'cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe', 'ml64.exe'})
         for name, item in tools.items():
             self.assertEqual(Path(item['path']), (msvc_bin / name).resolve())
             self.assertEqual(item['sha256'], PROVIDER.digest(msvc_bin / name))
@@ -141,6 +142,46 @@ class ArchiveBoundaryTests(unittest.TestCase):
         _, _, search_path = self.msvc_path_fixture(missing='link.exe')
         with self.assertRaisesRegex(ValueError, 'MSVC companion unavailable beside cl.exe: link.exe'):
             PROVIDER.resolve_msvc_tools(search_path)
+
+
+    def compiler_inventory_fixture(self):
+        git_bin, _, search_path = self.msvc_path_fixture()
+        tools = PROVIDER.resolve_msvc_tools(search_path)
+        machine = {}
+        for language, compiler_id, executable in [('c', 'msvc', 'cl.exe'),
+                                                   ('cpp', 'msvc', 'cl.exe'),
+                                                   ('masm', 'ml', 'ml64.exe')]:
+            machine[language] = {'id': compiler_id, 'linker_id': 'link',
+                                 'exelist': [tools[executable]['path']],
+                                 'linker_exelist': [tools['link.exe']['path']]}
+        return git_bin, tools, search_path, {'host': machine, 'build': copy.deepcopy(machine)}
+
+    def test_exact_c_cpp_masm_inventory_is_validated_without_extra_languages(self):
+        _, tools, search_path, configured = self.compiler_inventory_fixture()
+        PROVIDER.validate_compilers(configured, tools, search_path)
+        for mutation in ('missing-masm', 'extra-language', 'wrong-masm-id'):
+            changed = copy.deepcopy(configured)
+            if mutation == 'missing-masm':
+                changed['host'].pop('masm')
+            elif mutation == 'extra-language':
+                changed['host']['rust'] = changed['host']['cpp']
+            else:
+                changed['host']['masm']['id'] = 'msvc'
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                PROVIDER.validate_compilers(changed, tools, search_path)
+
+    def test_masm_cannot_select_a_path_shadow_or_changed_tool_bytes(self):
+        git_bin, tools, search_path, configured = self.compiler_inventory_fixture()
+        shadow = git_bin / 'ml64.exe'
+        shadow.write_bytes(b'unrelated assembler')
+        shadow.chmod(0o755)
+        changed = copy.deepcopy(configured)
+        changed['host']['masm']['exelist'] = [str(shadow)]
+        with self.assertRaisesRegex(ValueError, 'differs from the hashed tool'):
+            PROVIDER.validate_compilers(changed, tools, search_path)
+        Path(tools['ml64.exe']['path']).write_bytes(b'changed after tool receipt')
+        with self.assertRaisesRegex(ValueError, 'differs from the hashed tool'):
+            PROVIDER.validate_compilers(configured, tools, search_path)
 
 
 if __name__ == '__main__':

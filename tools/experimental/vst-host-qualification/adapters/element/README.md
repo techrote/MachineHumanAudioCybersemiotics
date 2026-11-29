@@ -63,7 +63,7 @@ separate upstream test/stock-app surface.
 | Audio and MIDI | `GraphNode` manages Element processors, ports, routing, MIDI pipes, render sequences and native connection rules. Offline deterministic callbacks need no physical soundcard. |
 | Parameters | Actual `HostedAudioProcessorParameter` format IDs and names are inventoried; normalized values use host change gestures. Parameter stimuli are accepted at processing-block boundaries only. |
 | State | `.els` is a gzip-compressed JUCE ValueTree written by native `Session`; `.elg` is a graph document. Native restore can create missing-plugin placeholders, which this adapter rejects explicitly. |
-| Editors | Element's `NodeEditorFactory::createAudioProcessorEditor` creates the custom editor where supplied, or its genuine generic parameter inspector otherwise. The adapter exercises attach/show/focus/repaint/capture/close. In the generic inspector it changes a real slider through the existing UI callback, checks the plugin parameter changed, then restores the value. Custom editor availability is reported separately. A JUCE component snapshot may omit native child-window pixels and does not prove visual contents. Plugin-owned controls and stopped speech-text editing need a separate interaction recipe and remain unqualified. |
+| Editors | Element's `NodeEditorFactory::createAudioProcessorEditor` selects the advertised custom editor or its genuine generic parameter inspector. The adapter exercises the returned wrapper's show/focus/repaint/capture/close lifecycle. In the generic inspector it changes a real slider through the existing UI callback, checks the plugin parameter changed, then restores the value. For an advertised custom editor, native VST3 attachment remains BLOCKED: JUCE keeps the `IPlugView::attached` return private, and visible wrapper state cannot establish success. A JUCE component snapshot may omit native child-window pixels and does not prove visual contents. Plugin-owned controls and stopped speech-text editing need a separate interaction recipe and remain unqualified. |
 | CLI | `Application::maybeOpenCommandLineFile` supports a session `.els` or graph `.elg` path. The adapter's `--mhac-*` flags belong only to this new console target. They are not stock Element flags. |
 | Scripting/remote | Element embeds Lua/sol2, DSP/script nodes and OSC nodes. `OSCService` has sample-rate handling, while its inspected application-command receiver is a no-op. No supported deterministic stock offline-render command was found. |
 | GUI on Linux | JUCE GUI initialization still requires an X11 environment for reliable graphical tests. Use Xvfb/software rendering for CI; absence does not become editor PASS. |
@@ -217,9 +217,13 @@ Linux GUI runs should be wrapped in `xvfb-run -a`. The case must declare
 `plugin` (name, processor class ID, type and parameter IDs/names), sample rate,
 block size, frame count, input/output channel counts, input signal and stimuli.
 Optional `parameters` contains normalized settings; `exercise_editor` requests
-the native editor lifecycle. `editor.kind` distinguishes the host parameter
-inspector from a plugin-owned custom editor, and `custom_plugin_editor` is `SKIP`
-when the plugin supplies none. The shared contract is authoritative.
+an actual editor lifecycle attempt after the core state/audio observations.
+`editor.kind` distinguishes `element_generic_parameter_editor` from
+`advertised_custom_editor_wrapper`. The custom path records actual wrapper
+visibility but leaves `editor` and `custom_plugin_editor` checks `BLOCKED` until
+native attachment is independently observed. `custom_plugin_editor` is `SKIP`
+when the plugin supplies none; real generic-slider qualification remains
+separate. The shared contract is authoritative.
 
 ## Licensing and redistribution
 

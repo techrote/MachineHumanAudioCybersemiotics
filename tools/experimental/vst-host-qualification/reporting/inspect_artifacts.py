@@ -284,6 +284,58 @@ def inspect_job_log(raw, expected_counts):
             "dangling_symlink_probe_lines": [line for line in lines
                                              if "test_runtime_copy_refuses_a_dangling_destination_symlink" in line]}
 
+def verify_merged_cache_receipt(build, reviewed, pin, infrastructure_sha):
+    """Verify the explicit Element cache representation without inventing a raw build file."""
+    require(isinstance(build, dict) and build.get("host") == "element" and
+            build.get("status") == "PASS" and build.get("cache_reused") is True,
+            "reviewed merged receipt is not a successful Element cache hit")
+    fields = {"executable_sha256", "adapter_source_sha256", "cache_key", "adapter_files", "generated_overrides"}
+    require(isinstance(reviewed, dict) and set(reviewed) == fields | {"infrastructure_sha"} and
+            reviewed["infrastructure_sha"] == infrastructure_sha and re.fullmatch("[0-9a-f]{40}", infrastructure_sha),
+            "reviewed cache identity inventory/target differs")
+    for name in fields:
+        require(build.get(name) == reviewed[name], "merged cached adapter identity differs: " + name)
+    for name in ("executable_sha256", "adapter_source_sha256"):
+        require(isinstance(reviewed[name], str) and re.fullmatch("[0-9a-f]{64}", reviewed[name]),
+                "reviewed cached digest invalid")
+    require(isinstance(reviewed["cache_key"], str) and
+            re.fullmatch("[0-9a-f]{64}", reviewed["cache_key"]),
+            "reviewed exact Element cache key invalid")
+    for name in ("adapter_files", "generated_overrides"):
+        require(isinstance(reviewed[name], dict) and reviewed[name] and
+                all(isinstance(key, str) and isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+                    for key, value in reviewed[name].items()), "reviewed generated/source digest map invalid")
+    require(set(reviewed["adapter_files"]) == {"README.md", "build.py", "inject.cmake", "main.cpp", "target.cmake"},
+            "reviewed adapter file inventory differs")
+    require(build.get("source_sha") == pin["sha"] and build.get("source_tree") == pin["tree"] and
+            build.get("dependencies") == pin["dependencies"], "merged cached source pins differ")
+    checked = build.get("source_checkout_verification")
+    require(isinstance(checked, dict) and isinstance(checked.get("host"), dict) and
+            isinstance(checked.get("dependencies"), dict) and
+            set(checked["dependencies"]) == set(pin["dependencies"]), "cached checkout receipt incomplete")
+    pairs = [(checked["host"], pin)] + [(checked["dependencies"][name], value)
+                                        for name, value in pin["dependencies"].items()]
+    empty_diff_hash = sha256(b'""')  # build_host.canonical_hash of the empty normalized Git diff.
+    for actual, expected in pairs:
+        require(isinstance(actual, dict) and actual.get("sha") == expected["sha"] and
+                actual.get("tree") == expected["tree"] and actual.get("untracked_payload") == {} and
+                actual.get("tracked_diff_sha256") == empty_diff_hash,
+                "cached checkout was modified, untracked or differs from its pin")
+    historical = build.get("build_process")
+    require(isinstance(historical, dict) and type(historical.get("returncode")) is int and
+            historical["returncode"] == 0 and historical.get("timed_out") is False and
+            isinstance(historical.get("command"), list) and historical["command"] and
+            all(isinstance(value, str) and value for value in historical["command"]) and
+            type(historical.get("elapsed_seconds")) in (int, float) and
+            math.isfinite(historical["elapsed_seconds"]) and historical["elapsed_seconds"] > 0 and
+            isinstance(historical.get("log"), str) and historical["log"],
+            "cached historical successful build process receipt missing or invalid")
+    return {"kind": "merged-cache", "standalone_receipt_present": False,
+            "source_checkout_receipts_verified": len(pairs),
+            "executable_sha256": reviewed["executable_sha256"], "target_infrastructure_sha": infrastructure_sha,
+            "historical_build_process_retained": True,
+            "scope": "Authenticated merged cache receipt matched to exact reviewed identities; no synthetic standalone receipt"}
+
 def inspect_lane(lane, expected, host_lock):
     check_time()
     name, artifact_id = lane["lane"], lane["artifact_id"]
@@ -357,6 +409,14 @@ def inspect_lane(lane, expected, host_lock):
             pin = host_lock["hosts"][lane["host"]]
             require(build.get("source_sha") == pin["sha"] and build.get("source_tree") == pin["tree"] and
                     build.get("dependencies") == pin["dependencies"], "actual host source/dependency pins differ")
+        if "cache_receipt" in lane:
+            require(lane["host"] == "element" and "adapter-build-receipt.json" not in inventory,
+                    "explicit merged-cache representation differs from actual artifact")
+            result["adapter_receipt_representation"] = verify_merged_cache_receipt(
+                build, lane["cache_receipt"], host_lock["hosts"][lane["host"]], expected["head_sha"])
+        else:
+            require("adapter-build-receipt.json" in inventory, "standalone adapter receipt missing without reviewed cache identity")
+            result["adapter_receipt_representation"] = {"kind": "standalone", "standalone_receipt_present": True}
         result["host_build_status"] = build.get("status")
         result["target_module_campaign_status"] = campaign.get("status")
         result["target_campaign_reason"] = campaign.get("reason")

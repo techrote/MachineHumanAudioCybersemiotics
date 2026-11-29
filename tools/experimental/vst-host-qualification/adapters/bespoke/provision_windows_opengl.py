@@ -73,12 +73,36 @@ def resolve_msvc_tools(search_path):
         raise ValueError('required MSVC compiler unavailable: cl.exe')
     compiler = Path(selected).resolve()
     result = {}
-    for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe']:
+    for name in ['cl.exe', 'link.exe', 'lib.exe', 'dumpbin.exe', 'ml64.exe']:
         candidate = compiler.parent / name
         if not candidate.is_file() or not regular(candidate):
             raise ValueError(f'required MSVC companion unavailable beside cl.exe: {name}')
         result[name] = {'path': str(candidate.resolve()), 'sha256': digest(candidate)}
     return result
+
+
+def validate_compilers(configured, tools, search_path):
+    """Check every actual C, C++ and MASM compiler against recorded tools."""
+    expected = {'c': ('msvc', 'cl.exe'), 'cpp': ('msvc', 'cl.exe'),
+                'masm': ('ml', 'ml64.exe')}
+    if not isinstance(configured, dict) or set(configured) != {'host', 'build'}:
+        raise ValueError('unexpected Mesa compiler machine inventory')
+    for machine in configured.values():
+        if not isinstance(machine, dict) or set(machine) != set(expected):
+            raise ValueError('unexpected Mesa compiler language inventory')
+        for language, (compiler_id, executable) in expected.items():
+            compiler = machine[language]
+            if not isinstance(compiler, dict) or compiler.get('id') != compiler_id or compiler.get('linker_id') != 'link':
+                raise ValueError('Mesa selected an unexpected compiler/linker')
+            for key, name in [('exelist', executable), ('linker_exelist', 'link.exe')]:
+                invocation = compiler.get(key)
+                if not isinstance(invocation, list) or len(invocation) != 1 or not isinstance(invocation[0], str):
+                    raise ValueError('unexpected compiler/linker launcher arguments')
+                selected = shutil.which(invocation[0], path=search_path)
+                if (not selected or not regular(selected) or
+                        Path(selected).resolve() != Path(tools[name]['path']) or
+                        digest(selected) != tools[name]['sha256']):
+                    raise ValueError('configured Mesa compiler/linker differs from the hashed tool')
 
 
 def tree_payload(root):
@@ -313,8 +337,15 @@ def provision(work_parent, destination, output, jobs):
         msvc_bin = str(Path(tools['cl.exe']['path']).parent)
         env['PATH'] = msvc_bin + os.pathsep + env['PATH']
         receipt['msvc_tool_selection'] = {
-            'policy': 'cl.exe, link.exe, lib.exe and dumpbin.exe from one observed MSVC directory',
+            'policy': 'cl.exe, link.exe, lib.exe, dumpbin.exe and ml64.exe from one observed MSVC directory',
             'directory': msvc_bin, 'path_prepend': True}
+        # Pinned Meson 1.9.1 hardcodes ['ml64'] for x86_64 MASM; it does not
+        # consult a native-file assembler override. Resolve its observed exelist
+        # through this compiler-directory-first PATH, then verify path and hash.
+        receipt['masm_selection_policy'] = {
+            'meson_detection': '1.9.1 detect_masm_compiler hardcodes ml64 for x86_64',
+            'selection': 'compiler-directory-first PATH plus observed exelist path/hash verification',
+            'native_file_override_claimed': False}
         for name in ['rc.exe', 'ninja.exe', 'win_flex.exe', 'win_bison.exe']:
             path = shutil.which(name, path=env['PATH'])
             if not path or not regular(path):
@@ -358,19 +389,7 @@ def provision(work_parent, destination, output, jobs):
             raise ValueError('Mesa wrap/build policy differs')
         receipt['configured_options'] = values
         receipt['configured_compilers'] = json.loads(run([*meson, 'introspect', '--compilers', build], env, receipt['commands'], capture=True))
-        if set(receipt['configured_compilers'].get('host', {})) != {'c', 'cpp'}:
-            raise ValueError('unexpected Mesa compiler language inventory')
-        for machine in receipt['configured_compilers'].values():
-            for compiler in machine.values():
-                if compiler['id'] != 'msvc' or compiler['linker_id'] != 'link':
-                    raise ValueError('Mesa selected an unexpected compiler/linker')
-                for key, name in [('exelist', 'cl.exe'), ('linker_exelist', 'link.exe')]:
-                    invocation = compiler[key]
-                    if len(invocation) != 1:
-                        raise ValueError('unexpected compiler/linker launcher arguments')
-                    selected = shutil.which(invocation[0], path=env['PATH'])
-                    if not selected or Path(selected).resolve() != Path(tools[name]['path']) or digest(selected) != tools[name]['sha256']:
-                        raise ValueError('configured Mesa compiler/linker differs from the hashed tool')
+        validate_compilers(receipt['configured_compilers'], tools, env['PATH'])
         receipt['configured_dependencies'] = json.loads(run([*meson, 'introspect', '--dependencies', build], env, receipt['commands'], capture=True))
         # Windows SDK synchronization.lib supplies API-set imports; it does not
         # correspond to a standalone synchronization.dll.

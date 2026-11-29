@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "campaign_id": "independent-hosts-001-first-vertical-slice",
-  "sequence": 8,
+  "sequence": 9,
   "disposition": "Draft/HOLD infrastructure qualification only",
   "platforms": {
     "windows-x64": {
@@ -9,18 +9,20 @@
         "fixtures/instruments/golden-receipt-windows-48k-256.json",
         "fixtures/effects/freeze-socket-windows-48k-256.json",
         "fixtures/instruments/golden-receipt-windows-48k-256-active-state.json",
-        "fixtures/effects/freeze-socket-windows-48k-256-active-state.json"
+        "fixtures/effects/freeze-socket-windows-48k-256-active-state.json",
+        "fixtures/instruments/polyphoneme-default-score-windows-active-state.json"
       ]
     },
     "linux-x86_64": {
-      "status": "BLOCKED",
-      "reason": "No eligible exact-source Linux MHAC distribution was available at mission intake. Both Linux hosts must still build; Windows packages cannot substitute for Linux load/processing qualification."
+      "cases": [
+        "fixtures/instruments/polyphoneme-default-score-linux-active-state.json"
+      ]
     }
   },
   "deferred": {
     "LOGOS": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
     "ARTICULUM": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
-    "complete_catalogue": "Initial manifest covers one instrument and one effect; extend only after adapter qualification.",
+    "complete_catalogue": "Retain the four frozen Windows witnesses and add one authenticated #837 default-score POLYPHONEME candidate on each platform. Full eligible-catalogue and Linux effect coverage remain deferred until their own exact distributions and adapters are qualified.",
     "stock_application": "Separate stock application and owner listening witnesses remain required."
   }
 }

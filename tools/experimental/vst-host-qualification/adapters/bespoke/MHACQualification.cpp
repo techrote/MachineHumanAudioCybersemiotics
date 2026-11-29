@@ -352,8 +352,12 @@ void EditorWitness() {
   Check("editor",changed?"PASS":"BLOCKED",changed?"Actual Bespoke generic editor control changed and restored an observed plugin parameter":"Generic editor exists but no automatable slider witness was available");
  }else{
   Require(Instance().hasEditor()&&Instance().getActiveEditor()==editor,"custom editor identity mismatch");
-  Check("plugin_custom_editor","PASS","Actual plugin custom view is attached to Bespoke VSTWindow");Put(context->report,"editor_witness",witness);
-  Check("editor","PASS","Actual custom plugin editor opened through Bespoke with focus/size/repaint; semantic text edits not tested");
+  Put(witness,"custom_wrapper_visible",true);
+  Put(witness,"native_attachment_observed",false);
+  Put(witness,"authored_control_interaction_observed",false);
+  Put(witness,"observation_scope","Bespoke VSTWindow and JUCE wrapper lifecycle only");
+  Check("plugin_custom_editor","BLOCKED","Pinned JUCE7 does not expose IPlugView::attached result; visible wrapper alone does not establish native view attachment");Put(context->report,"editor_witness",witness);
+  Check("editor","BLOCKED","Bespoke custom-editor wrapper opened with focus/size/repaint; native attachment and authored-control interaction remain unobserved");
  }
  juce::Component::SafePointer<juce::AudioProcessorEditor> savedEditor(editor);
  juce::Component::SafePointer<VSTWindow> savedWindow(window);window->closeButtonPressed();

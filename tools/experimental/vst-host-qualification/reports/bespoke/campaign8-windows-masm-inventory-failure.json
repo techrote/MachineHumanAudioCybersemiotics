@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "report_kind": "independent-bespoke-campaign-diagnosis",
+  "campaign_sequence": 8,
+  "qualification_kind": "instrumented-application",
+  "status": "FAIL",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "implementation": {
+    "sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88"
+  },
+  "campaign": {
+    "run_id": 46294286126,
+    "job_id": 141444717685,
+    "host": "bespoke",
+    "platform": "windows-x64",
+    "conclusion": "failure"
+  },
+  "evidence_inspection": {
+    "implementation_sha": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "run_id": 46296768326,
+    "job_id": 141452413564,
+    "bespoke_windows_lane_status": "PASS",
+    "aggregate_status": "FAIL",
+    "aggregate_reason": "The separate cached Element lanes lacked a raw adapter-build-receipt.json required by that inspection request. Their unrelated inspection failures do not alter the authenticated Bespoke bytes.",
+    "scope": "Read-only authenticated acquisition and in-memory archive inspection in ordinary CI; no host/plugin execution",
+    "local_executor_available": false
+  },
+  "artifact": {
+    "id": 15323672184,
+    "byte_size": 33615,
+    "sha256": "c1b2fab23a10559dcd8a1a27cb5989a44febec6bd57584a572742e31c0296931",
+    "verification": "Exact repository/run/source/artifact identity, size, SHA-256, ZIP member safety and CRC validated by the read-only inspector",
+    "members": {
+      "adapter-build-receipt.json": {
+        "byte_size": 36307,
+        "sha256": "5870be2107d57f6693bb0554e4a0f7eb3f776eedcb49f5b1a665be199f1f0d21"
+      },
+      "campaign/campaign-junit.xml": {
+        "byte_size": 617,
+        "sha256": "7cc56760ee03e2f48e026024d9d119cc7adfd309eb41e8e1165e2458102668ed"
+      },
+      "campaign/campaign.json": {
+        "byte_size": 382,
+        "sha256": "2554ec83d04dc5fc6ec007414d93c5ef17b37b246dbba54efdfc6d99f3839fb4"
+      },
+      "host-build.json": {
+        "byte_size": 42148,
+        "sha256": "178c2116c1f61ed1f14e244644f7310434ebb053b6d53cbc752e3274ef2dfcea"
+      },
+      "host-build.log": {
+        "byte_size": 60310,
+        "sha256": "d6a6a408060e80d7d9df37e630342c316dbc5ff1ace7a11c272c61c5d4473512"
+      },
+      "host-fingerprint.json": {
+        "byte_size": 7680,
+        "sha256": "0de684eacfe0524c113d7a199bc97ee7a4a2d694d040c52726b1ccfdb720beb5"
+      },
+      "infrastructure.json": {
+        "byte_size": 740,
+        "sha256": "7f57ab90e65a69f662c2de138109a465dfd0883bdf40c78c37f949328388f8a1"
+      }
+    }
+  },
+  "observations": {
+    "native_build": {
+      "status": "COMPILE_AND_LINK_COMPLETED",
+      "evidence": "[443/443] Linking CXX executable Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+      "qualification_credit": false
+    },
+    "provider": {
+      "status": "FAIL",
+      "stage": "Post-configure compiler identity guard, before Ninja compilation",
+      "error": "unexpected Mesa compiler language inventory",
+      "mesa_configure": {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-ex7_fw5y\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "setup",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-ex7_fw5y\\build",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-ex7_fw5y\\source",
+          "--native-file",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-ex7_fw5y\\native.ini",
+          "--backend=ninja",
+          "--buildtype=release",
+          "--wrap-mode=nodownload",
+          "-Db_vscrt=mt",
+          "-Dauto_features=disabled",
+          "-Dplatforms=windows",
+          "-Dgallium-drivers=softpipe",
+          "-Dvulkan-drivers=[]",
+          "-Dllvm=disabled",
+          "-Ddraw-use-llvm=false",
+          "-Dopengl=true",
+          "-Dgles2=enabled",
+          "-Dgles1=disabled",
+          "-Degl=disabled",
+          "-Dglx=disabled",
+          "-Dgbm=disabled",
+          "-Dglvnd=disabled",
+          "-Dzlib=disabled",
+          "-Dzstd=disabled",
+          "-Dexpat=disabled",
+          "-Dxmlconfig=disabled",
+          "-Dshader-cache=disabled",
+          "-Dspirv-tools=disabled",
+          "-Dmicrosoft-clc=disabled",
+          "-Dgallium-rusticl=false",
+          "-Dgallium-d3d10umd=false",
+          "-Dgallium-mediafoundation=disabled",
+          "-Dgallium-va=disabled",
+          "-Dvideo-codecs=[]",
+          "-Dtools=[]",
+          "-Dbuild-tests=false"
+        ],
+        "elapsed_seconds": 19.8900000000001,
+        "returncode": 0
+      },
+      "configured_compilers": {
+        "build": {
+          "c": {
+            "default_suffix": "c",
+            "exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+            ],
+            "file_suffixes": [
+              "c"
+            ],
+            "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+            "id": "msvc",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "19.44.35230"
+          },
+          "cpp": {
+            "default_suffix": "cpp",
+            "exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+            ],
+            "file_suffixes": [
+              "cpp",
+              "cppm",
+              "cc",
+              "cp",
+              "cxx",
+              "c++",
+              "hh",
+              "hp",
+              "hpp",
+              "ipp",
+              "hxx",
+              "h++",
+              "ino",
+              "ixx",
+              "CPP",
+              "C",
+              "HPP",
+              "H"
+            ],
+            "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+            "id": "msvc",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "19.44.35230"
+          },
+          "masm": {
+            "default_suffix": "masm",
+            "exelist": [
+              "ml64"
+            ],
+            "file_suffixes": [
+              "masm"
+            ],
+            "full_version": null,
+            "id": "ml",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "14.44.35230.0"
+          }
+        },
+        "host": {
+          "c": {
+            "default_suffix": "c",
+            "exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+            ],
+            "file_suffixes": [
+              "c"
+            ],
+            "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+            "id": "msvc",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "19.44.35230"
+          },
+          "cpp": {
+            "default_suffix": "cpp",
+            "exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+            ],
+            "file_suffixes": [
+              "cpp",
+              "cppm",
+              "cc",
+              "cp",
+              "cxx",
+              "c++",
+              "hh",
+              "hp",
+              "hpp",
+              "ipp",
+              "hxx",
+              "h++",
+              "ino",
+              "ixx",
+              "CPP",
+              "C",
+              "HPP",
+              "H"
+            ],
+            "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+            "id": "msvc",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "19.44.35230"
+          },
+          "masm": {
+            "default_suffix": "masm",
+            "exelist": [
+              "ml64"
+            ],
+            "file_suffixes": [
+              "masm"
+            ],
+            "full_version": null,
+            "id": "ml",
+            "linker_exelist": [
+              "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+            ],
+            "linker_id": "link",
+            "version": "14.44.35230.0"
+          }
+        }
+      },
+      "prior_gnu_linker_defect": "Resolved in the actual configuration: c/cpp/MASM all use the selected compiler-adjacent Microsoft link.exe.",
+      "observed_microsoft_linker": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe",
+        "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+      },
+      "observed_msvc_environment": {
+        "CL": "",
+        "INCLUDE": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\include;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\include;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\VS\\include;C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\um;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\shared;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\winrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\cppwinrt;C:\\Program Files (x86)\\Windows Kits\\NETFXSDK\\4.8\\include\\um",
+        "LIB": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64;C:\\Program Files (x86)\\Windows Kits\\NETFXSDK\\4.8\\lib\\um\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\ucrt\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\\\lib\\10.0.26100.0\\\\um\\x64",
+        "LIBPATH": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x86\\store\\references;C:\\Program Files (x86)\\Windows Kits\\10\\UnionMetadata\\10.0.26100.0;C:\\Program Files (x86)\\Windows Kits\\10\\References\\10.0.26100.0;C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319",
+        "LINK": "",
+        "VCToolsInstallDir": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\",
+        "VCToolsVersion": "14.44.35207",
+        "WindowsSDKVersion": "10.0.26100.0\\",
+        "WindowsSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+        "_CL_": "",
+        "_LINK_": ""
+      },
+      "source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+      "lock_sha256": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+      "mesa_compilation_executed": false,
+      "runtime_libraries_installed": false
+    },
+    "startup": {
+      "status": "NOT_EXECUTED",
+      "reason": "Host build step failed; startup step skipped."
+    },
+    "plugin_hosting": {
+      "status": "NOT_EXECUTED",
+      "reason": "No Bespoke Windows plugin instance, audio, project, state or editor witness was produced."
+    },
+    "actual_tests": [
+      {
+        "duration_seconds": 6.474,
+        "executed_test_methods": 42,
+        "skipped": 0,
+        "summary": "OK",
+        "tests_run": 42
+      },
+      {
+        "duration_seconds": 0.077,
+        "executed_test_methods": 9,
+        "skipped": 0,
+        "summary": "OK",
+        "tests_run": 9
+      }
+    ],
+    "actual_job_log": {
+      "byte_size": 151035,
+      "dangling_symlink_probe_lines": [
+        "2026-11-29T18:17:32.3544937Z test_runtime_copy_refuses_a_dangling_destination_symlink (test_windows_opengl.ArchiveBoundaryTests.test_runtime_copy_refuses_a_dangling_destination_symlink) ... ok"
+      ],
+      "sha256": "9a830e0b16e17ea4c68b33e4b7527331b75ade30fd611faf97fc5f55c32a9c5c",
+      "skip_lines": [],
+      "suites": [
+        {
+          "duration_seconds": 6.474,
+          "executed_test_methods": 42,
+          "skipped": 0,
+          "summary": "OK",
+          "tests_run": 42
+        },
+        {
+          "duration_seconds": 0.077,
+          "executed_test_methods": 9,
+          "skipped": 0,
+          "summary": "OK",
+          "tests_run": 9
+        }
+      ],
+      "token_permissions": {
+        "Actions": "read",
+        "Contents": "read",
+        "Metadata": "read"
+      }
+    }
+  },
+  "causal_assessment": "Pinned Mesa enabled MASM for src/util/blake3 on the actual Windows x64 configuration. Meson reported the valid third language masm in both host and build dictionaries, with compiler ID ml and executable ml64. The provider required only c/cpp and refused this source-supported inventory before any Mesa compilation.",
+  "primary_source_check": {
+    "repository": "mesonbuild/meson",
+    "revision": "1.9.1",
+    "path": "mesonbuild/compilers/detect.py",
+    "function": "detect_masm_compiler",
+    "observation": "For x86_64 this function hardcodes ['ml64'], invokes it through PATH and reuses the detected C compiler linker; it does not consult a native-file masm override.",
+    "independent_review": "Element specialist independently verified the same pinned source."
+  },
+  "proposed_correction": {
+    "status": "PREPARED_FOR_INDEPENDENT_REVIEW_AND_CI",
+    "provider_blob": "c4ff34ef1525904e003158b96b78021c4b9320b0",
+    "tests_blob": "e8aca3d2a7e21ca67e40e97f8faeef11816d015f",
+    "behavior": "Require and hash ml64.exe beside the observed cl.exe, keep that directory first in PATH, validate exact host/build and c/cpp/masm inventories with msvc/msvc/ml IDs, and resolve every actual compiler/linker executable to its recorded path/hash.",
+    "native_file_masm_override_claimed": false,
+    "new_regressions": [
+      "Exact three-language inventory accepts C/C++/MASM and rejects missing, extra or wrong-ID languages",
+      "MASM rejects an explicit path shadow and altered tool bytes"
+    ],
+    "expected_provider_test_methods": 11,
+    "local_tests_executed": false,
+    "reason_not_executed": "Local executor unavailable; actual CI required.",
+    "mesa_source_lock_and_options_changed": false,
+    "plugin_implementation_changed": false
+  },
+  "remaining_execution_boundary": "Mesa compilation, PE import verification, adjacent runtime DLL installation, actual software OpenGL context and Bespoke module hosting remain unexecuted.",
+  "disposition": "Draft/HOLD. Retain the actual failed guard and corrected linker evidence, then rerun the source-supported exact MASM policy."
+}

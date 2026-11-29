@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "review_kind": "bespoke-native-custom-editor-evidence-boundary",
+  "status": "SOURCE_REVIEW_COMPLETE",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "reviewed_implementation_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+  "pinned_juce": {
+    "sha": "4f43011b96eb0636104cb3e433894cda98243626",
+    "version": "7.0.12",
+    "source_file": "modules/juce_audio_processors/format_types/juce_VST3PluginFormat.cpp"
+  },
+  "finding": "JUCE VST3PluginWindow visibility is not an observation of native IPlugView attachment success.",
+  "source_observations": [
+    "The JUCE wrapper constructor calls setVisible(true) independently of native attachment.",
+    "The native view attached result is stored only in the private attachedCalled flag, and only when the result equals kResultOk.",
+    "Bespoke adapter verified real VSTWindow content/instance identity and isShowing, but its custom branch previously promoted those wrapper observations to native attachment PASS."
+  ],
+  "correction": {
+    "blob": "117b1f95993739ab188a2304e4117dad011421b3",
+    "path": "tools/experimental/vst-host-qualification/adapters/bespoke/MHACQualification.cpp",
+    "behavior": "Retain actual native host editor-open, visible wrapper identity, focus/size/repaint and native close/destruction attempt; report native attachment and authored-control interaction as unobserved and both custom-editor checks BLOCKED.",
+    "explicit_fields": {
+      "custom_wrapper_visible": true,
+      "native_attachment_observed": false,
+      "authored_control_interaction_observed": false,
+      "observation_scope": "Bespoke VSTWindow and JUCE wrapper lifecycle only"
+    },
+    "generic_editor_branch_unchanged": true,
+    "core_audio_state_topology_and_identity_paths_unchanged": true,
+    "upstream_juce_modified": false
+  },
+  "review": {
+    "independent_reviewer": "Element specialist",
+    "result": "No concrete blocker found in the exact custom-branch-only diff; generic branch and core paths byte unchanged."
+  },
+  "execution": {
+    "local_compilation": "UNAVAILABLE: local executor outage",
+    "new_custom_editor_runtime": "NOT_EXECUTED",
+    "campaign8": "Remains bound to its original implementation and results; prospective correction does not retroactively change it."
+  },
+  "qualification_boundary": "A visible JUCE wrapper can be inspected as a wrapper lifecycle witness. Native custom view attachment, authored text/control interaction, stock application behavior and physical owner audition require separate direct evidence."
+}

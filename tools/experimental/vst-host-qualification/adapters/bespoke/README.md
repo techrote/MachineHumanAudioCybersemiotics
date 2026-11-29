@@ -101,3 +101,14 @@ Bespoke source file headers specify GPL-3.0-or-later; the root `LICENSE` contain
 `build.py` creates a local build receipt, not a binary redistribution approval. The principal mission permits owner-local source builds but currently holds Bespoke hosted binary-cache publication and modified-host binary delivery. Bundled Franklin Gothic font metadata directs users to the vendor for license restrictions, and this mission has not identified a matching redistribution grant. This evidence gap does not assert that upstream lacks permission; see the [licensing observation](../../reports/bespoke/REVIEW-AND-BUILD-20261129.md#font-licensing-observation-and-cache-hold). Complete corresponding-source packaging and license inventory are also required before any binary distribution. Do not upload a binary-only modified Bespoke artifact.
 
 An upstream packaging anomaly was observed: `libs/psmove/COPYING` at this pin is an HTML GitHub page rather than a plain license document. The actual `include/psmove/psmove.h` header contains a two-clause BSD license; Linux/Windows build the dummy backend. Retain the malformed COPYING file as adverse packaging evidence and preserve the header notice before preparing a binary distribution. This adapter does not silently replace that upstream file.
+
+## Custom editor observation boundary
+
+The optional custom-editor path opens, shows, focuses, repaints and closes the
+actual Bespoke VSTWindow/JUCE wrapper. Pinned JUCE 7 keeps the result of
+`IPlugView::attached` private; a visible wrapper alone does not establish that
+the native plugin view attached successfully. The adapter therefore records
+native attachment and plugin-owned authoring interaction as BLOCKED until those
+have direct witnesses. This reporting correction leaves the actual generic
+parameter-editor control path and core processing/state behavior unchanged.
+See [the source review](../../reports/bespoke/custom-editor-attachment-evidence-review.json).

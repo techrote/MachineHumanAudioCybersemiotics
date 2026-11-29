@@ -22,9 +22,12 @@ Each campaign preserves these distinctions in JSON and JUnit.
 The first reviewed input is the actual frozen #819 Windows artifact, retained
 as an **infrastructure witness only** while its programme HOLD remains in force.
 It supplies Golden Receipt, an instrument, and Freeze Socket, an effect. LOGOS
-and ARTICULUM await their corrected eligible distributions. Both Linux host
-builds are attempted, but the campaign explicitly records Linux module hosting
-as BLOCKED until a corresponding admitted Linux artifact is pinned.
+and ARTICULUM await their corrected eligible distributions. Campaigns 1–8
+recorded Linux module hosting as BLOCKED because those requests supplied no
+Linux input. The additive campaign-009 request now includes the authenticated
+#837 POLYPHONEME candidate on Windows and Linux, solely as an infrastructure
+witness under its own Draft/HOLD. Its actual host results must be established
+separately; package inspection alone earns no hosting credit.
 
 | Evidence class | What it can establish |
 |---|---|
@@ -105,7 +108,9 @@ sudo apt-get install -y --no-install-recommends build-essential pkg-config pytho
   libboost-dev libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
   libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
   libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
-  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth
+  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth \
+  libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 \
+  libglib2.0-0t64 libcairo2 libpangocairo-1.0-0 libpangoft2-1.0-0 libpango-1.0-0
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install cmake==3.31.6 ninja==1.11.1.3
@@ -114,6 +119,9 @@ python -m pip install cmake==3.31.6 ninja==1.11.1.3
 Use the activated environment for the Linux commands below; in a new shell,
 run `. .venv/bin/activate` again. This follows
 [Ubuntu's Python environment guidance](https://documentation.ubuntu.com/ubuntu-for-developers/tutorials/python-use/).
+The [candidate runtime inventory](reports/LINUX-DISTRIBUTION-RUNTIME.md) maps
+the authenticated POLYPHONEME ELF imports to the complete Ubuntu runtime
+package families and distinguishes static inspection from actual loading.
 
 Use a fresh checkout of the reviewed infrastructure commit. The original MHAC
 distribution source is specified separately in each manifest and need not equal
@@ -173,12 +181,15 @@ Use `bespoke` in place of `element` for the other host, and use new startup and
 campaign output directories for each run. The startup probe actually launches
 the built application and checks its specific refusal of a deliberately missing
 module. It consumes no MHAC distribution and earns no module-qualification or
-negative-control credit. The following campaign command intentionally returns
-BLOCKED, exit 2, because no Linux distribution is admitted; that command does
-not itself launch plugin cases. Preserve both outcomes separately. The missing
-input is not a reason to reuse Windows payloads or manufacture test plugins.
-The successor distribution worker must supply an eligible Linux run/artifact,
-commit/tree and complete payload manifest before this lane can qualify modules.
+negative-control credit. The campaign command now selects the exact authenticated
+POLYPHONEME Linux distribution declared in campaign 009. It must instantiate
+the real module and establish its own processing, parameter and native-project
+results; any FAIL or BLOCKED outcome remains evidence. To select that case
+explicitly, add `--case polyphoneme-default-score-linux-48k-256-active-state`.
+Historical campaigns 1–8 remain BLOCKED for their original missing Linux input;
+the new candidate does not change those receipts or establish broader Linux
+catalogue eligibility. Windows payloads and replacement plugin builds cannot
+substitute for the declared Linux binary.
 
 ## Replaying a preserved artifact
 
@@ -207,8 +218,10 @@ negative controls, `result.json` and `junit.xml`. The campaign adds its own summ
 and JUnit. Editor evidence distinguishes a native host generic parameter editor
 from a plugin-owned custom editor.
 
-The first audition graphs are Golden Receipt to stereo output and stereo input
-through Freeze Socket to stereo output. The Bespoke instrument graph includes
+The first saved audition graphs are Golden Receipt to stereo output and stereo
+input through Freeze Socket to stereo output. The additional POLYPHONEME
+candidate requests its built-in default score and a native MIDI-to-instrument
+path, with no preset import or authored-text editing claim. The Bespoke instrument graph includes
 a native playable keyboard module and note cable; scripted note delivery follows
 that cable and is distinct from a physical key-click witness. Instrument/effect chains, parallel
 paths and multiple instances remain successor coverage. A committed manifest

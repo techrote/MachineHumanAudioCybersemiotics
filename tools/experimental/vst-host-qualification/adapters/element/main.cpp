@@ -229,10 +229,11 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     window.setUsingNativeTitleBar (true); window.setContentNonOwned (editor.get(), true);
     window.centreWithSize (jmax (320, editor->getWidth()), jmax (200, editor->getHeight()));
     window.setVisible (true); pump (100);
-    require (editor->isShowing(), "Created plugin editor is not showing");
+    const bool wrapperShowing = editor->isShowing();
+    require (wrapperShowing, "Created plugin editor is not showing");
     const auto initial = editor->getBounds();
-    // Exercise attachment, sizing, focus, repaint and removal, without pretending
-    // this enters text or clicks a plugin-owned control.
+    // Exercise wrapper sizing, focus, repaint and removal. Native VST3 attachment
+    // and plugin-owned control editing need their own observed witnesses.
     editor->grabKeyboardFocus(); editor->repaint(); pump (60);
     const auto interaction = custom ? var() : exerciseParameterEditor (*editor, instance);
     const auto shot = editor->createComponentSnapshot (editor->getLocalBounds());
@@ -240,15 +241,27 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     require (png != nullptr && PNGImageFormat().writeImageToStream (shot, *png), "Editor screenshot write failed");
     png.reset(); window.setVisible (false); window.clearContentComponent(); editor.reset(); pump();
     auto witness = object(); put (witness, "custom", custom); put (witness, "width", initial.getWidth());
-    put (witness, "kind", custom ? "custom_plugin_editor" : "element_generic_parameter_editor");
+    put (witness, "kind", custom ? "advertised_custom_editor_wrapper" : "element_generic_parameter_editor");
     put (witness, "height", initial.getHeight()); put (witness, "screenshot", outDir.getChildFile ("editor.png").getFullPathName());
-    put (witness, "interaction", interaction.isVoid() ? var ("attachment/focus/repaint/close; plugin control editing not exercised") : interaction);
+    if (custom)
+    {
+        put (witness, "custom_editor_advertised", true);
+        put (witness, "wrapper_showing", wrapperShowing);
+        put (witness, "native_attachment", check ("BLOCKED", "JUCE keeps IPlugView::attached success private; wrapper visibility does not attest native attachment"));
+    }
+    put (witness, "interaction", interaction.isVoid() ? var (custom ? "JUCE wrapper show/focus/repaint/close; native attachment and plugin control editing not verified"
+                                                                   : "attachment/focus/repaint/close; plugin control editing not exercised") : interaction);
     put (witness, "creation_path", "element::NodeEditorFactory::createAudioProcessorEditor");
     put (witness, "capture_limit", "JUCE component snapshot may omit plugin-native child window pixels; no visual contents assertion");
     put (report, "editor", witness);
-    pass (report, "editor", custom ? "Actual custom plugin editor attached/shown/focused/closed through Element node-editor factory"
-                                   : "Actual Element generic parameter editor attached/shown/focused/closed");
-    put (checks, "custom_plugin_editor", check (custom ? "PASS" : "SKIP", custom ? "Actual custom editor lifecycle exercised" : "Plugin does not provide a custom editor; native host inspector is separate"));
+    // JUCE may retain a visible VST3 wrapper when IPlugView::attached fails.
+    // Its private attachedCalled flag is not exposed through AudioProcessorEditor.
+    // Keep the advertised custom-editor attempt without promoting wrapper visibility.
+    if (custom)
+        put (checks, "editor", check ("BLOCKED", "Plugin advertises a custom editor; returned visible wrapper exercised, native attachment result is not observed"));
+    else
+        pass (report, "editor", "Actual Element generic parameter editor attached/shown/focused/closed");
+    put (checks, "custom_plugin_editor", check (custom ? "BLOCKED" : "SKIP", custom ? "Native custom-editor attachment is not independently observed" : "Plugin does not provide a custom editor; native host inspector is separate"));
     put (checks, "editor_control_interaction", interaction.isVoid() ? check ("BLOCKED", "No applicable plugin-control interaction recipe")
                                                                     : check ("PASS", "Actual host editor slider changed the observed plugin parameter, then restored it"));
 }

@@ -1,0 +1,1367 @@
+{
+  "schema_version": 1,
+  "origin": {
+    "inspector_sha": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "workflow_run_id": 46296768376,
+    "job_id": 141452413925,
+    "source": "Parsed actual MHAC_DISTRIBUTION_RECORD summary from decoded completed GitHub job log; derived report, not a claimed byte-copy of uploaded JSON",
+    "tests": {
+      "admission": 10,
+      "package_boundaries": 11,
+      "skips": 0
+    },
+    "records_parsed": 39
+  },
+  "summary": {
+    "candidate_admission": "REVIEW_REQUIRED",
+    "inspector_sha": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "integrity_status": "PASS",
+    "module_qualification": "BLOCKED",
+    "packages": [
+      {
+        "artifact": {
+          "id": 15320844667,
+          "inner_sha256": "335573f24e25f53703c96b41d5beaca4cfd1aba3bb615b0c8882cadf1285573a",
+          "job_id": 141428149632,
+          "job_name": "vst3 (ubuntu-latest)",
+          "manifest_files": 91,
+          "name": "MHAC-VST-TTS-FOUNDRY-003-Linux",
+          "platform": "linux-x86_64",
+          "sha256": "99e6a8e1ec1c5ac4b107433a8a107a04bb64a088cab171fb9954e320c6a2680d",
+          "size_in_bytes": 50759002
+        },
+        "artifact_binary_payload_republished": false,
+        "candidate_admission": "REVIEW_REQUIRED",
+        "inner_archive": {
+          "byte_size": 50851141,
+          "path": "MHAC-VST-TTS-FOUNDRY-003.zip",
+          "sha256": "335573f24e25f53703c96b41d5beaca4cfd1aba3bb615b0c8882cadf1285573a"
+        },
+        "inner_inventory": {
+          "Documentation/README.md": {
+            "byte_size": 6394,
+            "sha256": "e6db51bcf40ac75e26da774a09ad3b5f00346483d418ca485bd748a38fbd57bb"
+          },
+          "Documentation/WORKSHOP-004.md": {
+            "byte_size": 5780,
+            "sha256": "1894c90f93839622143809a4e1ce3d91e57ae233bd3234bc65d6cc955a4a7f54"
+          },
+          "Documentation/WORKSHOP-M2.md": {
+            "byte_size": 5367,
+            "sha256": "8dde89b57de0e924548e75fbcd8c38c5f4c27d4b2c97948194eb98c6b0db6412"
+          },
+          "Documentation/WORKSHOP-M3.md": {
+            "byte_size": 6346,
+            "sha256": "9ecd058a25f87a64037d8487341201c0eadf4f32bc8083bb073ea0ee39feea63"
+          },
+          "Documentation/WORKSHOP-RECONCILIATION.md": {
+            "byte_size": 1652,
+            "sha256": "5da84be6e50f3df403829155b571850232084b79ff8fc0395999830ec8fd62b8"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/LICENSE.txt": {
+            "byte_size": 1257,
+            "sha256": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/SDK-LOCK.txt": {
+            "byte_size": 417,
+            "sha256": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json": {
+            "byte_size": 1041,
+            "sha256": "7f2899800824bad308e0bb38e9837c79efe9036eb6e6f7720c41909dcd69fed8"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/polyphoneme.uidesc": {
+            "byte_size": 15946,
+            "sha256": "4340f45236d0d0013daf16338116f7979f4acf60dd7cedaf16efcdef98e40f91"
+          },
+          "MHACPolyphoneme.vst3/Contents/x86_64-linux/MHACPolyphoneme.so": {
+            "byte_size": 3434344,
+            "sha256": "51b52c90f701e3e050600b1b47173adc0f355d6fb3c4297812fdfad4ab155033"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/LICENSE.txt": {
+            "byte_size": 1257,
+            "sha256": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/SDK-LOCK.txt": {
+            "byte_size": 417,
+            "sha256": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/moduleinfo.json": {
+            "byte_size": 1052,
+            "sha256": "df59d2bedf8600f88c10bf447914ec4387a5a0e5d77ee717bf41511106269440"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/semantic.uidesc": {
+            "byte_size": 18152,
+            "sha256": "2069f6d3596cb5067668c94cd061f22de7ccb15c39a6a544f70079eb476dc292"
+          },
+          "MHACSemanticVoices.vst3/Contents/x86_64-linux/MHACSemanticVoices.so": {
+            "byte_size": 3426152,
+            "sha256": "4f8770f69192ce632f6e585a8558013afb9e82acc721d83178f5ba3890c61306"
+          },
+          "ModuleSpecimens/MHAC POLYPHONEME-evidence.txt": {
+            "byte_size": 140,
+            "sha256": "dfb0b5d74cb407a9a0ce9bd708442f9df69b735da2751f0df7c9040fa8064404"
+          },
+          "ModuleSpecimens/MHAC SEMANTIC VOICES-evidence.txt": {
+            "byte_size": 140,
+            "sha256": "dfb0b5d74cb407a9a0ce9bd708442f9df69b735da2751f0df7c9040fa8064404"
+          },
+          "ModuleSpecimens/Presets/breath-lattice.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "22087bd72677d2159a8454ec16f5875a657147c06fc63eab95895425453fb229"
+          },
+          "ModuleSpecimens/Presets/glass-door.vstpreset": {
+            "byte_size": 10617,
+            "sha256": "8f84f9aecdc9bb94d118c821aef504f62bbbadd3fcb5ea274f72c47b3d563b2d"
+          },
+          "ModuleSpecimens/Presets/hinge-hocket.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "a7344d37eff577baae7bd4c7dc7989b478597fa670e81498deea8d118b485f04"
+          },
+          "ModuleSpecimens/Presets/paper-canon.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "4b6e60b1a7c0bba2629efda5757be1f899f72b4baf335e0c70740ab72267774b"
+          },
+          "ModuleSpecimens/Presets/tidal-ostinato.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "707238fac0f221b5473281c78d4a52a4cbb6bc0972f7372187f8776bd48ba90e"
+          },
+          "ModuleSpecimens/Presets/tide-of-clocks.vstpreset": {
+            "byte_size": 12359,
+            "sha256": "06f91b0c6fb20d49f73678778b3b6f7abc1ebc07756331c666f4bcd5679afb35"
+          },
+          "ModuleSpecimens/Presets/two-lanterns.vstpreset": {
+            "byte_size": 10617,
+            "sha256": "8e5bce69a4f4373ebc03fdeea301418143419c273edaa546a8990b24d396e985"
+          },
+          "ModuleSpecimens/Presets/unsent-atlas.vstpreset": {
+            "byte_size": 11488,
+            "sha256": "6e27f195b9aaa4db658cadcdc93f405ea4658ac8ea241d2e3ecb0ca734f43195"
+          },
+          "ModuleSpecimens/WorkshopRaw/breath-lattice.wav": {
+            "byte_size": 3456044,
+            "sha256": "6faedda01ecf59ad9b12f7b560a5c99101b1bdeb813e47f00323793b42cde620"
+          },
+          "ModuleSpecimens/WorkshopRaw/glass-door.wav": {
+            "byte_size": 3456044,
+            "sha256": "76046496470b7355feea88c4b24880a5c0764b9af3459f76be80b575eec743c8"
+          },
+          "ModuleSpecimens/WorkshopRaw/hinge-hocket.wav": {
+            "byte_size": 3456044,
+            "sha256": "420a527302194cd98cee22bd8ff533c8bd3757f375b3e875acf2c9ed77ecb398"
+          },
+          "ModuleSpecimens/WorkshopRaw/paper-canon.wav": {
+            "byte_size": 3456044,
+            "sha256": "ddf588175e0558e1f5a789125fd810927330c41d12f7303561a05e52ce63720e"
+          },
+          "ModuleSpecimens/WorkshopRaw/tidal-ostinato.wav": {
+            "byte_size": 3456044,
+            "sha256": "48650f1cfdb4fe11237d8761c65559f7b1c5754f80bf82b7e265e815afa82898"
+          },
+          "ModuleSpecimens/WorkshopRaw/tide-of-clocks.wav": {
+            "byte_size": 3456044,
+            "sha256": "ed1579dd00c768b39a5b6dbf645a2e802a1d6a072db88feabb785795652e276f"
+          },
+          "ModuleSpecimens/WorkshopRaw/two-lanterns.wav": {
+            "byte_size": 3456044,
+            "sha256": "091c6238644329a9b0915f2d009854ad5f7df7efe426eb9cc0f426a55c7f0a81"
+          },
+          "ModuleSpecimens/WorkshopRaw/unsent-atlas.wav": {
+            "byte_size": 3456044,
+            "sha256": "c8e68542b162f87f4b4d8740b07412f23dcdb6c5dc1845bba925eb6393ba0e8e"
+          },
+          "ModuleSpecimens/polyphoneme-module-musical.wav": {
+            "byte_size": 384044,
+            "sha256": "678f5c155abec2eac63ef0211cf6356e61c7765011a7f7f6af3eaccc34fbc749"
+          },
+          "ModuleSpecimens/polyphoneme-module-spoken.wav": {
+            "byte_size": 384044,
+            "sha256": "fc6f38c12dbcd7a1ab16678d72ff1f63e50f5f0800e86b700e7583c747dbe3b4"
+          },
+          "ModuleSpecimens/semantic-module-musical.wav": {
+            "byte_size": 384044,
+            "sha256": "b3739e4cb822366cc0e5487c427e48e509b691b7f4c366d06c36d3e7875f6fd7"
+          },
+          "ModuleSpecimens/semantic-module-spoken.wav": {
+            "byte_size": 384044,
+            "sha256": "7fada11e053ab6e9f4f5fd381b994c52c7933e876e307e238c46a0c573cc478a"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-editor.txt": {
+            "byte_size": 91,
+            "sha256": "1a3a048bed98c6882a55fde17f2a50be38c2b4d33cdb25b7a1a95970e64bf9c9"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-host.txt": {
+            "byte_size": 1239,
+            "sha256": "8904558da67093670baf30033bcaec595220520198972b9786f0019997d017f4"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10064,
+            "sha256": "287271bc01a8aac330d011339336850788c4de26bebb2d621313d5d142506540"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-editor.txt": {
+            "byte_size": 95,
+            "sha256": "87da3ad2ca93177ffe5ca9293ef3c399ea94c3984c0549adb3fc663f4e2513d4"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-host.txt": {
+            "byte_size": 1232,
+            "sha256": "687191320cf5edf755b00b304a98b3830d75c27688ef4da2e2ddd621d14090c3"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10078,
+            "sha256": "051bff1ec4aed1f497e2fd0ddac3a96bdb9268e9af070ad94510ff1188b6b84c"
+          },
+          "Provenance/source.json": {
+            "byte_size": 1624,
+            "sha256": "62bfa29de3c31e17cad6ccc505b0a5580db51af7786e9751927a4c0f96369355"
+          },
+          "Specimens/poly-abstract.pp01": {
+            "byte_size": 7217,
+            "sha256": "07074e306c26f9864d582ef8014c2c614bb805c698ca1040005cf98015bc0c4f"
+          },
+          "Specimens/poly-abstract.wav": {
+            "byte_size": 3072044,
+            "sha256": "5dc78d2849329ce434973c3404540e3104282b3339df6cffa3de6a8f3718019c"
+          },
+          "Specimens/poly-call-response.pp01": {
+            "byte_size": 7217,
+            "sha256": "f15e7bcc89312b6c3941e6fa5f798736668b68d197cc9b6ad123092a5c460a38"
+          },
+          "Specimens/poly-call-response.wav": {
+            "byte_size": 3072044,
+            "sha256": "1d4d3bb8228be3aa1914841c06a0851593188d4e38d1bc1de77c02b280b8b0dc"
+          },
+          "Specimens/poly-counterpoint.pp01": {
+            "byte_size": 7217,
+            "sha256": "a26e7281371849abba7aa6388fd98b28b9b3580a30952a6009917de55697212a"
+          },
+          "Specimens/poly-counterpoint.wav": {
+            "byte_size": 3072044,
+            "sha256": "3df40e02d687bf0fdad20518a7c84541b27e87691e964e102a4b67ecb8049057"
+          },
+          "Specimens/poly-recitation.pp01": {
+            "byte_size": 7217,
+            "sha256": "4e3ddc80f2c759b812f4f8730a9a3ea56cf26eef38de928f26c3a70467dfe152"
+          },
+          "Specimens/poly-recitation.wav": {
+            "byte_size": 3072044,
+            "sha256": "3e6c60b383f2dcd815ac46ac3f109e2f8533f6cefbfefe43d7fd4b1cca49063f"
+          },
+          "Specimens/profile.csv": {
+            "byte_size": 562,
+            "sha256": "5cd7ca545ef5d093cf2ebf749d1492ab3332bd5dec134a90818248d6f1b3e894"
+          },
+          "Specimens/semantic-reexpression-receipts.csv": {
+            "byte_size": 101,
+            "sha256": "ac8c85da61bf8ef0413c98e38f3dc8c6c61640292e24345895be2cba2b3e7f91"
+          },
+          "Specimens/semantic-reexpression.sv01": {
+            "byte_size": 7126,
+            "sha256": "db1ee6b5087e656e8209b6251077393c3e4d01aa3a4b0dc7aabe4fffa0f3cad8"
+          },
+          "Specimens/semantic-reexpression.wav": {
+            "byte_size": 3840044,
+            "sha256": "45673dc884866a1ca38bfb9ede378d8f0966d75829b990779052c1528df0c34e"
+          },
+          "Specimens/semantic-revision-receipts.csv": {
+            "byte_size": 101,
+            "sha256": "ac8c85da61bf8ef0413c98e38f3dc8c6c61640292e24345895be2cba2b3e7f91"
+          },
+          "Specimens/semantic-revision.sv01": {
+            "byte_size": 7126,
+            "sha256": "41787e8bc5be2f4459bcc11f031ffecb2f630fc341ba308d7afec488ed91f3e9"
+          },
+          "Specimens/semantic-revision.wav": {
+            "byte_size": 3840044,
+            "sha256": "452bf8215a25bd722855daecfe4a6aee17a55e5118bcdff1a445df25e66c94bd"
+          },
+          "Specimens/specimens.csv": {
+            "byte_size": 290,
+            "sha256": "5e8da84475d15ca8cf7002a55dc71b95c85e5c0bea8598d049ff52e4d3f132ac"
+          },
+          "Specimens/workshop/breath-lattice.pp01": {
+            "byte_size": 7217,
+            "sha256": "0f29f7893e6fc9bc24709c855f7a048c105596f32fe59d41407206e0757e405f"
+          },
+          "Specimens/workshop/breath-lattice.wav": {
+            "byte_size": 3456044,
+            "sha256": "8db5c173fcb84249b0720cd13b2281aafc56e7a883ebbd03b67364d5fcae7725"
+          },
+          "Specimens/workshop/glass-door-receipts.csv": {
+            "byte_size": 67,
+            "sha256": "3f5684dbc558b04a5e6bf46c48fff11b838b282a46c58b8748e577771be16a10"
+          },
+          "Specimens/workshop/glass-door.sv01": {
+            "byte_size": 10501,
+            "sha256": "22932577750f859b2201a7eeea55b5921c049928b625f863b6bf690e4c8b8084"
+          },
+          "Specimens/workshop/glass-door.wav": {
+            "byte_size": 3456044,
+            "sha256": "26a2e5e92e039fe5dcdea3051e1a9d6a1b678fec49191b558c8d397ca3685c0e"
+          },
+          "Specimens/workshop/hinge-hocket.pp01": {
+            "byte_size": 7217,
+            "sha256": "1c1ed83d7bae03faaf4c51c9d409e9e1cb8e0c7679c275be3dcc2a142d18e485"
+          },
+          "Specimens/workshop/hinge-hocket.wav": {
+            "byte_size": 3456044,
+            "sha256": "1ae4677537cab48fb0cd8e92df774f41951daf25cd75903ac944ea0beab2cde2"
+          },
+          "Specimens/workshop/index.csv": {
+            "byte_size": 431,
+            "sha256": "0a2fd808aa27caebb08c6549001f06d8f32ce2e7f5ff6f8400740bce9acb5d90"
+          },
+          "Specimens/workshop/paper-canon.pp01": {
+            "byte_size": 7217,
+            "sha256": "9ed8eb7ad591b0c96050931265ab7be332a203b41d2e027eecee66383e14f2c9"
+          },
+          "Specimens/workshop/paper-canon.wav": {
+            "byte_size": 3456044,
+            "sha256": "3273922e78caeecb535deac1cb9b6720021fc5c06e9f3de7aeb1c5de9c472b36"
+          },
+          "Specimens/workshop/tidal-ostinato.pp01": {
+            "byte_size": 7217,
+            "sha256": "6c88a8e94d6f5eae962b53eeba6af34ced92aacc81d2c688b7fe8d651678a664"
+          },
+          "Specimens/workshop/tidal-ostinato.wav": {
+            "byte_size": 3456044,
+            "sha256": "378de38e570dfbbc344fdb393f4f4876373cda7e92e1c0cc4b3b09fd02e90021"
+          },
+          "Specimens/workshop/tide-of-clocks-receipts.csv": {
+            "byte_size": 83,
+            "sha256": "6bf6c426a23579ae4a157a34824f1aca5d7849b89ce03a39e7a9a10bf98d46fa"
+          },
+          "Specimens/workshop/tide-of-clocks.sv01": {
+            "byte_size": 12243,
+            "sha256": "5011e0d2e79c5d40c7c263cbb76ad58796d6d0e8defd363c71833538a1ce3932"
+          },
+          "Specimens/workshop/tide-of-clocks.wav": {
+            "byte_size": 3456044,
+            "sha256": "13b5caf73be99a0dc12df3e7a2b2758e32257e20461d7a6b4f7f5969df8f14a5"
+          },
+          "Specimens/workshop/two-lanterns-receipts.csv": {
+            "byte_size": 67,
+            "sha256": "28858560fd52d848d681a11ef69a31621719f131acbd64f4f83f0f2138168f83"
+          },
+          "Specimens/workshop/two-lanterns.sv01": {
+            "byte_size": 10501,
+            "sha256": "0625c57a588c47a3767b8ea6e4badc6d880153d4e8643aeb599e26e76c7b051f"
+          },
+          "Specimens/workshop/two-lanterns.wav": {
+            "byte_size": 3456044,
+            "sha256": "89059dfbbdb56e5afffbe680333862b78bac1c8b46aaef96e41b2f74bad88205"
+          },
+          "Specimens/workshop/unsent-atlas-receipts.csv": {
+            "byte_size": 76,
+            "sha256": "0060fa09b288121c22a87fcdcbd24b11a721a9973abe318c7e9a64eca1c71548"
+          },
+          "Specimens/workshop/unsent-atlas.sv01": {
+            "byte_size": 11372,
+            "sha256": "d4494f2d9acb5736694e861c1be21f2fc725b1a8b2cc6c9d25e1db73b7d34617"
+          },
+          "Specimens/workshop/unsent-atlas.wav": {
+            "byte_size": 3456044,
+            "sha256": "d1d0a9f24f068d2b2c7a19400bebad674626b52de33ea83b88ad3b38d00199fc"
+          },
+          "WorkshopSession/Stems/polyphoneme.wav": {
+            "byte_size": 12288044,
+            "sha256": "2631eeb728a46a61c1b04f76e87e6058fd1186f37426c9482b76f4bf8fa8dab3"
+          },
+          "WorkshopSession/Stems/semantic-voices.wav": {
+            "byte_size": 12288044,
+            "sha256": "bad5b197a3305af1c059924b786c664586f43e3c69d677fc621ff634caecbce1"
+          },
+          "WorkshopSession/articulum.csv": {
+            "byte_size": 299,
+            "sha256": "e114b3cc24233bea02b60c95a3e125857be9d84a4747c64c6feeea1c29c6c96e"
+          },
+          "WorkshopSession/folded-light.mid": {
+            "byte_size": 592,
+            "sha256": "ef2c12057d67e725903dbb3392a41919b5932fad8517a0c7bcd64e390442cc00"
+          },
+          "WorkshopSession/logos.csv": {
+            "byte_size": 407,
+            "sha256": "46a6ae4e0c8f63a2f4b07a5d5d16e5e8658b756fe9128c32d461506dd4251822"
+          },
+          "WorkshopSession/polyphoneme.csv": {
+            "byte_size": 977,
+            "sha256": "be484a9646cddfab1074cb574705caf6f243ca11a2dc04a5d6a00f9aae6734cc"
+          },
+          "WorkshopSession/score.json": {
+            "byte_size": 7877,
+            "sha256": "e5a1538e33e952a2cce170a9aeff199e092f12b83b109d68fa6d672101a4b3a8"
+          },
+          "WorkshopSession/semantic-voices.csv": {
+            "byte_size": 111,
+            "sha256": "8762cf08b0a10c86085c60fe5eaea95cf3f1c0730b47f37f8419e373753a9f76"
+          },
+          "WorkshopSession/session-frames.txt": {
+            "byte_size": 8,
+            "sha256": "6e55d245d5713fee1232baaab081ba0839448fa0d060e704111a848fe65302e7"
+          },
+          "WorkshopSession/workshop_session.py": {
+            "byte_size": 7679,
+            "sha256": "751c18219dc83822cf00b06de31a744c3c7975234e9be1c07c251c2bdaee672a"
+          },
+          "manifest.json": {
+            "byte_size": 10443,
+            "sha256": "2b572bb4ed19db3d631a44f8182eecf41a307a0afd6fe2d90248035f5334ca6d"
+          }
+        },
+        "integrity_status": "PASS",
+        "manifest_files_verified": 91,
+        "module_qualification": "BLOCKED",
+        "modules": [
+          {
+            "architecture": {
+              "format": "ELF64",
+              "machine": "x86_64",
+              "needed_libraries": [
+                "libxcb.so.1",
+                "libxcb-util.so.1",
+                "libxcb-cursor.so.0",
+                "libxcb-xkb.so.1",
+                "libxkbcommon.so.0",
+                "libxkbcommon-x11.so.0",
+                "libglib-2.0.so.0",
+                "libcairo.so.2",
+                "libpangocairo-1.0.so.0",
+                "libpangoft2-1.0.so.0",
+                "libpango-1.0.so.0",
+                "libfontconfig.so.1",
+                "libgobject-2.0.so.0",
+                "libexpat.so.1",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6"
+              ],
+              "rpath": [],
+              "runpath": [],
+              "scope": "Static direct dependencies only; no dynamic loader or plugin code executed"
+            },
+            "bundle_path": "MHACPolyphoneme.vst3",
+            "expected_plugin": {
+              "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+              "name": "MHAC POLYPHONEME",
+              "parameters": [
+                {
+                  "id": "2300",
+                  "name": "Master gain"
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane"
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync"
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart"
+                }
+              ],
+              "type": "instrument"
+            },
+            "loaded_instance_observed": false,
+            "module_binary": "Contents/x86_64-linux/MHACPolyphoneme.so",
+            "module_binary_sha256": "51b52c90f701e3e050600b1b47173adc0f355d6fb3c4297812fdfad4ab155033",
+            "moduleinfo_sha256": "7f2899800824bad308e0bb38e9837c79efe9036eb6e6f7720c41909dcd69fed8",
+            "packaging_processor_identity": {
+              "CID": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "Cardinality": 2147483647,
+              "Category": "Audio Module Class",
+              "Class Flags": 1,
+              "Name": "MHAC POLYPHONEME",
+              "SDKVersion": "VST 3.8.0",
+              "Snapshots": [],
+              "Sub Categories": [
+                "Instrument",
+                "Synth"
+              ],
+              "Vendor": "MHAC",
+              "Version": "0.1.0"
+            },
+            "parameter_identity_scope": "Expected identities reviewed from pinned source; not observed in a loaded instance",
+            "payload": {
+              "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+              "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+              "Contents/Resources/moduleinfo.json": "7f2899800824bad308e0bb38e9837c79efe9036eb6e6f7720c41909dcd69fed8",
+              "Contents/Resources/polyphoneme.uidesc": "4340f45236d0d0013daf16338116f7979f4acf60dd7cedaf16efcdef98e40f91",
+              "Contents/x86_64-linux/MHACPolyphoneme.so": "51b52c90f701e3e050600b1b47173adc0f355d6fb3c4297812fdfad4ab155033"
+            },
+            "qualification_credit": false,
+            "sdk_trailing_commas": 7
+          },
+          {
+            "architecture": {
+              "format": "ELF64",
+              "machine": "x86_64",
+              "needed_libraries": [
+                "libxcb.so.1",
+                "libxcb-util.so.1",
+                "libxcb-cursor.so.0",
+                "libxcb-xkb.so.1",
+                "libxkbcommon.so.0",
+                "libxkbcommon-x11.so.0",
+                "libglib-2.0.so.0",
+                "libcairo.so.2",
+                "libpangocairo-1.0.so.0",
+                "libpangoft2-1.0.so.0",
+                "libpango-1.0.so.0",
+                "libfontconfig.so.1",
+                "libgobject-2.0.so.0",
+                "libexpat.so.1",
+                "libstdc++.so.6",
+                "libm.so.6",
+                "libgcc_s.so.1",
+                "libc.so.6"
+              ],
+              "rpath": [],
+              "runpath": [],
+              "scope": "Static direct dependencies only; no dynamic loader or plugin code executed"
+            },
+            "bundle_path": "MHACSemanticVoices.vst3",
+            "expected_plugin": {
+              "class_id": "C69FD17698464E02B871A2C35169DF04",
+              "controller_id": "5A9C7E13A12D4F09B4C38D1E76F25AA9",
+              "name": "MHAC SEMANTIC VOICES",
+              "parameters": [
+                {
+                  "id": "2400",
+                  "name": "Master gain"
+                },
+                {
+                  "id": "2401",
+                  "name": "Pitch shift +0..24 st"
+                },
+                {
+                  "id": "2402",
+                  "name": "Tempo sync"
+                },
+                {
+                  "id": "2403",
+                  "name": "Transport restart"
+                }
+              ],
+              "type": "instrument"
+            },
+            "loaded_instance_observed": false,
+            "module_binary": "Contents/x86_64-linux/MHACSemanticVoices.so",
+            "module_binary_sha256": "4f8770f69192ce632f6e585a8558013afb9e82acc721d83178f5ba3890c61306",
+            "moduleinfo_sha256": "df59d2bedf8600f88c10bf447914ec4387a5a0e5d77ee717bf41511106269440",
+            "packaging_processor_identity": {
+              "CID": "C69FD17698464E02B871A2C35169DF04",
+              "Cardinality": 2147483647,
+              "Category": "Audio Module Class",
+              "Class Flags": 1,
+              "Name": "MHAC SEMANTIC VOICES",
+              "SDKVersion": "VST 3.8.0",
+              "Snapshots": [],
+              "Sub Categories": [
+                "Instrument",
+                "Synth"
+              ],
+              "Vendor": "MHAC",
+              "Version": "0.1.0"
+            },
+            "parameter_identity_scope": "Expected identities reviewed from pinned source; not observed in a loaded instance",
+            "payload": {
+              "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+              "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+              "Contents/Resources/moduleinfo.json": "df59d2bedf8600f88c10bf447914ec4387a5a0e5d77ee717bf41511106269440",
+              "Contents/Resources/semantic.uidesc": "2069f6d3596cb5067668c94cd061f22de7ccb15c39a6a544f70079eb476dc292",
+              "Contents/x86_64-linux/MHACSemanticVoices.so": "4f8770f69192ce632f6e585a8558013afb9e82acc721d83178f5ba3890c61306"
+            },
+            "qualification_credit": false,
+            "sdk_trailing_commas": 7
+          }
+        ],
+        "outer_inventory": {
+          "MHAC-VST-TTS-FOUNDRY-003.zip": {
+            "byte_size": 50851141,
+            "sha256": "335573f24e25f53703c96b41d5beaca4cfd1aba3bb615b0c8882cadf1285573a"
+          },
+          "source-head.txt": {
+            "byte_size": 41,
+            "sha256": "47694a1d0c8ef737b86cea393830a7dd5e41beaf46ac4c8eedab163aff7c3b03"
+          },
+          "validation/built-MHACPolyphoneme-editor.txt": {
+            "byte_size": 91,
+            "sha256": "1a3a048bed98c6882a55fde17f2a50be38c2b4d33cdb25b7a1a95970e64bf9c9"
+          },
+          "validation/built-MHACPolyphoneme-host.txt": {
+            "byte_size": 1239,
+            "sha256": "8904558da67093670baf30033bcaec595220520198972b9786f0019997d017f4"
+          },
+          "validation/built-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10064,
+            "sha256": "287271bc01a8aac330d011339336850788c4de26bebb2d621313d5d142506540"
+          },
+          "validation/built-MHACSemanticVoices-editor.txt": {
+            "byte_size": 95,
+            "sha256": "87da3ad2ca93177ffe5ca9293ef3c399ea94c3984c0549adb3fc663f4e2513d4"
+          },
+          "validation/built-MHACSemanticVoices-host.txt": {
+            "byte_size": 1232,
+            "sha256": "687191320cf5edf755b00b304a98b3830d75c27688ef4da2e2ddd621d14090c3"
+          },
+          "validation/built-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10078,
+            "sha256": "051bff1ec4aed1f497e2fd0ddac3a96bdb9268e9af070ad94510ff1188b6b84c"
+          },
+          "validation/extracted-MHACPolyphoneme-editor.txt": {
+            "byte_size": 91,
+            "sha256": "1a3a048bed98c6882a55fde17f2a50be38c2b4d33cdb25b7a1a95970e64bf9c9"
+          },
+          "validation/extracted-MHACPolyphoneme-host.txt": {
+            "byte_size": 1299,
+            "sha256": "ade798a1ee8f6998555195635a02ab4a748735d960704bc71712ce2f5bf6344a"
+          },
+          "validation/extracted-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10075,
+            "sha256": "7de663862e8faff05da2ac8dd0d19bddc66fe95b9dc8c484c4ed7edf526f0601"
+          },
+          "validation/extracted-MHACSemanticVoices-editor.txt": {
+            "byte_size": 95,
+            "sha256": "87da3ad2ca93177ffe5ca9293ef3c399ea94c3984c0549adb3fc663f4e2513d4"
+          },
+          "validation/extracted-MHACSemanticVoices-host.txt": {
+            "byte_size": 1292,
+            "sha256": "4c0a615af429218d6ebf5731b69944cea0fb9d8861257f5b2075a673ab09a0a4"
+          },
+          "validation/extracted-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10089,
+            "sha256": "9139dd44bfa4df405ab6b4cb700f29de1c6cfc63e74e3f181e878df951c981e3"
+          },
+          "validation/package-sha256.txt": {
+            "byte_size": 95,
+            "sha256": "11d6487de786bbfad925dd6bcb55c6de6074ec931cfe1b0fecf94c7820ff8154"
+          }
+        },
+        "platform": "linux-x86_64",
+        "promotion_authorized": false,
+        "qualification_credit": false,
+        "reason": "Exact candidate bytes inspected as data; no host or plugin was executed",
+        "source_provenance": {
+          "components": {
+            "MHACPolyphoneme": [
+              2300,
+              "polyphoneme.uidesc",
+              "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "2D6BE914715C48AD91FEA2B7C08356E2"
+            ],
+            "MHACSemanticVoices": [
+              2400,
+              "semantic.uidesc",
+              "C69FD17698464E02B871A2C35169DF04",
+              "5A9C7E13A12D4F09B4C38D1E76F25AA9"
+            ]
+          },
+          "editor_scope": "Windows HWND workshop proportional edge/body drag, contextual retime, undo/redo, structured forms, stopped-save and audition/cancel; Linux headless view construction",
+          "platform": "linux",
+          "sdk_pins": "VST3 SDK: 3.8.0 build 66\nroot=9fad9770f2ae8542ab1a548a68c1ad1ac690abe0\nbase=3d2e82f8e6bff59c1d8b7a27491a29c2286b5206\ncmake=de6e54eeaaab35b7145f5c32c279b5e892146e04\ndoc=6d4737c9e70750056e731d88d49aa06eefc8a1a4\npluginterfaces=31d6eeba6daaa3e2a8bfbe3e7a90ca0b7fbfbc1c\npublic.sdk=a3911a4615dabbfdfd9d181ee26b05c70c289a95\ntutorials=33b73dfbb87f3fde3bce8c0a10cae934dc66ad34\nvstgui4=76823bdbe286e4bdb9f79ab8986af5ce7202336c\n",
+          "sdk_recursive": "3d2e82f8e6bff59c1d8b7a27491a29c2286b5206 base (3d2e82f)\n de6e54eeaaab35b7145f5c32c279b5e892146e04 cmake (de6e54e)\n 6d4737c9e70750056e731d88d49aa06eefc8a1a4 doc (6d4737c)\n 31d6eeba6daaa3e2a8bfbe3e7a90ca0b7fbfbc1c pluginterfaces (31d6eeb)\n a3911a4615dabbfdfd9d181ee26b05c70c289a95 public.sdk (a3911a4)\n 33b73dfbb87f3fde3bce8c0a10cae934dc66ad34 tutorials (heads/main)\n 76823bdbe286e4bdb9f79ab8986af5ce7202336c vstgui4 (76823bd)",
+          "source_sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+          "source_tree": "c36672b5024257dcb2af4ca4f68f929243bfed0e",
+          "status": "Draft/HOLD; final extraction receipts external"
+        }
+      },
+      {
+        "artifact": {
+          "id": 15321228636,
+          "inner_sha256": "be40b483f79edec6fd94056ed9f941cbd8abca3b51fe6318aea3febea9e5e244",
+          "job_id": 141428149815,
+          "job_name": "vst3 (windows-2022)",
+          "manifest_files": 95,
+          "name": "MHAC-VST-TTS-FOUNDRY-003-Windows",
+          "platform": "windows-x64",
+          "sha256": "87232d9752654820d15694e9521bc40bcdf8944f8c0af788865a54c78bc859f7",
+          "size_in_bytes": 51551124
+        },
+        "artifact_binary_payload_republished": false,
+        "candidate_admission": "REVIEW_REQUIRED",
+        "inner_archive": {
+          "byte_size": 51661219,
+          "path": "MHAC-VST-TTS-FOUNDRY-003.zip",
+          "sha256": "be40b483f79edec6fd94056ed9f941cbd8abca3b51fe6318aea3febea9e5e244"
+        },
+        "inner_inventory": {
+          "Documentation/README.md": {
+            "byte_size": 6394,
+            "sha256": "e6db51bcf40ac75e26da774a09ad3b5f00346483d418ca485bd748a38fbd57bb"
+          },
+          "Documentation/WORKSHOP-004.md": {
+            "byte_size": 5780,
+            "sha256": "1894c90f93839622143809a4e1ce3d91e57ae233bd3234bc65d6cc955a4a7f54"
+          },
+          "Documentation/WORKSHOP-M2.md": {
+            "byte_size": 5367,
+            "sha256": "8dde89b57de0e924548e75fbcd8c38c5f4c27d4b2c97948194eb98c6b0db6412"
+          },
+          "Documentation/WORKSHOP-M3.md": {
+            "byte_size": 6346,
+            "sha256": "9ecd058a25f87a64037d8487341201c0eadf4f32bc8083bb073ea0ee39feea63"
+          },
+          "Documentation/WORKSHOP-RECONCILIATION.md": {
+            "byte_size": 1652,
+            "sha256": "5da84be6e50f3df403829155b571850232084b79ff8fc0395999830ec8fd62b8"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/LICENSE.txt": {
+            "byte_size": 1280,
+            "sha256": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/SDK-LOCK.txt": {
+            "byte_size": 426,
+            "sha256": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/moduleinfo.json": {
+            "byte_size": 1084,
+            "sha256": "5c954fe2912e1b0290dc9f3f1b63ca6ec687e6b7ddff749e78f89267acf5ac61"
+          },
+          "MHACPolyphoneme.vst3/Contents/Resources/polyphoneme.uidesc": {
+            "byte_size": 16112,
+            "sha256": "93bc076b2a48738c275bae1384ef10779ce32243ae5bb844255d52db008fd6e1"
+          },
+          "MHACPolyphoneme.vst3/Contents/x86_64-win/MHACPolyphoneme.vst3": {
+            "byte_size": 4156928,
+            "sha256": "6497ce6d4c433310f64566816ce3fd36712409c18540fe78b9e08b3fd4afd447"
+          },
+          "MHACPolyphoneme.vst3/PlugIn.ico": {
+            "byte_size": 254170,
+            "sha256": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821"
+          },
+          "MHACPolyphoneme.vst3/desktop.ini": {
+            "byte_size": 44,
+            "sha256": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/LICENSE.txt": {
+            "byte_size": 1280,
+            "sha256": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/SDK-LOCK.txt": {
+            "byte_size": 426,
+            "sha256": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/moduleinfo.json": {
+            "byte_size": 1095,
+            "sha256": "d4de231bcb17024c04676c52eb1efebc935c34cc9057b2ad35b0a86dd8da4195"
+          },
+          "MHACSemanticVoices.vst3/Contents/Resources/semantic.uidesc": {
+            "byte_size": 18323,
+            "sha256": "95b8ff36cd41bf4a2d1ce423c3d7a0b7fd51da72552720c5e1bb9ea81204950f"
+          },
+          "MHACSemanticVoices.vst3/Contents/x86_64-win/MHACSemanticVoices.vst3": {
+            "byte_size": 4194816,
+            "sha256": "a90ecf81ee757ffb1dc1905938dfd2b684cbd6eff933fc924da046364bb3100c"
+          },
+          "MHACSemanticVoices.vst3/PlugIn.ico": {
+            "byte_size": 254170,
+            "sha256": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821"
+          },
+          "MHACSemanticVoices.vst3/desktop.ini": {
+            "byte_size": 44,
+            "sha256": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+          },
+          "ModuleSpecimens/MHAC POLYPHONEME-evidence.txt": {
+            "byte_size": 141,
+            "sha256": "f9b4307bd8e48bbd4a0f4e040e838edacf97129681badaaa92beee38623f87d1"
+          },
+          "ModuleSpecimens/MHAC SEMANTIC VOICES-evidence.txt": {
+            "byte_size": 141,
+            "sha256": "f9b4307bd8e48bbd4a0f4e040e838edacf97129681badaaa92beee38623f87d1"
+          },
+          "ModuleSpecimens/Presets/breath-lattice.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "7688c5340e03c47485f5decb7071b7cbdd96b18c95e5c9e5da35b014ca838aa1"
+          },
+          "ModuleSpecimens/Presets/glass-door.vstpreset": {
+            "byte_size": 10617,
+            "sha256": "253e4419fe7d090fb0d87f04d0fb4b5512764f82a5ab86e2c1f2eb1a1971b8e5"
+          },
+          "ModuleSpecimens/Presets/hinge-hocket.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "c9da03d0d70df67bbcad928fb403551145a59dd9caeb2c710ab5d62ff215db79"
+          },
+          "ModuleSpecimens/Presets/paper-canon.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "df659858e98b7308e17641e08b6a911a39c1f0ece447d49b16ba6941b9ec0685"
+          },
+          "ModuleSpecimens/Presets/tidal-ostinato.vstpreset": {
+            "byte_size": 7333,
+            "sha256": "1600fa0347802068545cdf4b1335391ae79115af75c8e3bf10747f2c0c8f8f4b"
+          },
+          "ModuleSpecimens/Presets/tide-of-clocks.vstpreset": {
+            "byte_size": 12359,
+            "sha256": "87d9db7c51655b408a250c20b6aaf6a59ef7ff55356aa18f74db993898aee098"
+          },
+          "ModuleSpecimens/Presets/two-lanterns.vstpreset": {
+            "byte_size": 10617,
+            "sha256": "c801b0170dfe50d5384c497117d7ac72019277e3a38bdca0b0a6a3c049f18057"
+          },
+          "ModuleSpecimens/Presets/unsent-atlas.vstpreset": {
+            "byte_size": 11488,
+            "sha256": "66be8e3b40851ca82f9f23c8bb956f710099afd3506c00c43ac231a37bd429dc"
+          },
+          "ModuleSpecimens/WorkshopRaw/breath-lattice.wav": {
+            "byte_size": 3456044,
+            "sha256": "6faedda01ecf59ad9b12f7b560a5c99101b1bdeb813e47f00323793b42cde620"
+          },
+          "ModuleSpecimens/WorkshopRaw/glass-door.wav": {
+            "byte_size": 3456044,
+            "sha256": "5a135e706df8df9f756d818a1161ae7c171e8a2e9986dcaa5b87421d29f5a505"
+          },
+          "ModuleSpecimens/WorkshopRaw/hinge-hocket.wav": {
+            "byte_size": 3456044,
+            "sha256": "420a527302194cd98cee22bd8ff533c8bd3757f375b3e875acf2c9ed77ecb398"
+          },
+          "ModuleSpecimens/WorkshopRaw/paper-canon.wav": {
+            "byte_size": 3456044,
+            "sha256": "ddf588175e0558e1f5a789125fd810927330c41d12f7303561a05e52ce63720e"
+          },
+          "ModuleSpecimens/WorkshopRaw/tidal-ostinato.wav": {
+            "byte_size": 3456044,
+            "sha256": "43f7268d923cbc1cc0eaf72927fedfba96c2e2f3a83e1c61c5e82715cf874c0b"
+          },
+          "ModuleSpecimens/WorkshopRaw/tide-of-clocks.wav": {
+            "byte_size": 3456044,
+            "sha256": "e293c0d50d8db9aeb75392e8f9f029c0c6ed3d17b5b1af132802520d95961a21"
+          },
+          "ModuleSpecimens/WorkshopRaw/two-lanterns.wav": {
+            "byte_size": 3456044,
+            "sha256": "6ebb5a573c641c48a71c8739c4c67ab260a7ae2277b9ec66a047c0aa5db72be6"
+          },
+          "ModuleSpecimens/WorkshopRaw/unsent-atlas.wav": {
+            "byte_size": 3456044,
+            "sha256": "768b319c461a40925ab5b46621ba6e0a1f8eec8f7254934f88680181eed7b148"
+          },
+          "ModuleSpecimens/polyphoneme-module-musical.wav": {
+            "byte_size": 384044,
+            "sha256": "678f5c155abec2eac63ef0211cf6356e61c7765011a7f7f6af3eaccc34fbc749"
+          },
+          "ModuleSpecimens/polyphoneme-module-spoken.wav": {
+            "byte_size": 384044,
+            "sha256": "fc6f38c12dbcd7a1ab16678d72ff1f63e50f5f0800e86b700e7583c747dbe3b4"
+          },
+          "ModuleSpecimens/semantic-module-musical.wav": {
+            "byte_size": 384044,
+            "sha256": "b3739e4cb822366cc0e5487c427e48e509b691b7f4c366d06c36d3e7875f6fd7"
+          },
+          "ModuleSpecimens/semantic-module-spoken.wav": {
+            "byte_size": 384044,
+            "sha256": "7fada11e053ab6e9f4f5fd381b994c52c7933e876e307e238c46a0c573cc478a"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-editor.txt": {
+            "byte_size": 411,
+            "sha256": "fcf9df053e19a610275d7dce973454db93971a15bfc8a6327dda5c0783efd457"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-host.txt": {
+            "byte_size": 1257,
+            "sha256": "a9e4ad00ccdff8f19b740e57b2036f4f635b38c357db5f7bc42041d5ff8c6d84"
+          },
+          "Provenance/BuiltValidation/built-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10348,
+            "sha256": "58fb1a6d9de5eca15e7c8d0a47e27971ee6a089629223a28d55c8de99ecab095"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-editor.txt": {
+            "byte_size": 329,
+            "sha256": "5d3cb874093abcc220fc1cc975b3fab3d178dde19ec82688c0d813be31fa8de8"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-host.txt": {
+            "byte_size": 1250,
+            "sha256": "d0b0b4ba4351f3c1a8ce8fd89566de892624f3297e126bfab46c3b818d9e7211"
+          },
+          "Provenance/BuiltValidation/built-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10362,
+            "sha256": "89657a7fcdaa3ae39291969f0f2dde3a66a0e8a096a5a0f7a5258b5263ac7d9f"
+          },
+          "Provenance/source.json": {
+            "byte_size": 1646,
+            "sha256": "fe69a7a9e88b4e0d8b9bea19cf3c5b83301abadb9c520890b4f40ff14f952c81"
+          },
+          "Specimens/poly-abstract.pp01": {
+            "byte_size": 7217,
+            "sha256": "07074e306c26f9864d582ef8014c2c614bb805c698ca1040005cf98015bc0c4f"
+          },
+          "Specimens/poly-abstract.wav": {
+            "byte_size": 3072044,
+            "sha256": "5dc78d2849329ce434973c3404540e3104282b3339df6cffa3de6a8f3718019c"
+          },
+          "Specimens/poly-call-response.pp01": {
+            "byte_size": 7217,
+            "sha256": "f15e7bcc89312b6c3941e6fa5f798736668b68d197cc9b6ad123092a5c460a38"
+          },
+          "Specimens/poly-call-response.wav": {
+            "byte_size": 3072044,
+            "sha256": "d0fce853e8ea0f70df956c4ff4b690bdbca0a8d5750b73534d6180182eb5550f"
+          },
+          "Specimens/poly-counterpoint.pp01": {
+            "byte_size": 7217,
+            "sha256": "a26e7281371849abba7aa6388fd98b28b9b3580a30952a6009917de55697212a"
+          },
+          "Specimens/poly-counterpoint.wav": {
+            "byte_size": 3072044,
+            "sha256": "e95239c76f9d4f58c2ced4d58905ef65c3d68f6178bdfcdf973eadcd5a3077ee"
+          },
+          "Specimens/poly-recitation.pp01": {
+            "byte_size": 7217,
+            "sha256": "4e3ddc80f2c759b812f4f8730a9a3ea56cf26eef38de928f26c3a70467dfe152"
+          },
+          "Specimens/poly-recitation.wav": {
+            "byte_size": 3072044,
+            "sha256": "8303c7d3c6de9eb4ae77b19c8fa5ffac445bf8048de9553af4b7adc8bf0f9330"
+          },
+          "Specimens/profile.csv": {
+            "byte_size": 496,
+            "sha256": "71c7b40b61a3ce40567f38abb9e0ee1d161ff1239f8343aadee43c8e5bf9599d"
+          },
+          "Specimens/semantic-reexpression-receipts.csv": {
+            "byte_size": 111,
+            "sha256": "a1df2b09327a445d9738dcd7c846461e779a8885a01c2f52a8f2459aa5d95b9d"
+          },
+          "Specimens/semantic-reexpression.sv01": {
+            "byte_size": 7126,
+            "sha256": "db1ee6b5087e656e8209b6251077393c3e4d01aa3a4b0dc7aabe4fffa0f3cad8"
+          },
+          "Specimens/semantic-reexpression.wav": {
+            "byte_size": 3840044,
+            "sha256": "6c1c1c43abf2496140e799e1fd9062950e8842a4f38fc76d026f511eac50cff0"
+          },
+          "Specimens/semantic-revision-receipts.csv": {
+            "byte_size": 111,
+            "sha256": "a1df2b09327a445d9738dcd7c846461e779a8885a01c2f52a8f2459aa5d95b9d"
+          },
+          "Specimens/semantic-revision.sv01": {
+            "byte_size": 7126,
+            "sha256": "41787e8bc5be2f4459bcc11f031ffecb2f630fc341ba308d7afec488ed91f3e9"
+          },
+          "Specimens/semantic-revision.wav": {
+            "byte_size": 3840044,
+            "sha256": "452bf8215a25bd722855daecfe4a6aee17a55e5118bcdff1a445df25e66c94bd"
+          },
+          "Specimens/specimens.csv": {
+            "byte_size": 297,
+            "sha256": "14a58f455a7392fd78e9a249fc325c110b0d8e041075aff8e1d3b786fdf1401d"
+          },
+          "Specimens/workshop/breath-lattice.pp01": {
+            "byte_size": 7217,
+            "sha256": "e992d11ecb780c643bdcb70bdcf6119b3b90333ffc173fe8fe246f30e72dd794"
+          },
+          "Specimens/workshop/breath-lattice.wav": {
+            "byte_size": 3456044,
+            "sha256": "8db5c173fcb84249b0720cd13b2281aafc56e7a883ebbd03b67364d5fcae7725"
+          },
+          "Specimens/workshop/glass-door-receipts.csv": {
+            "byte_size": 73,
+            "sha256": "53392873cff54fcfcdebd54eee5d9b01109ec4fcde23a51eea56e9a643f6d467"
+          },
+          "Specimens/workshop/glass-door.sv01": {
+            "byte_size": 10501,
+            "sha256": "22932577750f859b2201a7eeea55b5921c049928b625f863b6bf690e4c8b8084"
+          },
+          "Specimens/workshop/glass-door.wav": {
+            "byte_size": 3456044,
+            "sha256": "26a2e5e92e039fe5dcdea3051e1a9d6a1b678fec49191b558c8d397ca3685c0e"
+          },
+          "Specimens/workshop/hinge-hocket.pp01": {
+            "byte_size": 7217,
+            "sha256": "82a85c20a8483eab9d93824a78b116f4b7bcef320a0ac5353232527e47239b2a"
+          },
+          "Specimens/workshop/hinge-hocket.wav": {
+            "byte_size": 3456044,
+            "sha256": "1ae4677537cab48fb0cd8e92df774f41951daf25cd75903ac944ea0beab2cde2"
+          },
+          "Specimens/workshop/index.csv": {
+            "byte_size": 440,
+            "sha256": "25f0ba82129a203dd291a5462b1f14b19b41076d6bccf713b75024cd692783ba"
+          },
+          "Specimens/workshop/paper-canon.pp01": {
+            "byte_size": 7217,
+            "sha256": "d88682c6cca1430ded9e7cf1e09fb94e4e070ea0591f9af53d26b892568f3ad1"
+          },
+          "Specimens/workshop/paper-canon.wav": {
+            "byte_size": 3456044,
+            "sha256": "3273922e78caeecb535deac1cb9b6720021fc5c06e9f3de7aeb1c5de9c472b36"
+          },
+          "Specimens/workshop/tidal-ostinato.pp01": {
+            "byte_size": 7217,
+            "sha256": "c1913b4ab5af6dd6244192de0c4a1288de2d181316ae1037519fb404395e28b1"
+          },
+          "Specimens/workshop/tidal-ostinato.wav": {
+            "byte_size": 3456044,
+            "sha256": "94d86c71de35bbae5ddf4dd0a6b999cfc3843351a38e54a2b2e62375a07f31fe"
+          },
+          "Specimens/workshop/tide-of-clocks-receipts.csv": {
+            "byte_size": 91,
+            "sha256": "8eab1b7b67697634d17401347ffa9760758e8a9e587b13654858eacb417484d0"
+          },
+          "Specimens/workshop/tide-of-clocks.sv01": {
+            "byte_size": 12243,
+            "sha256": "5011e0d2e79c5d40c7c263cbb76ad58796d6d0e8defd363c71833538a1ce3932"
+          },
+          "Specimens/workshop/tide-of-clocks.wav": {
+            "byte_size": 3456044,
+            "sha256": "13b5caf73be99a0dc12df3e7a2b2758e32257e20461d7a6b4f7f5969df8f14a5"
+          },
+          "Specimens/workshop/two-lanterns-receipts.csv": {
+            "byte_size": 73,
+            "sha256": "5ce08987a108011c2cec77689b30418a813eed6c6697589c7e3a580289542e18"
+          },
+          "Specimens/workshop/two-lanterns.sv01": {
+            "byte_size": 10501,
+            "sha256": "0625c57a588c47a3767b8ea6e4badc6d880153d4e8643aeb599e26e76c7b051f"
+          },
+          "Specimens/workshop/two-lanterns.wav": {
+            "byte_size": 3456044,
+            "sha256": "89059dfbbdb56e5afffbe680333862b78bac1c8b46aaef96e41b2f74bad88205"
+          },
+          "Specimens/workshop/unsent-atlas-receipts.csv": {
+            "byte_size": 83,
+            "sha256": "91e9000c20a3ec14a3dfc7f83a870e830fadcc276766c1a9276fe51d20d4568d"
+          },
+          "Specimens/workshop/unsent-atlas.sv01": {
+            "byte_size": 11372,
+            "sha256": "d4494f2d9acb5736694e861c1be21f2fc725b1a8b2cc6c9d25e1db73b7d34617"
+          },
+          "Specimens/workshop/unsent-atlas.wav": {
+            "byte_size": 3456044,
+            "sha256": "d1d0a9f24f068d2b2c7a19400bebad674626b52de33ea83b88ad3b38d00199fc"
+          },
+          "WorkshopSession/Stems/polyphoneme.wav": {
+            "byte_size": 12288044,
+            "sha256": "7b1eded6dc107b6df3ecbf8ebb7102220c6c85864628a57986ad1dfc76beddb1"
+          },
+          "WorkshopSession/Stems/semantic-voices.wav": {
+            "byte_size": 12288044,
+            "sha256": "00fb615d25a385910e27537d204ffe38a0089281dbda0b8e27c81d0cfebfe755"
+          },
+          "WorkshopSession/articulum.csv": {
+            "byte_size": 299,
+            "sha256": "e114b3cc24233bea02b60c95a3e125857be9d84a4747c64c6feeea1c29c6c96e"
+          },
+          "WorkshopSession/folded-light.mid": {
+            "byte_size": 592,
+            "sha256": "ef2c12057d67e725903dbb3392a41919b5932fad8517a0c7bcd64e390442cc00"
+          },
+          "WorkshopSession/logos.csv": {
+            "byte_size": 407,
+            "sha256": "46a6ae4e0c8f63a2f4b07a5d5d16e5e8658b756fe9128c32d461506dd4251822"
+          },
+          "WorkshopSession/polyphoneme.csv": {
+            "byte_size": 977,
+            "sha256": "be484a9646cddfab1074cb574705caf6f243ca11a2dc04a5d6a00f9aae6734cc"
+          },
+          "WorkshopSession/score.json": {
+            "byte_size": 7877,
+            "sha256": "e5a1538e33e952a2cce170a9aeff199e092f12b83b109d68fa6d672101a4b3a8"
+          },
+          "WorkshopSession/semantic-voices.csv": {
+            "byte_size": 111,
+            "sha256": "8762cf08b0a10c86085c60fe5eaea95cf3f1c0730b47f37f8419e373753a9f76"
+          },
+          "WorkshopSession/session-frames.txt": {
+            "byte_size": 8,
+            "sha256": "6e55d245d5713fee1232baaab081ba0839448fa0d060e704111a848fe65302e7"
+          },
+          "WorkshopSession/workshop_session.py": {
+            "byte_size": 7679,
+            "sha256": "751c18219dc83822cf00b06de31a744c3c7975234e9be1c07c251c2bdaee672a"
+          },
+          "manifest.json": {
+            "byte_size": 10967,
+            "sha256": "55921b60307a3ae58ba160b5daf5497e43e0a01409db4116935e866093ccebbf"
+          }
+        },
+        "integrity_status": "PASS",
+        "manifest_files_verified": 95,
+        "module_qualification": "BLOCKED",
+        "modules": [
+          {
+            "architecture": {
+              "delay_import_table_present": false,
+              "dll": true,
+              "format": "PE32+",
+              "imported_libraries": [
+                "KERNEL32.dll",
+                "USER32.dll",
+                "GDI32.dll",
+                "SHELL32.dll",
+                "ole32.dll",
+                "MSVCP140.dll",
+                "MSVCP140_CODECVT_IDS.dll",
+                "d2d1.dll",
+                "DWrite.dll",
+                "d3d11.dll",
+                "SHLWAPI.dll",
+                "IMM32.dll",
+                "dwmapi.dll",
+                "OPENGL32.dll",
+                "VCRUNTIME140.dll",
+                "VCRUNTIME140_1.dll",
+                "api-ms-win-crt-runtime-l1-1-0.dll",
+                "api-ms-win-crt-math-l1-1-0.dll",
+                "api-ms-win-crt-heap-l1-1-0.dll",
+                "api-ms-win-crt-string-l1-1-0.dll",
+                "api-ms-win-crt-convert-l1-1-0.dll",
+                "api-ms-win-crt-stdio-l1-1-0.dll",
+                "api-ms-win-crt-filesystem-l1-1-0.dll",
+                "api-ms-win-crt-utility-l1-1-0.dll",
+                "api-ms-win-crt-time-l1-1-0.dll"
+              ],
+              "machine": "AMD64",
+              "scope": "Static ordinary imports only; delay/transitive resolution and execution are not performed"
+            },
+            "bundle_path": "MHACPolyphoneme.vst3",
+            "expected_plugin": {
+              "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+              "name": "MHAC POLYPHONEME",
+              "parameters": [
+                {
+                  "id": "2300",
+                  "name": "Master gain"
+                },
+                {
+                  "id": "2301",
+                  "name": "MIDI channel 1 lane"
+                },
+                {
+                  "id": "2302",
+                  "name": "Tempo sync"
+                },
+                {
+                  "id": "2303",
+                  "name": "Transport restart"
+                }
+              ],
+              "type": "instrument"
+            },
+            "loaded_instance_observed": false,
+            "module_binary": "Contents/x86_64-win/MHACPolyphoneme.vst3",
+            "module_binary_sha256": "6497ce6d4c433310f64566816ce3fd36712409c18540fe78b9e08b3fd4afd447",
+            "moduleinfo_sha256": "5c954fe2912e1b0290dc9f3f1b63ca6ec687e6b7ddff749e78f89267acf5ac61",
+            "packaging_processor_identity": {
+              "CID": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "Cardinality": 2147483647,
+              "Category": "Audio Module Class",
+              "Class Flags": 1,
+              "Name": "MHAC POLYPHONEME",
+              "SDKVersion": "VST 3.8.0",
+              "Snapshots": [],
+              "Sub Categories": [
+                "Instrument",
+                "Synth"
+              ],
+              "Vendor": "MHAC",
+              "Version": "0.1.0"
+            },
+            "parameter_identity_scope": "Expected identities reviewed from pinned source; not observed in a loaded instance",
+            "payload": {
+              "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+              "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+              "Contents/Resources/moduleinfo.json": "5c954fe2912e1b0290dc9f3f1b63ca6ec687e6b7ddff749e78f89267acf5ac61",
+              "Contents/Resources/polyphoneme.uidesc": "93bc076b2a48738c275bae1384ef10779ce32243ae5bb844255d52db008fd6e1",
+              "Contents/x86_64-win/MHACPolyphoneme.vst3": "6497ce6d4c433310f64566816ce3fd36712409c18540fe78b9e08b3fd4afd447",
+              "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+              "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+            },
+            "qualification_credit": false,
+            "sdk_trailing_commas": 7
+          },
+          {
+            "architecture": {
+              "delay_import_table_present": false,
+              "dll": true,
+              "format": "PE32+",
+              "imported_libraries": [
+                "KERNEL32.dll",
+                "USER32.dll",
+                "GDI32.dll",
+                "SHELL32.dll",
+                "ole32.dll",
+                "MSVCP140.dll",
+                "MSVCP140_CODECVT_IDS.dll",
+                "d2d1.dll",
+                "DWrite.dll",
+                "d3d11.dll",
+                "SHLWAPI.dll",
+                "IMM32.dll",
+                "dwmapi.dll",
+                "OPENGL32.dll",
+                "VCRUNTIME140.dll",
+                "VCRUNTIME140_1.dll",
+                "api-ms-win-crt-runtime-l1-1-0.dll",
+                "api-ms-win-crt-math-l1-1-0.dll",
+                "api-ms-win-crt-heap-l1-1-0.dll",
+                "api-ms-win-crt-string-l1-1-0.dll",
+                "api-ms-win-crt-convert-l1-1-0.dll",
+                "api-ms-win-crt-stdio-l1-1-0.dll",
+                "api-ms-win-crt-filesystem-l1-1-0.dll",
+                "api-ms-win-crt-utility-l1-1-0.dll",
+                "api-ms-win-crt-time-l1-1-0.dll"
+              ],
+              "machine": "AMD64",
+              "scope": "Static ordinary imports only; delay/transitive resolution and execution are not performed"
+            },
+            "bundle_path": "MHACSemanticVoices.vst3",
+            "expected_plugin": {
+              "class_id": "C69FD17698464E02B871A2C35169DF04",
+              "controller_id": "5A9C7E13A12D4F09B4C38D1E76F25AA9",
+              "name": "MHAC SEMANTIC VOICES",
+              "parameters": [
+                {
+                  "id": "2400",
+                  "name": "Master gain"
+                },
+                {
+                  "id": "2401",
+                  "name": "Pitch shift +0..24 st"
+                },
+                {
+                  "id": "2402",
+                  "name": "Tempo sync"
+                },
+                {
+                  "id": "2403",
+                  "name": "Transport restart"
+                }
+              ],
+              "type": "instrument"
+            },
+            "loaded_instance_observed": false,
+            "module_binary": "Contents/x86_64-win/MHACSemanticVoices.vst3",
+            "module_binary_sha256": "a90ecf81ee757ffb1dc1905938dfd2b684cbd6eff933fc924da046364bb3100c",
+            "moduleinfo_sha256": "d4de231bcb17024c04676c52eb1efebc935c34cc9057b2ad35b0a86dd8da4195",
+            "packaging_processor_identity": {
+              "CID": "C69FD17698464E02B871A2C35169DF04",
+              "Cardinality": 2147483647,
+              "Category": "Audio Module Class",
+              "Class Flags": 1,
+              "Name": "MHAC SEMANTIC VOICES",
+              "SDKVersion": "VST 3.8.0",
+              "Snapshots": [],
+              "Sub Categories": [
+                "Instrument",
+                "Synth"
+              ],
+              "Vendor": "MHAC",
+              "Version": "0.1.0"
+            },
+            "parameter_identity_scope": "Expected identities reviewed from pinned source; not observed in a loaded instance",
+            "payload": {
+              "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+              "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+              "Contents/Resources/moduleinfo.json": "d4de231bcb17024c04676c52eb1efebc935c34cc9057b2ad35b0a86dd8da4195",
+              "Contents/Resources/semantic.uidesc": "95b8ff36cd41bf4a2d1ce423c3d7a0b7fd51da72552720c5e1bb9ea81204950f",
+              "Contents/x86_64-win/MHACSemanticVoices.vst3": "a90ecf81ee757ffb1dc1905938dfd2b684cbd6eff933fc924da046364bb3100c",
+              "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+              "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+            },
+            "qualification_credit": false,
+            "sdk_trailing_commas": 7
+          }
+        ],
+        "outer_inventory": {
+          "MHAC-VST-TTS-FOUNDRY-003.zip": {
+            "byte_size": 51661219,
+            "sha256": "be40b483f79edec6fd94056ed9f941cbd8abca3b51fe6318aea3febea9e5e244"
+          },
+          "source-head.txt": {
+            "byte_size": 41,
+            "sha256": "47694a1d0c8ef737b86cea393830a7dd5e41beaf46ac4c8eedab163aff7c3b03"
+          },
+          "validation/built-MHACPolyphoneme-editor.txt": {
+            "byte_size": 411,
+            "sha256": "fcf9df053e19a610275d7dce973454db93971a15bfc8a6327dda5c0783efd457"
+          },
+          "validation/built-MHACPolyphoneme-host.txt": {
+            "byte_size": 1257,
+            "sha256": "a9e4ad00ccdff8f19b740e57b2036f4f635b38c357db5f7bc42041d5ff8c6d84"
+          },
+          "validation/built-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10348,
+            "sha256": "58fb1a6d9de5eca15e7c8d0a47e27971ee6a089629223a28d55c8de99ecab095"
+          },
+          "validation/built-MHACSemanticVoices-editor.txt": {
+            "byte_size": 329,
+            "sha256": "5d3cb874093abcc220fc1cc975b3fab3d178dde19ec82688c0d813be31fa8de8"
+          },
+          "validation/built-MHACSemanticVoices-host.txt": {
+            "byte_size": 1250,
+            "sha256": "d0b0b4ba4351f3c1a8ce8fd89566de892624f3297e126bfab46c3b818d9e7211"
+          },
+          "validation/built-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10362,
+            "sha256": "89657a7fcdaa3ae39291969f0f2dde3a66a0e8a096a5a0f7a5258b5263ac7d9f"
+          },
+          "validation/extracted-MHACPolyphoneme-editor.txt": {
+            "byte_size": 346,
+            "sha256": "1cfeae24bff24a67c46fdabca6f108c5e851f24feb14ce68fa2d9ba25e7b576e"
+          },
+          "validation/extracted-MHACPolyphoneme-host.txt": {
+            "byte_size": 1317,
+            "sha256": "096a32cc61ab87f88daf8bda5249896a3a8ae054033435570baa0a484c2ecabc"
+          },
+          "validation/extracted-MHACPolyphoneme-validator.txt": {
+            "byte_size": 10359,
+            "sha256": "c9c6246275ddeb8175926f3da93a317a7f1eb249fc913a3fc16e2bcbe60594a3"
+          },
+          "validation/extracted-MHACSemanticVoices-editor.txt": {
+            "byte_size": 264,
+            "sha256": "a9856cffbb31067421edd84ec8c747f16aa5be380e60376bbd3a81febe5af2e1"
+          },
+          "validation/extracted-MHACSemanticVoices-host.txt": {
+            "byte_size": 1310,
+            "sha256": "9076c5cf52e1d7be427038b4a932fcaebc39d8c95c7702bff9b29bccfd98a45a"
+          },
+          "validation/extracted-MHACSemanticVoices-validator.txt": {
+            "byte_size": 10373,
+            "sha256": "3fad41a3aa1ccf35b3f242e360ceba5c5cf017bb9958811130fbb25a2803723f"
+          },
+          "validation/package-sha256.txt": {
+            "byte_size": 96,
+            "sha256": "a5f746119aab20ecc25ee993c5143bd0e12806b26304f5f9425a8148d804e614"
+          }
+        },
+        "platform": "windows-x64",
+        "promotion_authorized": false,
+        "qualification_credit": false,
+        "reason": "Exact candidate bytes inspected as data; no host or plugin was executed",
+        "source_provenance": {
+          "components": {
+            "MHACPolyphoneme": [
+              2300,
+              "polyphoneme.uidesc",
+              "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+              "2D6BE914715C48AD91FEA2B7C08356E2"
+            ],
+            "MHACSemanticVoices": [
+              2400,
+              "semantic.uidesc",
+              "C69FD17698464E02B871A2C35169DF04",
+              "5A9C7E13A12D4F09B4C38D1E76F25AA9"
+            ]
+          },
+          "editor_scope": "Windows HWND workshop proportional edge/body drag, contextual retime, undo/redo, structured forms, stopped-save and audition/cancel; Linux headless view construction",
+          "platform": "win32",
+          "sdk_pins": "VST3 SDK: 3.8.0 build 66\nroot=9fad9770f2ae8542ab1a548a68c1ad1ac690abe0\nbase=3d2e82f8e6bff59c1d8b7a27491a29c2286b5206\ncmake=de6e54eeaaab35b7145f5c32c279b5e892146e04\ndoc=6d4737c9e70750056e731d88d49aa06eefc8a1a4\npluginterfaces=31d6eeba6daaa3e2a8bfbe3e7a90ca0b7fbfbc1c\npublic.sdk=a3911a4615dabbfdfd9d181ee26b05c70c289a95\ntutorials=33b73dfbb87f3fde3bce8c0a10cae934dc66ad34\nvstgui4=76823bdbe286e4bdb9f79ab8986af5ce7202336c\n",
+          "sdk_recursive": "3d2e82f8e6bff59c1d8b7a27491a29c2286b5206 base (3d2e82f)\n de6e54eeaaab35b7145f5c32c279b5e892146e04 cmake (de6e54e)\n 6d4737c9e70750056e731d88d49aa06eefc8a1a4 doc (6d4737c)\n 31d6eeba6daaa3e2a8bfbe3e7a90ca0b7fbfbc1c pluginterfaces (31d6eeb)\n a3911a4615dabbfdfd9d181ee26b05c70c289a95 public.sdk (a3911a4)\n 33b73dfbb87f3fde3bce8c0a10cae934dc66ad34 tutorials (heads/main)\n 76823bdbe286e4bdb9f79ab8986af5ce7202336c vstgui4 (76823bd)",
+          "source_sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+          "source_tree": "c36672b5024257dcb2af4ca4f68f929243bfed0e",
+          "status": "Draft/HOLD; final extraction receipts external"
+        }
+      }
+    ],
+    "promotion_authorized": false,
+    "qualification_credit": false,
+    "schema_version": 1,
+    "scope": "Static authenticated package inspection; no binary is executed or republished",
+    "source": {
+      "repository_id": 1404342627,
+      "run_id": 46289030240,
+      "source_sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+      "source_tree": "c36672b5024257dcb2af4ca4f68f929243bfed0e"
+    }
+  }
+}
