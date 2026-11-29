@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "report_kind": "independent-bespoke-campaign-diagnosis",
+  "campaign_sequence": 7,
+  "qualification_kind": "instrumented-application",
+  "status": "FAIL",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "implementation": {
+    "sha": "1f8418b074e70e0f26278789d109d5e9aa6272e6",
+    "tree": "c9a383f2c95a6a5c751a67001cd53b29001742f3"
+  },
+  "campaign": {
+    "run_id": 46289075343,
+    "job_id": 141428286265,
+    "host": "bespoke",
+    "platform": "windows-x64",
+    "conclusion": "failure"
+  },
+  "evidence_inspection": {
+    "implementation_sha": "264420a7a3664ec2294ad32181b27f157ec49fed",
+    "run_id": 46292163450,
+    "job_id": 141437968662,
+    "status": "PASS",
+    "scope": "Read-only authenticated acquisition and in-memory archive inspection in ordinary CI; no host/plugin execution",
+    "local_executor_available": false
+  },
+  "artifact": {
+    "id": 15320984348,
+    "byte_size": 32989,
+    "sha256": "638bd22408eeee372c9e11a4ea9fabe83f0bef5c5374c2587363823f1e04812c",
+    "verification": "Exact repository/run/source/artifact identity, size, SHA-256, ZIP member safety and CRC validated by the read-only inspector",
+    "members": {
+      "adapter-build-receipt.json": {
+        "byte_size": 24647,
+        "sha256": "28f4691133c25980886e7a70b5832b6e348f3a775d8afb0a5f066a008422545b"
+      },
+      "campaign/campaign-junit.xml": {
+        "byte_size": 617,
+        "sha256": "08ef1d2734c757dfc2129b21e2ccbb961ba173c29cc2a39a21392321578f8b26"
+      },
+      "campaign/campaign.json": {
+        "byte_size": 382,
+        "sha256": "ae5c80d5a790705646dc48a4b6c5b4530c2c7d9d3e4269763d22b93007c632f0"
+      },
+      "host-build.json": {
+        "byte_size": 29807,
+        "sha256": "9cf27d6dd8bc472263d6bbb071074ea41e241b5388ad487916b28529ec0b1ef0"
+      },
+      "host-build.log": {
+        "byte_size": 65381,
+        "sha256": "7f84fb8fac80048999eeb8811ea4c31e062f0046c0729ca87e4672dd1b91c5da"
+      },
+      "host-fingerprint.json": {
+        "byte_size": 7680,
+        "sha256": "0c8a153b257e92d7193642d891c1763fe17354e46326a8c143a336dcc0e43aba"
+      },
+      "infrastructure.json": {
+        "byte_size": 740,
+        "sha256": "607b7018ec5d2645e254525d9b0f7ba903e3198b12fe2895b42a2421f65d9ed3"
+      }
+    }
+  },
+  "observations": {
+    "native_build": {
+      "status": "COMPILE_AND_LINK_COMPLETED",
+      "evidence": "[443/443] Linking CXX executable Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+      "qualification_credit": false,
+      "reason": "The overall build receipt remains FAIL because mandatory software graphics provisioning failed afterward."
+    },
+    "provider": {
+      "status": "FAIL",
+      "stage": "Meson setup before Mesa compilation",
+      "last_command": {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-iwgk1huh\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "setup",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-iwgk1huh\\build",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-iwgk1huh\\source",
+          "--native-file",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-iwgk1huh\\native.ini",
+          "--backend=ninja",
+          "--buildtype=release",
+          "--wrap-mode=nodownload",
+          "-Db_vscrt=mt",
+          "-Dauto_features=disabled",
+          "-Dplatforms=windows",
+          "-Dgallium-drivers=softpipe",
+          "-Dvulkan-drivers=[]",
+          "-Dllvm=disabled",
+          "-Ddraw-use-llvm=false",
+          "-Dopengl=true",
+          "-Dgles2=enabled",
+          "-Dgles1=disabled",
+          "-Degl=disabled",
+          "-Dglx=disabled",
+          "-Dgbm=disabled",
+          "-Dglvnd=disabled",
+          "-Dzlib=disabled",
+          "-Dzstd=disabled",
+          "-Dexpat=disabled",
+          "-Dxmlconfig=disabled",
+          "-Dshader-cache=disabled",
+          "-Dspirv-tools=disabled",
+          "-Dmicrosoft-clc=disabled",
+          "-Dgallium-rusticl=false",
+          "-Dgallium-d3d10umd=false",
+          "-Dgallium-mediafoundation=disabled",
+          "-Dgallium-va=disabled",
+          "-Dvideo-codecs=[]",
+          "-Dtools=[]",
+          "-Dbuild-tests=false"
+        ],
+        "elapsed_seconds": 1.2339999999999236,
+        "returncode": 1
+      },
+      "error": "Found GNU link.exe instead of MSVC link.exe in C:/Program Files/Git/usr/bin\\link.exe. This link.exe is not a linker.",
+      "selected_compiler": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+      },
+      "incorrect_selected_linker": {
+        "path": "C:\\Program Files\\Git\\usr\\bin\\link.exe",
+        "sha256": "070b43c6e5dfb7a92fafa30206fa4dd6361c3bad52e7d533a2827c3918c73d93"
+      },
+      "native_binary_bindings": {
+        "ar": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/lib.exe",
+        "c": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+        "c_ld": "C:/Program Files/Git/usr/bin/link.exe",
+        "cpp": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+        "cpp_ld": "C:/Program Files/Git/usr/bin/link.exe",
+        "python": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.10": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.11": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.12": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.13": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.14": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.15": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "python3.16": "D:/a/_temp/mhac-opengl-builds/mesa-iwgk1huh/python/Scripts/python.exe",
+        "windres": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe"
+      },
+      "source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+      "lock_sha256": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+      "mesa_build_completed": false,
+      "runtime_libraries_installed": false
+    },
+    "startup": {
+      "status": "NOT_EXECUTED",
+      "reason": "Host build step failed; startup step skipped."
+    },
+    "plugin_hosting": {
+      "status": "NOT_EXECUTED",
+      "reason": "No Bespoke Windows plugin discovery, instance, audio, native project, state restoration or editor witness was produced."
+    },
+    "actual_tests": [
+      {
+        "duration_seconds": 6.424,
+        "executed_test_methods": 42,
+        "skipped": 0,
+        "summary": "OK",
+        "tests_run": 42
+      },
+      {
+        "duration_seconds": 0.14,
+        "executed_test_methods": 7,
+        "skipped": 0,
+        "summary": "OK",
+        "tests_run": 7
+      }
+    ],
+    "dangling_symlink_probe": "Executed and passed on Windows; no skipped provider tests.",
+    "job_token_permissions": {
+      "Actions": "read",
+      "Contents": "read",
+      "Metadata": "read"
+    }
+  },
+  "causal_assessment": "The provider independently searched PATH for link.exe. Git for Windows appeared earlier than the MSVC directory, so the GNU file-link utility was hashed and explicitly supplied as both c_ld and cpp_ld. Meson correctly rejected it. The successful native CMake compile/link does not establish that the independently selected Meson linker is correct.",
+  "proposed_correction": {
+    "status": "PREPARED_FOR_INDEPENDENT_REVIEW_AND_CI",
+    "provider_blob": "6e408551a0093a52170086f502791b99782c2493",
+    "tests_blob": "f4bf1467b4e8bcc7aabdd8a5bf60332dcdc9bf44",
+    "behavior": "Resolve cl.exe, require regular link.exe/lib.exe/dumpbin.exe companions from its directory, hash those exact paths, prepend that directory for compiler subprocesses, and retain Meson compiler/linker identity checks.",
+    "new_regressions": [
+      "Earlier Git link.exe in PATH does not replace the compiler-adjacent MSVC linker",
+      "Missing compiler-adjacent linker fails instead of falling back to Git link.exe"
+    ],
+    "expected_provider_test_methods": 9,
+    "local_tests_executed": false,
+    "reason_not_executed": "The local executor was unavailable; actual CI remains required.",
+    "mesa_source_lock_and_options_changed": false,
+    "host_adapter_cpp_changed": false,
+    "plugin_implementation_changed": false,
+    "receipt_metadata_correction": "Read the existing explicit MSVC environment allowlist case-insensitively, because the actual Windows environment copy contained uppercase keys and mixed-case metadata lookups returned blanks."
+  },
+  "historical_boundaries": [
+    "Campaign 5 access violation remains a distinct adverse result without a proven cause.",
+    "Campaign 6 explicitly observed Microsoft GDI Generic OpenGL 1.1 and returned BLOCKED.",
+    "Campaign 7 did not reach graphics initialization, so it supplies no Mesa runtime or plugin qualification success."
+  ],
+  "disposition": "Draft/HOLD. Correct the observed build-tool selection defect and rerun the actual Windows lane; do not award host qualification from the successful evidence inspection."
+}

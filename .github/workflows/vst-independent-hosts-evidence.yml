@@ -1,0 +1,78 @@
+name: MHAC independent host evidence inspection
+
+on:
+  pull_request:
+    paths:
+      - tools/experimental/vst-host-qualification/inspection-request.json
+      - tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py
+      - tools/experimental/vst-host-qualification/reporting/audit_element.py
+      - tools/experimental/vst-host-qualification/reporting/evidence_tests/test_cached_receipt.py
+      - tools/experimental/vst-host-qualification/reporting/pr_admission.py
+      - tools/experimental/vst-host-qualification/reporting/tests/test_pr_admission.py
+      - .github/workflows/vst-independent-hosts-evidence.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    name: Verify preserved host campaign evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Validate immutable inspection implementation
+        id: source
+        env:
+          REQUESTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'An immutable 40-hex implementation SHA is required.' >&2
+            exit 1
+          fi
+          echo "sha=$REQUESTED_SHA" >> "$GITHUB_OUTPUT"
+      - name: Exact principal-repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Exact Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+      - name: Exercise prior-head admission regressions
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tests -v
+      - name: Exercise merged-cache receipt boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/evidence_tests -v
+      - name: Admit only changed inspection inputs
+        id: admission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          EXPECTED_HEAD_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python tools/experimental/vst-host-qualification/reporting/pr_admission.py
+          --profile inspection
+          --output evidence-request-admission.json
+      - name: Inspect exact completed artifacts without executing their contents
+        if: steps.admission.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          EXPECTED_INSPECTOR_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py
+          --request tools/experimental/vst-host-qualification/inspection-request.json
+          --output host-evidence-inspection
+      - name: Preserve exact audit inputs, raw receipts and independent findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-host-evidence-inspection-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence-request-admission.json
+            host-evidence-inspection/
+          if-no-files-found: error
+          retention-days: 30

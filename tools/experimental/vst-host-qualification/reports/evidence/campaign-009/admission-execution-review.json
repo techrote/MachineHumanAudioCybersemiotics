@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "kind": "derived-independent-review",
+  "scope": "Actual prior-head campaign admission; no host or module qualification credit",
+  "implementation_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+  "implementation_tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+  "workflow_run_id": 46299303099,
+  "job_id": 141460306980,
+  "source_log_url": "https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46299303099/job/141460306980",
+  "actual_job_conclusion": "success",
+  "tests": {
+    "suite": "reporting/tests",
+    "test_methods": 10,
+    "executed_test_methods": 10,
+    "skipped": 0,
+    "duration_seconds": 0.001,
+    "summary": "OK"
+  },
+  "token_permissions": {
+    "Actions": "read",
+    "Contents": "read",
+    "Metadata": "read"
+  },
+  "actual_admission_decision": {
+    "action": "synchronize",
+    "api_request_count": 14,
+    "before": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "before_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+      ".github/workflows/vst-independent-hosts.yml": "31f8adafdd358eff2f765bcc74168fe934954a11",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "8942fde6c30dc818a2d5d6c2789280745c6d3fb0"
+    },
+    "before_tree": "a1f3b57e5deb15eed19172c6243bbf136deb8276",
+    "changed_paths": [
+      "tools/experimental/vst-host-qualification/campaign-request.json",
+      ".github/workflows/vst-independent-hosts.yml"
+    ],
+    "comparison_basis": "actual-synchronize-before-to-head",
+    "decision": "RUN",
+    "head": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+    "head_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+      ".github/workflows/vst-independent-hosts.yml": "540e3d75c7d12b93f46fb87dbc3d81272a516e4d",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "58dbf5a729dd5faedd382d36fc6ebc2c957689d6"
+    },
+    "head_tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+    "profile": "hosts",
+    "promotion_authorized": false,
+    "qualification_credit": false,
+    "reason": "fixed watched blobs changed in this update",
+    "run": true,
+    "schema_version": 1
+  },
+  "expanded_jobs": [
+    {
+      "id": 141460596249,
+      "host": "element",
+      "platform": "windows-x64"
+    },
+    {
+      "id": 141460596295,
+      "host": "element",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141460596261,
+      "host": "bespoke",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141460596356,
+      "host": "bespoke",
+      "platform": "windows-x64"
+    }
+  ],
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

@@ -1,0 +1,65 @@
+{
+  "adapter_files": {
+    "README.md": "4c0140b617d2de786e42b3861792066fb30b024f00e7b378f3a56c46924ecb8a",
+    "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+    "inject.cmake": "be87ffd89860cc8822c73615b8f0eac184aa36ade552178f27dba84b7fc2cf33",
+    "main.cpp": "ddede7c75149cc4d7b1930c524a5c07dce53538cb7695d511eae9b52229c5f50",
+    "target.cmake": "9e8c82ebf560032b62dfe75cdca81bf16db768f538696700bf5a34ec7cafbfbd"
+  },
+  "architecture": "x86_64",
+  "build_log": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac-element-build.log",
+  "build_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DELEMENT_BUILD_TESTS=OFF",
+    "-DELEMENT_BUILD_PLUGINS=OFF",
+    "-DELEMENT_ENABLE_ASIO=OFF",
+    "-DELEMENT_ENABLE_UPDATER=OFF",
+    "-DELEMENT_ENABLE_VST2=OFF",
+    "-DELEMENT_ENABLE_LTO=OFF",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE",
+    "-DFETCHCONTENT_SOURCE_DIR_JUCE=/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/dependencies/juce",
+    "-DFETCHCONTENT_SOURCE_DIR_SOL2=/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/dependencies/sol2",
+    "-DCMAKE_PROJECT_element_INCLUDE=/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/adapters/element/inject.cmake",
+    "-DMHAC_ELEMENT_ADAPTER_CMAKE=/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/tools/experimental/vst-host-qualification/adapters/element/target.cmake"
+  ],
+  "cmake": "cmake version 3.31.6",
+  "dependencies": {
+    "deps/clap-juce-extensions": {
+      "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+      "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e"
+    },
+    "deps/clap-juce-extensions/clap-libs/clap": {
+      "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+      "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714"
+    },
+    "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+      "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+      "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96"
+    },
+    "juce": {
+      "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+      "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+      "url": "https://github.com/juce-framework/JUCE.git"
+    },
+    "sol2": {
+      "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+      "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+      "url": "https://github.com/ThePhD/sol2.git"
+    }
+  },
+  "executable": "/home/runner/work/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/mhac_element_artefacts/Release/mhac_element",
+  "executable_sha256": "729379fb7c8ad13a770c941ae988ca67f0b976eb2023cce189cefb1fb51cfc78",
+  "generated_overrides": {
+    "mhac-overrides/datapath.cpp": "01c288b9152c309c159e5a0feffad0b248f644a16e29fcdc5dd752ec673575e2",
+    "mhac-overrides/graphbuilder.cpp": "ef7706483ee137eb38b751c4c30ebddcbecc44c05e208253bb5fd2f1e1887d07",
+    "mhac-overrides/graphmanager.cpp": "02b1dc87665499cdf31fcc642249f672deac55ace06708f488587b99b0d05adf"
+  },
+  "host": "element",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "schema_version": 1,
+  "source_sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+  "source_tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164",
+  "status": "PASS",
+  "stock_application_built": false
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "repository": "techrote/MachineHumanAudioCybersemiotics",
+  "scope": "one-completed-lane-diagnostic",
+  "expected": {
+    "repository_id": 1404342627,
+    "run_id": 46305966077,
+    "run_attempt": 1,
+    "head_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+    "head_tree": "b4c12585e1d3d6dcea7cce8d4a126c2f3394e000",
+    "called_workflow_sha": "9324fb80d41295b093afa90a68d30aac25edf762",
+    "called_workflow_blob": "09d0e8372bd85fd0767904f568ed3d3b9b3c4e96",
+    "campaign_sequence": 10,
+    "test_suite_counts": [
+      52,
+      11,
+      9
+    ]
+  },
+  "reviewed_jobs": [
+    {
+      "id": 141481231594,
+      "name": "Admit only a changed campaign request or workflow",
+      "role": "admission"
+    },
+    {
+      "id": 141481362623,
+      "name": "qualification / element / windows-x64",
+      "role": "qualification",
+      "host": "element",
+      "platform": "windows-x64"
+    },
+    {
+      "id": 141481362634,
+      "name": "qualification / element / linux-x86_64",
+      "role": "qualification",
+      "host": "element",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141481363000,
+      "name": "qualification / bespoke / linux-x86_64",
+      "role": "qualification",
+      "host": "bespoke",
+      "platform": "linux-x86_64"
+    },
+    {
+      "id": 141481362553,
+      "name": "qualification / bespoke / windows-x64",
+      "role": "qualification",
+      "host": "bespoke",
+      "platform": "windows-x64"
+    }
+  ],
+  "selected": {
+    "job_id": 141481362553,
+    "host": "bespoke",
+    "platform": "windows-x64",
+    "conclusion": "failure",
+    "artifact_id": 15328267845,
+    "artifact_name": "independent-host-bespoke-windows-x64-46305966077-1",
+    "size_in_bytes": 1474781,
+    "sha256": "3a67f868e0c09b7c92be2e9da75383ca25c6d130f727fc0dafa9fe181959db23",
+    "case_ids": [
+      "golden-receipt-windows-48k-256",
+      "freeze-socket-windows-48k-256",
+      "golden-receipt-windows-48k-256-active-state",
+      "freeze-socket-windows-48k-256-active-state",
+      "polyphoneme-default-score-windows-48k-256-active-state",
+      "polyphoneme-default-score-windows-48k-256-native-initial-midi"
+    ],
+    "export_native_projects": true
+  },
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

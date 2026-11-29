@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "name": "mesa-wgl-softpipe",
+  "version": "26.2.8",
+  "python_version": "3.12.10",
+  "runtime_dlls": ["opengl32.dll", "libgallium_wgl.dll"],
+  "source": {
+    "filename": "mesa-26.2.8.tar.xz",
+    "url": "https://archive.mesa3d.org/mesa-26.2.8.tar.xz",
+    "sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+    "size": 68811796,
+    "prefix": "mesa-26.2.8",
+    "checksum_source": "https://docs.mesa3d.org/relnotes/26.2.8.html"
+  },
+  "generator": {
+    "filename": "win_flex_bison-2.5.24.zip",
+    "url": "https://github.com/lexxmark/winflexbison/releases/download/v2.5.24/win_flex_bison-2.5.24.zip",
+    "sha256": "39c6086ce211d5415500acc5ed2d8939861ca1696aee48909c7f6daf5122b505",
+    "size": 1042625,
+    "checksum_source": "https://github.com/microsoft/winget-pkgs/blob/master/manifests/w/WinFlexBison/win_flex_bison/2.5.24/WinFlexBison.win_flex_bison.installer.yaml",
+    "source": "https://github.com/lexxmark/winflexbison/tree/v2.5.24"
+  },
+  "python_wheels": [
+    {
+      "name": "meson", "version": "1.9.1",
+      "filename": "meson-1.9.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/9c/07/b48592d325cb86682829f05216e4efb2dc881762b8f1bafb48b57442307a/meson-1.9.1-py3-none-any.whl",
+      "sha256": "f824ab770c041a202f532f69e114c971918ed2daff7ea56583d80642564598d0", "size": 1030356
+    },
+    {
+      "name": "Mako", "version": "1.3.10",
+      "filename": "mako-1.3.10-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/87/fb/99f81ac72ae23375f22b7afdb7642aba97c00a713c217124420147681a2f/mako-1.3.10-py3-none-any.whl",
+      "sha256": "baef24a52fc4fc514a0887ac600f9f1cff3d82c61d4d700a1fa84d597b88db59", "size": 78509
+    },
+    {
+      "name": "MarkupSafe", "version": "3.0.3",
+      "filename": "markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/aa/5b/bec5aa9bbbb2c946ca2733ef9c4ca91c91b6a24580193e891b5f7dbe8e1e/markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+      "sha256": "26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c", "size": 15105
+    },
+    {
+      "name": "packaging", "version": "25.0",
+      "filename": "packaging-25.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/20/12/38679034af332785aac8774540895e234f4d07f7545804097de4b666afd8/packaging-25.0-py3-none-any.whl",
+      "sha256": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484", "size": 66469
+    },
+    {
+      "name": "PyYAML", "version": "6.0.3",
+      "filename": "pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/86/bf/899e81e4cce32febab4fb42bb97dcdf66bc135272882d1987881a4b519e9/pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+      "sha256": "5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b", "size": 154003
+    }
+  ],
+  "meson_options": [
+    "--backend=ninja", "--buildtype=release", "--wrap-mode=nodownload",
+    "-Db_vscrt=mt", "-Dauto_features=disabled",
+    "-Dplatforms=windows", "-Dgallium-drivers=softpipe", "-Dvulkan-drivers=[]",
+    "-Dllvm=disabled", "-Ddraw-use-llvm=false",
+    "-Dopengl=true", "-Dgles2=enabled", "-Dgles1=disabled",
+    "-Degl=disabled", "-Dglx=disabled", "-Dgbm=disabled", "-Dglvnd=disabled",
+    "-Dzlib=disabled", "-Dzstd=disabled", "-Dexpat=disabled", "-Dxmlconfig=disabled",
+    "-Dshader-cache=disabled", "-Dspirv-tools=disabled", "-Dmicrosoft-clc=disabled",
+    "-Dgallium-rusticl=false", "-Dgallium-d3d10umd=false",
+    "-Dgallium-mediafoundation=disabled", "-Dgallium-va=disabled",
+    "-Dvideo-codecs=[]", "-Dtools=[]", "-Dbuild-tests=false"
+  ],
+  "omitted_source_symlinks": {
+    ".gitlab-ci/bin": "../bin/ci",
+    ".gitlab-ci/docs": "../docs/ci",
+    "bin/ci/pipeline_message.py": "../../.marge/hooks/pipeline_message.py",
+    "include/android_stub/sync/sync.h": "../android/sync.h",
+    "src/compiler/isaspec/README.rst": "../../../docs/isaspec.rst",
+    "src/gallium/drivers/asahi/.clang-format": "../../../asahi/.clang-format",
+    "src/gallium/drivers/freedreno/.clang-format": "../../../freedreno/.clang-format",
+    "src/gallium/drivers/panfrost/.clang-format": "../../../panfrost/.clang-format",
+    "src/gallium/winsys/asahi/drm/.clang-format": "../../../../asahi/.clang-format",
+    "src/gallium/winsys/panfrost/drm/.clang-format": "../../../../panfrost/.clang-format"
+  }
+}

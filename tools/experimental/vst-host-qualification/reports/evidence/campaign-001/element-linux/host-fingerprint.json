@@ -1,0 +1,72 @@
+{
+  "adapter_source_sha256": "c8ed9a54687bf2d574411750480279f38444c71c6eb86a81dba3d1263a1c1cea",
+  "build_orchestrator_sha256": "19921436cdbba10e5e6c636ade4843e1b9fbc1bd5bd77b21df0e4ebc95ba348c",
+  "cache_key": "70fc5d4e4b896093ff958145b6350b5311461bae9577f457a30f61bfae87f48e",
+  "host": "element",
+  "host_lock": {
+    "build_options_policy": {
+      "asio": false,
+      "automatic_updater": false,
+      "configuration": "Release",
+      "physical_audio_device": false,
+      "vst2_hosting": false,
+      "vst3_hosting": true
+    },
+    "build_script": "adapters/element/build.py",
+    "dependencies": {
+      "deps/clap-juce-extensions": {
+        "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+        "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+        "url": "https://github.com/free-audio/clap-juce-extensions"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap": {
+        "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+        "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+        "url": "https://github.com/free-audio/clap.git"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+        "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+        "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+        "url": "https://github.com/free-audio/clap-helpers.git"
+      },
+      "juce": {
+        "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+        "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+        "url": "https://github.com/juce-framework/JUCE.git"
+      },
+      "sol2": {
+        "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+        "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+        "url": "https://github.com/ThePhD/sol2.git"
+      }
+    },
+    "qualification_kind": "instrumented-application",
+    "repository": "https://github.com/kushview/element.git",
+    "sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "stock_application_required_separately": true,
+    "tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "schema_version": 1,
+  "toolchain": {
+    "boost_headers_sha256": null,
+    "boost_version": null,
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "compiler_environment": {
+      "CC": null,
+      "CFLAGS": null,
+      "CXX": null,
+      "CXXFLAGS": null,
+      "LDFLAGS": null,
+      "VCToolsVersion": null,
+      "WindowsSDKVersion": null
+    },
+    "installed_packages_sha256": "16b54f9758d05b7414d5dc63f1d3b95431f6a568b48c760d00b9f93f0037197b",
+    "machine": "x86_64",
+    "ninja": "1.11.1.git.kitware.jobserver-1",
+    "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "runner_image": "ubuntu24",
+    "runner_image_version": "20261122.23.1",
+    "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39"
+  }
+}

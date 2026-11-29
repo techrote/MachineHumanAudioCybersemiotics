@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "host": "element",
+  "platform": "windows-x64",
+  "disposition": "Draft/HOLD infrastructure audition collection; no catalogue promotion",
+  "infrastructure_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+  "run_id": 46285046658,
+  "artifact_id": 15320312128,
+  "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+  "path_portability": "Original CI absolute plugin paths are preserved. Recreate locally with the exact artifact/manifests before owner audition; no manually reconstructed graph is required.",
+  "projects": [
+    {
+      "title": "Golden Receipt",
+      "case_id": "golden-receipt-windows-48k-256-active-state",
+      "native_project": "golden-receipt-active-state.els",
+      "native_project_sha256": "2e51712a54c9a931dbfccc9659b53c91af59cd86d464102bf6fb3fcf9ae1909d",
+      "origin": "../../reports/evidence/campaign-006/element-windows/campaign/golden-receipt-windows-48k-256-active-state",
+      "instrumented_case_status": "PASS",
+      "state_qualification_mode": "active-save-after-one-silent-block",
+      "fresh_process_state": {
+        "maximum_sample_delta": 0.0,
+        "separate_process_ids": [
+          2816,
+          6768
+        ],
+        "status": "PASS",
+        "tolerance": 1e-05
+      },
+      "primary_audio": {
+        "channels": 2,
+        "finite": true,
+        "frames": 96000,
+        "peak": 0.03938128426671028,
+        "rms": 0.006726826942893022,
+        "sample_rate": 48000,
+        "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+      },
+      "negative_controls": {
+        "malformed-state": "PASS",
+        "missing-module": "PASS",
+        "no-signal": "PASS",
+        "wrong-class": "PASS"
+      },
+      "stock_application": {
+        "reason": "Separate stock application witness required",
+        "status": "BLOCKED"
+      },
+      "physical_owner_audition": {
+        "reason": "No human listening acceptance",
+        "status": "BLOCKED"
+      }
+    },
+    {
+      "title": "Freeze Socket",
+      "case_id": "freeze-socket-windows-48k-256-active-state",
+      "native_project": "freeze-socket-active-state.els",
+      "native_project_sha256": "e5b988a4cc04d66a53284e534be9adf9af7050b26fb7bb94429ed84bd11a63fa",
+      "origin": "../../reports/evidence/campaign-006/element-windows/campaign/freeze-socket-windows-48k-256-active-state",
+      "instrumented_case_status": "PASS",
+      "state_qualification_mode": "active-save-after-one-silent-block",
+      "fresh_process_state": {
+        "maximum_sample_delta": 0.0,
+        "separate_process_ids": [
+          8040,
+          2872
+        ],
+        "status": "PASS",
+        "tolerance": 1e-05
+      },
+      "primary_audio": {
+        "channels": 2,
+        "finite": true,
+        "frames": 96000,
+        "peak": 0.10000000149011612,
+        "rms": 0.06218820451246941,
+        "sample_rate": 48000,
+        "sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276"
+      },
+      "negative_controls": {
+        "malformed-state": "PASS",
+        "missing-module": "PASS",
+        "no-signal": "PASS",
+        "wrong-class": "PASS"
+      },
+      "stock_application": {
+        "reason": "Separate stock application witness required",
+        "status": "BLOCKED"
+      },
+      "physical_owner_audition": {
+        "reason": "No human listening acceptance",
+        "status": "BLOCKED"
+      }
+    }
+  ]
+}

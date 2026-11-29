@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "host": "bespoke",
+  "platform": "windows-x64",
+  "status": "FAIL",
+  "stage": "native-host-build",
+  "infrastructure_sha": "99f6f3a47ff976f34ec5f17659ecc44c96b68d40",
+  "run_id": 46277624655,
+  "job_id": 141392347010,
+  "artifact_id": 15316402848,
+  "artifact_sha256": "4173ed960cf61633d330bd6449da1ce2eb0506ad9cab91482c84e62da19d6e92",
+  "compiler": "MSVC 19.44.35230.0",
+  "error": "CodeEntry.cpp(655): fatal error C1021: invalid preprocessor command defined",
+  "reason_inference": "Traditional MSVC preprocessing misinterprets Python comment lines inside a conditionally excluded C++ raw string; token-based conforming preprocessing is the targeted correction.",
+  "correction": "MSVC C++ target /Zc:preprocessor only when BESPOKE_MHAC_QUALIFICATION=ON",
+  "correction_execution_status": "PENDING_WINDOWS_RETEST",
+  "evidence": {
+    "log": "campaign3-windows-build.log",
+    "sha256": "20b056d8b769df7b644e4ef33cda18f6012c2e1a00a935c14974e9f463507572"
+  },
+  "official_sources": [
+    "https://learn.microsoft.com/en-us/cpp/build/reference/zc-preprocessor?view=msvc-170",
+    "https://learn.microsoft.com/en-us/cpp/preprocessor/preprocessor-experimental-overview?view=msvc-170"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "cache_policy": "Exact host source and recursive trees, adapter bytes, build script/options, compiler/CMake/Ninja/Python/OS-image and installed package identity. No restore-keys fallback.",
+  "hosts": {
+    "bespoke": {
+      "actions_cache_policy": {
+        "publication_allowed": false,
+        "reason": "A redistribution grant has not yet been identified for resource/frabk.ttf and resource/frabk_m.ttf. This is a mission evidence gap, not a claim that upstream lacks rights. Hosted binary cache restore/save is held; local source builds and reuse remain allowed.",
+        "status": "BLOCKED"
+      },
+      "build_options_policy": {
+        "asio": false,
+        "automatic_updater": false,
+        "configuration": "Release",
+        "physical_audio_device": false,
+        "vst2_hosting": false,
+        "vst3_hosting": true
+      },
+      "build_script": "adapters/bespoke/build.py",
+      "dependencies": {
+        "libs/JUCE": {
+          "sha": "4f43011b96eb0636104cb3e433894cda98243626",
+          "tree": "e7a184600e6fd3c1dd258ebed7b98ba3a9756805",
+          "url": "https://github.com/juce-framework/JUCE"
+        },
+        "libs/ableton-link": {
+          "sha": "a4e4c2f3e598e28e5bea90002f954b997b8c8c53",
+          "tree": "b888ad15a23163441ef40ec0047840440f37a1b0",
+          "url": "https://github.com/Ableton/link.git"
+        },
+        "libs/ableton-link/modules/asio-standalone": {
+          "sha": "01b4e87c04abd4daec58e40463bcdc150085b269",
+          "tree": "a537b6b462ba97b797bd7bbf037f96b6e5bc9574",
+          "url": "https://github.com/chriskohlhoff/asio.git"
+        },
+        "libs/exprtk": {
+          "sha": "ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc",
+          "tree": "f13781d7b0acf9da679891956b34eefe7cc0d129",
+          "url": "https://github.com/ArashPartow/exprtk.git"
+        },
+        "libs/json/jsoncpp": {
+          "sha": "5defb4ed1a4293b8e2bf641e16b156fb9de498cc",
+          "tree": "39cf2691e2a8bd5329890d04c717071812c7aa9f",
+          "url": "https://github.com/open-source-parsers/jsoncpp.git"
+        },
+        "libs/oddsound-mts/MTS-ESP": {
+          "sha": "fcfaa59a043d515d288c9d587bf61a0a7d7571a8",
+          "tree": "78f8cf575d096ccfebfbfb3ba949173f14f13335",
+          "url": "https://github.com/ODDSound/MTS-ESP"
+        },
+        "libs/pybind11": {
+          "sha": "d6ae0e163a6fb414c81c7f4a98291460e5a18bfe",
+          "tree": "0da641b9643690d40efd9f53befc3b50e4218a55",
+          "url": "https://github.com/pybind/pybind11"
+        },
+        "libs/readerwriterqueue": {
+          "sha": "8e7627d18c2108aca178888d88514179899a044f",
+          "tree": "16d597c36cd62f2b82098709348e3d4301ee4fc9",
+          "url": "https://github.com/cameron314/readerwriterqueue.git"
+        },
+        "libs/tuning-library": {
+          "sha": "eb8617be49ac3c2436cf54de6bff94a1b1c94acf",
+          "tree": "12eb1f5bc158b17d4cb692055816f1db5a2528c3",
+          "url": "https://github.com/surge-synthesizer/tuning-library"
+        }
+      },
+      "qualification_kind": "instrumented-application",
+      "repository": "https://github.com/BespokeSynth/BespokeSynth.git",
+      "sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+      "stock_application_required_separately": true,
+      "tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+      "windows_software_opengl": {
+        "lock_file": "adapters/bespoke/windows-opengl-lock.json",
+        "lock_sha256": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+        "name": "mesa-wgl-softpipe",
+        "required": true,
+        "source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+        "version": "26.2.8"
+      }
+    },
+    "element": {
+      "actions_cache_policy": {
+        "publication_allowed": true,
+        "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published.",
+        "status": "ALLOWED"
+      },
+      "build_options_policy": {
+        "asio": false,
+        "automatic_updater": false,
+        "configuration": "Release",
+        "physical_audio_device": false,
+        "vst2_hosting": false,
+        "vst3_hosting": true
+      },
+      "build_script": "adapters/element/build.py",
+      "dependencies": {
+        "deps/clap-juce-extensions": {
+          "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+          "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+          "url": "https://github.com/free-audio/clap-juce-extensions"
+        },
+        "deps/clap-juce-extensions/clap-libs/clap": {
+          "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+          "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+          "url": "https://github.com/free-audio/clap.git"
+        },
+        "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+          "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+          "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+          "url": "https://github.com/free-audio/clap-helpers.git"
+        },
+        "juce": {
+          "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+          "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+          "url": "https://github.com/juce-framework/JUCE.git"
+        },
+        "sol2": {
+          "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+          "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+          "url": "https://github.com/ThePhD/sol2.git"
+        }
+      },
+      "qualification_kind": "instrumented-application",
+      "repository": "https://github.com/kushview/element.git",
+      "sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+      "source_archives": {
+        "windows-x64": {
+          "boost": {
+            "file": "boost_1_87_0.zip",
+            "metadata_url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip.json",
+            "prefix": "boost_1_87_0",
+            "release_commit": "c89e6267665516192015a9e40955e154466f4f68",
+            "sha256": "f367a218d27b23b568956bacf56d08d2c1d9647211337136be8cac5cb2ff0828",
+            "url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip",
+            "version": "1.87.0"
+          }
+        }
+      },
+      "stock_application_required_separately": true,
+      "tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+    }
+  },
+  "mission": "MHAC-VST-INDEPENDENT-HOSTS-001",
+  "schema_version": 1
+}

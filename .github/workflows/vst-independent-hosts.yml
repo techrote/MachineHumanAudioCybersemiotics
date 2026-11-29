@@ -1,0 +1,196 @@
+name: MHAC independent application hosts
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Reviewed request path relative to vst-host-qualification
+        default: campaign-request.json
+        required: true
+        type: string
+      case_id:
+        description: Optional exact case_id from the request
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      infrastructure_sha:
+        description: Literal qualified MHAC infrastructure commit, separate from the plugin distribution source
+        required: true
+        type: string
+      request:
+        default: campaign-request.json
+        required: false
+        type: string
+      case_id:
+        default: ''
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mhac-independent-hosts-${{ github.event.pull_request.number || github.ref }}-${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  qualification:
+    name: ${{ matrix.host }} / ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [element, bespoke]
+        platform: [linux-x86_64, windows-x64]
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-24.04
+            python: '3.12.16' # Observed in both real Linux host-build receipts.
+          - platform: windows-x64
+            os: windows-2022
+            python: '3.12.10' # Observed in the real Windows campaign receipt.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      HOST_NAME: ${{ matrix.host }}
+      HOST_PLATFORM: ${{ matrix.platform }}
+      CAMPAIGN_REQUEST: ${{ inputs.request || 'campaign-request.json' }}
+      TARGET_CASE: ${{ inputs.case_id || '' }}
+      PYTHONUTF8: '1'
+    steps:
+      - name: Validate literal infrastructure checkout identity
+        id: source
+        env:
+          REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'An immutable 40-hex infrastructure SHA is required.' >&2
+            exit 1
+          fi
+          echo "sha=$REQUESTED_INFRASTRUCTURE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Exact infrastructure checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; repository pin
+        with:
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5, resolved 2026-11-29
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Record independently pinned gate infrastructure
+        env:
+          EXPECTED_INFRASTRUCTURE_SHA: ${{ steps.source.outputs.sha }}
+        run: python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+      - name: MSVC x64 environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, resolved 2026-11-29
+        with:
+          arch: x64
+      - name: Provision exact official Boost source headers for Element
+        if: runner.os == 'Windows' && matrix.host == 'element'
+        run: python tools/experimental/vst-host-qualification/orchestration/windows_boost.py
+      - name: Linux build and virtual-display dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config ninja-build libboost-dev \
+            libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
+            libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \
+            libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 libpangocairo-1.0-0
+      - name: Pinned build tools
+        run: python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
+      - name: Orchestration adversarial tests
+        run: |
+          python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
+          python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
+      - name: Graphical-session boundary tests
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
+      - name: Complete host and toolchain cache identity
+        id: identity
+        run: |
+          python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+            --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json
+      - name: Restore exact host cache
+        id: host_cache
+        if: matrix.host == 'element' # Bespoke runtime-font redistribution grant remains unidentified.
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4, resolved 2026-11-29
+        with:
+          path: .mhac-hosts/${{ matrix.host }}
+          key: mhac-host-v1-${{ matrix.platform }}-${{ matrix.host }}-${{ steps.identity.outputs.cache_key }}
+          # No restore-keys: source/adapter/toolchain changes must never reuse a different identity.
+      - name: Build pinned actual application adapter
+        id: host_build
+        run: |
+          python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+            --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \
+            --output host-evidence/host-build.json --jobs 3
+      - name: Preserve verified host build and corresponding source before plugin qualification
+        if: matrix.host == 'element' && steps.host_build.outcome == 'success' && steps.host_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # same exact cache implementation
+        with:
+          path: .mhac-hosts/${{ matrix.host }}
+          key: ${{ steps.host_cache.outputs.cache-primary-key }}
+      - name: Actual application startup diagnostic without a distribution
+        id: startup
+        if: steps.host_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          arguments=(--host "$HOST_NAME" --host-receipt host-evidence/host-build.json \
+            --output host-evidence/startup --timeout 90)
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \
+                --output host-evidence/startup-display --timeout 180 -- \
+              python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
+          else
+            python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
+          fi
+      - name: Actual extracted-module hosting and fresh-process restoration
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
+            --host-receipt host-evidence/host-build.json --output host-evidence/campaign)
+          if [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \
+                --output host-evidence/campaign-display --timeout 3600 -- \
+              python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
+          else
+            python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
+          fi
+      - name: Preserve an adverse startup diagnostic outcome
+        if: always() && steps.startup.outcome == 'failure'
+        run: |
+          echo 'The actual application startup diagnostic failed or was blocked; inspect host-evidence/startup.' >&2
+          exit 1
+      - name: Preserve per-lane evidence, including adverse results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, resolved 2026-11-29
+        with:
+          name: independent-host-${{ matrix.host }}-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            host-evidence/
+            !host-evidence/**/input/actions-artifact.zip
+            !host-evidence/**/input/outer/**
+            !host-evidence/**/input/distribution/**
+            !host-evidence/**/isolated/**
+          if-no-files-found: error
+          retention-days: 30
+      - name: Per-lane summary
+        if: always()
+        run: |
+          python tools/experimental/vst-host-qualification/reporting/summary.py \
+            --input host-evidence --output "$GITHUB_STEP_SUMMARY"

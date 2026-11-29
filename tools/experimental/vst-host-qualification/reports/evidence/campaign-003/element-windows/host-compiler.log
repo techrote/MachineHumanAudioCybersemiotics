@@ -1,0 +1,379 @@
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\source -c core.autocrlf=false submodule update --init --recursive
+
+$ git init D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce
+Initialized empty Git repository in D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/dependencies/juce/.git/
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce config core.autocrlf false
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce remote add origin https://github.com/juce-framework/JUCE.git
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce fetch --depth=1 origin 7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2
+From https://github.com/juce-framework/JUCE
+ * branch            7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2 -> FETCH_HEAD
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce checkout --detach 7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2
+HEAD is now at 7c9d378 JUCE version 8.0.13
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce config core.autocrlf false
+
+$ git init D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2
+Initialized empty Git repository in D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/dependencies/sol2/.git/
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 config core.autocrlf false
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 remote add origin https://github.com/ThePhD/sol2.git
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 fetch --depth=1 origin c1f95a773c6f8f4fde8ca3efe872e7286afe4444
+From https://github.com/ThePhD/sol2
+ * branch            c1f95a773c6f8f4fde8ca3efe872e7286afe4444 -> FETCH_HEAD
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 checkout --detach c1f95a773c6f8f4fde8ca3efe872e7286afe4444
+HEAD is now at c1f95a7 🛠️ miscellaneous fixes
+
+$ git -C D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 config core.autocrlf false
+
+$ cmake -S D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\source -B D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build -G Ninja -DCMAKE_BUILD_TYPE=Release -DELEMENT_BUILD_TESTS=OFF -DELEMENT_BUILD_PLUGINS=OFF -DELEMENT_ENABLE_ASIO=OFF -DELEMENT_ENABLE_UPDATER=OFF -DELEMENT_ENABLE_VST2=OFF -DELEMENT_ENABLE_LTO=OFF -DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE -DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE -DFETCHCONTENT_SOURCE_DIR_JUCE=D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\juce -DFETCHCONTENT_SOURCE_DIR_SOL2=D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build\dependencies\sol2 -DCMAKE_PROJECT_element_INCLUDE=D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\tools\experimental\vst-host-qualification\adapters\element\inject.cmake -DMHAC_ELEMENT_ADAPTER_CMAKE=D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\tools\experimental\vst-host-qualification\adapters\element\target.cmake
+-- The C compiler identification is MSVC 19.44.35230.0
+-- The CXX compiler identification is MSVC 19.44.35230.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- User Home Directory: C:\Users\runneradmin
+-- ccache not found
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+-- Checking for jack audio headers
+-- JACK headers not found
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+-- JUCE modules directory: D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build/dependencies/juce/modules
+-- Building CLAP with CLAP_CXX_STANDARD=20
+-- CLAP version: 1.2.0
+-- Found Boost: D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-build-deps/boost-1.87.0/source (found suitable version "1.87.0", minimum required is "1.74.0")
+-- Found Git: C:/Program Files/Git/ucrt64/bin/git.exe (found version "2.56.1.windows.1")
+-- Configuring done (94.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: D:/a/MachineHumanAudioCybersemiotics/MachineHumanAudioCybersemiotics/.mhac-hosts/element/build
+
+$ cmake --build D:\a\MachineHumanAudioCybersemiotics\MachineHumanAudioCybersemiotics\.mhac-hosts\element\build --config Release --target mhac_element --parallel 3
+[0/2] Re-checking globbed directories...
+[1/310] Generating mhac_element_artefacts/JuceLibraryCode/mhac_element_resources.rc
+[2/310] Generating juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData8.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData9.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData10.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData11.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/BinaryData12.cpp, juce_binarydata_element-luascripts/JuceLibraryCode/luascripts.hpp
+[3/310] Generating juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_element-binarydata/JuceLibraryCode/binarydata.hpp
+[4/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData1.cpp.obj
+[5/310] Building RC object CMakeFiles\mhac_element_rc_lib.dir\mhac_element_artefacts\JuceLibraryCode\mhac_element_resources.rc.res
+[6/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData2.cpp.obj
+[7/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData4.cpp.obj
+[8/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData1.cpp.obj
+[9/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData5.cpp.obj
+[10/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData6.cpp.obj
+[11/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData2.cpp.obj
+[12/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData3.cpp.obj
+[13/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData4.cpp.obj
+[14/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData5.cpp.obj
+[15/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData6.cpp.obj
+[16/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData7.cpp.obj
+[17/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData8.cpp.obj
+[18/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData9.cpp.obj
+[19/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData10.cpp.obj
+[20/310] Building CXX object data\CMakeFiles\element-binarydata.dir\juce_binarydata_element-binarydata\JuceLibraryCode\BinaryData3.cpp.obj
+[21/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData11.cpp.obj
+[22/310] Building CXX object scripts\CMakeFiles\element-luascripts.dir\juce_binarydata_element-luascripts\JuceLibraryCode\BinaryData12.cpp.obj
+[23/310] Linking CXX static library data\element-binarydata.lib
+[24/310] Generating juce_binarydata_element-luamods/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData5.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData6.cpp, juce_binarydata_element-luamods/JuceLibraryCode/BinaryData7.cpp, juce_binarydata_element-luamods/JuceLibraryCode/luamods.hpp
+[25/310] Linking CXX static library scripts\element-luascripts.lib
+[26/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_core\juce_core_CompilationTime.cpp.obj
+[27/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_cryptography\juce_cryptography.cpp.obj
+[28/310] Building CXX object CMakeFiles\mhac_element.dir\d2836391d683ce282b6e5d5c8d6fed37\tools\experimental\vst-host-qualification\adapters\element\main.cpp.obj
+[29/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_core\juce_core.cpp.obj
+[30/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_2.cpp.obj
+[31/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_basics\juce_gui_basics.cpp.obj
+[32/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_3.cpp.obj
+[33/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_4.cpp.obj
+[34/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_5.cpp.obj
+[35/310] Building C object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_graphics\juce_graphics_Sheenbidi.c.obj
+[36/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_events\juce_events.cpp.obj
+[37/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_data_structures\juce_data_structures.cpp.obj
+[38/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_gui_extra\juce_gui_extra.cpp.obj
+[39/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_graphics\juce_graphics.cpp.obj
+[40/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_osc\juce_osc.cpp.obj
+[41/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_graphics\juce_graphics_Harfbuzz.cpp.obj
+[42/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_dsp\juce_dsp.cpp.obj
+[43/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_formats\juce_audio_formats.cpp.obj
+[44/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_basics\juce_audio_basics.cpp.obj
+[45/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_devices\juce_audio_devices.cpp.obj
+[46/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless_ara.cpp.obj
+[47/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless_lv2_libs.cpp.obj
+[48/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_processors\juce_audio_processors.cpp.obj
+[49/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData1.cpp.obj
+[50/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData2.cpp.obj
+[51/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_utils\juce_audio_utils.cpp.obj
+[52/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData3.cpp.obj
+[53/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData4.cpp.obj
+[54/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData5.cpp.obj
+[55/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData6.cpp.obj
+[56/310] Building CXX object src\el\CMakeFiles\element-luamods.dir\juce_binarydata_element-luamods\JuceLibraryCode\BinaryData7.cpp.obj
+[57/310] Linking CXX static library src\el\element-luamods.lib
+[58/310] Building CXX object src\CMakeFiles\element.dir\arc.cpp.obj
+[59/310] Building CXX object CMakeFiles\mhac_element.dir\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless.cpp.obj
+[60/310] Building CXX object src\CMakeFiles\element.dir\application.cpp.obj
+[61/310] Building CXX object src\CMakeFiles\element.dir\bindings.cpp.obj
+[62/310] Building CXX object src\CMakeFiles\element.dir\auth.cpp.obj
+[63/310] Building CXX object src\CMakeFiles\element.dir\crashlog.cpp.obj
+[64/310] Building CXX object src\CMakeFiles\element.dir\commands.cpp.obj
+[65/310] Building CXX object src\CMakeFiles\element.dir\el\AudioBuffer32.cpp.obj
+[66/310] Building CXX object src\CMakeFiles\element.dir\context.cpp.obj
+[67/310] Building CXX object src\CMakeFiles\element.dir\devicemanager.cpp.obj
+[68/310] Building CXX object src\CMakeFiles\element.dir\el\AudioBuffer64.cpp.obj
+[69/310] Building CXX object src\CMakeFiles\element.dir\el\Commands.cpp.obj
+[70/310] Building CXX object src\CMakeFiles\element.dir\el\Bounds.cpp.obj
+[71/310] Building CXX object src\CMakeFiles\element.dir\el\Desktop.cpp.obj
+[72/310] Building CXX object src\CMakeFiles\element.dir\el\Content.cpp.obj
+[73/310] Building CXX object src\CMakeFiles\element.dir\el\Context.cpp.obj
+[74/310] Building CXX object src\CMakeFiles\element.dir\el\Graphics.cpp.obj
+[75/310] Building CXX object src\CMakeFiles\element.dir\el\Graph.cpp.obj
+[76/310] Building CXX object src\CMakeFiles\element.dir\el\GraphEditor.cpp.obj
+[77/310] Building CXX object src\CMakeFiles\element.dir\el\MidiMessage.cpp.obj
+[78/310] Building CXX object src\CMakeFiles\element.dir\el\MidiBuffer.cpp.obj
+[79/310] Building CXX object src\CMakeFiles\element.dir\el\Parameter.cpp.obj
+[80/310] Building CXX object src\CMakeFiles\element.dir\el\MouseEvent.cpp.obj
+[81/310] Building CXX object src\CMakeFiles\element.dir\el\Point.cpp.obj
+[82/310] Building CXX object src\CMakeFiles\element.dir\el\Node.cpp.obj
+[83/310] Building CXX object src\CMakeFiles\element.dir\el\Range.cpp.obj
+[84/310] Building CXX object src\CMakeFiles\element.dir\el\Rectangle.cpp.obj
+[85/310] Building CXX object src\CMakeFiles\element.dir\el\Session.cpp.obj
+[86/310] Building CXX object src\CMakeFiles\element.dir\el\Slider.cpp.obj
+[87/310] Building CXX object src\CMakeFiles\element.dir\el\TextButton.cpp.obj
+[88/310] Building C object src\CMakeFiles\element.dir\el\audio.c.obj
+[89/310] Building C object src\CMakeFiles\element.dir\el\bytes.c.obj
+[90/310] Building C object src\CMakeFiles\element.dir\el\midi.c.obj
+[91/310] Building C object src\CMakeFiles\element.dir\el\round.c.obj
+[92/310] Building CXX object src\CMakeFiles\element.dir\el\View.cpp.obj
+[93/310] Building CXX object src\CMakeFiles\element.dir\el\Widget.cpp.obj
+[94/310] Building CXX object src\CMakeFiles\element.dir\engine\audioengine.cpp.obj
+[95/310] Building CXX object src\CMakeFiles\element.dir\engine\clapprovider.cpp.obj
+[96/310] Building CXX object src\CMakeFiles\element.dir\engine\graphnode.cpp.obj
+[97/310] Building CXX object src\CMakeFiles\element.dir\engine\ionode.cpp.obj
+[98/310] Building CXX object src\CMakeFiles\element.dir\engine\jack.cpp.obj
+[99/310] Building CXX object src\CMakeFiles\element.dir\engine\internalformat.cpp.obj
+[100/310] Building CXX object src\CMakeFiles\element.dir\engine\midiclock.cpp.obj
+[101/310] Building CXX object src\CMakeFiles\element.dir\engine\mappingengine.cpp.obj
+[102/310] Building CXX object src\CMakeFiles\element.dir\engine\mappingtarget.cpp.obj
+[103/310] Building CXX object src\CMakeFiles\element.dir\engine\midioutput.cpp.obj
+[104/310] Building CXX object src\CMakeFiles\element.dir\engine\midiengine.cpp.obj
+[105/310] Building CXX object src\CMakeFiles\element.dir\engine\midipipe.cpp.obj
+[106/310] Building CXX object src\CMakeFiles\element.dir\engine\oversampler.cpp.obj
+[107/310] Building CXX object src\CMakeFiles\element.dir\engine\parameter.cpp.obj
+[108/310] Building CXX object src\CMakeFiles\element.dir\engine\portbuffer.cpp.obj
+[109/310] Building CXX object src\CMakeFiles\element.dir\engine\nodefactory.cpp.obj
+[110/310] Building CXX object src\CMakeFiles\element.dir\engine\rootgraph.cpp.obj
+[111/310] Building CXX object src\CMakeFiles\element.dir\engine\shuttle.cpp.obj
+[112/310] Building CXX object src\CMakeFiles\element.dir\engine\processor.cpp.obj
+[113/310] Building CXX object src\CMakeFiles\element.dir\experimental\el\DocumentWindow.cpp.obj
+[114/310] Building CXX object src\CMakeFiles\element.dir\experimental\el\File.cpp.obj
+[115/310] Building CXX object src\CMakeFiles\element.dir\engine\tasksystem.cpp.obj
+[116/310] Building CXX object src\CMakeFiles\element.dir\filesystemwatcher.cpp.obj
+[117/310] Building CXX object src\CMakeFiles\element.dir\engine\transport.cpp.obj
+[118/310] Building CXX object src\CMakeFiles\element.dir\juce\jbridge.cpp.obj
+[119/310] Building C object src\CMakeFiles\element.dir\lua\src\lapi.c.obj
+[120/310] Building C object src\CMakeFiles\element.dir\lua\src\lauxlib.c.obj
+[121/310] Building C object src\CMakeFiles\element.dir\lua\src\lbaselib.c.obj
+[122/310] Building C object src\CMakeFiles\element.dir\lua\src\lcode.c.obj
+[123/310] Building C object src\CMakeFiles\element.dir\lua\src\lcorolib.c.obj
+[124/310] Building C object src\CMakeFiles\element.dir\lua\src\lctype.c.obj
+[125/310] Building C object src\CMakeFiles\element.dir\lua\src\ldblib.c.obj
+[126/310] Building CXX object src\CMakeFiles\element.dir\gzip.cpp.obj
+[127/310] Building C object src\CMakeFiles\element.dir\lua\src\ldebug.c.obj
+[128/310] Building C object src\CMakeFiles\element.dir\lua\src\ldo.c.obj
+[129/310] Building C object src\CMakeFiles\element.dir\lua\src\ldump.c.obj
+[130/310] Building C object src\CMakeFiles\element.dir\lua\src\lfunc.c.obj
+[131/310] Building C object src\CMakeFiles\element.dir\lua\src\linit.c.obj
+[132/310] Building C object src\CMakeFiles\element.dir\lua\src\lgc.c.obj
+[133/310] Building C object src\CMakeFiles\element.dir\lua\src\liolib.c.obj
+[134/310] Building C object src\CMakeFiles\element.dir\lua\src\lmathlib.c.obj
+[135/310] Building C object src\CMakeFiles\element.dir\lua\src\llex.c.obj
+[136/310] Building C object src\CMakeFiles\element.dir\lua\src\lmem.c.obj
+[137/310] Building C object src\CMakeFiles\element.dir\lua\src\lobject.c.obj
+[138/310] Building C object src\CMakeFiles\element.dir\lua\src\lopcodes.c.obj
+[139/310] Building C object src\CMakeFiles\element.dir\lua\src\loslib.c.obj
+[140/310] Building C object src\CMakeFiles\element.dir\lua\src\loadlib.c.obj
+[141/310] Building C object src\CMakeFiles\element.dir\lua\src\lstate.c.obj
+[142/310] Building C object src\CMakeFiles\element.dir\lua\src\lparser.c.obj
+[143/310] Building C object src\CMakeFiles\element.dir\lua\src\lstring.c.obj
+[144/310] Building C object src\CMakeFiles\element.dir\lua\src\ltable.c.obj
+[145/310] Building C object src\CMakeFiles\element.dir\lua\src\lstrlib.c.obj
+[146/310] Building C object src\CMakeFiles\element.dir\lua\src\ltablib.c.obj
+[147/310] Building C object src\CMakeFiles\element.dir\lua\src\lua.c.obj
+[148/310] Building C object src\CMakeFiles\element.dir\lua\src\ltm.c.obj
+[149/310] Building C object src\CMakeFiles\element.dir\lua\src\luac.c.obj
+[150/310] Building C object src\CMakeFiles\element.dir\lua\src\lundump.c.obj
+[151/310] Building C object src\CMakeFiles\element.dir\lua\src\lutf8lib.c.obj
+[152/310] Building C object src\CMakeFiles\element.dir\lua\src\lzio.c.obj
+[153/310] Building C object src\CMakeFiles\element.dir\lua\src\lvm.c.obj
+[154/310] Building CXX object src\CMakeFiles\element.dir\graph.cpp.obj
+[155/310] Building CXX object src\CMakeFiles\element.dir\matrixstate.cpp.obj
+[156/310] Building CXX object src\CMakeFiles\element.dir\model.cpp.obj
+[157/310] Building CXX object src\CMakeFiles\element.dir\messages.cpp.obj
+[158/310] Building CXX object src\CMakeFiles\element.dir\node.cpp.obj
+[159/310] Building CXX object src\CMakeFiles\element.dir\nodes\audiofileplayer.cpp.obj
+[160/310] Building CXX object src\CMakeFiles\element.dir\nodes\audiomixer.cpp.obj
+[161/310] Building CXX object src\CMakeFiles\element.dir\nodes\audioprocessornode.cpp.obj
+[162/310] Building CXX object src\CMakeFiles\element.dir\nodes\audiorouter.cpp.obj
+[163/310] Building CXX object src\CMakeFiles\element.dir\nodes\audioroutereditor.cpp.obj
+[164/310] Building CXX object src\CMakeFiles\element.dir\nodes\compressor.cpp.obj
+[165/310] Building CXX object src\CMakeFiles\element.dir\nodes\compressoreditor.cpp.obj
+[166/310] Building CXX object src\CMakeFiles\element.dir\nodes\eqfilter.cpp.obj
+[167/310] Building CXX object src\CMakeFiles\element.dir\nodes\eqfiltereditor.cpp.obj
+[168/310] Building CXX object src\CMakeFiles\element.dir\nodes\knobs.cpp.obj
+[169/310] Building CXX object src\CMakeFiles\element.dir\nodes\genericeditor.cpp.obj
+[170/310] Building CXX object src\CMakeFiles\element.dir\nodes\mediaplayer.cpp.obj
+[171/310] Building CXX object src\CMakeFiles\element.dir\nodes\midichannelsplitter.cpp.obj
+[172/310] Building CXX object src\CMakeFiles\element.dir\nodes\mididevice.cpp.obj
+[173/310] Building CXX object src\CMakeFiles\element.dir\nodes\midifilter.cpp.obj
+[174/310] Building CXX object src\CMakeFiles\element.dir\nodes\midimonitor.cpp.obj
+[175/310] Building CXX object src\CMakeFiles\element.dir\nodes\midimonitoreditor.cpp.obj
+[176/310] Building CXX object src\CMakeFiles\element.dir\nodes\midiprogrammap.cpp.obj
+[177/310] Building CXX object src\CMakeFiles\element.dir\nodes\midiprogrammapeditor.cpp.obj
+[178/310] Building CXX object src\CMakeFiles\element.dir\nodes\midirouter.cpp.obj
+[179/310] Building CXX object src\CMakeFiles\element.dir\nodes\midiroutereditor.cpp.obj
+[180/310] Building CXX object src\CMakeFiles\element.dir\nodes\midisetlist.cpp.obj
+[181/310] Building CXX object src\CMakeFiles\element.dir\nodes\midisetlisteditor.cpp.obj
+[182/310] Building CXX object src\CMakeFiles\element.dir\nodes\oscreceiver.cpp.obj
+[183/310] Building CXX object src\CMakeFiles\element.dir\nodes\oscreceivereditor.cpp.obj
+[184/310] Building CXX object src\CMakeFiles\element.dir\nodes\oscsender.cpp.obj
+[185/310] Building CXX object src\CMakeFiles\element.dir\nodes\oscsendereditor.cpp.obj
+[186/310] Building CXX object src\CMakeFiles\element.dir\nodes\scriptnode.cpp.obj
+[187/310] Building CXX object src\CMakeFiles\element.dir\nodes\volumeeditor.cpp.obj
+[188/310] Building CXX object src\CMakeFiles\element.dir\nodes\scriptnodeeditor.cpp.obj
+[189/310] Building CXX object src\CMakeFiles\element.dir\plugineditor.cpp.obj
+[190/310] Building CXX object src\CMakeFiles\element.dir\pluginmanager.cpp.obj
+[191/310] Building CXX object src\CMakeFiles\element.dir\ringbuffer.cpp.obj
+[192/310] Building CXX object src\CMakeFiles\element.dir\pluginprocessor.cpp.obj
+[193/310] Building CXX object src\CMakeFiles\element.dir\script.cpp.obj
+[194/310] Building CXX object src\CMakeFiles\element.dir\scripting.cpp.obj
+[195/310] Building CXX object src\CMakeFiles\element.dir\scripting\dspuiscript.cpp.obj
+[196/310] Building CXX object src\CMakeFiles\element.dir\scripting\bindings.cpp.obj
+[197/310] Building CXX object src\CMakeFiles\element.dir\scripting\dspscript.cpp.obj
+[198/310] Building CXX object src\CMakeFiles\element.dir\scripting\scriptloader.cpp.obj
+[199/310] Building CXX object src\CMakeFiles\element.dir\scripting\scriptmanager.cpp.obj
+[200/310] Building CXX object src\CMakeFiles\element.dir\services\devicemonitor.cpp.obj
+[201/310] Building CXX object src\CMakeFiles\element.dir\services.cpp.obj
+[202/310] Building CXX object src\CMakeFiles\element.dir\services\deviceservice.cpp.obj
+[203/310] Building CXX object src\CMakeFiles\element.dir\services\engineservice.cpp.obj
+[204/310] Building CXX object src\CMakeFiles\element.dir\services\guiservice.cpp.obj
+[205/310] Building CXX object src\CMakeFiles\element.dir\services\oscservice.cpp.obj
+[206/310] Building CXX object src\CMakeFiles\element.dir\services\mappingservice.cpp.obj
+[207/310] Building CXX object src\CMakeFiles\element.dir\services\presetservice.cpp.obj
+[208/310] Building CXX object src\CMakeFiles\element.dir\services\sessionservice.cpp.obj
+[209/310] Building CXX object src\CMakeFiles\element.dir\spinlock.cpp.obj
+[210/310] Building CXX object src\CMakeFiles\element.dir\session.cpp.obj
+[211/310] Building CXX object src\CMakeFiles\element.dir\settings.cpp.obj
+[212/310] Building CXX object src\CMakeFiles\element.dir\startupguard.cpp.obj
+[213/310] Building CXX object src\CMakeFiles\element.dir\ui\audiodeviceselector.cpp.obj
+[214/310] Building CXX object src\CMakeFiles\element.dir\ui\aboutscreen.cpp.obj
+[215/310] Building CXX object src\CMakeFiles\element.dir\ui\audioiopanelview.cpp.obj
+[216/310] Building CXX object src\CMakeFiles\element.dir\ui\capslock.cpp.obj
+[217/310] Building CXX object src\CMakeFiles\element.dir\ui\buttons.cpp.obj
+[218/310] Building CXX object src\CMakeFiles\element.dir\ui\block.cpp.obj
+[219/310] Building CXX object src\CMakeFiles\element.dir\ui\channelstrip.cpp.obj
+[220/310] Building CXX object src\CMakeFiles\element.dir\ui\console.cpp.obj
+[221/310] Building CXX object src\CMakeFiles\element.dir\ui\connectiongrid.cpp.obj
+[222/310] Building CXX object src\CMakeFiles\element.dir\ui\content.cpp.obj
+[223/310] Building CXX object src\CMakeFiles\element.dir\ui\decibelscale.cpp.obj
+[224/310] Building CXX object src\CMakeFiles\element.dir\ui\contextmenus.cpp.obj
+[225/310] Building CXX object src\CMakeFiles\element.dir\ui\filecombobox.cpp.obj
+[226/310] Building CXX object src\CMakeFiles\element.dir\ui\designer.cpp.obj
+[227/310] Building CXX object src\CMakeFiles\element.dir\ui\filetreeview.cpp.obj
+[228/310] Building CXX object src\CMakeFiles\element.dir\ui\grapheditorcomponent.cpp.obj
+[229/310] Building CXX object src\CMakeFiles\element.dir\ui\grapheditorview.cpp.obj
+[230/310] Building CXX object src\CMakeFiles\element.dir\ui\graphmixerview.cpp.obj
+[231/310] Building CXX object src\CMakeFiles\element.dir\ui\horizontallistbox.cpp.obj
+[232/310] Building CXX object src\CMakeFiles\element.dir\ui\graphnodeeditor.cpp.obj
+[233/310] Building CXX object src\CMakeFiles\element.dir\ui\graphsettingsview.cpp.obj
+[234/310] Building CXX object src\CMakeFiles\element.dir\ui\icons.cpp.obj
+[235/310] Building CXX object src\CMakeFiles\element.dir\ui\ioconfigurationwindow.cpp.obj
+[236/310] Building CXX object src\CMakeFiles\element.dir\ui\keymapeditorview.cpp.obj
+[237/310] Building CXX object src\CMakeFiles\element.dir\ui\luatokenizer.cpp.obj
+[238/310] Building CXX object src\CMakeFiles\element.dir\ui\luaconsole.cpp.obj
+[239/310] Building CXX object src\CMakeFiles\element.dir\ui\luaconsoleview.cpp.obj
+[240/310] Building CXX object src\CMakeFiles\element.dir\ui\mainmenu.cpp.obj
+[241/310] Building CXX object src\CMakeFiles\element.dir\ui\mainwindow.cpp.obj
+[242/310] Building CXX object src\CMakeFiles\element.dir\ui\meterbridge.cpp.obj
+[243/310] Building CXX object src\CMakeFiles\element.dir\ui\midiblinker.cpp.obj
+[244/310] Building CXX object src\CMakeFiles\element.dir\ui\midimappingsview.cpp.obj
+[245/310] Building CXX object src\CMakeFiles\element.dir\ui\navigation.cpp.obj
+[246/310] Building CXX object src\CMakeFiles\element.dir\ui\navigationview.cpp.obj
+[247/310] Building CXX object src\CMakeFiles\element.dir\ui\nodechannelstripview.cpp.obj
+[248/310] Building CXX object src\CMakeFiles\element.dir\ui\nodeeditor.cpp.obj
+[249/310] Building CXX object src\CMakeFiles\element.dir\ui\nodeeditorfactory.cpp.obj
+[250/310] Building CXX object src\CMakeFiles\element.dir\ui\nodemidiprogramcomponent.cpp.obj
+[251/310] Building CXX object src\CMakeFiles\element.dir\ui\nodeeditorview.cpp.obj
+[252/310] Building CXX object src\CMakeFiles\element.dir\ui\nodeportstable.cpp.obj
+[253/310] Building CXX object src\CMakeFiles\element.dir\ui\nodeproperties.cpp.obj
+[254/310] Building CXX object src\CMakeFiles\element.dir\ui\nodepropertypanel.cpp.obj
+[255/310] Building CXX object src\CMakeFiles\element.dir\ui\nodepropertiesview.cpp.obj
+[256/310] Building CXX object src\CMakeFiles\element.dir\ui\patchmatrix.cpp.obj
+[257/310] Building CXX object src\CMakeFiles\element.dir\ui\pluginspanelview.cpp.obj
+[258/310] Building CXX object src\CMakeFiles\element.dir\ui\pluginmanagercomponent.cpp.obj
+[259/310] Building CXX object src\CMakeFiles\element.dir\ui\pluginwindow.cpp.obj
+[260/310] Building CXX object src\CMakeFiles\element.dir\ui\rackview.cpp.obj
+[261/310] Building CXX object src\CMakeFiles\element.dir\ui\preferences.cpp.obj
+[262/310] Building CXX object src\CMakeFiles\element.dir\ui\scripteditorview.cpp.obj
+[263/310] Building CXX object src\CMakeFiles\element.dir\ui\sessiondocument.cpp.obj
+[264/310] Building CXX object src\CMakeFiles\element.dir\ui\scriptview.cpp.obj
+[265/310] Building CXX object src\CMakeFiles\element.dir\ui\sessionimportwizard.cpp.obj
+[266/310] Building CXX object src\CMakeFiles\element.dir\ui\sessionsettingsview.cpp.obj
+[267/310] Building CXX object src\CMakeFiles\element.dir\ui\sessiontreepanel.cpp.obj
+[268/310] Building CXX object src\CMakeFiles\element.dir\ui\sessiontreeview.cpp.obj
+[269/310] Building CXX object src\CMakeFiles\element.dir\ui\simplemeter.cpp.obj
+[270/310] Building CXX object src\CMakeFiles\element.dir\ui\systemtray.cpp.obj
+[271/310] Building CXX object src\CMakeFiles\element.dir\ui\style_v1.cpp.obj
+[272/310] Building CXX object src\CMakeFiles\element.dir\ui\standard.cpp.obj
+[273/310] Building CXX object src\CMakeFiles\element.dir\ui\updater.cpp.obj
+[274/310] Building CXX object src\CMakeFiles\element.dir\ui\treeviewbase.cpp.obj
+[275/310] Building CXX object src\CMakeFiles\element.dir\ui\transportbar.cpp.obj
+[276/310] Building CXX object src\CMakeFiles\element.dir\ui\window.cpp.obj
+[277/310] Building CXX object src\CMakeFiles\element.dir\ui\viewhelpers.cpp.obj
+[278/310] Building CXX object src\CMakeFiles\element.dir\ui\virtualkeyboardview.cpp.obj
+[279/310] Building CXX object src\CMakeFiles\element.dir\utils.cpp.obj
+[280/310] Building CXX object src\CMakeFiles\element.dir\ui\windowmanager.cpp.obj
+[281/310] Building CXX object src\CMakeFiles\element.dir\urlhandler.cpp.obj
+[282/310] Building CXX object src\CMakeFiles\element.dir\__\mhac-overrides\datapath.cpp.obj
+[283/310] Building CXX object src\CMakeFiles\element.dir\__\mhac-overrides\graphbuilder.cpp.obj
+[284/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_core\juce_core_CompilationTime.cpp.obj
+[285/310] Building CXX object src\CMakeFiles\element.dir\__\mhac-overrides\graphmanager.cpp.obj
+[286/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_cryptography\juce_cryptography.cpp.obj
+[287/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_core\juce_core.cpp.obj
+[288/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_2.cpp.obj
+[289/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_basics\juce_gui_basics.cpp.obj
+[290/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_4.cpp.obj
+[291/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_3.cpp.obj
+[292/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_basics\juce_gui_basics_5.cpp.obj
+[293/310] Building C object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_graphics\juce_graphics_Sheenbidi.c.obj
+[294/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_events\juce_events.cpp.obj
+[295/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_data_structures\juce_data_structures.cpp.obj
+[296/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_gui_extra\juce_gui_extra.cpp.obj
+[297/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_graphics\juce_graphics.cpp.obj
+[298/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_osc\juce_osc.cpp.obj
+[299/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_graphics\juce_graphics_Harfbuzz.cpp.obj
+[300/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_dsp\juce_dsp.cpp.obj
+[301/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_basics\juce_audio_basics.cpp.obj
+[302/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_formats\juce_audio_formats.cpp.obj
+[303/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_devices\juce_audio_devices.cpp.obj
+[304/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless_ara.cpp.obj
+[305/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless_lv2_libs.cpp.obj
+[306/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_processors\juce_audio_processors.cpp.obj
+[307/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_utils\juce_audio_utils.cpp.obj
+[308/310] Building CXX object src\CMakeFiles\element.dir\__\dependencies\juce\modules\juce_audio_processors_headless\juce_audio_processors_headless.cpp.obj
+[309/310] Linking CXX static library src\element.lib
+[310/310] Linking CXX executable mhac_element_artefacts\Release\mhac_element.exe

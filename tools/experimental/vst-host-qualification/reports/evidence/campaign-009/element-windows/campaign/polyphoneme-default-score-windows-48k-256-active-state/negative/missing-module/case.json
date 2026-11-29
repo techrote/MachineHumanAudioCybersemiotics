@@ -1,0 +1,207 @@
+{
+  "artifact": {
+    "id": 15321228636,
+    "inner_archive": {
+      "path": "MHAC-VST-TTS-FOUNDRY-003.zip",
+      "sha256": "be40b483f79edec6fd94056ed9f941cbd8abca3b51fe6318aea3febea9e5e244"
+    },
+    "name": "MHAC-VST-TTS-FOUNDRY-003-Windows",
+    "run_id": 46289030240,
+    "sha256": "87232d9752654820d15694e9521bc40bcdf8944f8c0af788865a54c78bc859f7"
+  },
+  "block_size": 256,
+  "bundle_path": "MHACPolyphoneme.vst3",
+  "case_id": "polyphoneme-default-score-windows-48k-256-active-state",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "authored_score_editing": false,
+    "custom_editor_native_attachment": false,
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "standard_preset_import": false,
+    "stock_application": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Attempt the real host factory's advertised custom-editor wrapper lifecycle after all core state/audio observations. Preserve native VST3 attachment and authored-control interaction as BLOCKED without direct witnesses; a visible wrapper or JUCE snapshot must not imply native attachment or verified editor contents.",
+  "exercise_editor": true,
+  "expected": {
+    "audio_abs_tolerance": 1e-05,
+    "parameter_tolerance": 1e-06,
+    "peak_max": 1,
+    "rms_min": 1e-06
+  },
+  "frame_count": 96000,
+  "hold_reason": "The exact #837 Foundry003 M3 distribution remains Draft/HOLD with owner and catalogue gates open. Authenticated package intake permits only this additive independent-host infrastructure witness; no programme promotion, standard-preset adoption or owner listening acceptance is authorized.",
+  "identity_basis": {
+    "default_score_source": "tools/experimental/tts-foundry/vst-tts-foundry-003/authoring.hpp",
+    "intake_implementation_sha": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "intake_receipt_git_blob": "cba6c95ba72c7cb0cee9b887aec1104463d05fab",
+    "intake_run_id": 46296768376,
+    "package": "#837 exact Foundry003 M3 package; authenticated read-only distribution intake",
+    "parameter_source_sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+    "parameters_source": "tools/experimental/tts-foundry/vst-tts-foundry-003/vst3.cpp"
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "invocation_id": "28d05355-e5f3-4ec1-8b0a-6455669d4ab1",
+  "module_binary": "Contents/x86_64-win/MHACPolyphoneme.vst3",
+  "module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\negative\\missing-module\\does-not-exist.vst3",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\polyphoneme-default-score-windows-48k-256-active-state\\negative\\missing-module\\negative.els",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "The literal authenticated POLYPHONEME bundle must exist; another installed or rebuilt plugin cannot substitute."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "The actual instantiated processor CID must match the exact reviewed POLYPHONEME processor CID."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Malformed native host state must be refused rather than replaced with a fresh default-score graph."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "This default-score MIDI-triggered case requires nonzero audio; suppressing all driving note and parameter stimuli must fail its positive RMS requirement."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "2300",
+      "value": 0.6
+    },
+    {
+      "id": "2301",
+      "value": 0
+    },
+    {
+      "id": "2302",
+      "value": 0
+    },
+    {
+      "id": "2303",
+      "value": 0
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+    "Contents/Resources/moduleinfo.json": "5c954fe2912e1b0290dc9f3f1b63ca6ec687e6b7ddff749e78f89267acf5ac61",
+    "Contents/Resources/polyphoneme.uidesc": "93bc076b2a48738c275bae1384ef10779ce32243ae5bb844255d52db008fd6e1",
+    "Contents/x86_64-win/MHACPolyphoneme.vst3": "6497ce6d4c433310f64566816ce3fd36712409c18540fe78b9e08b3fd4afd447",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+    "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+    "name": "MHAC POLYPHONEME",
+    "parameters": [
+      {
+        "id": "2300",
+        "name": "Master gain"
+      },
+      {
+        "id": "2301",
+        "name": "MIDI channel 1 lane"
+      },
+      {
+        "id": "2302",
+        "name": "Tempo sync"
+      },
+      {
+        "id": "2303",
+        "name": "Transport restart"
+      }
+    ],
+    "type": "instrument"
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+    "tree": "c36672b5024257dcb2af4ca4f68f929243bfed0e"
+  },
+  "state_setup": "one_silent_processing_block",
+  "state_setup_rationale": "The exact source publishes processor parameter snapshots at process completion. One explicitly observed silent/no-MIDI block adopts the default authored score and configured gain before native save. Fresh restoration must recover parameters before any processing, then execute the same declared silent block. Runtime voices/cursors are intentionally not serialized.",
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2300",
+      "type": "parameter",
+      "value": 0.4
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    }
+  ]
+}

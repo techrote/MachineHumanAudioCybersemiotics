@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "kind": "derived-completed-lane-provenance-index",
+  "scope": "Authenticated Bespoke Linux campaign-009 diagnostic; original zero-MIDI setup remains failed",
+  "target_implementation_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+  "target_tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+  "target_run_id": 46299303099,
+  "selected_job_id": 141460596261,
+  "selected_job_conclusion": "failure",
+  "inspector": {
+    "implementation_sha": "5617adb989daef81ced025307cd9d6f09f369e07",
+    "tree": "4a9d196528925f10b2950352b8cebdd562085461",
+    "run_id": 46302065650,
+    "job_id": 141468994374,
+    "conclusion": "success",
+    "executed_test_methods": [
+      10,
+      7,
+      9
+    ],
+    "skipped": 0,
+    "record_count": 20,
+    "permissions": {
+      "Actions": "read",
+      "Contents": "read",
+      "Metadata": "read"
+    },
+    "output_artifact": {
+      "id": 15325984085,
+      "byte_size": 327227,
+      "api_declared_sha256": "e778b17bcffb1a0a9cd33fe08bbb9f44eb273d60cd9eecd497880bbadee67b37",
+      "independently_downloaded_output_archive": false
+    }
+  },
+  "authenticated_input": {
+    "artifact_id": 15325273492,
+    "byte_size": 140829,
+    "sha256": "d8a2999773cc23ed17baf73a05d95a14e2326e642464bc8081e6efdf93874745",
+    "rehash_and_all_member_crc_verified_by_actual_read_only_inspector": true
+  },
+  "observed": {
+    "host_build": "PASS",
+    "startup": "PASS",
+    "native_discovery": "PASS",
+    "native_runtime_processor_cid": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+    "native_runtime_controller_cid": "2D6BE914715C48AD91FEA2B7C08356E2",
+    "complete_parameter_inventory": "PASS",
+    "module_case": "FAIL",
+    "phase": "save",
+    "exit_code": 2,
+    "timed_out": false,
+    "error": "declared silent state setup received native MIDI input",
+    "setup": {
+      "actual_calls": 1,
+      "frames": 256,
+      "channels": 2,
+      "observed_native_midi_events": 17,
+      "requested_stimulus_parameter_events": 0,
+      "finite": true,
+      "rms": 0,
+      "peak": 0
+    },
+    "native_project_saved": false,
+    "primary_render_executed": false,
+    "restore_executed": false,
+    "interpretation_limit": "Seventeen native MIDI events are observed; their byte/type interpretation as host pressure initialization is a source inference until bounded event-byte instrumentation supplies an actual witness."
+  },
+  "preservation": {
+    "raw_files": 19,
+    "raw_bytes": 478980,
+    "all_git_blob_ids_match_ci_original_byte_ids": true,
+    "raw_line_endings_preserved": true,
+    "binary_members": "Retained in the authenticated original artifact and the diagnostic archive; not reconstructed from derived JSON."
+  },
+  "files": [
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/job.log",
+      "lane": "bespoke-linux",
+      "member": "job.log",
+      "type": "raw_text",
+      "byte_size": 88236,
+      "sha256": "5bd832098b6743be8e6ce677c6320736495b09b32585935829516c31a763ab54",
+      "git_blob_sha1": "8f427b62b66ab4612b1ed94927af27b4789f863d"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/infrastructure.json",
+      "lane": "bespoke-linux",
+      "member": "infrastructure.json",
+      "type": "raw_text",
+      "byte_size": 728,
+      "sha256": "59dfa084bff2647877c0ad489f0f9fbeb921404448c90d3cb0eb7a2ae4f0b965",
+      "git_blob_sha1": "da16dda6afd606d42ad2f7f7daf411f2d143ef05"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/host-build.json",
+      "lane": "bespoke-linux",
+      "member": "host-build.json",
+      "type": "raw_text",
+      "byte_size": 91302,
+      "sha256": "0dcd5dbdcc8629bb000eb07cddb15dbbb3ca0244909bd3a50818534f8e4fd987",
+      "git_blob_sha1": "5d08774c81945bac669be1638160082b9ae7b556"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/adapter-build-receipt.json",
+      "lane": "bespoke-linux",
+      "member": "adapter-build-receipt.json",
+      "type": "raw_text",
+      "byte_size": 36422,
+      "sha256": "b8952456200368de25142eb07bbee5d97b35f6364ae4f298833e467b9dedfc90",
+      "git_blob_sha1": "4e22a39145049dfdb139c7c9c2416044c6558f7c"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/campaign.json",
+      "lane": "bespoke-linux",
+      "member": "campaign/campaign.json",
+      "type": "raw_text",
+      "byte_size": 559,
+      "sha256": "207f9e42807380177cd4da866107fe4711934f73e20caf7858db882da5b3d745",
+      "git_blob_sha1": "c07a311b1d4c41a41a022a030181f233be42edff"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/campaign-junit.xml",
+      "lane": "bespoke-linux",
+      "member": "campaign/campaign-junit.xml",
+      "type": "raw_text",
+      "byte_size": 744,
+      "sha256": "b488db47099e59bdac638cff40c89f214dcb1fafbd4b9e1e73190fecfe9239ce",
+      "git_blob_sha1": "ce31a1c3069dacafa6cb0f23e51a50b10c5a1d0a"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/startup/startup-probe.json",
+      "lane": "bespoke-linux",
+      "member": "startup/startup-probe.json",
+      "type": "raw_text",
+      "byte_size": 97246,
+      "sha256": "56800e7f9d3cb67f0d4da2773b606283958f87a59f4d6c97b02c77dcb9315afb",
+      "git_blob_sha1": "e3bad07120df640ddf65bbc27741fb8de23d2d34"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/startup/adapter.json",
+      "lane": "bespoke-linux",
+      "member": "startup/adapter.json",
+      "type": "raw_text",
+      "byte_size": 1860,
+      "sha256": "96187f07f2d40fd8c096e1bc7f634322242946181f617389b4ffd6c665bbb4fe",
+      "git_blob_sha1": "1937bb9fde203fe0010c9451d03cb9e663915183"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/startup/process.log",
+      "lane": "bespoke-linux",
+      "member": "startup/process.log",
+      "type": "raw_text",
+      "byte_size": 910,
+      "sha256": "baf9556557ef8570470a6256ce8475ea32f49a7f8e5f3cb05dea887fa793dfec",
+      "git_blob_sha1": "b8cc7a9a16ef5760f423ac216cbcf54cdb9b2c15"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/startup/save-startup-trace.jsonl",
+      "lane": "bespoke-linux",
+      "member": "startup/save-startup-trace.jsonl",
+      "type": "raw_text",
+      "byte_size": 2616,
+      "sha256": "c61d7417ca467f14890ac76697e0f94009c0bb64bae6912232178699098c4671",
+      "git_blob_sha1": "564e70a7448941603af4010db38a53e3b264aa98"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/startup/native-crash/collection.json",
+      "lane": "bespoke-linux",
+      "member": "startup/native-crash/collection.json",
+      "type": "raw_text",
+      "byte_size": 553,
+      "sha256": "b7cccb4d11ee9d3c1117510a9c8f12d4110b46c249224a2c49234037da1ab479",
+      "git_blob_sha1": "0b5a72ee466baa08c998524a9c1828103ca9c004"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json",
+      "type": "raw_text",
+      "byte_size": 98802,
+      "sha256": "019f1bbc76e1f915d07a08b9b79abfab9c7133eda04fe489beda6b71003dbc71",
+      "git_blob_sha1": "b4c7ccf77db815d3a51277cd8d13cec1199273c3"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/junit.xml",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/junit.xml",
+      "type": "raw_text",
+      "byte_size": 2160,
+      "sha256": "6a95a7f41526801785e16da5fccf35afba0d33c9641e5cc402583bc71190c0cc",
+      "git_blob_sha1": "5eee326a8d0ae68187cdd85d74931f07a20a61ec"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+      "type": "raw_text",
+      "byte_size": 7001,
+      "sha256": "fd133f5cf9092966c217f5f1203b1a62ca56cb845ea2654f6418f8319835b788",
+      "git_blob_sha1": "5046adf56daa51c1f5136a2b003591ea315153f1"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/adapter.json",
+      "type": "raw_text",
+      "byte_size": 4894,
+      "sha256": "2ba6e58170645f6ba5f39f957f36048545061cc315706e3bee81b545319cdbbe",
+      "git_blob_sha1": "c7aef0b44f728806cab31c44fd78a83e46ca3517"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/process.log",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/process.log",
+      "type": "raw_text",
+      "byte_size": 910,
+      "sha256": "baf9556557ef8570470a6256ce8475ea32f49a7f8e5f3cb05dea887fa793dfec",
+      "git_blob_sha1": "b8cc7a9a16ef5760f423ac216cbcf54cdb9b2c15"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/save-startup-trace.jsonl",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/save-startup-trace.jsonl",
+      "type": "raw_text",
+      "byte_size": 2582,
+      "sha256": "ae001a20ca84e6c1c2e0e64c84f345e7e9b77a9f1dfd5db709f53848c068c763",
+      "git_blob_sha1": "769b63d0b769003d5fe4df1c84568f5f4e891da4"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/native-crash/collection.json",
+      "lane": "bespoke-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/native-crash/collection.json",
+      "type": "raw_text",
+      "byte_size": 614,
+      "sha256": "2900a6a2bd1f6bdca4c434f49e57df545eb68044e64b2a91f3cf20ae0c39a50f",
+      "git_blob_sha1": "59ee04c6c389eff9d57538d73f00f57660e5928e"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/bespoke-linux/host-build.log",
+      "lane": "bespoke-linux",
+      "member": "host-build.log",
+      "type": "raw_text_tail",
+      "byte_size": 40841,
+      "sha256": "fac269d3e0b987ec6621326b039dbfa59a980c7bcc70e6bebf665142e7aadabf",
+      "git_blob_sha1": "942e0dfd48d202add0630f5345ea44a730576915",
+      "offset_bytes": 0,
+      "original_byte_size": 40841,
+      "original_sha256": "fac269d3e0b987ec6621326b039dbfa59a980c7bcc70e6bebf665142e7aadabf"
+    }
+  ],
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

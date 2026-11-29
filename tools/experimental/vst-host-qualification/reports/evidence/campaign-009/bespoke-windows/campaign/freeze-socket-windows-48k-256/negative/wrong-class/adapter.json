@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "case_id": "freeze-socket-windows-48k-256",
+  "invocation_id": "06829df7-5178-4cee-b52a-130e68b7c330",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "phase": "save",
+  "status": "FAIL",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\wrong-class\\negative.bsk",
+  "qualification_kind": "instrumented-application",
+  "physical_audio_device": false,
+  "checks": {
+    "discovery": {
+      "status": "PASS",
+      "detail": "Bespoke KnownPluginList/format manager scanned the exact extracted distribution bundle"
+    },
+    "identity": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "processing": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "parameters": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "state": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "topology": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "editor": {
+      "status": "BLOCKED",
+      "detail": "not yet executed"
+    },
+    "execution": {
+      "status": "FAIL",
+      "detail": "runtime processor CID mismatch"
+    }
+  },
+  "startup_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\wrong-class\\save-startup-trace.jsonl",
+  "windows_exception_trace_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\negative\\wrong-class\\save-windows-exceptions.jsonl",
+  "loaded_runtime_libraries": [
+    {
+      "name": "opengl32.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\OPENGL32.dll",
+      "loaded": true
+    },
+    {
+      "name": "libgallium_wgl.dll",
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "loaded": true
+    }
+  ],
+  "startup_graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe",
+    "vendor": "Mesa"
+  },
+  "graphics": {
+    "opengl_version": "3.3 (Compatibility Profile) Mesa 26.2.8",
+    "renderer": "softpipe"
+  },
+  "loaded_module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "loaded_path_kind": "declared_binary",
+  "declared_module_binary_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\freeze-socket-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Effects\\MHACFreezeSocket.vst3\\Contents\\x86_64-win\\MHACFreezeSocket.vst3",
+  "plugin": {
+    "name": "MHAC Freeze Socket",
+    "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+    "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+    "type": "effect",
+    "juce_unique_id": "851e53ad",
+    "category": "Fx|Modulation",
+    "input_channels": 2,
+    "output_channels": 2,
+    "parameters": [
+      {
+        "id": "100",
+        "name": "Rate (log)",
+        "value": 0.5
+      },
+      {
+        "id": "101",
+        "name": "Depth",
+        "value": 0.800000011920929
+      },
+      {
+        "id": "102",
+        "name": "Mix",
+        "value": 1.0
+      },
+      {
+        "id": "103",
+        "name": "Freeze contract",
+        "value": 0.0
+      },
+      {
+        "id": "104",
+        "name": "Hold",
+        "value": 0.0
+      },
+      {
+        "id": "105",
+        "name": "Step A",
+        "value": 1.0
+      },
+      {
+        "id": "106",
+        "name": "Step B",
+        "value": 0.25
+      },
+      {
+        "id": "107",
+        "name": "Step C",
+        "value": 0.75
+      },
+      {
+        "id": "108",
+        "name": "Step D",
+        "value": 0.1000000014901161
+      },
+      {
+        "id": "109",
+        "name": "Bypass",
+        "value": 0.0
+      }
+    ]
+  },
+  "detail": "runtime processor CID mismatch",
+  "error": "runtime processor CID mismatch"
+}

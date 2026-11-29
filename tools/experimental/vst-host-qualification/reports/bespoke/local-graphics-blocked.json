@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "host": "bespoke",
+  "platform": "linux-x86_64",
+  "status": "BLOCKED",
+  "evidence_class": "environment-readiness",
+  "application_execution_attempted": false,
+  "plugin_instantiation_attempted": false,
+  "reason": "Local Xvfb cannot create Unix-domain listening sockets; independently reproduced AF_UNIX EPERM in executor. No socket-access workaround attempted.",
+  "evidence": {
+    "log": "local-xvfb-blocked.log",
+    "sha256": "4acf7d9595d16f6e395915ce2122f53639f15b9083f536da03fbffb59dedb4f3"
+  },
+  "stock_application_status": "BLOCKED",
+  "physical_owner_audition_status": "BLOCKED",
+  "promotion_authorized": false
+}

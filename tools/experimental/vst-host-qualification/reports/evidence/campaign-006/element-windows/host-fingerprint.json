@@ -1,0 +1,103 @@
+{
+  "adapter_source_sha256": "9c98ee90597a9d41419bda1960a1349848f5a4417a371f8240f061267378d4a5",
+  "build_helpers": {
+    "acquire.py": "a72bd3e75a392d98c504bdc2e0af2df536e2af2c23849e00526faeee49c107ff",
+    "build_host.py": "a936cea35203b675c83cfee312929edfabc55d633fe8c5ffffaecefcce624a34",
+    "campaign.py": "a3bbe8cc928384f9ea704e4bec34b9ffb128c6980094fc59a656296d1f2534f9",
+    "common.py": "fa881cff1e3fdf4bb936610d923365a722505e9c4f4e410b95514ae32dc28672",
+    "diagnostics.py": "468ac2c1fda50f1891c538ad557f32af8605a37d60f45f9f442326a490f6cc32",
+    "infrastructure_receipt.py": "06e9f0a59c9b0b6adce7bf6919602f02ff86b7efdbb8fb71c3fd4a945c12d6dd",
+    "run.py": "c3b611ef67ed9a5e86f5445ca3adce2193f98a594dc253203f4c4b31419eb87c",
+    "startup_probe.py": "8c5118959e0f40927101009c5487017cacceeb20595ebf0b699af08a1cfb2e3b",
+    "windows_boost.py": "2f171afdbbaac7ddd2f3ce89a0ca35ff89dfca13fb212900617f620391fb65ca"
+  },
+  "build_helpers_sha256": "64372a0c84ac95bc66b2dee44d7733ce285136f768eebbce94bfc5bd68bfeb1a",
+  "cache_key": "2a48b0080a7bf6ce1bda0e587d2c07f8ff320c04681423c9b244c0aa76a8904e",
+  "host": "element",
+  "host_lock": {
+    "actions_cache_policy": {
+      "publication_allowed": true,
+      "reason": "Exact build cache retains corresponding upstream and recursive source, adapter/build instructions and notices. No standalone host binary delivery artifact is published.",
+      "status": "ALLOWED"
+    },
+    "build_options_policy": {
+      "asio": false,
+      "automatic_updater": false,
+      "configuration": "Release",
+      "physical_audio_device": false,
+      "vst2_hosting": false,
+      "vst3_hosting": true
+    },
+    "build_script": "adapters/element/build.py",
+    "dependencies": {
+      "deps/clap-juce-extensions": {
+        "sha": "645ed2fd0949d36639e3d63333f26136df6df769",
+        "tree": "b6806d8524179195772e9b50f9c4818fd1991c2e",
+        "url": "https://github.com/free-audio/clap-juce-extensions"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap": {
+        "sha": "df8f16c69ba1c1a15fb105f0c5a2e5b9ac6be742",
+        "tree": "28a5b3866a672b1d8fbe5ea5ef028d0a57e21714",
+        "url": "https://github.com/free-audio/clap.git"
+      },
+      "deps/clap-juce-extensions/clap-libs/clap-helpers": {
+        "sha": "7b53a685e11465154b4ccba3065224dbcbf8a893",
+        "tree": "7ac36fb7fadcb406f447809e852b8cb1ffe20f96",
+        "url": "https://github.com/free-audio/clap-helpers.git"
+      },
+      "juce": {
+        "sha": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+        "tree": "6d56aa6aa551eaa574cb40bc15dc8c820dd6bfeb",
+        "url": "https://github.com/juce-framework/JUCE.git"
+      },
+      "sol2": {
+        "sha": "c1f95a773c6f8f4fde8ca3efe872e7286afe4444",
+        "tree": "34a10d6b127f4afc914c1049e6250718fdf1d6bb",
+        "url": "https://github.com/ThePhD/sol2.git"
+      }
+    },
+    "qualification_kind": "instrumented-application",
+    "repository": "https://github.com/kushview/element.git",
+    "sha": "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac",
+    "source_archives": {
+      "windows-x64": {
+        "boost": {
+          "file": "boost_1_87_0.zip",
+          "metadata_url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip.json",
+          "prefix": "boost_1_87_0",
+          "release_commit": "c89e6267665516192015a9e40955e154466f4f68",
+          "sha256": "f367a218d27b23b568956bacf56d08d2c1d9647211337136be8cac5cb2ff0828",
+          "url": "https://archives.boost.io/release/1.87.0/source/boost_1_87_0.zip",
+          "version": "1.87.0"
+        }
+      }
+    },
+    "stock_application_required_separately": true,
+    "tree": "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
+  },
+  "schema_version": 1,
+  "toolchain": {
+    "boost_headers_sha256": "5eaa107f4b933c4bcdd4e06f3843391d7c921555a65a426696e75299a2a5c1e6",
+    "boost_version": "108700",
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "compiler": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nusage: cl [ option... ] filename... [ /link linkoption... ]",
+    "compiler_environment": {
+      "CC": null,
+      "CFLAGS": null,
+      "CXX": null,
+      "CXXFLAGS": null,
+      "LDFLAGS": null,
+      "VCToolsVersion": "14.44.35207",
+      "WindowsSDKVersion": "10.0.26100.0\\"
+    },
+    "installed_packages_hash_format": "canonical-json-string-utf8",
+    "installed_packages_sha256": "429bececbda5e6a8165fb5a17f800693ca82143d57fc80be8ec2565ac4c55fce",
+    "installed_packages_text": "Windows image and MSVC identity recorded",
+    "machine": "AMD64",
+    "ninja": "1.11.1.git.kitware.jobserver-1",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "runner_image": "win22",
+    "runner_image_version": "20261123.376.1",
+    "system": "Windows-2022Server-10.0.20348-SP0"
+  }
+}

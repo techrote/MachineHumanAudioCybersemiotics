@@ -1,0 +1,162 @@
+{
+  "artifact_id": 15320312128,
+  "artifact_sha256": "c71712b8fdc13ef8c6be5eec8ca94f93285a0c8bf24af85407dcb7cd6494c722",
+  "campaign_status": "FAIL",
+  "cases": {
+    "freeze-socket-windows-48k-256": {
+      "negatives": {},
+      "phases": {
+        "restore": {
+          "reason": "Configured/restored parameter value mismatch: 101 (Depth) expected 0.500000000 actual 0.800000012",
+          "status": "FAIL"
+        },
+        "save": {
+          "audio_sha256": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "f836da339ef13a33ff7a23851858d556dd245bb37c53618177d53d3378ceb620",
+          "optional_editor": "PASS",
+          "peak": 0.10000000149011612,
+          "rms": 0.0621681984595399,
+          "status": "PASS"
+        }
+      },
+      "state_qualification_mode": "stopped-save",
+      "status": "FAIL"
+    },
+    "freeze-socket-windows-48k-256-active-state": {
+      "negatives": {
+        "malformed-state": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Malformed or incompatible native Element session",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "missing-module": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Exact extracted module path does not exist",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "no-signal": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Output RMS below case-specific lower bound",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "wrong-class": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Actual instantiated VST3 processor CID mismatch",
+          "exit": 1,
+          "status": "PASS"
+        }
+      },
+      "phases": {
+        "restore": {
+          "audio_sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "e5b988a4cc04d66a53284e534be9adf9af7050b26fb7bb94429ed84bd11a63fa",
+          "optional_editor": "PASS",
+          "peak": 0.10000000149011612,
+          "rms": 0.06218820451246941,
+          "status": "PASS"
+        },
+        "save": {
+          "audio_sha256": "421795875afbb0bae9a0020e02cf5190d31e038cb5f3cadc64e755b8bc81c276",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "e5b988a4cc04d66a53284e534be9adf9af7050b26fb7bb94429ed84bd11a63fa",
+          "optional_editor": "PASS",
+          "peak": 0.10000000149011612,
+          "rms": 0.06218820451246941,
+          "status": "PASS"
+        }
+      },
+      "state_qualification_mode": "active-save-after-one-silent-block",
+      "status": "PASS"
+    },
+    "golden-receipt-windows-48k-256": {
+      "negatives": {},
+      "phases": {
+        "restore": {
+          "reason": "Configured/restored parameter value mismatch: 202 (Span (0.2-1.5 s)) expected 0.500000000 actual 0.399999976",
+          "status": "FAIL"
+        },
+        "save": {
+          "audio_sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "8f42a96de9d4d0e38b2e8f2812ef2f54b5e368afde7ae9d3d6616894e14345b6",
+          "optional_editor": "PASS",
+          "peak": 0.03938128426671028,
+          "rms": 0.006726826942893022,
+          "status": "PASS"
+        }
+      },
+      "state_qualification_mode": "stopped-save",
+      "status": "FAIL"
+    },
+    "golden-receipt-windows-48k-256-active-state": {
+      "negatives": {
+        "malformed-state": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Malformed or incompatible native Element session",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "missing-module": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Exact extracted module path does not exist",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "no-signal": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Output RMS below case-specific lower bound",
+          "exit": 1,
+          "status": "PASS"
+        },
+        "wrong-class": {
+          "actual_refusal_status": "FAIL",
+          "diagnostic": "Actual instantiated VST3 processor CID mismatch",
+          "exit": 1,
+          "status": "PASS"
+        }
+      },
+      "phases": {
+        "restore": {
+          "audio_sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "2e51712a54c9a931dbfccc9659b53c91af59cd86d464102bf6fb3fcf9ae1909d",
+          "optional_editor": "PASS",
+          "peak": 0.03938128426671028,
+          "rms": 0.006726826942893022,
+          "status": "PASS"
+        },
+        "save": {
+          "audio_sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024",
+          "native_calls": 375,
+          "native_frames": 96000,
+          "native_project_sha256": "2e51712a54c9a931dbfccc9659b53c91af59cd86d464102bf6fb3fcf9ae1909d",
+          "optional_editor": "PASS",
+          "peak": 0.03938128426671028,
+          "rms": 0.006726826942893022,
+          "status": "PASS"
+        }
+      },
+      "state_qualification_mode": "active-save-after-one-silent-block",
+      "status": "PASS"
+    }
+  },
+  "distinct_invocation_count": 16,
+  "infrastructure_sha": "5e8e907fdb40d266d6aa8dcb35472b42a50b8aad",
+  "infrastructure_tree": "5b8f407e0cb9d09677d6ec65a4d6aa6afa702bab",
+  "job_id": 141415649066,
+  "review_kind": "Independent common-decision and raw-file remeasurement by specialist C; not human audition",
+  "run_id": 46285046658,
+  "schema_version": 1,
+  "scope": "Two explicit active-state fixtures pass; original stopped restorations fail; no broad M1 or promotion/stock/human acceptance.",
+  "status": "PASS"
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "origin": {
+    "inspector_sha": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "workflow_run_id": 46296768322,
+    "job_id": 141452413595,
+    "description": "Parsed actual admission record from decoded completed job log; no host lane was expanded."
+  },
+  "tests": {
+    "run": 10,
+    "skipped": 0,
+    "outcome": "OK",
+    "duration_seconds": 0.002
+  },
+  "admission": {
+    "action": "synchronize",
+    "api_request_count": 14,
+    "before": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "before_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+      ".github/workflows/vst-independent-hosts.yml": "31f8adafdd358eff2f765bcc74168fe934954a11",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "8942fde6c30dc818a2d5d6c2789280745c6d3fb0"
+    },
+    "before_tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88",
+    "changed_paths": [],
+    "comparison_basis": "actual-synchronize-before-to-head",
+    "decision": "SKIP",
+    "head": "ef14ad7e546ef8de1e9ce57a53a3095012ed9a9f",
+    "head_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+      ".github/workflows/vst-independent-hosts.yml": "31f8adafdd358eff2f765bcc74168fe934954a11",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "8942fde6c30dc818a2d5d6c2789280745c6d3fb0"
+    },
+    "head_tree": "a1f3b57e5deb15eed19172c6243bbf136deb8276",
+    "profile": "hosts",
+    "promotion_authorized": false,
+    "qualification_credit": false,
+    "reason": "fixed watched blobs are unchanged in this update",
+    "run": false,
+    "schema_version": 1
+  },
+  "qualification_job": {
+    "id": 141452486486,
+    "name": "qualification",
+    "conclusion": "skipped"
+  },
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

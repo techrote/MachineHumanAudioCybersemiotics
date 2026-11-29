@@ -1,0 +1,2072 @@
+{
+  "adapter_files": {
+    "MHACQualification.cpp": "eebbfe187f0524bd58926f68647c08ae61070d3bef1441bb8ac7d0de73dfaecd",
+    "MHACQualification.h": "e59d6f4657d2df15ffa7038b1e57f353427d3c97afab116607ccefe3585d7d40",
+    "build.py": "8b345eb6221be750ceb17c3479185997940c0752ebdd1a0735f69553720de40f",
+    "provision_windows_opengl.py": "97dc140e32ff9775b3a9241c79ee197f6f660696bd78afab12a8e7397e931e68",
+    "upstream.patch": "a36e2c957abf2efc3ed1bb351bfe901178eb7b9453725985153180f2e16efcbf",
+    "windows-opengl-lock.json": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4"
+  },
+  "build_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBESPOKE_MHAC_QUALIFICATION=ON",
+    "-DBESPOKE_ENABLE_PYTHON=OFF",
+    "-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON",
+    "-DBESPOKE_PORTABLE=OFF",
+    "-DBESPOKE_USE_CCACHE=OFF",
+    "-DBESPOKE_VST2_SDK_LOCATION=",
+    "-DBESPOKE_ASIO_SDK_LOCATION=",
+    "-DBESPOKE_SPACEMOUSE_SDK_LOCATION=",
+    "-DBESPOKE_SYSTEM_JUCE=OFF",
+    "-DBESPOKE_DEVENDORED_SYSTEM_JUCE=OFF",
+    "-DBESPOKE_SYSTEM_PYBIND11=OFF",
+    "-DBESPOKE_SYSTEM_JSONCPP=OFF",
+    "-DBESPOKE_SYSTEM_TUNING_LIBRARY=OFF",
+    "-DBESPOKE_SYSTEM_ABLETONLINK=OFF",
+    "-DBESPOKE_SYSTEM_READERWRITERQUEUE=OFF",
+    "-DBESPOKE_JUCE_LOCATION=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\source\\libs\\JUCE",
+    "--windows-software-opengl"
+  ],
+  "cmake_version": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+  "configure_command": [
+    "cmake",
+    "-S",
+    "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\source",
+    "-B",
+    "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build",
+    "-G",
+    "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBESPOKE_MHAC_QUALIFICATION=ON",
+    "-DBESPOKE_ENABLE_PYTHON=OFF",
+    "-DBESPOKE_ENABLE_PLUGIN_HOSTING=ON",
+    "-DBESPOKE_PORTABLE=OFF",
+    "-DBESPOKE_USE_CCACHE=OFF",
+    "-DBESPOKE_VST2_SDK_LOCATION=",
+    "-DBESPOKE_ASIO_SDK_LOCATION=",
+    "-DBESPOKE_SPACEMOUSE_SDK_LOCATION=",
+    "-DBESPOKE_SYSTEM_JUCE=OFF",
+    "-DBESPOKE_DEVENDORED_SYSTEM_JUCE=OFF",
+    "-DBESPOKE_SYSTEM_PYBIND11=OFF",
+    "-DBESPOKE_SYSTEM_JSONCPP=OFF",
+    "-DBESPOKE_SYSTEM_TUNING_LIBRARY=OFF",
+    "-DBESPOKE_SYSTEM_ABLETONLINK=OFF",
+    "-DBESPOKE_SYSTEM_READERWRITERQUEUE=OFF",
+    "-DBESPOKE_JUCE_LOCATION=D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\source\\libs\\JUCE"
+  ],
+  "configured_cmake_values": {
+    "BESPOKE_ABLETONMOVE_SUPPORT": "ON",
+    "BESPOKE_ASIO_SDK_LOCATION": "",
+    "BESPOKE_DEVENDORED_SYSTEM_JUCE": "OFF",
+    "BESPOKE_DEV_SIGN_AS": "",
+    "BESPOKE_ENABLE_PLUGIN_HOSTING": "ON",
+    "BESPOKE_ENABLE_PYTHON": "OFF",
+    "BESPOKE_JUCE_LOCATION": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\source\\libs\\JUCE",
+    "BESPOKE_MHAC_QUALIFICATION": "ON",
+    "BESPOKE_NIGHTLY": "OFF",
+    "BESPOKE_PORTABLE": "OFF",
+    "BESPOKE_PSMOVE_SUPPORT": "OFF",
+    "BESPOKE_PUSH2_SUPPORT": "ON",
+    "BESPOKE_PYTHON_ROOT": "",
+    "BESPOKE_RELIABLE_VERSION_INFO": "ON",
+    "BESPOKE_SPACEMOUSE_SDK_LOCATION": "",
+    "BESPOKE_SYSTEM_ABLETONLINK": "OFF",
+    "BESPOKE_SYSTEM_JSONCPP": "OFF",
+    "BESPOKE_SYSTEM_JUCE": "OFF",
+    "BESPOKE_SYSTEM_PYBIND11": "OFF",
+    "BESPOKE_SYSTEM_READERWRITERQUEUE": "OFF",
+    "BESPOKE_SYSTEM_TUNING_LIBRARY": "OFF",
+    "BESPOKE_USE_ASAN": "OFF",
+    "BESPOKE_USE_CCACHE": "OFF",
+    "BESPOKE_VST2_SDK_LOCATION": "",
+    "CMAKE_CXX_COMPILER": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_C_COMPILER": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+    "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS",
+    "CMAKE_C_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_EXE_LINKER_FLAGS": "/machine:x64",
+    "CMAKE_MAKE_PROGRAM": "C:/hostedtoolcache/windows/Python/3.12.10/x64/Scripts/ninja.exe"
+  },
+  "configured_dependency_policy": {
+    "BESPOKE_DEVENDORED_SYSTEM_JUCE": "OFF",
+    "BESPOKE_ENABLE_PLUGIN_HOSTING": "ON",
+    "BESPOKE_ENABLE_PYTHON": "OFF",
+    "BESPOKE_JUCE_LOCATION": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\source\\libs\\JUCE",
+    "BESPOKE_MHAC_QUALIFICATION": "ON",
+    "BESPOKE_PORTABLE": "OFF",
+    "BESPOKE_SYSTEM_ABLETONLINK": "OFF",
+    "BESPOKE_SYSTEM_JSONCPP": "OFF",
+    "BESPOKE_SYSTEM_JUCE": "OFF",
+    "BESPOKE_SYSTEM_PYBIND11": "OFF",
+    "BESPOKE_SYSTEM_READERWRITERQUEUE": "OFF",
+    "BESPOKE_SYSTEM_TUNING_LIBRARY": "OFF",
+    "BESPOKE_USE_CCACHE": "OFF"
+  },
+  "dependencies": {
+    "libs/JUCE": "4f43011b96eb0636104cb3e433894cda98243626",
+    "libs/ableton-link": "a4e4c2f3e598e28e5bea90002f954b997b8c8c53",
+    "libs/ableton-link/modules/asio-standalone": "01b4e87c04abd4daec58e40463bcdc150085b269",
+    "libs/exprtk": "ca58bbd8bcf1165dbe20268e91ccfd2d0e18e5dc",
+    "libs/json/jsoncpp": "5defb4ed1a4293b8e2bf641e16b156fb9de498cc",
+    "libs/oddsound-mts/MTS-ESP": "fcfaa59a043d515d288c9d587bf61a0a7d7571a8",
+    "libs/pybind11": "d6ae0e163a6fb414c81c7f4a98291460e5a18bfe",
+    "libs/readerwriterqueue": "8e7627d18c2108aca178888d88514179899a044f",
+    "libs/tuning-library": "eb8617be49ac3c2436cf54de6bff94a1b1c94acf"
+  },
+  "executable": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\BespokeSynth.exe",
+  "executable_sha256": "309c731f11fd87d8ec7ca5ac0e92c798a9cc86968fd23e9d4c87e31d1d9eca8e",
+  "host": "bespoke",
+  "host_source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "host_source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+  "juce_version": "7.0.12",
+  "modified_host_binary_redistribution": "not-authorized-by-this-build-receipt",
+  "qualification_kind": "instrumented-application",
+  "runtime_libraries": [
+    {
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\opengl32.dll",
+      "role": "windows-software-opengl",
+      "sha256": "989bd37586f7b4305fc9b1f94f9bd6c3e94e84e0586cb43602f4ac80ffe5f262"
+    },
+    {
+      "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+      "role": "windows-software-opengl",
+      "sha256": "8abf6cbfe08bd6b924c51bffb8f3323ab8e4908c07c1ecb46a082a3497a6045e"
+    }
+  ],
+  "runtime_resources": [
+    {
+      "payload": {
+        "bespoke_default.png": "675d796027f0d264c6a83f8df0ac43627701646770099258d03eda4160be8c9c",
+        "frabk.ttf": "9ad3d0e5ef31c4a9a98cb0e169e4e625286aa34c712add3e001c0100138730d4",
+        "frabk_m.ttf": "f103d31608ff1fa1b861ff297b16a49a74441dae98ce12c506a7085c01de9a11",
+        "galmuri7.sfn.gz": "75b5d15d496e1e05ebefb3656589f0f103f2b746dfc3e45398a98b7b743b731d",
+        "help.txt": "c8553c9ec0f78880a416c292babbafef84b616c4007d720f2fd6b0d6efce673f",
+        "iosevka-type-light.ttf": "3545bf37f4477ee25e7cb574e083d857083b8fbc7419f58178420d11a16aaf7f",
+        "noise.jpg": "99887cd7eff02d04ec39c2b57d3ad060269157a173b385ea39dc48d57993a033",
+        "osc_support.txt": "ee1d4a0cc8993650713b7a2e371fbc733ab6340905e1222bc677cbbb7fa7c69c",
+        "python_stubs/abletongriddevice/__init__.pyi": "4a0ffdba15852d80024c18bc10a311005286d72bb3d39d620f3a9f8d2f669d3c",
+        "python_stubs/basslinesequencer/__init__.pyi": "41b7d530dbabe41150a446f144f0bdf6cc11eda3e948df14674c4b66de7088f5",
+        "python_stubs/beats/__init__.pyi": "2bc6e80f012ba074d0faff96c65ecb5a092f6ffeacca39d9875a91b01289d31c",
+        "python_stubs/bespoke/__init__.pyi": "55318cf620f97889d1949921590cf8a5a73e96213b84cb495d35851e25e5ee9e",
+        "python_stubs/drumplayer/__init__.pyi": "1b996a0e6348845dc821172deb13c8a908a01de4a5986d03b2a77e8f31cb1058",
+        "python_stubs/drumsequencer/__init__.pyi": "eaab2b910f302d298c8b72a2b175ec58fb21e869a8501ef000f88ee4bf62136c",
+        "python_stubs/envelope/__init__.pyi": "c77a93649bd2989c8b012adbeb5cda46e5f02773689a610977563c4def0721f1",
+        "python_stubs/grid/__init__.pyi": "575368efa211ee3d9293ad23b8b2c21430de12a0ca0123639620b18052f378de",
+        "python_stubs/interface/__init__.pyi": "5b6d91d821dc004a8e2903c0682cd2709a66ef5b44b7db6af56d0ab3ebe540a3",
+        "python_stubs/linnstrument/__init__.pyi": "3b5093a1a39a1ac6cc3c686c1df0f66606cf33b7469da100a846353696e85533",
+        "python_stubs/me/__init__.pyi": "5181cbef74bd2405f59f1e2a9255a8b0726d1e1f3e922c57ccb6aa4dfdb9c329",
+        "python_stubs/midicontroller/__init__.pyi": "cef7a8731280f4d7503794b3d800e7f56ecc84314f3ed22d93b91f647360e203",
+        "python_stubs/module/__init__.pyi": "b49828e1a5cc19f5e8f7eb36169582d9fb4e57ac8c8f78484be9af64266e38f7",
+        "python_stubs/notecanvas/__init__.pyi": "96e0fd4a2490f9679b25c6f8c76f2d1185be0f65e2a9a213d7157a4980a53cad",
+        "python_stubs/notesequencer/__init__.pyi": "3ea0b55b86c334f38938debf645b35cfa03bd935046b0bb380c3d8e8a480f31b",
+        "python_stubs/osccontroller/__init__.pyi": "685d165b6d86be8389dd47ec9fcda6356c61c5d5f7617817c7ba22b094396e75",
+        "python_stubs/oscoutput/__init__.pyi": "28777153828a809c5c77a0574bee07c034a45629d384738a9bf2d38db0c4f608",
+        "python_stubs/sampleplayer/__init__.pyi": "aa562ee7a9baa726b3c3191d4e7ba6a04572bfde34ee696dd75b37566f46b75c",
+        "python_stubs/sessionorganizer/__init__.pyi": "6213567bb745e8a09c84b6e010413763c7844a3c2fb5a482d0ce039db64a3b46",
+        "python_stubs/snapshots/__init__.pyi": "f5bdff422d1632a7cbd3263d305eedde887ce8b00cd3f013cd706f8fbf8a9bd0",
+        "python_stubs/trackorganizer/__init__.pyi": "e12afc703d1ad91ef14d1d85f435379a788ad40fb08fb5bcccb2911ccd88fe33",
+        "python_stubs/vstplugin/__init__.pyi": "f4416fcb939b4354cff0592e1d2925a6273e58f05221c9de0a0c51b4f89dc2ee",
+        "scripting_reference.txt": "833d42852504329711524d0e8bc3474c2fd3e3f0cff7a2e9c822aac9028abacb",
+        "tooltips_deu.txt": "3ac900f969617cc2bfc711f72ffafba78f7919db41b41ec73cc79a7c28d40598",
+        "tooltips_eng.txt": "0dfb8d0890641b764c0788245ed71b97bd9e57d4bf5a1b3e3b1877f017b4cd6e",
+        "tooltips_esp.txt": "dc2540294006c607bc7a774785bfeccab0d8d2e051a1bd6e5b1daf9ad65832e2",
+        "tooltips_ru.txt": "55ef5884f0659bb8bae8a50c6959b8462704bb136aacf23ddb744ae0c276e461",
+        "tooltips_tr.txt": "6485e841602520988b3fe2715a00c0275d86802026599ea5a72d52304a83b337",
+        "userdata_original/controllers/APC Key 25 MIDI 1.json": "0e6f5db6ac8317628784776d613158367c3f238e1b15ec80e0d6049d98234c03",
+        "userdata_original/controllers/APC Mini.json": "f48740e941d7a3f0cfcf42b283656c415bb02fa3534c08edf2d9a35da308304a",
+        "userdata_original/controllers/Ableton Push 2 Live Port.json": "25b4d8d9b1f557c7056306877c293f801cd75a682512c38b0c9a8f72781637a9",
+        "userdata_original/controllers/Akai LPD8.json": "aad0f750299dccd6d812c709e1f87f2c2b1652e8f362161ed3c86a7907562b2a",
+        "userdata_original/controllers/Akai MIDImix.json": "0cda2f99ef915e13811651b6731957ffa4972982c5541a686b612e5ec00a3efd",
+        "userdata_original/controllers/Akai MPD232 - Generic Preset.json": "14749d7af97e4f0d6e472346bb785f1f1aa7615c63b1474ad6af2928f7a05500",
+        "userdata_original/controllers/Akai MPK Mini PADS.json": "0a7d595448efef73e97f4c7d2e74ba7013eb6edfac7ea30c12f4a3dc79871c7c",
+        "userdata_original/controllers/Akai MPK Mini Play internal sounds.json": "9d2f2050173ac5fa701b082793c411519e9cdaa745b62126d2dacbffd3c1fa8f",
+        "userdata_original/controllers/Akai MPK Mini.json": "cd3cb30032b348476068fbc82437524d601cee4c7ebf7ec4c29df1118f36f549",
+        "userdata_original/controllers/Alesis VMini.json": "12abf4e1842ae43b4c9116e318ad00ecc79363af2518ca0cb6a2a75bebd1ef47",
+        "userdata_original/controllers/Arturia BeatStep.json": "cd13b3ff0de0545c8c6a82c47df6dd8450c1b189300bc22309c33ea180293e24",
+        "userdata_original/controllers/Arturia KeyLab mkII PADS.json": "d8ec9a21b5836d3cfc25404754c0fb507efb4a53ca6973605037f3eaf330190e",
+        "userdata_original/controllers/Arturia KeyLab mkII.json": "e1814a575e4a43c46154e2fef9cbf69026d85801e53fae615e903c8fb582e05c",
+        "userdata_original/controllers/Arturia MiniLab 3 MIDI PADS.json": "a4709f495fdc1e593adb1003691956ff331f75230ec383b533f0a8e4fdf4cd7c",
+        "userdata_original/controllers/Arturia MiniLab 3 MIDI.json": "f33259344b09076edddfb9a73400a029617175da02c1c6bf183de4b5619f0c61",
+        "userdata_original/controllers/Arturia MiniLab mkII MIDI 1.json": "dedf49d7f38e04183f474c39a651d28ec84ae62a64b329029fce01f73ef1e889",
+        "userdata_original/controllers/Arturia MiniLab mkII MIDI 1_PADS.json": "a4709f495fdc1e593adb1003691956ff331f75230ec383b533f0a8e4fdf4cd7c",
+        "userdata_original/controllers/Axiom AIR Mini 32 MIDI In.json": "71039786efa25d025327fdeddeabc381f058923a06aa4969c8bae03ffc30703c",
+        "userdata_original/controllers/BCF2000.json": "a85f0e84c912acf6cf0da3e67f2cb5472118ff3dc86ee20a5af0dbfa769897d9",
+        "userdata_original/controllers/BCR2000.json": "805dceb907dd81fec72346e6d84d3e96d6980b74635dfdfc78263a15c14cc27d",
+        "userdata_original/controllers/BCR2000_encoder_groups.json": "346f98c3d52fb0d5a13e5393410758bdbf0d93ae7da4f774131ad251a9a9c75c",
+        "userdata_original/controllers/Bespoke Turn.json": "0b90ae8fb5f19ac3dac6155d2c336c33123f28f16160808cfe2074fb3eb4305a",
+        "userdata_original/controllers/CMD LC-1.json": "a56df15ec90c4fd7e8ad213ba5e7dd13bd5e3415c55bb0e082567c23eb9cbead",
+        "userdata_original/controllers/Code 25 USB MIDI.json": "82604109cc9e36b1b6bda3658de8637ed3bd1ca6a1eb1b2d734bb4b2b4dc8eb2",
+        "userdata_original/controllers/FCB1010_1.json": "cf54ff46d24c43fc3a1945d11708629b538e18a64ec26b43aa8b72cae25ef1cb",
+        "userdata_original/controllers/FCB1010_4.json": "6c268d1d05a15cf065557239439e1039a6b89f5af3fccb5fb7ddf1d16ebf8753",
+        "userdata_original/controllers/FCB1010_9.json": "16c091bed47da3502d04083dac58637f03cbeef257b4ef28deebce6a568099f7",
+        "userdata_original/controllers/Generic 4x4.json": "6a1da8481162b73fae258ca186d25f187da0a9542d772545fd6f0ef87436082f",
+        "userdata_original/controllers/LPX MIDI.json": "9b2bfd01c952f29cffb9c1fc317ad6c13a7912157510ff43dd66c88b859a8394",
+        "userdata_original/controllers/Launch Control XL.json": "934ff79bc59b70f012477769bec5ae22e1251ceb4d6a1b4b139978a0bf42808d",
+        "userdata_original/controllers/Launch Control.json": "eca7c6ae8d11224b88e4e9fc93797399ce9f2da7888ba4121b4b3e1c8024fddf",
+        "userdata_original/controllers/Launchkey Mini MK4 25 MIDI PADS.json": "e11752245b2899dacbccc5600e2897384f2706564c6aa86967eb7be5e9f1903f",
+        "userdata_original/controllers/Launchkey Mini MK4 25 MIDI.json": "74cf11fd5a6b12dbcafe6b43a177b94b86da8c8170e2301f62502f0d7ea16de7",
+        "userdata_original/controllers/Launchpad Mini.json": "0bfa7f43faa2096f93885c1f95daf6ab243eee60b7a3fdfc6a34b5546766efb1",
+        "userdata_original/controllers/Launchpad Pro.json": "33fb5cc5fbee0fe2d4962165953f780c7e01b21eedcdf3f50c24f00b63ccdf62",
+        "userdata_original/controllers/Launchpad S.json": "9eafe7378ddb194c9111252dc08c9ecf83bf9c99c75fe7bab01ba217bac07129",
+        "userdata_original/controllers/Launchpad X.json": "66ca8a3209a524da1c2c84fab69459d8357cf14e66cd0a69c221daaa3bcb2453",
+        "userdata_original/controllers/Launchpad.json": "9eafe7378ddb194c9111252dc08c9ecf83bf9c99c75fe7bab01ba217bac07129",
+        "userdata_original/controllers/Lightpad BLOCK.json": "edf7f9f67fc03d6a8a1a38608b7a707923149e89dad96b3e409b4356cc657a3a",
+        "userdata_original/controllers/LinnStrument MIDI.json": "edf7f9f67fc03d6a8a1a38608b7a707923149e89dad96b3e409b4356cc657a3a",
+        "userdata_original/controllers/MIDIPLUS minicontrol PADS.json": "bef34dd9a5c3ff571d61ee4119cee7e45aa7986b1e2139be4d7eae62f0befe27",
+        "userdata_original/controllers/MIDIPLUS minicontrol.json": "252b75c420e50fa63d2e34a45075f6b6fcacb734611e0ff7a6dc5a7a45141675",
+        "userdata_original/controllers/MPD218 Port A.json": "79d6a8ddb88ffd4ef9db64e330259dad239ba616b70fd25df2b1406230258507",
+        "userdata_original/controllers/MPK mini 3.json": "0cc15f085876461a37fec17fb6b37096c9002dba6877333bf517e61d3843d137",
+        "userdata_original/controllers/Maschine Jam.json": "5748e9b1eebd140142f77a7fcf6fb33c8470ac265fb360a46bd2e686b350c3b9",
+        "userdata_original/controllers/Maschine Mikro MK2 In.json": "5680cff8c12d34f47775d6cae2423b7e457fe0dd15c0e1511f2d49c60ca548a6",
+        "userdata_original/controllers/Midi Fighter Twister.json": "3589ea4d61b2b4e74b8d99cb323a6d77d74cfdcc0583a797573a426b5334697b",
+        "userdata_original/controllers/MiniFreak MiniFreak MIDI.json": "db330d236abeda24366998258647e218ed779219ceb0b53a4941842f9c2fa045",
+        "userdata_original/controllers/Music Thing m0 Plus.json": "0d437bc2a14fe46670533f36ce8c86299b8ecdc0965b150b91fb1193d8e6c064",
+        "userdata_original/controllers/Novation Launchkey 61 MK4 MIDI BUTTONS.json": "b545ac25dec31b50dc2b0facf8278f9e6d8731fa15550590cea417b88ccf049a",
+        "userdata_original/controllers/Novation Launchkey 61 MK4 MIDI PADS.json": "fe7c816faae2a99afaf49fd315b4664e4fcf347514dd84ddfdedaef9ce07d350",
+        "userdata_original/controllers/Novation Launchkey 61 MK4 MIDI.json": "22cb5460894dad57f41c573389e0bdac3128290099c2ab73052b3658fc4125d6",
+        "userdata_original/controllers/Oxygen Pro 49 MackieHUI.json": "f988ba65417652db205828f574930351b3dd4a77e3b642262f199f9afd2453c4",
+        "userdata_original/controllers/Oxygen Pro 49 USB MIDI.json": "8d49f3fe3eadceac46490460515216a4045dc798b22da3d5fe7d6474265a56e1",
+        "userdata_original/controllers/PANORAMA P4.json": "5d1ee5b62d10d334ffd83da0ddcac0c6571a3662df624fe80cef559f072d4293",
+        "userdata_original/controllers/QUNEO.json": "1ed14d6c915e352d263d222a158377afd65680e6908c1f3f61c81dda80db87af",
+        "userdata_original/controllers/SL MkII MIDI 1.json": "186438543cef862f78699d712d46a00779215e268b3c5c53fde78f40a1ebc1b0",
+        "userdata_original/controllers/Seaboard RISE.json": "9599223b513cd67f8a3e58ee8cf29a24e6b1a41a0a6b264c17752b7ed595fb73",
+        "userdata_original/controllers/TB-3 MIDI 1.json": "7b64da2b1c2c71ee389346bffc1192017d40d2a98b79449658ee32f689379cbf",
+        "userdata_original/controllers/TB-3 MIDI 2.json": "7b64da2b1c2c71ee389346bffc1192017d40d2a98b79449658ee32f689379cbf",
+        "userdata_original/controllers/Traktor Kontrol F1 - 1.json": "3fb07e45a27152e27d655a59169e40809e6603a8057ce632472fac80e19fed62",
+        "userdata_original/controllers/VMeter 1.30 A.json": "645e167e0d3e90cf77983dcb589f67989fb36d0f2083c913d5fee7d1807d0ddd",
+        "userdata_original/controllers/keyboard.json": "b0c6af472510185fc67fcc0945f81dca99227fdfe0d2249d5422697cf3f97092",
+        "userdata_original/controllers/monome.json": "427f05973e296e9e44d3f7d3cd958dd1b74c6044d64258c32cf8064bd7339816",
+        "userdata_original/controllers/monome128split.json": "7617c2c7e27a87e87d16b9bdd3257924d4ca1db69f45a2494495fd5ae57d0611",
+        "userdata_original/controllers/monome64.json": "8bb1a7aa98dbca2c29558e30ce45a5988728494da9a74c5bb72438023f0d0d5b",
+        "userdata_original/controllers/nanoKONTROL2 SLIDERKNOB.json": "b93ef7701659f98e17a2d87c14705edb2c9716e54b9db01c111c4a00adee1f11",
+        "userdata_original/controllers/nanoKONTROL2.json": "be907763f9abc9de112ebea1e641c340d15512538b59d9843db204c7800f6bad",
+        "userdata_original/controllers/nanoPAD2 PAD.json": "be13e557490d2ec890299e349d74ad71c7131b335fb155a17960181778616e1c",
+        "userdata_original/controllers/nanoPAD2.json": "be13e557490d2ec890299e349d74ad71c7131b335fb155a17960181778616e1c",
+        "userdata_original/controllers/osccontroller.json": "9c53b58ff060d4ed74c9e30fb2730df36ea6fb35734987fde61333da79081299",
+        "userdata_original/drums/808kit/Clap/Clap [cadet].wav": "314e853b0d0fd0ee1a28ad8206eae76b75cb99fb04b7ed74c61f863d1eeb68fa",
+        "userdata_original/drums/808kit/Clap/Clap [congratulations].wav": "c4b3bf51f9208b2e4b0ab7ecc2cc4e68796d9444dfefb67c1197749d7e150f73",
+        "userdata_original/drums/808kit/Clap/Clap [luger].wav": "bd7a238c002ef5d9a5efab2122f2d42017a2f390f358cc6ac6600f8fba156e71",
+        "userdata_original/drums/808kit/Clap/Clap [money].wav": "56daff8089c2a07a131070535c471510456d1cd46d4987f7f4b175d36e495891",
+        "userdata_original/drums/808kit/Clap/Clap [rico].wav": "d543cb34f8171c9ef44c19a9d316e0f715473aecbcb0ab5265bc56d845150dc6",
+        "userdata_original/drums/808kit/Clap/Clap [savage].wav": "d12bc7e2b9720de89e8864e8df59e0eccffd2c7b23b1f1fbfe0a93737b999768",
+        "userdata_original/drums/808kit/Clap/Clap [swag].wav": "1475e1f3cc7c5b6e7fc853991b18d43bb79f935bf8482ca9588c1fc33e0bfa8c",
+        "userdata_original/drums/808kit/Clap/Clap [team].wav": "fe3c31a73e89d3ebc3268c582ed8c8c7ea0a60718ae15fc14b685c0647699f43",
+        "userdata_original/drums/808kit/FX/FX [808 bill].wav": "26a48fce89e92f26bbd8630baa40f9e514cd2190aafa4a1ce61dd849691d4c7d",
+        "userdata_original/drums/808kit/FX/FX [A].wav": "2d5f766fc519942c19e693a9a5646441b6a0489ca5422005cbcf28297ab7a849",
+        "userdata_original/drums/808kit/FX/FX [crowd].wav": "88704acd5b770b65b6f7871090a6e5fbe2f43c0ae4ed93c0a1e23dd40d8874f9",
+        "userdata_original/drums/808kit/FX/FX [flex].wav": "24383cfaa9bd81663b25421486941a2327747983ce9740f51a9b4550bd8156f2",
+        "userdata_original/drums/808kit/FX/FX [glock].wav": "f929ece2c887b0a9502b263e02aadc71a98a63e989eb706a8e9fe0a8f7d02246",
+        "userdata_original/drums/808kit/FX/FX [horse].wav": "20b956423532cd57d4cfdfd76db1a0844b2a08019a52ad674b6e83f43573f290",
+        "userdata_original/drums/808kit/FX/FX [leon].wav": "94ebae9e7cee38522a4321959e0ca18c1e6120005fb3e507a03df42c034a69d8",
+        "userdata_original/drums/808kit/FX/FX [lighter].wav": "37247cb1461614c82d84db084d4b05479c71946533ced13dd99e6c08906d9ed0",
+        "userdata_original/drums/808kit/FX/FX [nextel].wav": "25b5f5435c85e76a514c21e05a51aedfbc01fe80b63b3077486cc918c5a58c36",
+        "userdata_original/drums/808kit/FX/FX [signal].wav": "f5f1107145af99a0483eb22e4eb5fe88f15bd73de7cad7fd56b1103868133637",
+        "userdata_original/drums/808kit/FX/FX [staple].wav": "3d0e9dd3471cb14fa625c66580344bcebfd982ba8402312be211d0cfc66551b7",
+        "userdata_original/drums/808kit/FX/FX [track].wav": "c1f10cd026bc6f98108533c8b1263df14f64291e508f569b357f3dbfa3a39e1d",
+        "userdata_original/drums/808kit/FX/FX [vitas].wav": "722f29e98f626c306b7b458f4643960439c8e666d1a96b4e9ba374476b7129d4",
+        "userdata_original/drums/808kit/HatClosed/HH [brutal].wav": "8318ad7ccde7a533b64cc618e49e6530298be24fd1098d6a8758a467b2db4b53",
+        "userdata_original/drums/808kit/HatClosed/HH [c4].wav": "3258485718d8f47a7206a7ae9faa9f5ffc9a748ff0f0f1265c9f1b1880103b44",
+        "userdata_original/drums/808kit/HatClosed/HH [cardiak].wav": "84727b8d982cbd4e3ad9aa7006169a9f449d15794296d447ff272eb47c07ba21",
+        "userdata_original/drums/808kit/HatClosed/HH [copter].wav": "92cb9b1460a40c26aa62304e80985e61c5bd03d78c32aaf9037d6d191cac7120",
+        "userdata_original/drums/808kit/HatClosed/HH [death].wav": "250b01a2d1bace6a18f1786f9c22ff5f6248b4ce35a03f83d1f81cd0ca77547e",
+        "userdata_original/drums/808kit/HatClosed/HH [digital].wav": "2a5c5fd70e1b13d4f06a8b1e7fc5e759d59e8363208b96f8081b7d3fad270962",
+        "userdata_original/drums/808kit/HatClosed/HH [dist].wav": "70633e22e80259505ad0c0bc5fa3f1fcd082ab45cf9d7d28ee417d9767e57276",
+        "userdata_original/drums/808kit/HatClosed/HH [finesse].wav": "3f5ad802468336635eeb3ad48774de9df0b822acaaa8e7681e06f019cf94f4d3",
+        "userdata_original/drums/808kit/HatClosed/HH [hit 1].wav": "7d6cc9ca82b0b44bbcc6200d6c9615fee83a778b4341d446515e5251540b59de",
+        "userdata_original/drums/808kit/HatClosed/HH [laura].wav": "3f0c7056aed516e1d218519937e37c119afb27a7db8362ccd26ebe7178e6cfda",
+        "userdata_original/drums/808kit/HatClosed/HH [legend].wav": "1a7b6998866ccb0c055556dc306646b5658d9ac4f67a22c8e2705beb18d2184c",
+        "userdata_original/drums/808kit/HatClosed/HH [love].wav": "72ea68c5272280a86ba2eb33505f36796c2e625a68341a512a7b260b63a021bd",
+        "userdata_original/drums/808kit/HatClosed/HH [meal].wav": "5883bae63ffb6d383356d3e0deda5574d22d77e9efc9f46f03165827c601e26c",
+        "userdata_original/drums/808kit/HatClosed/HH [pump].wav": "9c7df83384800ad9107bdc8e79c88078321225145c2747358c10e7d144a8a23b",
+        "userdata_original/drums/808kit/HatClosed/HH [rockstar].wav": "467edae9a482bbc732f273e0c56f7dce142e558846ed78bf03057da01a3d3a0d",
+        "userdata_original/drums/808kit/HatClosed/HH [short].wav": "4b7e50e9c09424a33a285f8baa3a3c734b4c0bd7510a22734ee279f7fb200ea6",
+        "userdata_original/drums/808kit/HatOpen/OH [backwoods].wav": "5c56142c8e5e550e411e11d76a55bec5834ac23f2e10608f134366556d689eda",
+        "userdata_original/drums/808kit/HatOpen/OH [cargo].wav": "160547f9c9f65e68309c193907636b925902b03bff228a9202049fd4af6f4efc",
+        "userdata_original/drums/808kit/HatOpen/OH [drug].wav": "df77d5316279e602afdf7b54eee665663b15d464f3a43ed5cf13a03632badc0c",
+        "userdata_original/drums/808kit/HatOpen/OH [flang].wav": "681b1bc21571c4e8126cd1ff88c7ef38e95a015ed0509b5cd3b37f59888ed2d5",
+        "userdata_original/drums/808kit/HatOpen/OH [metro].wav": "22d03a7d904a2f256730a9d3b1cbc6df27e907399afecc36da03eaaf3ba11a21",
+        "userdata_original/drums/808kit/HatOpen/OH [pack].wav": "c8be1b12a10eca723e459ca6cfbe063ef185ea5e53d8bdc8eb2584b5011c3397",
+        "userdata_original/drums/808kit/HatOpen/OH [retro].wav": "2436590cf1146ce896da6b5fbfef5a07ee65c77a8ab334995836de40847e30ed",
+        "userdata_original/drums/808kit/HatOpen/OH [weather].wav": "740bfc1949dec7a7166d7d7e7e8e9857698ec4a2be2f9bba5711aad4c02b701c",
+        "userdata_original/drums/808kit/HatOpen/OH [wrist].wav": "ccde7a3c8d26bd2df76943ba3699e0e85d776634c034abcc9b082f2885759e9c",
+        "userdata_original/drums/808kit/Kick/Kick [argo].wav": "64ab76c6a7e2a3cd5c29e06058b66ab24c03477ee84b0cc239721389f8f63717",
+        "userdata_original/drums/808kit/Kick/Kick [deadline].wav": "bff5fc3537963ddb2dd58ce397d19fa16c7ed4474a66d1f6e2efdeb58f328104",
+        "userdata_original/drums/808kit/Kick/Kick [finger].wav": "71d61ca29fdcc6f1b74c164a73c97261feeebfda0e3a734146653e5c83806191",
+        "userdata_original/drums/808kit/Kick/Kick [haley].wav": "0e6ff29a7fbd50669293f1433cba3119584c9d365dbdea9964644c0142c2eaf7",
+        "userdata_original/drums/808kit/Kick/Kick [killa].wav": "408a0781eb893f9d10cfef56e9d62fd1eb47af560b2e24c155c8e14ba88438e7",
+        "userdata_original/drums/808kit/Kick/Kick [mango].wav": "83310cc9fe4f56087d77336007faf1b8dedb5b877312aa86f350845446ff6aa7",
+        "userdata_original/drums/808kit/Kick/Kick [maze].wav": "7b036743fbe8c6e22e66232e9fc1b4ced5bbd5338a389467c65fd7a4db78155c",
+        "userdata_original/drums/808kit/Kick/Kick [mind].wav": "8c490c2b0783c55e4ff296e479b0d265104e9873781360ba25691d71077a6653",
+        "userdata_original/drums/808kit/Kick/Kick [moon].wav": "e4064871c4775d7fe69e381b9363d964ae94f589e39ff04cfbcedf7940c8a5d9",
+        "userdata_original/drums/808kit/Kick/Kick [racg].wav": "eddc078b49662daff0a02a042f531ff8eac326471d87252f143885dd69965f37",
+        "userdata_original/drums/808kit/Kick/Kick [rack].wav": "8aca3d83204ef0ed5b9d36b1269b3df88bb2140ec6b010b565b6242a4cbb7c2e",
+        "userdata_original/drums/808kit/Kick/Kick [snake].wav": "559631f7372520e75baaa8f118c510d3714c01cb9619385672e5f093c2eb4aed",
+        "userdata_original/drums/808kit/Kick/Kick [zzz].wav": "95d7ce35f4e45aa2074c93f6c91313a5724450fa1e0579fe1c45ceb187e5e497",
+        "userdata_original/drums/808kit/Perc/Perc [classic].wav": "0ba28b963bb0ee75fd0968bfc2c64580ec9ab3038e452e092aa9f536883e6c0d",
+        "userdata_original/drums/808kit/Perc/Perc [dash].wav": "fb2b47f3eb688394c9050ab3fa1903e43f41d330223c8e1f9053b14080a8be37",
+        "userdata_original/drums/808kit/Perc/Perc [dragon].wav": "7b80b829b249540e0a80b742cc30cb359f53289d57dce7b4b6bb7643d841a63d",
+        "userdata_original/drums/808kit/Perc/Perc [gang].wav": "0fd0ff4ca4b87ef00e1028c94130dead6dd86bb612d58a71ed4ea86d0b6520bb",
+        "userdata_original/drums/808kit/Perc/Perc [gangsta].wav": "5d80af85d6844d76b5b20b369d3362ae0950dd8d0daeee9369406ffd9e1dab38",
+        "userdata_original/drums/808kit/Perc/Perc [intuition].wav": "ab7955aec842b380f6ad481f0e33b3abb65a584baaa965d067dcd96dc98c16b3",
+        "userdata_original/drums/808kit/Perc/Perc [thot].wav": "8a80962c6b706ce47342834a7fc0f1c4a8ea91c02fa5ada102233e347a8c78d3",
+        "userdata_original/drums/808kit/Perc/Perc [z].wav": "56eb1691a4c18ed0a2daf2b029b00d6c43140ac6b3077e8314edaad3f297a070",
+        "userdata_original/drums/808kit/Snare/Snare [antidote].wav": "c5724f44e5075602c51ba2bf101c477750309351a2a9dc1a0f2b1745b345b4b5",
+        "userdata_original/drums/808kit/Snare/Snare [boomin].wav": "c6e26dbd2f6163cddbeb8fcd0032bb85a5761f150b3ce4999d9aaf001c11dbf0",
+        "userdata_original/drums/808kit/Snare/Snare [bwz].wav": "e875c98fa1a53e0fd06d267a2eddfb92dfe47279b4d65453e82931b9850af0c8",
+        "userdata_original/drums/808kit/Snare/Snare [chop].wav": "3d490db13e347cabd7e115b6fab3da3f3d5a67af2207357fd92d1a2aa8dc144f",
+        "userdata_original/drums/808kit/Snare/Snare [cobra].wav": "a6a347a93c356539e10088a34f508d051d7b03bc329b7d2c402005d3cea8fd39",
+        "userdata_original/drums/808kit/Snare/Snare [dirty].wav": "b45bc11ef414c6e0c3b72c48c18debbd42c1220a118d67aba991d50fe68ef06f",
+        "userdata_original/drums/808kit/Snare/Snare [fast].wav": "c9cfdc5f51e426fbf37e247665a81c7a692407aa7cdcb18bb63e11a1870b06ee",
+        "userdata_original/drums/808kit/Snare/Snare [fat].wav": "2acabaa3bd6836ec697b9e094467c91c12e5ba0f9185d581a737ec48dac46df0",
+        "userdata_original/drums/808kit/Snare/Snare [keke].wav": "b8b5d2671dd6a278144afa9adc9eb6c950be418ee3d1f63565f59d45a65f4418",
+        "userdata_original/drums/808kit/Snare/Snare [london].wav": "8b5f9c20a987d78133d497c575d04b54e5b03627feb45d2475c30a7ca18f7185",
+        "userdata_original/drums/808kit/Snare/Snare [mob].wav": "4e4afd797508bf82067348990fa6cf83c5a4ff7b96a6bab8cf9dbbc98dddd188",
+        "userdata_original/drums/808kit/Snare/Snare [more].wav": "7fbb4d73f8ef3bc19f189b415575b9a2e4cb67adeacd8f9292c17c75ec1fe3c4",
+        "userdata_original/drums/808kit/Snare/Snare [mozart].wav": "45d46215a2bccf4206102bb9e3302bc809971badda67e1536e8553e37a9f4e40",
+        "userdata_original/drums/808kit/Snare/Snare [origins].wav": "5174a37be3c0d6ce66c915304f368f48610588dcc6b410811ec121c6fb53cbb8",
+        "userdata_original/drums/808kit/Snare/Snare [pf].wav": "f3fe2b7eff2c3c4ae35ae794df93e0e6d8f1b0e4c3de14cee85b49318c2d4d94",
+        "userdata_original/drums/808kit/Snare/Snare [roll].wav": "475f5d124700d71081b839dd4f9a40a1ba0773c88518ad85e06f9d714151e40e",
+        "userdata_original/drums/808kit/Snare/Snare [saviour].wav": "a7eabdd6eccadc094313e96818f22df15b3c904047146300929230317ddffc82",
+        "userdata_original/drums/808kit/Snare/Snare [shorty].wav": "826d12c467b47f56ec3f9416f44f5d6c3db57864c3c027318001d4d0d8f9dccb",
+        "userdata_original/drums/808kit/Snare/Snare [vybe].wav": "94da3b9f33a93a7b20c6ea69dd736af74d738c036146980a07e69cbd637d4a24",
+        "userdata_original/drums/808kit/Snare/Snare [zip].wav": "ba5363047c5e4cbcf2b5923230bd4cb607ad5bd31a2cc8806a4ab6be0120dcb5",
+        "userdata_original/drums/drums.json": "9d22364837ee46a015a4d04a9876bff0f2f492285d744097803a1d31ecf925de",
+        "userdata_original/layouts/blank.json": "f0829f72792b2013e03d762ec646cab01c2a631d885403ef9ebc609d9d03538e",
+        "userdata_original/prefabs/mixer.pfb": "cb5ee9456ebcdef9a39ef1a42f36c932c6e13d82a94134816657e674a7e1aa81",
+        "userdata_original/prefabs/multibandcompressor.pfb": "75c1bdcd617d6de0e58f78072943315f603600a8cab9987c85ff59083af654a9",
+        "userdata_original/prefabs/randompan.pfb": "7b3154c65010b653db90f9d45647f0df005e4c12c2af34750f5a22deefc91184",
+        "userdata_original/savestate/example__arpeggiation.bsk": "abb7aed3fbc2e2b7dc9d221985778b7509cd8570a5ce9e5d19975b45c08dd0db",
+        "userdata_original/savestate/example__dj_turntables.bsk": "153c796a30a2abb67d9780d03ed23577db82edbe47901f86b13a3011bac44813",
+        "userdata_original/savestate/example__drumsynth_chance_sequence.bsk": "67e62a127a21b5e36fcbad6c26736df7aaf177cdc3d410953aef5d034ec44458",
+        "userdata_original/savestate/example__feedback.bsk": "adc0cd2cda83a8ef163bc087c5ebf1fac20b28990d02997840d2f609edb9fd28",
+        "userdata_original/savestate/example__feedback_distortion_pluck_bass_echo.bsk": "3cbf61794a9d9d274c91cfff07fc19f3323752e41bdccbe953998839918baf31",
+        "userdata_original/savestate/example__looper_recorder.bsk": "f70c7b06f22538c2e1fcce31ab0d850da6f7486286a2d0b82fd913bbbe2e1585",
+        "userdata_original/savestate/example__scripting.bsk": "24f5220018f400133541bfbc9b0f93dca1126b58a187e0452a7539bed19e0c03",
+        "userdata_original/savestate/example__sequencing_sequencers.bsk": "658492163ba4ffd4dfc4e3451901a5d5eebb64f4cde5d4cfaf98df7d7d0d8d04",
+        "userdata_original/scales.json": "381dfd2759f00254c73a5af1966993504425657040ae6963eb17fbe0f1589244",
+        "userdata_original/scripts/arpeggiate_input.py": "fd853dd5021f35fcdd64d2b3896756a00a8df181468cd8e7017c77119d3e9f0f",
+        "userdata_original/scripts/chord_mutation.py": "01f23afd71db3954deabb6e736e59399705af5ddd3ad136e9eb6544175d96be1",
+        "userdata_original/scripts/chord_tools.py": "19e6a0428924b5728fe39a820262b5c53cc4731d9f7aa5c92ddec107affe5854",
+        "userdata_original/scripts/chordprogression.py": "67850728d8c3c7b51ffcc313e01e529ceac7b16d26eecde6a9dcbe8207acc365",
+        "userdata_original/scripts/clappingmusic_hats.py": "ae26b690c10673efd2f9651d306ab51511fc012c0b5f6f7087aa0d2fbd95c370",
+        "userdata_original/scripts/dozenal.py": "9b32d46244ad4a83d0e4db2882b1fbf1a88b9d9936fd75da1d1ecaf7e46ea2ad",
+        "userdata_original/scripts/drum_mutate.py": "c70dd26a75c9b23ebaa9ab780ed79aa776803e1d5a1239fe531e6f612683654f",
+        "userdata_original/scripts/drum_patternlist.py": "61ef0088a75c8a3cd9b7fa4a64b3ea4815b27d8c1350639efdb01237a5968457",
+        "userdata_original/scripts/drumplayerrandomizer.py": "5d5e8af8b4529aba4ca407a54cd4d6a5ad34ab164a66321e7c20ec093f1c42f9",
+        "userdata_original/scripts/drumseq_randomize.py": "c546af4c9bf49322a77a6d1887e2d6dd38087537d63091572213918b18a05f5c",
+        "userdata_original/scripts/drumsynth_randomize.py": "6114e9e87c3af5860a6feb49183674979a74bf38d7dde8282a53f6c089f49341",
+        "userdata_original/scripts/echo.py": "6ab5c76dcdf473ed99704d29a5ae77769a12e591174793b9739c1d33d6e326e6",
+        "userdata_original/scripts/euclid.py": "1d4d8b93cfcb367556d2a1ecd1be02c0d0fcfc8218df17293dad0811acbf50bb",
+        "userdata_original/scripts/lpx_programmer_mode.py": "ce0384416240ce9642340064d7d46df9b6301eb8be629ca2cc80caaff979ce50",
+        "userdata_original/scripts/midicontroller_input.py": "0833ddff74a280fd2484cf03d88982d696e6e557eb7e69d1c30edf18b758b2be",
+        "userdata_original/scripts/midicontroller_sysex.py": "f51a49b70e34d5f53f52e71cf6c70642386b47fe130e99ca74e47c1c2bc664b5",
+        "userdata_original/scripts/modulecreation.py": "40280165bb0728a22e45dbc3c2919ccd6b62ea36a24afc1eeb3bdf7ee74bea26",
+        "userdata_original/scripts/nanokontrol_to_m185.py": "d10759b1824e356c63775be7b9915ee3e05f3e54ee47c59eb2fe7e7b2fea6be1",
+        "userdata_original/scripts/note_echo.py": "0eea85af23cbe5e1fd36cce07df7d0e52566c23de7071d01a2b81206a8b43417",
+        "userdata_original/scripts/passing_tones.py": "e59e4095d0aa8e8e33ed43321a1cd817f273a4b93ea4518207d6616f26f01a54",
+        "userdata_original/scripts/randomcanvas.py": "16572f7a04d4036bdad9308465c0de64398ae9eef587f0ef766fc11bab297b2f",
+        "userdata_original/scripts/sampleplayer_chop.py": "d89d0aa08b7c56e51afba985a66e60f9ca98c1ade02ccc9510f4ab08d0bfe62c",
+        "userdata_original/scripts/sampleplayer_to_drumplayer.py": "131625cc2a1ee6e38d1d76f5c7a6fb688864e5518a4fcf34923bdce80a3d5528",
+        "userdata_original/scripts/schedule_sequence.py": "8edffa57b804b67812308b003619ca01e2680289c36ba862f861884b0ffd32e3",
+        "userdata_original/scripts/tension_layers.py": "ebdd04a4e1c63dd63c341bc9a7ba477396f0c1a5bdc7cc67a419ac7f64fc70c4",
+        "userdata_original/scripts/transcribe_to_canvas.py": "08641b18fe1f93fca4cc6cf3c028d49fcf4284b69229aa18a1c857fce6801395",
+        "userdata_original/scripts/walk.py": "2c8753785d173f399400951095a18be8bb608606ff0ee1c82430fe3d77c1c415",
+        "userdata_original/scriptstyles.json": "020b61ada14fdab1e359bc82d93ddb51a40e821bcd1f8b1c5512c1dff8a6decc",
+        "userdata_original/userdata_version.txt": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+      },
+      "root": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\resource"
+    }
+  ],
+  "schema_version": 1,
+  "source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+  "source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+  "status": "PASS",
+  "windows_software_opengl": {
+    "actions_cache_publication_allowed": false,
+    "binary_redistribution": "not-authorized",
+    "commands": [
+      {
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe",
+          "-m",
+          "venv",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python"
+        ],
+        "elapsed_seconds": 4.125,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "--isolated",
+          "install",
+          "--no-index",
+          "--no-deps",
+          "--no-compile",
+          "--require-hashes",
+          "--find-links",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\archives",
+          "-r",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\requirements.txt"
+        ],
+        "elapsed_seconds": 1.6720000000000255,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\ninja.exe",
+          "--version"
+        ],
+        "elapsed_seconds": 0.0,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\generators\\win_flex.exe",
+          "--version"
+        ],
+        "elapsed_seconds": 0.06200000000012551,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\generators\\win_bison.exe",
+          "--version"
+        ],
+        "elapsed_seconds": 0.0,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "--version"
+        ],
+        "elapsed_seconds": 0.015999999999849024,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "list",
+          "--format=json",
+          "--disable-pip-version-check"
+        ],
+        "elapsed_seconds": 0.32799999999997453,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "setup",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source",
+          "--native-file",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\native.ini",
+          "--backend=ninja",
+          "--buildtype=release",
+          "--wrap-mode=nodownload",
+          "-Db_vscrt=mt",
+          "-Dauto_features=disabled",
+          "-Dplatforms=windows",
+          "-Dgallium-drivers=softpipe",
+          "-Dvulkan-drivers=[]",
+          "-Dllvm=disabled",
+          "-Ddraw-use-llvm=false",
+          "-Dopengl=true",
+          "-Dgles2=enabled",
+          "-Dgles1=disabled",
+          "-Degl=disabled",
+          "-Dglx=disabled",
+          "-Dgbm=disabled",
+          "-Dglvnd=disabled",
+          "-Dzlib=disabled",
+          "-Dzstd=disabled",
+          "-Dexpat=disabled",
+          "-Dxmlconfig=disabled",
+          "-Dshader-cache=disabled",
+          "-Dspirv-tools=disabled",
+          "-Dmicrosoft-clc=disabled",
+          "-Dgallium-rusticl=false",
+          "-Dgallium-d3d10umd=false",
+          "-Dgallium-mediafoundation=disabled",
+          "-Dgallium-va=disabled",
+          "-Dvideo-codecs=[]",
+          "-Dtools=[]",
+          "-Dbuild-tests=false"
+        ],
+        "elapsed_seconds": 21.188000000000102,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "introspect",
+          "--buildoptions",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build"
+        ],
+        "elapsed_seconds": 0.7809999999999491,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "introspect",
+          "--compilers",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build"
+        ],
+        "elapsed_seconds": 0.7970000000000255,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\python\\Scripts\\python.exe",
+          "-m",
+          "mesonbuild.mesonmain",
+          "introspect",
+          "--dependencies",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build"
+        ],
+        "elapsed_seconds": 0.7970000000000255,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\ninja.exe",
+          "-C",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build",
+          "-j",
+          "3",
+          "src/gallium/targets/libgl-gdi/opengl32.dll",
+          "src/gallium/targets/wgl/libgallium_wgl.dll"
+        ],
+        "elapsed_seconds": 203.65599999999995,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+          "/dependents",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\gallium\\targets\\libgl-gdi\\opengl32.dll"
+        ],
+        "elapsed_seconds": 0.015000000000100044,
+        "returncode": 0
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+          "/dependents",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\gallium\\targets\\wgl\\libgallium_wgl.dll"
+        ],
+        "elapsed_seconds": 0.0,
+        "returncode": 0
+      }
+    ],
+    "configured_compilers": {
+      "build": {
+        "c": {
+          "default_suffix": "c",
+          "exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+          ],
+          "file_suffixes": [
+            "c"
+          ],
+          "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+          "id": "msvc",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "19.44.35230"
+        },
+        "cpp": {
+          "default_suffix": "cpp",
+          "exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+          ],
+          "file_suffixes": [
+            "cpp",
+            "cppm",
+            "cc",
+            "cp",
+            "cxx",
+            "c++",
+            "hh",
+            "hp",
+            "hpp",
+            "ipp",
+            "hxx",
+            "h++",
+            "ino",
+            "ixx",
+            "CPP",
+            "C",
+            "HPP",
+            "H"
+          ],
+          "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+          "id": "msvc",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "19.44.35230"
+        },
+        "masm": {
+          "default_suffix": "masm",
+          "exelist": [
+            "ml64"
+          ],
+          "file_suffixes": [
+            "masm"
+          ],
+          "full_version": null,
+          "id": "ml",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "14.44.35230.0"
+        }
+      },
+      "host": {
+        "c": {
+          "default_suffix": "c",
+          "exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+          ],
+          "file_suffixes": [
+            "c"
+          ],
+          "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+          "id": "msvc",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "19.44.35230"
+        },
+        "cpp": {
+          "default_suffix": "cpp",
+          "exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+          ],
+          "file_suffixes": [
+            "cpp",
+            "cppm",
+            "cc",
+            "cp",
+            "cxx",
+            "c++",
+            "hh",
+            "hp",
+            "hpp",
+            "ipp",
+            "hxx",
+            "h++",
+            "ino",
+            "ixx",
+            "CPP",
+            "C",
+            "HPP",
+            "H"
+          ],
+          "full_version": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+          "id": "msvc",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "19.44.35230"
+        },
+        "masm": {
+          "default_suffix": "masm",
+          "exelist": [
+            "ml64"
+          ],
+          "file_suffixes": [
+            "masm"
+          ],
+          "full_version": null,
+          "id": "ml",
+          "linker_exelist": [
+            "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe"
+          ],
+          "linker_id": "link",
+          "version": "14.44.35230.0"
+        }
+      }
+    },
+    "configured_dependencies": [
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [
+          "-lws2_32"
+        ],
+        "meson_variables": [
+          "dep_ws2_32"
+        ],
+        "name": "ws2_32",
+        "sources": [],
+        "type": "library",
+        "version": "unknown"
+      },
+      {
+        "compile_args": [
+          "-DNO_REGEX"
+        ],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "dep_regex"
+        ],
+        "name": "dep240724029157470425991295920591260351677",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [
+          "-lsynchronization"
+        ],
+        "meson_variables": [
+          "dep_futex"
+        ],
+        "name": "synchronization",
+        "sources": [],
+        "type": "library",
+        "version": "unknown"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [
+          "-lversion"
+        ],
+        "meson_variables": [
+          "dep_version"
+        ],
+        "name": "version",
+        "sources": [],
+        "type": "library",
+        "version": "unknown"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [
+          ""
+        ],
+        "depends": [
+          "d3e3033@@gtest@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\gtest\\include",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\gtest\\include"
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_gtest"
+        ],
+        "name": "dep75255238668119372720300860672556718284",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [
+          "",
+          "",
+          "",
+          "m",
+          "valgrind"
+        ],
+        "depends": [
+          "298887e@@mesa_util_c11@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\c11/impl\\../..",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\c11/impl\\../.."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_mesautilc11"
+        ],
+        "name": "dep258322149551896119097371689303277271140",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [
+          "526e7f7@@blake3@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_blake3"
+        ],
+        "name": "dep283129992484446175562191420435721795591",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_mesautilformat"
+        ],
+        "name": "dep269386286988860433623976257028486977410",
+        "sources": [
+          "u_format_gen.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [
+          "-DXXH_FORCE_ALIGN_CHECK=0",
+          "-DXXH_FORCE_MEMORY_ACCESS=0"
+        ],
+        "dependencies": [
+          "zlib",
+          "",
+          "",
+          "",
+          "m",
+          "valgrind",
+          "libzstd",
+          "",
+          "libunwind",
+          "synchronization",
+          "dep283129992484446175562191420435721795591",
+          "dep258322149551896119097371689303277271140",
+          "dep269386286988860433623976257028486977410"
+        ],
+        "depends": [
+          "719bc35@@mesa_util@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\include\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\include\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\util\\..",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\util\\.."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_mesautil"
+        ],
+        "name": "dep84063814566548003835236853115462950096",
+        "sources": [
+          "shader_stats.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [
+          "dep240724029157470425991295920591260351677"
+        ],
+        "depends": [
+          "719bc35@@xmlconfig@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_xmlconfig"
+        ],
+        "name": "dep176184866230839777391498998925288329265",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [
+          "719bc35@@parson@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_parson"
+        ],
+        "name": "dep232549297144456156896209662064745292980",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [
+          "f3793cb@@getopt@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\getopt\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\getopt\\."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_getopt"
+        ],
+        "name": "dep92594542491711539229230614492115084501",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [
+          "7e42b24@@compiler@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\compiler\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\compiler\\."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_compiler"
+        ],
+        "name": "dep3936845926334502307667261519336919271",
+        "sources": [
+          "ir_expression_operation.h",
+          "builtin_types.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\compiler\\nir\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\compiler\\nir\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\compiler\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\compiler\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\include\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\include\\."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_nir_headers"
+        ],
+        "name": "dep149366574677524531831166074554730593462",
+        "sources": [
+          "nir_opcodes.h",
+          "nir_builder_opcodes.h",
+          "nir_intrinsics.h",
+          "nir_intrinsics_indices.h",
+          "ir_expression_operation.h",
+          "builtin_types.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [
+          "dep149366574677524531831166074554730593462",
+          "dep84063814566548003835236853115462950096",
+          "dep3936845926334502307667261519336919271"
+        ],
+        "depends": [
+          "c6d7332@@nir@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_nir"
+        ],
+        "name": "dep83102490556096733306311416273987170644",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [
+          "SPIRV-Tools",
+          "dep83102490556096733306311416273987170644",
+          "dep84063814566548003835236853115462950096"
+        ],
+        "depends": [
+          "2712553@@vtn@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_vtn"
+        ],
+        "name": "dep90204205597485485456451065602778244863",
+        "sources": [
+          "spirv_info.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "glcpp_header_gen_deps"
+        ],
+        "name": "dep270989785974608219851106490465082354698",
+        "sources": [
+          "glcpp-parse.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [
+          "1a27c3f@@glsl@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_libglsl"
+        ],
+        "name": "dep111009589654668891513311030509149848121",
+        "sources": [
+          "ir_expression_operation.h",
+          "cross_platform_settings_piece_all.h",
+          "bc1_glsl.h",
+          "bc4_glsl.h",
+          "etc2_rgba_stitch_glsl.h",
+          "astc_glsl.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source\\src\\compiler\\isaspec\\.",
+          "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\compiler\\isaspec\\."
+        ],
+        "link_args": [],
+        "meson_variables": [
+          "idep_isaspec_decode"
+        ],
+        "name": "dep68593518055060674582471920229146671727",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_dispatch_h"
+        ],
+        "name": "dep136948167384370651544493931024716716014",
+        "sources": [
+          "dispatch.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "idep_u_tracepoints"
+        ],
+        "name": "dep327236212524667588938719638885611671770",
+        "sources": [
+          "u_tracepoints.h"
+        ],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [
+          "-DGALLIUM_SOFTPIPE"
+        ],
+        "dependencies": [],
+        "depends": [
+          "51bf1c9@@softpipe@sta"
+        ],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_softpipe",
+          "driver_swrast"
+        ],
+        "name": "dep81023125049356487994504621565732984967",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_llvmpipe"
+        ],
+        "name": "dep156965104226917319001442850814238041476",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_asahi"
+        ],
+        "name": "dep177951284606773744443984564778258633095",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_r300"
+        ],
+        "name": "dep328434899113943106111335418717349269649",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_r600"
+        ],
+        "name": "dep46614316356622091669349436571223131072",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_radeonsi"
+        ],
+        "name": "dep337552216357404832630256905597795019846",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_nouveau"
+        ],
+        "name": "dep73512492410147083651354384301618164179",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_freedreno"
+        ],
+        "name": "dep339505327187762311432405685236671196016",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_vc4"
+        ],
+        "name": "dep198878962812122470232719353535568339059",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_panfrost"
+        ],
+        "name": "dep51841416676552339108376531152685875475",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_etnaviv"
+        ],
+        "name": "dep120301751591369585648178978695473114993",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_kmsro"
+        ],
+        "name": "dep85758470900290458279230629247531310014",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_v3d"
+        ],
+        "name": "dep330609226810286069536375261866153891466",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_tegra"
+        ],
+        "name": "dep329905433557600677391984702720452951459",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_crocus"
+        ],
+        "name": "dep15717014327072214448505357225532196539",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_iris"
+        ],
+        "name": "dep338005391377865075483137337801962362012",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_i915"
+        ],
+        "name": "dep16940374234727344493956200266562888644",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_svga"
+        ],
+        "name": "dep35323339029774678305672564379499581914",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_virgl"
+        ],
+        "name": "dep90749378566848390959010696976934898442",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_lima"
+        ],
+        "name": "dep115327643164910055807284381721840190476",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_rocket"
+        ],
+        "name": "dep46983331101578355660965595603235827070",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_ethosu"
+        ],
+        "name": "dep299339620417705355368219060693373784404",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_zink"
+        ],
+        "name": "dep118255557582073386621176290356849984560",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "driver_d3d12"
+        ],
+        "name": "dep171664130129821351765352311445348781432",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      },
+      {
+        "compile_args": [],
+        "dependencies": [],
+        "depends": [],
+        "extra_files": [],
+        "include_directories": [],
+        "link_args": [],
+        "meson_variables": [
+          "winsys_d3d12_wgl"
+        ],
+        "name": "dep97845281145508929058332447420107446408",
+        "sources": [],
+        "type": "internal",
+        "version": "26.2.8"
+      }
+    ],
+    "configured_options": {
+      "allow-broken-lto": false,
+      "allow-fallback-for": [
+        "perfetto"
+      ],
+      "allow-kcmp": "auto",
+      "amd-use-llvm": true,
+      "amdgpu-virtio": false,
+      "android-libbacktrace": "auto",
+      "android-libperfetto": "auto",
+      "android-strict": true,
+      "android-stub": false,
+      "auto_features": "disabled",
+      "b_ndebug": "if-release",
+      "b_pch": true,
+      "b_sanitize": [],
+      "b_vscrt": "mt",
+      "backend": "ninja",
+      "backend_max_links": 0,
+      "bindir": "bin",
+      "build-aco-tests": false,
+      "build-radv-tests": false,
+      "build-tests": false,
+      "buildtype": "release",
+      "c_args": [],
+      "c_link_args": [],
+      "c_std": "c11",
+      "c_winlibs": [
+        "kernel32.lib",
+        "user32.lib",
+        "gdi32.lib",
+        "winspool.lib",
+        "shell32.lib",
+        "ole32.lib",
+        "oleaut32.lib",
+        "uuid.lib",
+        "comdlg32.lib",
+        "advapi32.lib"
+      ],
+      "cmake_prefix_path": [],
+      "cpp_args": [],
+      "cpp_eh": "default",
+      "cpp_link_args": [],
+      "cpp_rtti": true,
+      "cpp_std": "c++17",
+      "cpp_winlibs": [
+        "kernel32.lib",
+        "user32.lib",
+        "gdi32.lib",
+        "winspool.lib",
+        "shell32.lib",
+        "ole32.lib",
+        "oleaut32.lib",
+        "uuid.lib",
+        "comdlg32.lib",
+        "advapi32.lib"
+      ],
+      "custom-shader-replacement": "",
+      "d3d-drivers-path": "",
+      "datadir": "share",
+      "datasources": [
+        "auto"
+      ],
+      "debug": false,
+      "default_both_libraries": "shared",
+      "default_library": "shared",
+      "display-info": "auto",
+      "draw-use-llvm": false,
+      "dri-drivers-path": "",
+      "egl": "disabled",
+      "egl-lib-suffix": "",
+      "egl-native-platform": "auto",
+      "enable-glcpp-tests": true,
+      "errorlogs": true,
+      "execmem": true,
+      "expat": "disabled",
+      "force_fallback_for": [],
+      "freedreno-kmds": [
+        "msm"
+      ],
+      "gallium-d3d10-dll-name": "libgallium_d3d10",
+      "gallium-d3d10umd": false,
+      "gallium-d3d12-graphics": "auto",
+      "gallium-d3d12-video": "auto",
+      "gallium-drivers": [
+        "softpipe"
+      ],
+      "gallium-extra-hud": false,
+      "gallium-mediafoundation": "disabled",
+      "gallium-mediafoundation-test": false,
+      "gallium-rusticl": false,
+      "gallium-rusticl-enable-drivers": [
+        "auto"
+      ],
+      "gallium-va": "disabled",
+      "gallium-wgl-dll-name": "libgallium_wgl",
+      "gbm": "disabled",
+      "gbm-backends-path": "",
+      "genvslite": "vs2022",
+      "gles-lib-suffix": "",
+      "gles1": "disabled",
+      "gles2": "enabled",
+      "glvnd": "disabled",
+      "glvnd-vendor-name": "mesa",
+      "glx": "disabled",
+      "glx-direct": true,
+      "glx-read-only-text": false,
+      "gpuvis": false,
+      "html-docs": "disabled",
+      "html-docs-path": "",
+      "imagination-srv": false,
+      "imagination-uscgen-devices": [],
+      "includedir": "include",
+      "infodir": "share/info",
+      "install-intel-gpu-tests": false,
+      "install-mesa-clc": false,
+      "install-precomp-compiler": false,
+      "install_umask": 18,
+      "intel-elk": true,
+      "intel-rt": "auto",
+      "intel-virtio-experimental": false,
+      "layout": "mirror",
+      "legacy-wayland": [],
+      "legacy-x11": [],
+      "libdir": "lib",
+      "libexecdir": "libexec",
+      "libgbm-external": false,
+      "libunwind": "auto",
+      "licensedir": "",
+      "llvm": "disabled",
+      "llvm-orcjit": false,
+      "lmsensors": "auto",
+      "localedir": "share/locale",
+      "localstatedir": "var",
+      "mandir": "share/man",
+      "masm_args": [],
+      "masm_link_args": [],
+      "mediafoundation-codecs": [
+        "all"
+      ],
+      "mediafoundation-store-dll": false,
+      "mesa-clc": "auto",
+      "mesa-clc-bundle-headers": "auto",
+      "microsoft-clc": "disabled",
+      "min-windows-version": 8,
+      "moltenvk-dir": "",
+      "nvk-build-id": "",
+      "opengl": true,
+      "optimization": "3",
+      "panfrost-rust": false,
+      "perfetto": false,
+      "pkg_config_path": [],
+      "pkgconfig.relocatable": false,
+      "platform-sdk-version": 35,
+      "platforms": [
+        "windows"
+      ],
+      "power8": "auto",
+      "precomp-compiler": "auto",
+      "prefer_static": false,
+      "prefix": "c:/",
+      "python.allow_limited_api": true,
+      "python.bytecompile": 0,
+      "python.install_env": "prefix",
+      "python.platlibdir": "",
+      "python.purelibdir": "",
+      "radeonsi-build-id": "",
+      "radv-build-id": "",
+      "radv-u_trace": false,
+      "sbindir": "sbin",
+      "selinux": true,
+      "shader-cache": "disabled",
+      "shader-cache-default": true,
+      "shader-cache-max-size": "",
+      "shared-glapi": "auto",
+      "shared-llvm": "auto",
+      "sharedstatedir": "com",
+      "spirv-to-dxil": false,
+      "spirv-tools": "disabled",
+      "split-debug": "disabled",
+      "sse2": true,
+      "static-libclc": [],
+      "stdsplit": true,
+      "strip": false,
+      "sysconfdir": "etc",
+      "sysprof": false,
+      "teflon": false,
+      "tools": [],
+      "tu-build-id": "",
+      "unity": "off",
+      "unity_size": 4,
+      "unversion-libgallium": false,
+      "va-libs-path": "",
+      "valgrind": "auto",
+      "video-codecs": [],
+      "virtgpu_kumquat": false,
+      "vmware-mks-stats": false,
+      "vsenv": false,
+      "vulkan-beta": false,
+      "vulkan-drivers": [],
+      "vulkan-icd-dir": "",
+      "vulkan-layers": [],
+      "vulkan-loader-rpath": "/usr/local/lib",
+      "vulkan-manifest-per-architecture": true,
+      "warning_level": "1",
+      "werror": false,
+      "wrap_mode": "nodownload",
+      "xlib-lease": "auto",
+      "xmlconfig": "disabled",
+      "zlib": "disabled",
+      "zstd": "disabled"
+    },
+    "generator": {
+      "checksum_source": "https://github.com/microsoft/winget-pkgs/blob/master/manifests/w/WinFlexBison/win_flex_bison/2.5.24/WinFlexBison.win_flex_bison.installer.yaml",
+      "filename": "win_flex_bison-2.5.24.zip",
+      "sha256": "39c6086ce211d5415500acc5ed2d8939861ca1696aee48909c7f6daf5122b505",
+      "size": 1042625,
+      "source": "https://github.com/lexxmark/winflexbison/tree/v2.5.24",
+      "url": "https://github.com/lexxmark/winflexbison/releases/download/v2.5.24/win_flex_bison-2.5.24.zip"
+    },
+    "generator_notice_files": {
+      "FlexLexer.h": "03fb1036947d603f54e1767e671f52141d200eae8d4666ecdd8ab743861697b7",
+      "data/README.md": "0a9d121a4ce465f77258a34ea67ae022880db3c217c0cad51aa77aaeca79d803",
+      "data/skeletons/README-D.txt": "4a34cbf275c2f50a3ff0e43409068f0f57ded9613dad30bd4f9fb0e5b9f007cc",
+      "data/skeletons/bison.m4": "9556ee2a8cf7b9f8d63bd7033320fc5c2e5bfb39d96be9fe689e28ef5a99abff",
+      "data/skeletons/c++-skel.m4": "fbcbaa9fb659b4e6d1cf583f12821b5702beb730caa4363993a51ab27c5d6dbd",
+      "data/skeletons/c++.m4": "29efb057d4e59483a9dd70b9ba7aeef4aac480b5cd5cf9391a7d1547a712156b",
+      "data/skeletons/c-like.m4": "b8b4ab2a1331b172b334dcfec60acdba954b1f9115321cc78a9ec3e07a2e96a6",
+      "data/skeletons/c-skel.m4": "33a2fa4ce78dcda727d62fc16d2bc6fc94948ae2551d65078c9abc6f023295d6",
+      "data/skeletons/c.m4": "7834bbd6e13fd7c4153f5202d73be39f5907e9184fa13ac7153489a3429ba072",
+      "data/skeletons/d-skel.m4": "dafd297be897712382c416ac6e30a6b17c9aafae94343dc92f15715774e1a86c",
+      "data/skeletons/d.m4": "de0dced9eed3cc4f22e8d73deab6e09e3f169ffa27d0729f80d93f39199c4578",
+      "data/skeletons/glr.c": "1d1dcd9d90dc88e52842e689f105001114f072b8c7763f44cfd61ca22859cfa7",
+      "data/skeletons/glr.cc": "91bab500fa83e47778df4eae8d5a253190884c7e035637ceedc9832f0c3d1851",
+      "data/skeletons/java-skel.m4": "80466234c3126f81be237ca2e7d5a30ddb14a2083aaa75310e3b00140d559519",
+      "data/skeletons/java.m4": "7d60ab891c5261b0f6868ba3635d8c1cb3efe49c0628033228f0061b199f9627",
+      "data/skeletons/lalr1.cc": "51b784a9c7289d4de21c3eb699c814b12d682c3617f092ef124e6124798a925c",
+      "data/skeletons/lalr1.d": "6118851d71c2277a9eb73a8de5c21205f56c2605a0281c66b1ec043fd0e5f720",
+      "data/skeletons/lalr1.java": "45ce7c8a72157b96ebdee11f4f64cd54fd08ad786677a4113c8385f9c54e3a6e",
+      "data/skeletons/location.cc": "aff0639aa2ffc48119f6c77a8726344f082b8b24b2222945260e8d119d4fc267",
+      "data/skeletons/stack.hh": "7fb9285093479440c4bdf3deed452f0730fad3110964dbbf167ec59cd5590dd0",
+      "data/skeletons/traceon.m4": "65bf60535d13ec4a2571382965e02c911a63a1a8d91c7384599425ea6d309130",
+      "data/skeletons/variant.hh": "7308f70dfda9d40f53984ab045579f66f3a43a54d740fc7ecb8e07094d498b85",
+      "data/skeletons/yacc.c": "738cc66f1e42a48b4fff2ffc323ead970c8a892867a687a8b701c6c2daad9919"
+    },
+    "generator_payload": {
+      "FlexLexer.h": "03fb1036947d603f54e1767e671f52141d200eae8d4666ecdd8ab743861697b7",
+      "UNISTD_ERROR.readme": "16b62a128e887999aecb16c198d08e8ebc15fce44dd248e8c622e00fae23bf11",
+      "changelog.md": "08c5a7e6cdc8db39b96c3bdbc933d679b305d5ebe9ebf867b74565fa395f46d2",
+      "custom_build_rules/README.md": "a5cb6138ae6acf05bd15ebe80aaba953643b6c51f9897372cb0af0a6e1cae512",
+      "custom_build_rules/docs/1.png": "d772206c55997036c93a5cd1443031dddc256c584cffdcb62cfae56dbc35183e",
+      "custom_build_rules/docs/2.png": "f0a01542ebf95606ccabf679fee55cc05d85441fbe3b5d983f896a1017c3d735",
+      "custom_build_rules/docs/3.png": "4f95f2ce777e472c8d4a5894ef5bcb9558a8bede2cce61afa1ee098b33579006",
+      "custom_build_rules/docs/4.png": "c88f688f05bb7bbd1c385c6a23e416df840c2bbca98ba71b5187b90f1c816e72",
+      "custom_build_rules/docs/5.png": "bb98345d785ea266870bf5517c232f424e873fc3a26696b5870520cec4dfc49e",
+      "custom_build_rules/docs/6.png": "4f4c31b01b7eaadf575be082258d5c831e0494fdb76f12b7119a7fc029d857a4",
+      "custom_build_rules/docs/BisonProperties.png": "b6020c2ca19f9158381e5da606903ee517768e55574a78b859852b512c19e59a",
+      "custom_build_rules/docs/FlexProperties.png": "1baf910bbfade8113833b9445224b13d2c72430c79b2f0704269e5b6319a057c",
+      "custom_build_rules/docs/Flex_debuging.png": "74b97f6d7c200e18590f1aeb8f09883567f30302dc995ce6dc26a57e5019956b",
+      "custom_build_rules/docs/Properties.png": "8d7fa3ebf692f3622362d57c770eec252494e797a7b9aaca898964bbee502e67",
+      "custom_build_rules/docs/Verbosity.png": "2a8e4c3586688075ad317b5413a6a99752b2307a1ec5f7f845959762334a8f51",
+      "custom_build_rules/win_bison_only/win_bison_custom_build.props": "f56aeff5c0b0893347440361b55798456a958b6fc6d59de3be76e0c4855264bb",
+      "custom_build_rules/win_bison_only/win_bison_custom_build.targets": "cceed766591284ad788e8dfd8fa48020fe71f8374ddf60fdd0aef2977dd0276f",
+      "custom_build_rules/win_bison_only/win_bison_custom_build.xml": "3e56ba38799bd4f6ef04b9acc2c0f375680dbef8d745a283158d281930012149",
+      "custom_build_rules/win_flex_bison/win_flex_bison_custom_build.props": "a8d36dd1d9e0bb275141cd7759bc93ce670f4d50c010a60002f4e6339f45c653",
+      "custom_build_rules/win_flex_bison/win_flex_bison_custom_build.targets": "ac173168cec5860ae6876165df6dc6cb52775dfa126f53dda1f7e951646708c2",
+      "custom_build_rules/win_flex_bison/win_flex_bison_custom_build.xml": "7f436808e4bd5512f4671e1c14963ba6a0d8df68d257060a6d91ed16a7162fbc",
+      "custom_build_rules/win_flex_only/win_flex_custom_build.props": "164ae751d3786bb395db3f1ec248beecdb8db0862fc163bb44acbc7f1a15b879",
+      "custom_build_rules/win_flex_only/win_flex_custom_build.targets": "94c7e7ab6b533e24b3acff2b0823d4f9f1d5f2791718753f37c1ccb3add9c79b",
+      "custom_build_rules/win_flex_only/win_flex_custom_build.xml": "5bb53d58d32a76e84bcd5f231b4986f9bcfee622e5d3eedf4d900747537bece7",
+      "data/README.md": "0a9d121a4ce465f77258a34ea67ae022880db3c217c0cad51aa77aaeca79d803",
+      "data/bison-default.css": "9399f28d692a50c7119a1c387d55ad6b95c0a35d88c963a1ceb15698cfa2d25c",
+      "data/local.mk": "37256e78fc9dd8916396e19aab83dff21022b139a5f06e155edd34e810147375",
+      "data/m4sugar/foreach.m4": "5e12986227e7a6b93ca645a25e4ea5bf9cb475aa923552676071f6f5cd7497bc",
+      "data/m4sugar/m4sugar.m4": "4aeaf5126dc30915f4b5957bca7d857287f6a38fbc7da59db4fb7becb536b93e",
+      "data/skeletons/README-D.txt": "4a34cbf275c2f50a3ff0e43409068f0f57ded9613dad30bd4f9fb0e5b9f007cc",
+      "data/skeletons/bison.m4": "9556ee2a8cf7b9f8d63bd7033320fc5c2e5bfb39d96be9fe689e28ef5a99abff",
+      "data/skeletons/c++-skel.m4": "fbcbaa9fb659b4e6d1cf583f12821b5702beb730caa4363993a51ab27c5d6dbd",
+      "data/skeletons/c++.m4": "29efb057d4e59483a9dd70b9ba7aeef4aac480b5cd5cf9391a7d1547a712156b",
+      "data/skeletons/c-like.m4": "b8b4ab2a1331b172b334dcfec60acdba954b1f9115321cc78a9ec3e07a2e96a6",
+      "data/skeletons/c-skel.m4": "33a2fa4ce78dcda727d62fc16d2bc6fc94948ae2551d65078c9abc6f023295d6",
+      "data/skeletons/c.m4": "7834bbd6e13fd7c4153f5202d73be39f5907e9184fa13ac7153489a3429ba072",
+      "data/skeletons/d-skel.m4": "dafd297be897712382c416ac6e30a6b17c9aafae94343dc92f15715774e1a86c",
+      "data/skeletons/d.m4": "de0dced9eed3cc4f22e8d73deab6e09e3f169ffa27d0729f80d93f39199c4578",
+      "data/skeletons/glr.c": "1d1dcd9d90dc88e52842e689f105001114f072b8c7763f44cfd61ca22859cfa7",
+      "data/skeletons/glr.cc": "91bab500fa83e47778df4eae8d5a253190884c7e035637ceedc9832f0c3d1851",
+      "data/skeletons/java-skel.m4": "80466234c3126f81be237ca2e7d5a30ddb14a2083aaa75310e3b00140d559519",
+      "data/skeletons/java.m4": "7d60ab891c5261b0f6868ba3635d8c1cb3efe49c0628033228f0061b199f9627",
+      "data/skeletons/lalr1.cc": "51b784a9c7289d4de21c3eb699c814b12d682c3617f092ef124e6124798a925c",
+      "data/skeletons/lalr1.d": "6118851d71c2277a9eb73a8de5c21205f56c2605a0281c66b1ec043fd0e5f720",
+      "data/skeletons/lalr1.java": "45ce7c8a72157b96ebdee11f4f64cd54fd08ad786677a4113c8385f9c54e3a6e",
+      "data/skeletons/location.cc": "aff0639aa2ffc48119f6c77a8726344f082b8b24b2222945260e8d119d4fc267",
+      "data/skeletons/stack.hh": "7fb9285093479440c4bdf3deed452f0730fad3110964dbbf167ec59cd5590dd0",
+      "data/skeletons/traceon.m4": "65bf60535d13ec4a2571382965e02c911a63a1a8d91c7384599425ea6d309130",
+      "data/skeletons/variant.hh": "7308f70dfda9d40f53984ab045579f66f3a43a54d740fc7ecb8e07094d498b85",
+      "data/skeletons/yacc.c": "738cc66f1e42a48b4fff2ffc323ead970c8a892867a687a8b701c6c2daad9919",
+      "data/xslt/bison.xsl": "473a3ee1ef733ca8726c1a5480df91c1d8cc307a7c1eae09ae50548f46401e14",
+      "data/xslt/xml2dot.xsl": "1276db6bff112d94fbbae3e9be08358d3e616dc5282578a6a8ee72e952308e3a",
+      "data/xslt/xml2text.xsl": "7998c4d7ffd601c4d8939df55d51ffb2535a9f790494b35141047688fbe09d78",
+      "data/xslt/xml2xhtml.xsl": "2e37bd92d93c7611efc6ea865672d5a5e8a6d917e9c7c5bed4f4fc760e257ba4",
+      "win_bison.exe": "3084acb68d67d301591f2f0f61fb50e4bcdcb865327286d0985db7ba02b06bcc",
+      "win_flex.exe": "d370f1880fd7606325aefdf1bc10a0023187d63eb70455630550b609ff06cc46"
+    },
+    "license_files": {
+      "docs/license.rst": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615",
+      "licenses/Apache-2.0": "7e4d3fba250d15e9e0afa380d4b611828fa2560cc8fdebe95bcf2f01a487de12",
+      "licenses/BSL-1.0": "9b9fea7520a816107fcac2598b7c0155222f16bc430e989706b22f4367f1df7d",
+      "licenses/GPL-1.0-or-later": "8ff76f1528e6e4e9400c0f6b1f2d19d4979aaac3bcc44bb707a55389132825c4",
+      "licenses/GPL-2.0-only": "6667ad4063569cd53b13500550d93fcd3dc11bcf82c5514296af013a0b720ba5",
+      "licenses/MIT": "323c587d0ccf10e376f8bf9a7f31fb4ca6078105194b42e0b1e0ee2bc9bde71f",
+      "licenses/SGI-B-2.0": "686bf035a1fd22076416fd3b90370ac67771e884bf57f55693d51f8ce7c710a7",
+      "licenses/exceptions/Linux-Syscall-Note": "9b4084655174654608fd037e9ddb4feeadfada01cd042e9c17b05aa7105b2b9f"
+    },
+    "lock_sha256": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+    "masm_selection_policy": {
+      "meson_detection": "1.9.1 detect_masm_compiler hardcodes ml64 for x86_64",
+      "native_file_override_claimed": false,
+      "selection": "compiler-directory-first PATH plus observed exelist path/hash verification"
+    },
+    "meson_options": [
+      "--backend=ninja",
+      "--buildtype=release",
+      "--wrap-mode=nodownload",
+      "-Db_vscrt=mt",
+      "-Dauto_features=disabled",
+      "-Dplatforms=windows",
+      "-Dgallium-drivers=softpipe",
+      "-Dvulkan-drivers=[]",
+      "-Dllvm=disabled",
+      "-Ddraw-use-llvm=false",
+      "-Dopengl=true",
+      "-Dgles2=enabled",
+      "-Dgles1=disabled",
+      "-Degl=disabled",
+      "-Dglx=disabled",
+      "-Dgbm=disabled",
+      "-Dglvnd=disabled",
+      "-Dzlib=disabled",
+      "-Dzstd=disabled",
+      "-Dexpat=disabled",
+      "-Dxmlconfig=disabled",
+      "-Dshader-cache=disabled",
+      "-Dspirv-tools=disabled",
+      "-Dmicrosoft-clc=disabled",
+      "-Dgallium-rusticl=false",
+      "-Dgallium-d3d10umd=false",
+      "-Dgallium-mediafoundation=disabled",
+      "-Dgallium-va=disabled",
+      "-Dvideo-codecs=[]",
+      "-Dtools=[]",
+      "-Dbuild-tests=false"
+    ],
+    "msvc_environment": {
+      "CL": "",
+      "INCLUDE": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\include;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\include;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\VS\\include;C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.26100.0\\ucrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\um;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\shared;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\winrt;C:\\Program Files (x86)\\Windows Kits\\10\\\\include\\10.0.26100.0\\\\cppwinrt;C:\\Program Files (x86)\\Windows Kits\\NETFXSDK\\4.8\\include\\um",
+      "LIB": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64;C:\\Program Files (x86)\\Windows Kits\\NETFXSDK\\4.8\\lib\\um\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\lib\\10.0.26100.0\\ucrt\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\\\lib\\10.0.26100.0\\\\um\\x64",
+      "LIBPATH": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\ATLMFC\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64;C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x86\\store\\references;C:\\Program Files (x86)\\Windows Kits\\10\\UnionMetadata\\10.0.26100.0;C:\\Program Files (x86)\\Windows Kits\\10\\References\\10.0.26100.0;C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319",
+      "LINK": "",
+      "VCToolsInstallDir": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\",
+      "VCToolsVersion": "14.44.35207",
+      "WindowsSDKVersion": "10.0.26100.0\\",
+      "WindowsSdkDir": "C:\\Program Files (x86)\\Windows Kits\\10\\",
+      "_CL_": "",
+      "_LINK_": ""
+    },
+    "msvc_tool_selection": {
+      "directory": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64",
+      "path_prepend": true,
+      "policy": "cl.exe, link.exe, lib.exe, dumpbin.exe and ml64.exe from one observed MSVC directory"
+    },
+    "name": "mesa-wgl-softpipe",
+    "native_binary_bindings": {
+      "ar": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/lib.exe",
+      "c": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "c_ld": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe",
+      "cpp": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "cpp_ld": "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe",
+      "python": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.10": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.11": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.12": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.13": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.14": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.15": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "python3.16": "D:/a/_temp/mhac-opengl-builds/mesa-50vcws7f/python/Scripts/python.exe",
+      "windres": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe"
+    },
+    "pe_imports": {
+      "libgallium_wgl.dll": "Microsoft (R) COFF/PE Dumper Version 14.44.35230.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\gallium\\targets\\wgl\\libgallium_wgl.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    api-ms-win-core-synch-l1-2-0.dll\n    KERNEL32.dll\n    USER32.dll\n    GDI32.dll\n\n  Summary\n\n       39000 .data\n        1000 .fptable\n       44000 .pdata\n      91E000 .rdata\n        A000 .reloc\n      60C000 .text\n        1000 _RDATA\n",
+      "opengl32.dll": "Microsoft (R) COFF/PE Dumper Version 14.44.35230.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\build\\src\\gallium\\targets\\libgl-gdi\\opengl32.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    libgallium_wgl.dll\n    GDI32.dll\n    KERNEL32.dll\n\n  Summary\n\n        2000 .data\n        1000 .fptable\n        2000 .pdata\n        D000 .rdata\n        1000 .reloc\n       12000 .text\n"
+    },
+    "python_packages": [
+      {
+        "name": "Mako",
+        "version": "1.3.10"
+      },
+      {
+        "name": "MarkupSafe",
+        "version": "3.0.3"
+      },
+      {
+        "name": "meson",
+        "version": "1.9.1"
+      },
+      {
+        "name": "packaging",
+        "version": "25.0"
+      },
+      {
+        "name": "pip",
+        "version": "25.0.1"
+      },
+      {
+        "name": "PyYAML",
+        "version": "6.0.3"
+      }
+    ],
+    "python_version": "Python 3.12.10",
+    "python_wheels": [
+      {
+        "filename": "meson-1.9.1-py3-none-any.whl",
+        "name": "meson",
+        "sha256": "f824ab770c041a202f532f69e114c971918ed2daff7ea56583d80642564598d0",
+        "size": 1030356,
+        "url": "https://files.pythonhosted.org/packages/9c/07/b48592d325cb86682829f05216e4efb2dc881762b8f1bafb48b57442307a/meson-1.9.1-py3-none-any.whl",
+        "version": "1.9.1"
+      },
+      {
+        "filename": "mako-1.3.10-py3-none-any.whl",
+        "name": "Mako",
+        "sha256": "baef24a52fc4fc514a0887ac600f9f1cff3d82c61d4d700a1fa84d597b88db59",
+        "size": 78509,
+        "url": "https://files.pythonhosted.org/packages/87/fb/99f81ac72ae23375f22b7afdb7642aba97c00a713c217124420147681a2f/mako-1.3.10-py3-none-any.whl",
+        "version": "1.3.10"
+      },
+      {
+        "filename": "markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+        "name": "MarkupSafe",
+        "sha256": "26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c",
+        "size": 15105,
+        "url": "https://files.pythonhosted.org/packages/aa/5b/bec5aa9bbbb2c946ca2733ef9c4ca91c91b6a24580193e891b5f7dbe8e1e/markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+        "version": "3.0.3"
+      },
+      {
+        "filename": "packaging-25.0-py3-none-any.whl",
+        "name": "packaging",
+        "sha256": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+        "size": 66469,
+        "url": "https://files.pythonhosted.org/packages/20/12/38679034af332785aac8774540895e234f4d07f7545804097de4b666afd8/packaging-25.0-py3-none-any.whl",
+        "version": "25.0"
+      },
+      {
+        "filename": "pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+        "name": "PyYAML",
+        "sha256": "5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b",
+        "size": 154003,
+        "url": "https://files.pythonhosted.org/packages/86/bf/899e81e4cce32febab4fb42bb97dcdf66bc135272882d1987881a4b519e9/pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+        "version": "6.0.3"
+      }
+    ],
+    "runtime_environment": {
+      "GALLIUM_DRIVER": "softpipe"
+    },
+    "runtime_libraries": [
+      {
+        "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\opengl32.dll",
+        "role": "windows-software-opengl",
+        "sha256": "989bd37586f7b4305fc9b1f94f9bd6c3e94e84e0586cb43602f4ac80ffe5f262"
+      },
+      {
+        "path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\.mhac-hosts\\bespoke\\build\\Source\\BespokeSynth_artefacts\\Release\\libgallium_wgl.dll",
+        "role": "windows-software-opengl",
+        "sha256": "8abf6cbfe08bd6b924c51bffb8f3323ab8e4908c07c1ecb46a082a3497a6045e"
+      }
+    ],
+    "schema_version": 1,
+    "source": {
+      "checksum_source": "https://docs.mesa3d.org/relnotes/26.2.8.html",
+      "filename": "mesa-26.2.8.tar.xz",
+      "prefix": "mesa-26.2.8",
+      "sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+      "size": 68811796,
+      "url": "https://archive.mesa3d.org/mesa-26.2.8.tar.xz"
+    },
+    "source_archive_path": "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\archives\\mesa-26.2.8.tar.xz",
+    "source_manifest": {
+      "file_count": 12812,
+      "path": "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\source-files.json",
+      "sha256": "1f1f807195632b054a47bdf7d5bef0e7cb86c4599304218be10082b0aaa02ba3"
+    },
+    "source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+    "source_version_stamp_policy": {
+      "MESA_GIT_SHA1_OVERRIDE": "",
+      "expected_generated_macro": "#define MESA_GIT_SHA1 \"\""
+    },
+    "status": "PASS",
+    "tools": {
+      "cl.exe": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+      },
+      "dumpbin.exe": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+        "sha256": "e2c0ec987bb904acfe88c0685cbc836e695cf22007cb17f3ce9f39e785dec980"
+      },
+      "lib.exe": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\lib.exe",
+        "sha256": "69317eda3d44fd723b959c87d5a3b0617e3b7be70b02ff3f51ec45288ec559d2"
+      },
+      "link.exe": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe",
+        "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+      },
+      "ml64.exe": {
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\ml64.exe",
+        "sha256": "63ca982bd559796275ff0e1cd409fee9985d22ae104629f99329cecaf4ce20ec"
+      },
+      "ninja.exe": {
+        "path": "C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\ninja.exe",
+        "sha256": "818b9e765317e612647314c92066449665caea163655d9d14e98d2bbe8c76080",
+        "version": "1.11.1.git.kitware.jobserver-1"
+      },
+      "rc.exe": {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+        "sha256": "9e2ee68da28b3318f50a9f1008d64567a9b402bda384a007a9b71a3f16bd011b"
+      },
+      "win_bison.exe": {
+        "path": "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\generators\\win_bison.exe",
+        "sha256": "3084acb68d67d301591f2f0f61fb50e4bcdcb865327286d0985db7ba02b06bcc",
+        "version": "bison (GNU Bison) 3.7.4\nWritten by Robert Corbett and Richard Stallman.\n\nCopyright (C) 2020 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "win_flex.exe": {
+        "path": "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f\\generators\\win_flex.exe",
+        "sha256": "d370f1880fd7606325aefdf1bc10a0023187d63eb70455630550b609ff06cc46",
+        "version": "win_flex.exe 2.6.4"
+      }
+    },
+    "version": "26.2.8",
+    "work_root": "D:\\a\\_temp\\mhac-opengl-builds\\mesa-50vcws7f"
+  }
+}

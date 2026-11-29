@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "description": "Derived review of the completed compatibility inspection and its actual prior-head admission. The target remains the unchanged campaign-007 evidence.",
+  "inspector_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+  "inspection_run_id": 46294286118,
+  "inspection_job_id": 141444619901,
+  "actual_test_summary": {
+    "tests_run": 10,
+    "skipped": 0,
+    "duration_seconds": 0.001,
+    "outcome": "OK"
+  },
+  "admission": {
+    "action": "synchronize",
+    "api_request_count": 16,
+    "before": "264420a7a3664ec2294ad32181b27f157ec49fed",
+    "before_blobs": {
+      ".github/workflows/vst-independent-hosts-evidence.yml": "bf0f7ff2ffaa9a144170ae56792397b1a995f1dd",
+      "tools/experimental/vst-host-qualification/inspection-request.json": "723658ad2d744a6ffb2e01cf6838f03c5cb8579e",
+      "tools/experimental/vst-host-qualification/reporting/audit_element.py": "ba10c52ed80427ad4105e577a4d62a3cf84109f4",
+      "tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py": "b33fe1650be42165eb774f9833d8f09b6e339fcd"
+    },
+    "before_tree": "f3720cb46e3b1ca91a5786a0734062167f146119",
+    "changed_paths": [
+      "tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py",
+      "tools/experimental/vst-host-qualification/reporting/audit_element.py",
+      ".github/workflows/vst-independent-hosts-evidence.yml"
+    ],
+    "comparison_basis": "actual-synchronize-before-to-head",
+    "decision": "RUN",
+    "head": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "head_blobs": {
+      ".github/workflows/vst-independent-hosts-evidence.yml": "fd6f7e95fa6454d8dff1005af5cdb00f9ad78b15",
+      "tools/experimental/vst-host-qualification/inspection-request.json": "723658ad2d744a6ffb2e01cf6838f03c5cb8579e",
+      "tools/experimental/vst-host-qualification/reporting/audit_element.py": "83d0b3bcffcbf9da6b7d4c82e55803d3ac549be0",
+      "tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py": "7b8942ba60e419aadb279943870870d08b513c7d"
+    },
+    "head_tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88",
+    "profile": "inspection",
+    "promotion_authorized": false,
+    "qualification_credit": false,
+    "reason": "fixed watched blobs changed in this update",
+    "run": true,
+    "schema_version": 1
+  },
+  "inspection_status": "PASS",
+  "target_run_id": 46289075343,
+  "target_head_sha": "1f8418b074e70e0f26278789d109d5e9aa6272e6",
+  "target_campaign_sequence": 7,
+  "expected_test_suite_counts": [
+    42,
+    7
+  ],
+  "raw_record_comparison": {
+    "original_record_count": 71,
+    "repeated_record_count": 71,
+    "comparison": "original size, SHA-256 and Git blob SHA-1 for every same lane/member/type",
+    "mismatches": []
+  },
+  "lanes": [
+    {
+      "lane": "bespoke-windows",
+      "inspection_status": "PASS",
+      "target_module_campaign_status": "FAIL",
+      "independent_element_audit_consistency": null
+    },
+    {
+      "lane": "element-linux",
+      "inspection_status": "PASS",
+      "target_module_campaign_status": "BLOCKED",
+      "independent_element_audit_consistency": null
+    },
+    {
+      "lane": "bespoke-linux",
+      "inspection_status": "PASS",
+      "target_module_campaign_status": "BLOCKED",
+      "independent_element_audit_consistency": null
+    },
+    {
+      "lane": "element-windows",
+      "inspection_status": "PASS",
+      "target_module_campaign_status": "FAIL",
+      "independent_element_audit_consistency": "PASS"
+    }
+  ],
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "inspection_artifact_service_metadata": [
+    {
+      "id": 15322944244,
+      "name": "independent-host-evidence-inspection-46294286118-1",
+      "size_in_bytes": 2291493,
+      "digest": "sha256:28062090932986936ee4f1a94477add2600eaf3b1fcea76bece7cd15e908c35b",
+      "archive_downloaded_and_rehashed": false
+    }
+  ]
+}

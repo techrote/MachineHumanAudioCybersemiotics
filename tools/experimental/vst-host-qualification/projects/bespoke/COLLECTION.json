@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "collection_id": "bespoke-campaign-009-native-auditions",
+  "disposition": "Draft/HOLD",
+  "infrastructure_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+  "host": {
+    "name": "bespoke",
+    "source_sha": "e5195c38fdb2a7de5372a5e6d86fc63a0e433450",
+    "source_tree": "507d53c3a9be38ac6eb246434f8a58feaa76b035",
+    "juce_sha": "4f43011b96eb0636104cb3e433894cda98243626",
+    "qualification_kind": "instrumented-application",
+    "platform": "windows-x64"
+  },
+  "input_distribution": {
+    "source": {
+      "repository": "techrote/MachineHumanAudioCybersemiotics",
+      "sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+      "tree": "0bcde274891e2f7c4b2e28ee795376e418866d96"
+    },
+    "artifact": {
+      "id": 15268920483,
+      "inner_archive": {
+        "path": "MHAC-VST3-Windows-x64.zip",
+        "sha256": "d7861c8f4aefa01ab24158fcbb3ebcf54925688278919091f749cbd5495cb2d5"
+      },
+      "name": "MHAC-VST3-Windows-x64",
+      "run_id": 46157580690,
+      "sha256": "8c09f5de1dbafd403c95c88b253164202f023e4f45f909f6b5a85399068809ad"
+    },
+    "disposition": "infrastructure-witness-only",
+    "promotion_authorized": false
+  },
+  "execution": {
+    "run_id": 46299303099,
+    "job_id": 141460596356,
+    "artifact_id": 15326251710,
+    "artifact_byte_size": 673114,
+    "artifact_sha256": "cee84e05be604e24aa324da9842553c33c4127bb2471d2c35666af21f113099b"
+  },
+  "archive_audit": {
+    "status": "PASS",
+    "consistency_status": "PASS",
+    "infrastructure_sha": "6254fa18b0e4fa4cb75c388a4e55646cf2bd0353",
+    "run_id": 46304884426,
+    "job_id": 141477847425,
+    "auditor_git_blob": "76dbc7574cbce58b413916a9a87f3666ecfcfd89",
+    "auditor_test_git_blob": "0229f3ca36a5915cea71eb7b6200e245dc808c0d",
+    "actual_tests": {
+      "admission": 10,
+      "reader": 7,
+      "auditors": 21,
+      "skipped": 0
+    },
+    "audited_members": 63,
+    "distinct_native_invocations": 15,
+    "entire_native_campaign_status": "FAIL",
+    "entire_campaign_functional_observations_complete": false,
+    "selected_collection_functional_observations_complete": true,
+    "first_attempt": {
+      "run_id": 46304588412,
+      "job_id": 141476915628,
+      "status": "FAIL",
+      "reason": "Reader expected legacy vstplugin instead of actual native canonical plugin; native campaign unchanged."
+    },
+    "scope": "Archive-only parsing and comparison of exact authenticated artifacts; no archived host or plugin execution."
+  },
+  "projects": [
+    {
+      "case_id": "golden-receipt-windows-48k-256",
+      "file": "golden-receipt-stopped-state.bsk",
+      "original_member": "campaign/golden-receipt-windows-48k-256/audition.bsk",
+      "byte_size": 2582,
+      "sha256": "527abebf9a00a2d489dd300f6ec7ea56ad4add0139afb129ad1cbb496645c587",
+      "kind": "instrument",
+      "plugin": {
+        "name": "MHAC Golden Receipt",
+        "class_id": "AF04645CE81D4ABEAB751C90FFAD9163",
+        "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+        "parameters": [
+          {
+            "id": "200",
+            "name": "Motif shape",
+            "value": 0
+          },
+          {
+            "id": "201",
+            "name": "Missing onset",
+            "value": 0
+          },
+          {
+            "id": "202",
+            "name": "Span (0.2-1.5 s)",
+            "value": 0.5
+          },
+          {
+            "id": "203",
+            "name": "Pulse width (15-80 ms)",
+            "value": 0.5
+          },
+          {
+            "id": "204",
+            "name": "Gain",
+            "value": 0.5
+          }
+        ]
+      },
+      "native_topology": [
+        {
+          "name": "mhac_keyboard",
+          "type": "keyboarddisplay",
+          "target": "mhac_plugin"
+        },
+        {
+          "name": "mhac_output",
+          "type": "output",
+          "target": ""
+        },
+        {
+          "name": "mhac_plugin",
+          "type": "plugin",
+          "target": "mhac_output"
+        }
+      ],
+      "common_case_status": "PASS",
+      "independent_native_archive_audit_status": "PASS",
+      "original_save_restore_process_ids": [
+        7176,
+        6596
+      ],
+      "reported_maximum_sample_delta": 0,
+      "qualified_scope": "Declared instrumented-application case only; complete primary MIDI stream and separately observed pre-save counter absent in campaign009.",
+      "git_blob": "fe97d2ccd747108bf0bdc13316262b0de9fb5dd7",
+      "independently_complete_declared_case": true,
+      "independent_fresh_process_audio": {
+        "cross_platform_bit_identity_required": false,
+        "exact_float_samples_equal": true,
+        "maximum_sample_delta": 0,
+        "same_sample_count": true,
+        "within_fixture_tolerance": true
+      },
+      "independently_measured_audio": {
+        "bits_per_sample": 32,
+        "channels": 2,
+        "finite": true,
+        "format_tag": 3,
+        "frames": 96000,
+        "member": "campaign/golden-receipt-windows-48k-256/save/save-audio.wav",
+        "native_process_calls": 375,
+        "native_processed_frames": 96000,
+        "peak": 0.03938128426671028,
+        "rms": 0.006726826942893022,
+        "sample_count": 192000,
+        "sample_rate": 48000,
+        "sha256": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+      },
+      "native_state": {
+        "revision": 427,
+        "thumbnail_bytes": 0,
+        "component": {
+          "component_magic": "GR01",
+          "component_sha256": "73ab9725ded3c0077ce03a796c5422f24566780bca56195feb4bf87b337f12f4",
+          "configured_values_match": false,
+          "decoded_parameter_values": [
+            0,
+            0,
+            0.3999999761581421,
+            0.5,
+            0.699999988079071
+          ],
+          "scope": "Embedded processor values are separate from native saved slider restoration; no Element stopped-outcome assumption."
+        },
+        "saved_parameter_sliders": {
+          "200": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0
+          },
+          "201": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0
+          },
+          "202": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "203": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "204": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          }
+        },
+        "program_state_size": 0
+      },
+      "negative_controls": {
+        "malformed-state": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "native patch did not reconstruct VSTPlugin"
+        },
+        "missing-module": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "missing or non-VST3 distribution bundle"
+        },
+        "no-signal": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "audio RMS below case-specific lower bound"
+        },
+        "wrong-class": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "runtime processor CID mismatch"
+        }
+      }
+    },
+    {
+      "case_id": "freeze-socket-windows-48k-256",
+      "file": "freeze-socket-stopped-state.bsk",
+      "original_member": "campaign/freeze-socket-windows-48k-256/audition.bsk",
+      "byte_size": 2816,
+      "sha256": "6dce2ef13c1b933e0ab9d47d3bdd93bff369371bb2503c6ed215e67aba33f720",
+      "kind": "effect",
+      "plugin": {
+        "name": "MHAC Freeze Socket",
+        "class_id": "3F74DE8192E743E6A36CB226C39DD8CE",
+        "controller_id": "9B44DD9C197C4F578D2E177AF418C90B",
+        "parameters": [
+          {
+            "id": "100",
+            "name": "Rate (log)",
+            "value": 0.5
+          },
+          {
+            "id": "101",
+            "name": "Depth",
+            "value": 0.5
+          },
+          {
+            "id": "102",
+            "name": "Mix",
+            "value": 0.5
+          },
+          {
+            "id": "103",
+            "name": "Freeze contract",
+            "value": 0
+          },
+          {
+            "id": "104",
+            "name": "Hold",
+            "value": 0
+          },
+          {
+            "id": "105",
+            "name": "Step A",
+            "value": 0.25
+          },
+          {
+            "id": "106",
+            "name": "Step B",
+            "value": 0.5
+          },
+          {
+            "id": "107",
+            "name": "Step C",
+            "value": 0.75
+          },
+          {
+            "id": "108",
+            "name": "Step D",
+            "value": 1
+          },
+          {
+            "id": "109",
+            "name": "Bypass",
+            "value": 0
+          }
+        ]
+      },
+      "native_topology": [
+        {
+          "name": "mhac_input",
+          "type": "input",
+          "target": "mhac_plugin"
+        },
+        {
+          "name": "mhac_output",
+          "type": "output",
+          "target": ""
+        },
+        {
+          "name": "mhac_plugin",
+          "type": "plugin",
+          "target": "mhac_output"
+        }
+      ],
+      "common_case_status": "PASS",
+      "independent_native_archive_audit_status": "PASS",
+      "original_save_restore_process_ids": [
+        1176,
+        4600
+      ],
+      "reported_maximum_sample_delta": 0,
+      "qualified_scope": "Declared instrumented-application case only; complete primary MIDI stream and separately observed pre-save counter absent in campaign009.",
+      "git_blob": "98a0a6bb76ee6903ea1070ce5a297db08b5f763b",
+      "independently_complete_declared_case": true,
+      "independent_fresh_process_audio": {
+        "cross_platform_bit_identity_required": false,
+        "exact_float_samples_equal": true,
+        "maximum_sample_delta": 0,
+        "same_sample_count": true,
+        "within_fixture_tolerance": true
+      },
+      "independently_measured_audio": {
+        "bits_per_sample": 32,
+        "channels": 2,
+        "finite": true,
+        "format_tag": 3,
+        "frames": 96000,
+        "member": "campaign/freeze-socket-windows-48k-256/save/save-audio.wav",
+        "native_process_calls": 375,
+        "native_processed_frames": 96000,
+        "peak": 0.10000000149011612,
+        "rms": 0.0621681984595399,
+        "sample_count": 192000,
+        "sample_rate": 48000,
+        "sha256": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a"
+      },
+      "native_state": {
+        "revision": 427,
+        "thumbnail_bytes": 0,
+        "component": {
+          "component_magic": "MHFZ",
+          "component_sha256": "b17bf8e2385e1cab8b6c556051b91caa0d93a27e01a9393a16a57917ce048076",
+          "configured_values_match": false,
+          "decoded_parameter_values": [
+            0.5,
+            0.8,
+            1,
+            0,
+            0,
+            1,
+            0.25,
+            0.75,
+            0.1,
+            0
+          ],
+          "scope": "Embedded processor values are separate from native saved slider restoration; no Element stopped-outcome assumption."
+        },
+        "saved_parameter_sliders": {
+          "100": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "101": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "102": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "103": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0
+          },
+          "104": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0
+          },
+          "105": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.25
+          },
+          "106": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.5
+          },
+          "107": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0.75
+          },
+          "108": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 1
+          },
+          "109": {
+            "has_lfo": false,
+            "is_smoothing": false,
+            "maximum": 1,
+            "minimum": 0,
+            "mode": 0,
+            "modulator_max": 1,
+            "modulator_min": 0,
+            "smooth": 0,
+            "smooth_target": 0,
+            "value": 0
+          }
+        },
+        "program_state_size": 0
+      },
+      "negative_controls": {
+        "malformed-state": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "native patch did not reconstruct VSTPlugin"
+        },
+        "missing-module": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "missing or non-VST3 distribution bundle"
+        },
+        "no-signal": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "audio RMS below case-specific lower bound"
+        },
+        "wrong-class": {
+          "audit_consistency_status": "PASS",
+          "intended_refusal_observed": true,
+          "reason": "runtime processor CID mismatch"
+        }
+      }
+    }
+  ],
+  "stock_application_qualification": false,
+  "physical_owner_audition": false,
+  "host_plugin_font_binaries_included": false,
+  "historical_limits": {
+    "complete_primary_native_midi_total_and_bytes_observed": false,
+    "separate_pre_save_native_callback_counter_observed": false,
+    "declared_instrument_note_dispatch_count_is_complete_plugin_input_inventory": false,
+    "source_bound_stopped_save_before_deterministic_render": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "description": "Parsed actual admission record from decoded GitHub job log; this is a derived report, not a claimed byte-copy of the uploaded admission JSON.",
+  "infrastructure_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+  "run_id": 46294286126,
+  "job_id": 141444619829,
+  "job_url": "https://github.com/techrote/MachineHumanAudioCybersemiotics/actions/runs/46294286126/job/141444619829",
+  "actual_test_summary": {
+    "tests_run": 10,
+    "skipped": 0,
+    "duration_seconds": 0.001,
+    "outcome": "OK"
+  },
+  "token_permissions": {
+    "Actions": "read",
+    "Contents": "read",
+    "Metadata": "read"
+  },
+  "admission": {
+    "action": "synchronize",
+    "api_request_count": 14,
+    "before": "264420a7a3664ec2294ad32181b27f157ec49fed",
+    "before_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "667257e1206b3384289ae9c19195eb0d6339e9d9",
+      ".github/workflows/vst-independent-hosts.yml": "31f8adafdd358eff2f765bcc74168fe934954a11",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "9d349afab5f9e972ea673f7784495ef12dbc4f17"
+    },
+    "before_tree": "f3720cb46e3b1ca91a5786a0734062167f146119",
+    "changed_paths": [
+      "tools/experimental/vst-host-qualification/campaign-request.json",
+      ".github/workflows/vst-independent-hosts-request.yml"
+    ],
+    "comparison_basis": "actual-synchronize-before-to-head",
+    "decision": "RUN",
+    "head": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "head_blobs": {
+      ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+      ".github/workflows/vst-independent-hosts.yml": "31f8adafdd358eff2f765bcc74168fe934954a11",
+      "tools/experimental/vst-host-qualification/campaign-request.json": "8942fde6c30dc818a2d5d6c2789280745c6d3fb0"
+    },
+    "head_tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88",
+    "profile": "hosts",
+    "promotion_authorized": false,
+    "qualification_credit": false,
+    "reason": "fixed watched blobs changed in this update",
+    "run": true,
+    "schema_version": 1
+  },
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

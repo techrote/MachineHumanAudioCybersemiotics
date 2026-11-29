@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "scope": "Actual caller admission and called-workflow byte identity; no native qualification credit",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "target_native_campaign": {
+    "source_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+    "source_tree": "b4c12585e1d3d6dcea7cce8d4a126c2f3394e000",
+    "run_id": 46305966077,
+    "run_attempt": 1,
+    "admission_job_id": 141481231594,
+    "admission": {
+      "action": "synchronize",
+      "api_request_count": 14,
+      "before": "6254fa18b0e4fa4cb75c388a4e55646cf2bd0353",
+      "before_blobs": {
+        ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+        ".github/workflows/vst-independent-hosts.yml": "540e3d75c7d12b93f46fb87dbc3d81272a516e4d",
+        "tools/experimental/vst-host-qualification/campaign-request.json": "58dbf5a729dd5faedd382d36fc6ebc2c957689d6"
+      },
+      "before_tree": "496aac95fea6c352db30d3089426cf518bd149ba",
+      "changed_paths": [
+        "tools/experimental/vst-host-qualification/campaign-request.json",
+        ".github/workflows/vst-independent-hosts.yml"
+      ],
+      "comparison_basis": "actual-synchronize-before-to-head",
+      "decision": "RUN",
+      "head": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+      "head_blobs": {
+        ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+        ".github/workflows/vst-independent-hosts.yml": "09d0e8372bd85fd0767904f568ed3d3b9b3c4e96",
+        "tools/experimental/vst-host-qualification/campaign-request.json": "bf56a9f80dacac01bc91ed03e70fd970f135fe87"
+      },
+      "head_tree": "b4c12585e1d3d6dcea7cce8d4a126c2f3394e000",
+      "profile": "hosts",
+      "promotion_authorized": false,
+      "qualification_credit": false,
+      "reason": "fixed watched blobs changed in this update",
+      "run": true,
+      "schema_version": 1
+    },
+    "admission_test_methods": 10,
+    "admission_skips": 0,
+    "token_permissions": {
+      "Actions": "read",
+      "Contents": "read",
+      "Metadata": "read"
+    },
+    "called_workflow": {
+      "head_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+      "called_workflow_sha": "9324fb80d41295b093afa90a68d30aac25edf762",
+      "workflow_blob": "09d0e8372bd85fd0767904f568ed3d3b9b3c4e96",
+      "identical_readback": true,
+      "character_count": 9448
+    }
+  },
+  "prior_evidence_only_commit": {
+    "head": "6254fa18b0e4fa4cb75c388a4e55646cf2bd0353",
+    "run_id": 46304884434,
+    "admission_job_id": 141477847590,
+    "qualification_job_id": 141477925049,
+    "qualification_job_conclusion": "skipped",
+    "admission": {
+      "action": "synchronize",
+      "api_request_count": 12,
+      "before": "8cbcf59c082a55a3b716a3a4a8eccb268bc83961",
+      "before_blobs": {
+        ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+        ".github/workflows/vst-independent-hosts.yml": "540e3d75c7d12b93f46fb87dbc3d81272a516e4d",
+        "tools/experimental/vst-host-qualification/campaign-request.json": "58dbf5a729dd5faedd382d36fc6ebc2c957689d6"
+      },
+      "before_tree": "e065968c7cc225bf6e44f70432f67ecd18ad97a4",
+      "changed_paths": [],
+      "comparison_basis": "actual-synchronize-before-to-head",
+      "decision": "SKIP",
+      "head": "6254fa18b0e4fa4cb75c388a4e55646cf2bd0353",
+      "head_blobs": {
+        ".github/workflows/vst-independent-hosts-request.yml": "672c9ef71c623a516ea6724da72314203b922369",
+        ".github/workflows/vst-independent-hosts.yml": "540e3d75c7d12b93f46fb87dbc3d81272a516e4d",
+        "tools/experimental/vst-host-qualification/campaign-request.json": "58dbf5a729dd5faedd382d36fc6ebc2c957689d6"
+      },
+      "head_tree": "496aac95fea6c352db30d3089426cf518bd149ba",
+      "profile": "hosts",
+      "promotion_authorized": false,
+      "qualification_credit": false,
+      "reason": "fixed watched blobs are unchanged in this update",
+      "run": false,
+      "schema_version": 1
+    },
+    "admission_test_methods": 10,
+    "admission_skips": 0
+  }
+}

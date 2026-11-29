@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "host": "bespoke",
+  "platform": "windows-x64",
+  "infrastructure_sha": "908215dea7a91f42fcee6fdedc298b58b16c5e4f",
+  "run_id": 46282067556,
+  "job_id": 141406261189,
+  "artifact_id": 15318938073,
+  "artifact_sha256": "9e45b356a6dd92ac5ab5717d8f8a4c51fd73423b2c29c81889eef28542f91f46",
+  "host_build_status": "PASS",
+  "startup_status": "FAIL",
+  "startup_returncode": 3221225477,
+  "startup_exception_code_hex": "0xc0000005",
+  "startup_elapsed_seconds": 0.7660000000000764,
+  "completed_native_start_witness": false,
+  "observed_gl_version": null,
+  "cause": "UNDETERMINED: access violation before a completed native Start witness; campaign5 contains no early graphics checkpoint. Empty stdout is not a localization witness because release ofLog uses compiled-out DBG.",
+  "original_case_runner_status": "BLOCKED despite abnormal process exit; retained verbatim in raw evidence and corrected prospectively in the common runner",
+  "module_qualification": "FAIL: abnormal startup exit; no authenticated plugin-hosting baseline completed",
+  "evidence_root": "../evidence/campaign-005/bespoke-windows",
+  "evidence_sha256": {
+    "host-build.json": "ee913b9867fea052215888ca9f0da16f7ea67e24c5ce5377accf546f938d0332",
+    "startup/startup-probe.json": "1e6743123b474482e21d8f6a97d7ef3c8f751fe32b90c8b862dd3898dca3b792",
+    "startup/adapter.json": "aa2ac4141afd95ca733b717394ae77deaf342af544b073c2e2dcb5248fd84d73",
+    "startup/process.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "successor_diagnostics": "Campaign6 adds bounded startup JSONL, actual GL strings before NanoVG, observed context requirements, first-chance exception metadata without changing handling, and selected native crash-text collection.",
+  "memory_dump_collected": false
+}

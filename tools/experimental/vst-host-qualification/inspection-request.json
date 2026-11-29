@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "repository": "techrote/MachineHumanAudioCybersemiotics",
+  "purpose": "Independently inspect the exact completed campaign-008 evidence, including the authentic Bespoke Windows provider failure, while the local executor is unavailable. No host/plugin execution and no qualification or promotion credit.",
+  "expected": {
+    "repository_id": 1404342627,
+    "run_id": 46294286126,
+    "head_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8",
+    "head_tree": "730cad9a5ccb6dbc95631d734b25063dd16b2a88",
+    "called_workflow_sha": "2555a8176b610873705ff99ba60777e47a8f35a3",
+    "called_workflow_sha256": "998493919999ebb3fe02bc20368af743d8cf143a1d78a519065e5394698664f3",
+    "campaign_sequence": 8,
+    "test_suite_counts": [
+      42,
+      9
+    ]
+  },
+  "lanes": [
+    {
+      "lane": "bespoke-windows",
+      "host": "bespoke",
+      "platform": "windows-x64",
+      "job_id": 141444717685,
+      "job_name": "qualification / bespoke / windows-x64",
+      "artifact_id": 15323672184,
+      "artifact_name": "independent-host-bespoke-windows-x64-46294286126-1",
+      "size_in_bytes": 33615,
+      "sha256": "c1b2fab23a10559dcd8a1a27cb5989a44febec6bd57584a572742e31c0296931",
+      "required_receipts": [
+        "infrastructure.json",
+        "host-build.json",
+        "adapter-build-receipt.json",
+        "campaign/campaign.json"
+      ],
+      "optional_receipts": [
+        "startup/startup-probe.json",
+        "startup/adapter.json",
+        "startup/process.log",
+        "startup/save-startup-trace.jsonl"
+      ],
+      "build_log_tail": true
+    },
+    {
+      "lane": "element-linux",
+      "host": "element",
+      "platform": "linux-x86_64",
+      "job_id": 141444717759,
+      "job_name": "qualification / element / linux-x86_64",
+      "artifact_id": 15323451614,
+      "artifact_name": "independent-host-element-linux-x86_64-46294286126-1",
+      "size_in_bytes": 49442,
+      "sha256": "ac2c21d80a9c4c2fcda96970152538925284878d2586627e1ce929a7fe7f0b4c",
+      "required_receipts": [
+        "infrastructure.json",
+        "host-build.json",
+        "campaign/campaign.json"
+      ],
+      "optional_receipts": [
+        "startup/startup-probe.json",
+        "startup/adapter.json",
+        "startup/process.log",
+        "startup/save-startup-trace.jsonl"
+      ],
+      "build_log_tail": false,
+      "cache_receipt": {
+        "executable_sha256": "03d4fadbb18ed82d57ea5868d58d0380d1cb538e13f1c094a83dc2ca994c4686",
+        "adapter_source_sha256": "2007498d615ce57adb73d86a01457a3584982efada230766dc99838c12678705",
+        "cache_key": "378d778ddbb046b1bc9e018c9bca9c280067434bacc61d766f91ba52088d3d34",
+        "adapter_files": {
+          "README.md": "4c0140b617d2de786e42b3861792066fb30b024f00e7b378f3a56c46924ecb8a",
+          "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+          "inject.cmake": "be87ffd89860cc8822c73615b8f0eac184aa36ade552178f27dba84b7fc2cf33",
+          "main.cpp": "ddede7c75149cc4d7b1930c524a5c07dce53538cb7695d511eae9b52229c5f50",
+          "target.cmake": "9e8c82ebf560032b62dfe75cdca81bf16db768f538696700bf5a34ec7cafbfbd"
+        },
+        "generated_overrides": {
+          "mhac-overrides/datapath.cpp": "01c288b9152c309c159e5a0feffad0b248f644a16e29fcdc5dd752ec673575e2",
+          "mhac-overrides/graphbuilder.cpp": "ef7706483ee137eb38b751c4c30ebddcbecc44c05e208253bb5fd2f1e1887d07",
+          "mhac-overrides/graphmanager.cpp": "02b1dc87665499cdf31fcc642249f672deac55ace06708f488587b99b0d05adf"
+        },
+        "infrastructure_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8"
+      }
+    },
+    {
+      "lane": "bespoke-linux",
+      "host": "bespoke",
+      "platform": "linux-x86_64",
+      "job_id": 141444717696,
+      "job_name": "qualification / bespoke / linux-x86_64",
+      "artifact_id": 15324210859,
+      "artifact_name": "independent-host-bespoke-linux-x86_64-46294286126-1",
+      "size_in_bytes": 98050,
+      "sha256": "3b6843503ea66988eb70776d151b768f32a00258739e564a183933c024e21c22",
+      "required_receipts": [
+        "infrastructure.json",
+        "host-build.json",
+        "adapter-build-receipt.json",
+        "campaign/campaign.json"
+      ],
+      "optional_receipts": [
+        "startup/startup-probe.json",
+        "startup/adapter.json",
+        "startup/process.log",
+        "startup/save-startup-trace.jsonl"
+      ],
+      "build_log_tail": false
+    },
+    {
+      "lane": "element-windows",
+      "host": "element",
+      "platform": "windows-x64",
+      "job_id": 141444717681,
+      "job_name": "qualification / element / windows-x64",
+      "artifact_id": 15322504702,
+      "artifact_name": "independent-host-element-windows-x64-46294286126-1",
+      "size_in_bytes": 1329652,
+      "sha256": "4f6a7f29c39afbf662bbf54705b772d1fc4b9605934556697096836ba879554d",
+      "required_receipts": [
+        "infrastructure.json",
+        "host-build.json",
+        "campaign/campaign.json"
+      ],
+      "optional_receipts": [
+        "startup/startup-probe.json",
+        "startup/adapter.json",
+        "startup/process.log",
+        "startup/save-startup-trace.jsonl"
+      ],
+      "build_log_tail": false,
+      "cache_receipt": {
+        "executable_sha256": "e2e2daa8413e0960d58293288440b65ab435bb3cd1493c52e78224de29bf26de",
+        "adapter_source_sha256": "9c98ee90597a9d41419bda1960a1349848f5a4417a371f8240f061267378d4a5",
+        "cache_key": "a3bc48aefbcdba5df941bcb5db6496e92f49dec225f60e938c2cef0413c2170e",
+        "adapter_files": {
+          "README.md": "4c0140b617d2de786e42b3861792066fb30b024f00e7b378f3a56c46924ecb8a",
+          "build.py": "fd4d67cf99980a58f9f5b5c4e13f4591a1184cc2b35fc34221e0dc643b7ac74e",
+          "inject.cmake": "f7cb270bce79a6710a4a4cbdd4f3e1d240f13fceea18849cdc737178a4b6b841",
+          "main.cpp": "aeabc01331d5a5faf25a9a0129998f5c0826122539209c4ef30232eb470004df",
+          "target.cmake": "d6ae2c59253b668e4ba228d35a9cb969ad64d2386eec253253cbf39b640b2a89"
+        },
+        "generated_overrides": {
+          "mhac-overrides\\datapath.cpp": "f09ba54bda377fde7cd2778e5d655e05ce58d8c6a65b724fd79a52938a85d23e",
+          "mhac-overrides\\graphbuilder.cpp": "ebbff2d8683752f414362821cf47e82fdca1fd77fb2c01f0eddd80edc1366a8b",
+          "mhac-overrides\\graphmanager.cpp": "d89c453b48039706c33c39975312c5b32a62158e9a9778cc46a40e318cf273f7"
+        },
+        "infrastructure_sha": "bcb255c7ae1ad5a862f35d6ed60459a70fd80ed8"
+      }
+    }
+  ],
+  "admission_job": {
+    "id": 141444619829,
+    "name": "Admit only a changed campaign request or workflow",
+    "conclusion": "success"
+  }
+}

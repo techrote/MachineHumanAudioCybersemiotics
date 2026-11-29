@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "reviewer": "Element specialist, read-only cross-review",
+  "scope": "Pre-campaign-7 Mesa Windows provider source/provenance and containment review; no Windows build or runtime qualification claim",
+  "reviewed_files_sha256": {
+    "adapters/bespoke/provision_windows_opengl.py": "a6485fcbb40a8ec2585f4a96baebd25d071d99e695274ab48736f7ee92dbce85",
+    "adapters/bespoke/windows-opengl-lock.json": "2b477af6e6df6fc112dfffc20d0c80429c4187515c25fed7dd102b997b995ac4",
+    "adapters/bespoke/build.py": "8b345eb6221be750ceb17c3479185997940c0752ebdd1a0735f69553720de40f",
+    "adapters/bespoke/MHACQualification.cpp": "f7d3347ab26cf7dea5742113280dea5f6fae266941f94609361742c410aac23d",
+    "orchestration/runtime_libraries.py": "47a3fd2aaed31ffddcb5dbbd8c2947b93d77d6804bb1f9f44bcd29b510ef0e96",
+    "orchestration/run.py": "5dd7ec979e959920bb7774aceec37f77f98f62b89ffbf165a7594ce0b9d3cae8",
+    "orchestration/startup_probe.py": "be3e609b2035231aa09cafbb7dd0a5a5ab23d3f02658494b48b446700e4baf6d"
+  },
+  "mesa_source_sha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+  "exact_omitted_symlink_inventory_count": 10,
+  "exact_omitted_symlink_inventory_matches_archive": true,
+  "corrected_findings": [
+    "Bound venv/ensurepip creation through subprocess timeout handling",
+    "Clear inherited compiler flags and bind/verify selected compiler/linker tools",
+    "Force empty MESA_GIT_SHA1_OVERRIDE and verify generated release-archive stamp",
+    "Permit exact Windows SDK synchronization library separately from runtime DLL names",
+    "Refuse dangling destination links/reparse points and create new DLL files exclusively"
+  ],
+  "independent_executed_probes": {
+    "unsafe_path_refusals": 9,
+    "unexpected_tar_symlink_refusal": true,
+    "tar_hardlink_refusal": true,
+    "zip_case_collision_refusal": true,
+    "dangling_dll_link_refusal": true,
+    "outside_file_created": false,
+    "new_regular_dll_copy": true,
+    "unchanged_regular_dll_reuse": true,
+    "exact_mesa_stamp_generator_inside_mhac_git_cwd": "#define MESA_GIT_SHA1 \"\"",
+    "parent_git_sha_leaked": false
+  },
+  "source_review_result": "No remaining concrete blocker identified for the bounded CI experiment",
+  "windows_mesa_build": "NOT_EXECUTED in this review",
+  "actual_dll_loading_and_bespoke_processing": "NOT_EXECUTED in this review",
+  "redistribution_authorized": false,
+  "element_implementation_changed": false
+}

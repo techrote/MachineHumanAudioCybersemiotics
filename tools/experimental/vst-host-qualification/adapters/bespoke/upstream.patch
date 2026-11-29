@@ -1,0 +1,360 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 14a6767..adddc7e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,6 +16,7 @@ else()
+     set(BESPOKE_DESKTOP TRUE)
+ endif()
+ 
++option(BESPOKE_MHAC_QUALIFICATION "Enable MHAC instrumented application qualification" OFF)
+ option(BESPOKE_NIGHTLY "Automated build from github" OFF)
+ option(BESPOKE_PORTABLE "Create a self-contained build that ships all dependencies" OFF)
+ set(BESPOKE_JUCE_LOCATION "${CMAKE_SOURCE_DIR}/libs/JUCE" CACHE STRING "Path to JUCE library source tree")
+diff --git a/Source/CMakeLists.txt b/Source/CMakeLists.txt
+index 2043089..eb5bc99 100644
+--- a/Source/CMakeLists.txt
++++ b/Source/CMakeLists.txt
+@@ -100,6 +100,14 @@ juce_add_gui_app(BespokeSynth
+     BUILD_VERSION                 "${BESPOKE_IOS_BUILD_NUMBER}"
+     )
+ 
++if(BESPOKE_MHAC_QUALIFICATION)
++    target_sources(BespokeSynth PRIVATE MHACQualification.cpp)
++    target_compile_definitions(BespokeSynth PRIVATE BESPOKE_MHAC_QUALIFICATION=1)
++    # Python-disabled raw strings require MSVC token-based preprocessing.
++    target_compile_options(BespokeSynth PRIVATE $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/Zc:preprocessor>)
++    target_include_directories(BespokeSynth PRIVATE "${BESPOKE_JUCE_LOCATION}/modules/juce_audio_processors/format_types/VST3_SDK")
++endif()
++
+ if(BESPOKE_IOS)
+     # replaces the empty entitlements file that juce generates.
+     # inter-app-audio: without it, iOS hides third-party AUv3 extensions from the app (AudioComponentFindNext only returns
+diff --git a/Source/CodeEntry.cpp b/Source/CodeEntry.cpp
+index 365744d..ab90530 100644
+--- a/Source/CodeEntry.cpp
++++ b/Source/CodeEntry.cpp
+@@ -651,7 +651,7 @@ void CodeEntry::OnPythonInit()
+                       token_type = 91
+                   elif token.string in globals() or token.string in defined:
+                       token_type = 92
+-                  #else:
++                  # alternative branch intentionally disabled:
+                   #    defined.append(token.string) don't do this one, it makes for confusing highlighting
+               elif isPython3 and token.type == 54:
+                   # OPS
+diff --git a/Source/Main.cpp b/Source/Main.cpp
+index 14dfbfc..ef952db 100644
+--- a/Source/Main.cpp
++++ b/Source/Main.cpp
+@@ -11,6 +11,7 @@
+ #include "juce_gui_basics/juce_gui_basics.h"
+ #include <memory>
+ #include "VSTScanner.h"
++#include "MHACQualification.h"
+ #include "SynthGlobals.h"
+ 
+ #include "VersionInfo.h"
+@@ -55,6 +56,12 @@ public:
+    {
+       // Parse command line arguments that should cause us to exit
+       auto cliArgv = JUCEApplication::getCommandLineParameterArray();
++      if (!MHACQualification::Configure(cliArgv))
++      {
++         setApplicationReturnValue(2);
++         quit();
++         return;
++      }
+       for (int i = 0; i < cliArgv.size(); ++i)
+       {
+          bool should_exit = false;
+@@ -105,12 +112,16 @@ public:
+          return;
+       }
+ 
++      MHACQualification::StartupCheckpoint("main_window_begin");
+       mainWindow = std::make_unique<MainWindow>("bespoke synth");
++      MHACQualification::StartupCheckpoint("main_window_complete");
+ 
+       juce::PropertiesFile::Options options;
+       options.applicationName = "Bespoke Synth";
+       options.filenameSuffix = "settings";
+       options.osxLibrarySubFolder = "Preferences";
++      if (MHACQualification::Enabled())
++         options.folderName = juce::File(MHACQualification::PrefsPath()).getParentDirectory().getChildFile("app-settings").getFullPathName();
+ 
+       appProperties = std::make_unique<juce::ApplicationProperties>();
+       appProperties->setStorageParameters(options);
+diff --git a/Source/MainComponent.cpp b/Source/MainComponent.cpp
+index ee6b803..405ad07 100644
+--- a/Source/MainComponent.cpp
++++ b/Source/MainComponent.cpp
+@@ -10,6 +10,7 @@ using namespace juce;
+ #define NANOVG_GLES2_IMPLEMENTATION
+ #include "nanovg/nanovg_gl.h"
+ #include "ModularSynth.h"
++#include "MHACQualification.h"
+ #include "SynthGlobals.h"
+ #include "Push2Control.h" //TODO(Ryan) remove
+ #include "SpaceMouseControl.h"
+@@ -53,6 +54,7 @@ public:
+    , mFrameCountAccum(0)
+    , mPixelRatio(1)
+    {
++      MHACQualification::StartupCheckpoint("main_component_constructor_begin");
+       ofLog() << "bespoke synth " << GetBuildInfoString();
+ 
+       // sigh ofLog isn't a stream so std::hex doesn't work so
+@@ -79,7 +81,9 @@ public:
+       SystemStats::setApplicationCrashHandler(ModularSynth::CrashHandler);
+ #endif
+ 
++      MHACQualification::StartupCheckpoint("preferences_begin");
+       UserPrefs.Init();
++      MHACQualification::StartupCheckpoint("preferences_complete");
+ 
+       int screenWidth, screenHeight;
+       {
+@@ -114,7 +118,9 @@ public:
+       setSize(width, height);
+       setWantsKeyboardFocus(true);
+       Desktop::setScreenSaverEnabled(false);
++      MHACQualification::StartupCheckpoint("audio_device_type_scan_begin");
+       mGlobalManagers.mDeviceManager.getAvailableDeviceTypes(); //scans for device types ("Windows Audio", "DirectSound", etc)
++      MHACQualification::StartupCheckpoint("main_component_constructor_complete");
+ 
+ #if BESPOKE_ANDROID
+       AndroidSupport::StartAudioService(); //keeps the audio going while bespoke isn't in front
+@@ -144,6 +150,11 @@ public:
+       }
+ 
+       mSynth.Poll();
++      if (MHACQualification::Enabled())
++      {
++         MHACQualification::Tick(mSynth);
++         return;
++      }
+ 
+ #if BESPOKE_IOS
+       if (auto* peer = getPeer())
+@@ -338,21 +349,34 @@ public:
+ 
+    void initialise() override
+    {
++      MHACQualification::StartupCheckpoint("opengl_initialise_enter");
++      if (MHACQualification::Enabled() && !MHACQualification::VerifyGraphics(
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_VERSION))),
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_RENDERER))),
++             juce::String(reinterpret_cast<const char*>(glGetString(GL_VENDOR)))))
++         return;
+ #ifdef JUCE_WINDOWS
+       // glewInit();
+ #endif
+ 
++      MHACQualification::StartupCheckpoint("nanovg_contexts_begin");
+       for (int i = 0; i < (int)NanoVGRenderContext::Num; ++i)
+       {
+          gNanoVGRenderContexts[i] = nvgCreateGLES2(NVG_ANTIALIAS | NVG_STENCIL_STROKES);
++         MHACQualification::StartupCheckpoint("nanovg_context_result", juce::String(i) + (gNanoVGRenderContexts[i] != nullptr ? ":created" : ":null"));
+          if (gNanoVGRenderContexts[i] == nullptr)
+             printf("Could not init nanovg.\n");
+       }
+       gNanoVG = gNanoVGRenderContexts[(int)NanoVGRenderContext::Main];
+       ++gNanoVGContextGeneration;
++      MHACQualification::StartupCheckpoint("nanovg_contexts_complete");
+ 
++      MHACQualification::StartupCheckpoint("native_resources_begin");
+       mSynth.LoadResources();
++      MHACQualification::StartupCheckpoint("native_resources_complete");
++      MHACQualification::StartupCheckpoint("push2_framebuffer_begin");
+       Push2Control::CreateStaticFramebuffer();
++      MHACQualification::StartupCheckpoint("push2_framebuffer_complete");
+ 
+       //the GL context can be destroyed and recreated while the app runs (android does this every time the app goes to
+       //the background and comes back). when that happens, only the GL resources above need to be recreated
+@@ -373,9 +397,25 @@ public:
+       if (UserPrefs.devicetype.Get() != kAutoDevice)
+          mGlobalManagers.mDeviceManager.setCurrentAudioDeviceType(UserPrefs.devicetype.Get(), true);
+ 
++      MHACQualification::StartupCheckpoint("native_audio_constants_begin");
+       SetGlobalSampleRateAndBufferSize(UserPrefs.samplerate.Get(), UserPrefs.buffersize.Get());
++      MHACQualification::StartupCheckpoint("native_audio_constants_complete");
+ 
++      MHACQualification::StartupCheckpoint("native_synth_setup_begin");
+       mSynth.Setup(&mGlobalManagers.mDeviceManager, &mGlobalManagers.mAudioFormatManager, this, &openGLContext);
++      MHACQualification::StartupCheckpoint("native_synth_setup_complete");
++      if (MHACQualification::Enabled())
++      {
++         // Hardware-free callbacks run on the message thread through AudioIn/AudioOut.
++         MHACQualification::StartupCheckpoint("qualification_buffers_begin");
++         mSynth.InitIOBuffers(2, 2);
++         MHACQualification::StartupCheckpoint("qualification_layout_reset_begin");
++         mSynth.ResetLayout();
++         MHACQualification::StartupCheckpoint("qualification_layout_reset_complete");
++         MHACQualification::Start(mSynth, juce::String(reinterpret_cast<const char*>(glGetString(GL_VERSION))), juce::String(reinterpret_cast<const char*>(glGetString(GL_RENDERER))));
++         startTimerHz(60);
++         return;
++      }
+ 
+ #ifdef JUCE_WINDOWS
+       CoInitializeEx(0, COINIT_MULTITHREADED);
+@@ -707,6 +747,8 @@ public:
+ 
+    void render() override
+    {
++      if (MHACQualification::GraphicsRejected())
++         return;
+       if (mSynth.IsLoadingState())
+          return;
+ 
+diff --git a/Source/ModularSynth.cpp b/Source/ModularSynth.cpp
+index c084992..6ea9daa 100644
+--- a/Source/ModularSynth.cpp
++++ b/Source/ModularSynth.cpp
+@@ -30,6 +30,7 @@
+ #include "ScriptModule.h"
+ #include "DrumPlayer.h"
+ #include "VSTPlugin.h"
++#include "MHACQualification.h"
+ #include "Prefab.h"
+ #include "HelpDisplay.h"
+ #include "UserPrefsEditor.h"
+@@ -92,6 +93,7 @@ void AtExit()
+ 
+ ModularSynth::ModularSynth()
+ {
++   MHACQualification::StartupCheckpoint("modular_synth_constructor_begin");
+    assert(TheSynth == nullptr);
+    TheSynth = this;
+ 
+@@ -107,6 +109,7 @@ ModularSynth::ModularSynth()
+ #else
+    juce::addDefaultFormatsToManager(*mAudioPluginFormatManager);
+ #endif
++   MHACQualification::StartupCheckpoint("modular_synth_constructor_complete");
+ }
+ 
+ ModularSynth::~ModularSynth()
+@@ -324,6 +327,8 @@ void ModularSynth::InitIOBuffers(int inputChannelCount, int outputChannelCount)
+ //static
+ std::string ModularSynth::GetUserPrefsPath()
+ {
++   if (MHACQualification::Enabled())
++      return MHACQualification::PrefsPath();
+    std::string filename = "userprefs.json";
+    for (int i = 0; i < JUCEApplication::getCommandLineParameterArray().size(); ++i)
+    {
+diff --git a/Source/ModularSynth.h b/Source/ModularSynth.h
+index 156d4f7..721095f 100644
+--- a/Source/ModularSynth.h
++++ b/Source/ModularSynth.h
+@@ -347,6 +347,17 @@ public:
+    static int sLastLoadedFileSaveStateRev;
+    static constexpr int kSaveStateRev = 427;
+ 
++#if BESPOKE_MHAC_QUALIFICATION
++   // Same native project serializer, without waiting for an optional thumbnail.
++   void MHACPrepareQualification() { mInitialized = true; }
++   void MHACSaveQualificationState(const std::string& path)
++   {
++      SaveState(path, false);
++      mQueuedSaveStateInfo.mWaitingForScreenshot = false;
++      CompleteQueuedSaveState();
++   }
++#endif
++
+ private:
+    void SaveState(std::string file, bool autosave);
+    void SaveState(const SaveTarget& target, bool autosave);
+diff --git a/Source/VSTPlugin.cpp b/Source/VSTPlugin.cpp
+index 1603261..9007018 100644
+--- a/Source/VSTPlugin.cpp
++++ b/Source/VSTPlugin.cpp
+@@ -1472,7 +1472,33 @@ void VSTPlugin::Process(double time)
+                mMidiBuffer.addEvent(juce::MidiMessage::allSoundOff(channel), 1);
+          }
+ 
++#if BESPOKE_MHAC_QUALIFICATION
++         const auto mhacInputMidiEvents = mMidiBuffer.getNumEvents();
++         mMHACMidiObservedCount += mhacInputMidiEvents;
++         const auto mhacBlockFrame = mMHACProcessedFrames.load() - mMHACMidiObservationFrameBase;
++         for (const auto metadata : mMidiBuffer)
++         {
++            if (mMHACMidiCapturedCount >= kMHACMidiEventCapacity)
++            {
++               mMHACMidiOverflow = true;
++               continue;
++            }
++            auto& observed = mMHACMidiMessages[mMHACMidiCapturedCount++];
++            observed.frame = mhacBlockFrame;
++            observed.sampleOffset = metadata.samplePosition;
++            observed.byteCount = metadata.numBytes;
++            if (metadata.numBytes < 1 || metadata.numBytes > kMHACMidiByteCapacity)
++               mMHACMidiOverflow = true;
++            for (int byte = 0; byte < metadata.numBytes && byte < kMHACMidiByteCapacity; ++byte)
++               observed.bytes[byte] = metadata.data[byte];
++         }
++#endif
+          mPlugin->processBlock(buffer, mMidiBuffer);
++#if BESPOKE_MHAC_QUALIFICATION
++         ++mMHACProcessCalls;
++         mMHACProcessedFrames += buffer.getNumSamples();
++         mMHACInputMidiEvents += mhacInputMidiEvents;
++#endif
+ 
+ #if BESPOKE_IOS
+          if (mPluginMidiOutput != nullptr)
+diff --git a/Source/VSTPlugin.h b/Source/VSTPlugin.h
+index bc209c9..e04b694 100644
+--- a/Source/VSTPlugin.h
++++ b/Source/VSTPlugin.h
+@@ -92,6 +92,33 @@ public:
+    void Exit() override;
+ 
+    juce::AudioProcessor* GetAudioProcessor() { return mPlugin.get(); }
++#if BESPOKE_MHAC_QUALIFICATION
++   static constexpr int kMHACMidiEventCapacity = 256;
++   static constexpr int kMHACMidiByteCapacity = 16;
++   struct MHACMidiInput
++   {
++      std::uint64_t frame{ 0 };
++      int sampleOffset{ 0 };
++      int byteCount{ 0 };
++      unsigned char bytes[kMHACMidiByteCapacity]{};
++   };
++   std::uint64_t MHACProcessCalls() const { return mMHACProcessCalls.load(); }
++   std::uint64_t MHACProcessedFrames() const { return mMHACProcessedFrames.load(); }
++   std::uint64_t MHACInputMidiEvents() const { return mMHACInputMidiEvents.load(); }
++   // Qualification calls these only with its hardware-free callback pipeline quiescent.
++   // Resetting the bounded observation window never resets plugin counters or MIDI/state.
++   void MHACBeginInputMidiObservation()
++   {
++      mMHACMidiObservationFrameBase = mMHACProcessedFrames.load();
++      mMHACMidiObservedCount = 0;
++      mMHACMidiCapturedCount = 0;
++      mMHACMidiOverflow = false;
++   }
++   std::uint64_t MHACObservedInputMidiCount() const { return mMHACMidiObservedCount; }
++   int MHACCapturedInputMidiCount() const { return mMHACMidiCapturedCount; }
++   bool MHACInputMidiOverflow() const { return mMHACMidiOverflow; }
++   const MHACMidiInput* MHACInputMidiMessages() const { return mMHACMidiMessages; }
++#endif
+ 
+    void SetVST(juce::PluginDescription pluginDesc);
+    void OnVSTWindowClosed();
+@@ -185,6 +212,16 @@ private:
+    std::atomic<int> mWantRemoveSliderIndex{ -1 };
+ 
+    std::atomic<bool> mPluginReady{ false };
++#if BESPOKE_MHAC_QUALIFICATION
++   std::atomic<std::uint64_t> mMHACProcessCalls{ 0 };
++   std::atomic<std::uint64_t> mMHACProcessedFrames{ 0 };
++   std::atomic<std::uint64_t> mMHACInputMidiEvents{ 0 };
++   std::uint64_t mMHACMidiObservationFrameBase{ 0 };
++   std::uint64_t mMHACMidiObservedCount{ 0 };
++   int mMHACMidiCapturedCount{ 0 };
++   bool mMHACMidiOverflow{ false };
++   MHACMidiInput mMHACMidiMessages[kMHACMidiEventCapacity]{};
++#endif
+ #if BESPOKE_IOS
+    std::unique_ptr<IOSAUMidiOutput::Receiver, IOSAUMidiOutput::Deleter> mPluginMidiOutput; //declared before mPlugin, because it has to outlive it
+ #endif

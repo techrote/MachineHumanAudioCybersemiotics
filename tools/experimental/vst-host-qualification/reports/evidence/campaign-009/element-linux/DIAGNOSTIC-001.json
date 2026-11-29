@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "kind": "derived-completed-lane-provenance-index",
+  "scope": "Authenticated Element Linux campaign-009 diagnostic; no completed hosting qualification",
+  "target_implementation_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+  "target_tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+  "target_run_id": 46299303099,
+  "selected_job_id": 141460596295,
+  "selected_job_conclusion": "failure",
+  "inspector": {
+    "implementation_sha": "b4fa778b6de0e02550def5920fce17dfaa992b96",
+    "tree": "0b9210ebb70d27e088806696c581fc43c2001eda",
+    "run_id": 46301528822,
+    "job_id": 141467297189,
+    "conclusion": "success",
+    "executed_test_methods": [
+      10,
+      7,
+      9
+    ],
+    "skipped": 0,
+    "permissions": {
+      "Actions": "read",
+      "Contents": "read",
+      "Metadata": "read"
+    },
+    "record_count": 16,
+    "output_artifact": {
+      "id": 15326406017,
+      "byte_size": 566669,
+      "api_declared_sha256": "04e66efdf745c994335c4d644e75287cff7cda60d5e51a35b24ba10d997a364c",
+      "independently_downloaded_output_archive": false
+    }
+  },
+  "authenticated_input": {
+    "artifact_id": 15325568762,
+    "byte_size": 440680,
+    "sha256": "9fb9cc62685b16382c73337de408909ad6f832aa0be598857456291bf0992aa2",
+    "rehash_and_all_member_crc_verified_by_actual_read_only_inspector": true
+  },
+  "observed": {
+    "host_build": "PASS",
+    "startup_diagnostic": "PASS",
+    "module_case": "FAIL",
+    "phase": "save",
+    "exit_code": 1,
+    "timed_out": false,
+    "final_adapter_report_present": false,
+    "restore_run": false,
+    "actual_error": "X Error BadAtom (invalid Atom parameter); major opcode 18 X_ChangeProperty; Atom 0x0",
+    "prior_warning": "ALSA /dev/snd/seq unavailable; not represented as the fatal cause",
+    "independent_case_audit": "FAIL",
+    "partial_native_outputs": "Authentic archive contains audition.els, save/render.wav, silent setup WAV and session-inspect.xml. These are retained partial output; the absent final native callback/identity report prevents completed functional qualification."
+  },
+  "preservation": {
+    "raw_files": 14,
+    "raw_bytes": 280352,
+    "all_git_blob_ids_match_ci_original_byte_ids": true,
+    "raw_line_endings_preserved": true,
+    "derived_records": [
+      "element-linux/diagnostic-summary.json",
+      "element-linux/independent-element-audit.json"
+    ],
+    "binary_members": "Retained in the exact original input artifact and copied authenticated-input.zip inside the diagnostic artifact; not reconstructed from derived records."
+  },
+  "files": [
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/job.log",
+      "lane": "element-linux",
+      "member": "job.log",
+      "type": "raw_text",
+      "byte_size": 92584,
+      "sha256": "ab9ea2a3fa69ca10a76da944c661a07d61926aa5d37c9102b030539f278dc75a",
+      "git_blob_sha1": "e0f2d70b78cb931ff3cfed01bea48a97a65b69b7"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/infrastructure.json",
+      "lane": "element-linux",
+      "member": "infrastructure.json",
+      "type": "raw_text",
+      "byte_size": 728,
+      "sha256": "59dfa084bff2647877c0ad489f0f9fbeb921404448c90d3cb0eb7a2ae4f0b965",
+      "git_blob_sha1": "da16dda6afd606d42ad2f7f7daf411f2d143ef05"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/host-build.json",
+      "lane": "element-linux",
+      "member": "host-build.json",
+      "type": "raw_text",
+      "byte_size": 54501,
+      "sha256": "7b5b28e79e652007f6af87994c35075c2beb8ad8277e25bafbe611c85c76f5c5",
+      "git_blob_sha1": "d64144dd274710d9ce40e0a2ee6560a8c5bf9d46"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/adapter-build-receipt.json",
+      "lane": "element-linux",
+      "member": "adapter-build-receipt.json",
+      "type": "raw_text",
+      "byte_size": 3536,
+      "sha256": "6f5e4b55629c0fb402c9ee22af8c1c233d24fb7b056bc598971a4601271bb3cb",
+      "git_blob_sha1": "e985e640923d34d6946aa4d70741bbf723326c7d"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/campaign.json",
+      "lane": "element-linux",
+      "member": "campaign/campaign.json",
+      "type": "raw_text",
+      "byte_size": 560,
+      "sha256": "e41958252caa83434e384af630c26b10e619cef01fe929f4ced410d63d87a3e8",
+      "git_blob_sha1": "0bd658fe392f653413358ff7b2da5eb8bb83775f"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/campaign-junit.xml",
+      "lane": "element-linux",
+      "member": "campaign/campaign-junit.xml",
+      "type": "raw_text",
+      "byte_size": 745,
+      "sha256": "7cd86524582ba4ddae74827bcf976736d258844c5dd8aba31755bba2829d772f",
+      "git_blob_sha1": "e24cd33690d42e3afa9088135b7da2d41c02a47f"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/startup/startup-probe.json",
+      "lane": "element-linux",
+      "member": "startup/startup-probe.json",
+      "type": "raw_text",
+      "byte_size": 58046,
+      "sha256": "dadf8c3af18a9a71c6f233dbac07b20c35cb98eeda35ce5a3e93b8d2313cd36a",
+      "git_blob_sha1": "fd878f6da119c2340504fa1f7bb6b476aa2dcad6"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/startup/adapter.json",
+      "lane": "element-linux",
+      "member": "startup/adapter.json",
+      "type": "raw_text",
+      "byte_size": 700,
+      "sha256": "c44eff512c7f4ecc5139dfcc64473e9bc07151e6ddd1fa01bb1657dc46c65dea",
+      "git_blob_sha1": "0624d1939a08b037bef63298132d91d547f2432a"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/startup/process.log",
+      "lane": "element-linux",
+      "member": "startup/process.log",
+      "type": "raw_text",
+      "byte_size": 43,
+      "sha256": "0acaa283fe76a512264d1a18cc129f0ebdb094821f2bcf152d0a937000cc3c9e",
+      "git_blob_sha1": "6a4ebc18c3159c7e46d69c1a3e8647c6a3fd0e8a"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json",
+      "lane": "element-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/result.json",
+      "type": "raw_text",
+      "byte_size": 60184,
+      "sha256": "133fbd9f71fcd834156c0086a28e536be0e716ee217ff9d8d0856458cfd200f4",
+      "git_blob_sha1": "e9feed0c2db1d5120f4027c261ceae640586ad36"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/junit.xml",
+      "lane": "element-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/junit.xml",
+      "type": "raw_text",
+      "byte_size": 1395,
+      "sha256": "4a6d16ab61b943dde2d13b13579a136932ceb90c386e54958b5c984e34454ca1",
+      "git_blob_sha1": "5a0554e3f0249df37a57718fd8e73550d4d452e3"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+      "lane": "element-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/case.json",
+      "type": "raw_text",
+      "byte_size": 7001,
+      "sha256": "dba40804f05797be3585f2b0a8dbe27b781b23dc77b75140f2990a7ea8c1af56",
+      "git_blob_sha1": "3692005a0e9d913c9b2e0881accf8f4b8ea9ca00"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/campaign/polyphoneme-default-score-linux-48k-256-active-state/save/process.log",
+      "lane": "element-linux",
+      "member": "campaign/polyphoneme-default-score-linux-48k-256-active-state/save/process.log",
+      "type": "raw_text",
+      "byte_size": 329,
+      "sha256": "cab0dab2e3827be088f9a02d1e80bb228d826e0307ee5e1127e0fbc4fe7ac228",
+      "git_blob_sha1": "7f85f0772ac4d87d9c018bef7eac9d89ac1ff5a8"
+    },
+    {
+      "path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-009/element-linux/host-build.log",
+      "lane": "element-linux",
+      "member": "host-build.log",
+      "type": "raw_text_tail",
+      "byte_size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "offset_bytes": 0,
+      "original_byte_size": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

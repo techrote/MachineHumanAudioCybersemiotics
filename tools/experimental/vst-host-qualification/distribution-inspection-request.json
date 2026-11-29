@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "repository": "techrote/MachineHumanAudioCybersemiotics",
+  "scope": "data-only-held-candidate-intake",
+  "purpose": "Authenticate the original #837 Foundry-003 M3 packages for independent review of a possible infrastructure-only host witness. No plugin execution, catalogue eligibility, promotion or owner-listening acceptance.",
+  "expected": {
+    "repository_id": 1404342627,
+    "run_id": 46289030240,
+    "source_sha": "b0ad3689c256aea4c210af00354d8dcb99e5263d",
+    "source_tree": "c36672b5024257dcb2af4ca4f68f929243bfed0e"
+  },
+  "artifacts": [
+    {
+      "platform": "linux-x86_64",
+      "id": 15320844667,
+      "name": "MHAC-VST-TTS-FOUNDRY-003-Linux",
+      "job_id": 141428149632,
+      "job_name": "vst3 (ubuntu-latest)",
+      "size_in_bytes": 50759002,
+      "sha256": "99e6a8e1ec1c5ac4b107433a8a107a04bb64a088cab171fb9954e320c6a2680d",
+      "inner_sha256": "335573f24e25f53703c96b41d5beaca4cfd1aba3bb615b0c8882cadf1285573a",
+      "manifest_files": 91
+    },
+    {
+      "platform": "windows-x64",
+      "id": 15321228636,
+      "name": "MHAC-VST-TTS-FOUNDRY-003-Windows",
+      "job_id": 141428149815,
+      "job_name": "vst3 (windows-2022)",
+      "size_in_bytes": 51551124,
+      "sha256": "87232d9752654820d15694e9521bc40bcdf8944f8c0af788865a54c78bc859f7",
+      "inner_sha256": "be40b483f79edec6fd94056ed9f941cbd8abca3b51fe6318aea3febea9e5e244",
+      "manifest_files": 95
+    }
+  ],
+  "plugins": [
+    {
+      "stem": "MHACPolyphoneme",
+      "bundle": "MHACPolyphoneme.vst3",
+      "name": "MHAC POLYPHONEME",
+      "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+      "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+      "ui": "polyphoneme.uidesc",
+      "ui_source_blob": "416705ae6fd79ce0438401fb9c3d7cd3223d503f",
+      "parameters": [
+        {
+          "id": "2300",
+          "name": "Master gain"
+        },
+        {
+          "id": "2301",
+          "name": "MIDI channel 1 lane"
+        },
+        {
+          "id": "2302",
+          "name": "Tempo sync"
+        },
+        {
+          "id": "2303",
+          "name": "Transport restart"
+        }
+      ]
+    },
+    {
+      "stem": "MHACSemanticVoices",
+      "bundle": "MHACSemanticVoices.vst3",
+      "name": "MHAC SEMANTIC VOICES",
+      "class_id": "C69FD17698464E02B871A2C35169DF04",
+      "controller_id": "5A9C7E13A12D4F09B4C38D1E76F25AA9",
+      "ui": "semantic.uidesc",
+      "ui_source_blob": "c49e553842bca78b0876c7998a94412a47e37c18",
+      "parameters": [
+        {
+          "id": "2400",
+          "name": "Master gain"
+        },
+        {
+          "id": "2401",
+          "name": "Pitch shift +0..24 st"
+        },
+        {
+          "id": "2402",
+          "name": "Tempo sync"
+        },
+        {
+          "id": "2403",
+          "name": "Transport restart"
+        }
+      ]
+    }
+  ]
+}

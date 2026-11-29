@@ -1,0 +1,204 @@
+{
+  "artifact": {
+    "id": 15268920483,
+    "inner_archive": {
+      "path": "MHAC-VST3-Windows-x64.zip",
+      "sha256": "d7861c8f4aefa01ab24158fcbb3ebcf54925688278919091f749cbd5495cb2d5"
+    },
+    "name": "MHAC-VST3-Windows-x64",
+    "run_id": 46157580690,
+    "sha256": "8c09f5de1dbafd403c95c88b253164202f023e4f45f909f6b5a85399068809ad"
+  },
+  "block_size": 256,
+  "bundle_path": "MHAC-VST3/VST3/Instruments/MHACGoldenReceipt.vst3",
+  "case_id": "golden-receipt-windows-48k-256",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "stock_application": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Exercise the real host editor and its parameter control when available. These frozen plugins expose no custom createView, so generic host inspection and custom-plugin-editor SKIP must remain distinct.",
+  "exercise_editor": true,
+  "expected": {
+    "audio_abs_tolerance": 1e-05,
+    "parameter_tolerance": 1e-06,
+    "peak_max": 1.0,
+    "rms_min": 1e-06
+  },
+  "frame_count": 96000,
+  "hold_reason": "Frozen #819 collection remains HOLD for programme promotion. This case consumes its successful exact-source Windows distribution solely to qualify the independent-host infrastructure.",
+  "identity_basis": {
+    "catalogue": "frozen #819 exact collection catalogue.json",
+    "parameter_source_sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+    "parameters_source": "tools/experimental/instrument-foundry/golden-receipt/plugin.cpp"
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "invocation_id": "b23840b8-f190-4d60-a4b6-ea16198eb843",
+  "module_binary": "Contents/x86_64-win/MHACGoldenReceipt.vst3",
+  "module_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\input\\distribution\\MHAC-VST3\\VST3\\Instruments\\MHACGoldenReceipt.vst3",
+  "native_session_path": "D:\\a\\MachineHumanAudioCybersemiotics\\MachineHumanAudioCybersemiotics\\host-evidence\\campaign\\golden-receipt-windows-48k-256\\negative\\wrong-class\\negative.bsk",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "The literal extracted bundle must exist; another installed plugin cannot substitute."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "The actual instantiated component CID must match the reviewed processor CID."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Invalid native host state must be refused; a default graph must not substitute."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "This explicit tone/MIDI case requires nonzero audio; suppressing its driving stimulus must fail its positive RMS requirement."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "200",
+      "value": 0
+    },
+    {
+      "id": "201",
+      "value": 0
+    },
+    {
+      "id": "202",
+      "value": 0.5
+    },
+    {
+      "id": "203",
+      "value": 0.5
+    },
+    {
+      "id": "204",
+      "value": 0.5
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "Contents/Resources/moduleinfo.json": "70176dee3e8d9d0cc7d98e0f385bdccc9f7a7d5067508cdbdffb41771b1989d4",
+    "Contents/x86_64-win/MHACGoldenReceipt.vst3": "95f3026379f6f4b0ce1e3b92a64dea7dc9613556d80ed6659e581fe8495f723b",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "class_id": "00000000000000000000000000000000",
+    "controller_id": "5EB67EEA974E44209D678B3003E153F2",
+    "name": "MHAC Golden Receipt",
+    "parameters": [
+      {
+        "id": "200",
+        "name": "Motif shape"
+      },
+      {
+        "id": "201",
+        "name": "Missing onset"
+      },
+      {
+        "id": "202",
+        "name": "Span (0.2-1.5 s)"
+      },
+      {
+        "id": "203",
+        "name": "Pulse width (15-80 ms)"
+      },
+      {
+        "id": "204",
+        "name": "Gain"
+      }
+    ],
+    "type": "instrument"
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+    "tree": "0bcde274891e2f7c4b2e28ee795376e418866d96"
+  },
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "frame": 48128,
+      "id": "204",
+      "type": "parameter",
+      "value": 0.6
+    }
+  ]
+}

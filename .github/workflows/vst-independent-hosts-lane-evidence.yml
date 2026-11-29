@@ -1,0 +1,95 @@
+name: MHAC completed host lane diagnostics
+
+on:
+  pull_request:
+    paths:
+      - tools/experimental/vst-host-qualification/completed-lane-inspection-request.json
+      - tools/experimental/vst-host-qualification/reporting/inspect_completed_lane.py
+      - tools/experimental/vst-host-qualification/reporting/inspect_artifacts.py
+      - tools/experimental/vst-host-qualification/reporting/audit_element.py
+      - tools/experimental/vst-host-qualification/reporting/audit_element_campaign9.py
+      - tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign9.py
+      - tools/experimental/vst-host-qualification/reporting/audit_element_campaign10.py
+      - tools/experimental/vst-host-qualification/reporting/audit_bespoke_campaign10.py
+      - tools/experimental/vst-host-qualification/reporting/campaign10_tests/**
+      - tools/experimental/vst-host-qualification/reporting/tts001_state.py
+      - tools/experimental/vst-host-qualification/reporting/tts001_state_tests/**
+      - tools/experimental/vst-host-qualification/fixtures/instruments/logos-default-phrase-*-native-initial-midi.json
+      - tools/experimental/vst-host-qualification/fixtures/instruments/articulum-manual-tract-*-native-initial-midi.json
+      - tools/experimental/vst-host-qualification/reporting/completed_lane_tests/**
+      - tools/experimental/vst-host-qualification/reporting/campaign9_tests/**
+      - tools/experimental/vst-host-qualification/reporting/pr_admission.py
+      - tools/experimental/vst-host-qualification/reporting/tests/test_pr_admission.py
+      - .github/workflows/vst-independent-hosts-lane-evidence.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    name: Inspect an exact completed lane without waiting for other hosts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Validate immutable inspection implementation
+        id: source
+        env:
+          REQUESTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          if [[ ! "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'An immutable 40-hex implementation SHA is required.' >&2
+            exit 1
+          fi
+          echo "sha=$REQUESTED_SHA" >> "$GITHUB_OUTPUT"
+      - name: Exact principal-repository checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Exact Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+      - name: Exercise prior-head admission regressions
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tests -v
+      - name: Exercise completed-lane diagnostic boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/completed_lane_tests -v
+      - name: Exercise independent campaign 009 state and provenance boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign9_tests -v
+      - name: Exercise independent campaign 010 MIDI and graphical evidence boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/campaign10_tests -v
+      - name: Exercise independent TTS component and controller state boundaries
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/reporting/tts001_state_tests -v
+      - name: Admit only changed diagnostic inputs
+        id: admission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          EXPECTED_HEAD_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python tools/experimental/vst-host-qualification/reporting/pr_admission.py
+          --profile completed-lane
+          --output completed-lane-admission.json
+      - name: Inspect exact completed evidence without executing its contents
+        if: steps.admission.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+          EXPECTED_INSPECTOR_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python tools/experimental/vst-host-qualification/reporting/inspect_completed_lane.py
+          --request tools/experimental/vst-host-qualification/completed-lane-inspection-request.json
+          --output completed-lane-evidence
+      - name: Preserve exact inputs and adverse diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-host-completed-lane-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            completed-lane-admission.json
+            completed-lane-evidence/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "scope": "Actual Element Windows stopped-before-first-callback native state diagnostic; this is adverse evidence, not a qualified lifecycle",
+  "campaign_run_id": 46279982341,
+  "artifact_id": 15317584837,
+  "implementation_sha": "788efad88aa16aa5a325c426a811249ebc7f8263",
+  "mhac_source_sha": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5",
+  "observations": [
+    {
+      "case_id": "golden-receipt-windows-48k-256",
+      "save_status": "PASS",
+      "restore_status": "FAIL",
+      "restore_error": "Configured/restored parameter value mismatch",
+      "native_state_sections": [
+        "IComponent"
+      ],
+      "state_encoding": "JUCE MemoryBlock length-prefixed little-endian 6-bit alphabet; binary XML magic 0x21324356; nested component MemoryBlock",
+      "component_magic": "GR01",
+      "component_state_sha256": "73ab9725ded3c0077ce03a796c5422f24566780bca56195feb4bf87b337f12f4",
+      "component_quantization_denominator": 16777216,
+      "parameters": [
+        {
+          "id": "200",
+          "name": "Motif shape",
+          "observed_controller_before_save": 0.0,
+          "decoded_native_component": 0.0,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "201",
+          "name": "Missing onset",
+          "observed_controller_before_save": 0.0,
+          "decoded_native_component": 0.0,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "202",
+          "name": "Span (0.2-1.5 s)",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.3999999761581421,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "203",
+          "name": "Pulse width (15-80 ms)",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.5,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "204",
+          "name": "Gain",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.699999988079071,
+          "matches_within_1e-5": false
+        }
+      ],
+      "source_artifact_files_sha256": {
+        "audition.els": "fbfc130a7fd41ba761029bb23b99ccf6d4eb7922f677ea71609a195ffe09ac7b",
+        "save/session-inspect.xml": "bea884bf9393e0f6451847d5129077e826104b52a9db794cf8d1c0b48513c948",
+        "save/adapter.json": "ab784b92c4318af19f4826c18663abf797ca20d3e97aa71529d7439c1fb3be06",
+        "restore/adapter.json": "728e84018b5fc85168cfb127d7580f31e3db2d2661838da9e3d80af5d03b2b14",
+        "save/render.wav": "910fbf74184c7b05b70f4e715b196d404b2876f1cb991405b07cafbc3f05b024"
+      }
+    },
+    {
+      "case_id": "freeze-socket-windows-48k-256",
+      "save_status": "PASS",
+      "restore_status": "FAIL",
+      "restore_error": "Configured/restored parameter value mismatch",
+      "native_state_sections": [
+        "IComponent"
+      ],
+      "state_encoding": "JUCE MemoryBlock length-prefixed little-endian 6-bit alphabet; binary XML magic 0x21324356; nested component MemoryBlock",
+      "component_magic": "MHFZ",
+      "component_state_sha256": "b17bf8e2385e1cab8b6c556051b91caa0d93a27e01a9393a16a57917ce048076",
+      "component_quantization_denominator": 1000000,
+      "parameters": [
+        {
+          "id": "100",
+          "name": "Rate (log)",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.5,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "101",
+          "name": "Depth",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.8,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "102",
+          "name": "Mix",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 1.0,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "103",
+          "name": "Freeze contract",
+          "observed_controller_before_save": 0.0,
+          "decoded_native_component": 0.0,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "104",
+          "name": "Hold",
+          "observed_controller_before_save": 0.0,
+          "decoded_native_component": 0.0,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "105",
+          "name": "Step A",
+          "observed_controller_before_save": 0.25,
+          "decoded_native_component": 1.0,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "106",
+          "name": "Step B",
+          "observed_controller_before_save": 0.5,
+          "decoded_native_component": 0.25,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "107",
+          "name": "Step C",
+          "observed_controller_before_save": 0.75,
+          "decoded_native_component": 0.75,
+          "matches_within_1e-5": true
+        },
+        {
+          "id": "108",
+          "name": "Step D",
+          "observed_controller_before_save": 1.0,
+          "decoded_native_component": 0.1,
+          "matches_within_1e-5": false
+        },
+        {
+          "id": "109",
+          "name": "Bypass",
+          "observed_controller_before_save": 0.0,
+          "decoded_native_component": 0.0,
+          "matches_within_1e-5": true
+        }
+      ],
+      "source_artifact_files_sha256": {
+        "audition.els": "903706f9798332436bfef30c7823fe87732822440176dbd6b6b506b5c54c432c",
+        "save/session-inspect.xml": "6608decabdfba298c3fea47bf61606f361e14ab79b7ee5a2db67d67554f42ce7",
+        "save/adapter.json": "b5b12b44edefb77f93b0847ff3dc377f17837d75b9ff043a691b65be5e4fdb38",
+        "restore/adapter.json": "bdca9ef01e77c69e1dc62090c879dc47156f026f641e493ddf8b5c3d7ba6efc2",
+        "save/render.wav": "a8fa096579219e1afd5cc88bb8ced2fc554346b77c2cae91bbd49da8f1f3e57a"
+      }
+    }
+  ],
+  "diagnosis": "Native IComponent snapshots contain frozen processor defaults despite successfully observed controller edits. Both plugins publish queued parameter changes from process(), and getState() reads the published StateBridge. Controllers do not supply a separate getState payload. The native session restores the captured processor state, so original stopped-save fixtures correctly fail before rendering.",
+  "scope_limit": "This proves the instrumented no-callback boundary. Stock Element with audio callbacks running while transport is stopped has not been evaluated. No parameter reapplication, hidden processing, changed frozen plugin, or acceptance weakening is proposed.",
+  "separate_successor": "New explicitly named one_silent_processing_block fixtures observe parameters before the callback, save afterward, and restore/verify parameters before their declared callback. Actual fresh-process audio comparison remains decisive; original stopped fixtures remain unchanged.",
+  "source_authorities": [
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/instrument-foundry/golden-receipt/plugin.cpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/instrument-foundry/golden-receipt/engine.hpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/signal-foundry/freeze-socket/plugin.cpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/signal-foundry/freeze-socket/freeze.hpp",
+    "https://github.com/techrote/MachineHumanAudioCybersemiotics/blob/df0175aa80487423d3dc9048e98b5de3c2bb1ad5/tools/experimental/vst-mainline/state_bridge.hpp"
+  ]
+}

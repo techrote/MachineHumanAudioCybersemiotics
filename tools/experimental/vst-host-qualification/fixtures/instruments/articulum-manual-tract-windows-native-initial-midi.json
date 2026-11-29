@@ -1,0 +1,371 @@
+{
+  "artifact": {
+    "id": 15326294815,
+    "name": "MHAC-VST-TTS-PACKAGE-CLOSURE-001-Windows",
+    "run_id": 46302923248,
+    "sha256": "92cf28ea09f78149b31d9fad9b7ac0d4001d50511f8b7f9425ae72fe252b5093",
+    "inner_archive": {
+      "path": "MHAC-VST-TTS-FOUNDRY-002.zip",
+      "sha256": "57588b5eafcceaa7cc9e8303564a8d0795f06e1657b2ae407dffbe4bdcd9e6f7"
+    }
+  },
+  "block_size": 256,
+  "bundle_path": "MHACArticulum.vst3",
+  "case_id": "articulum-manual-tract-windows-48k-256-native-initial-midi",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "instrumented_application": true,
+    "authored_score_editing": false,
+    "standard_preset_import": false,
+    "stopped_host_edit_fidelity": false,
+    "transient_dsp_continuation": false,
+    "full_note_ownership": false,
+    "custom_editor_native_attachment": false,
+    "multi_plugin_chain": false,
+    "stock_application": false,
+    "physical_owner_audition": false,
+    "source_default_phrase": false,
+    "manual_tract": true,
+    "automatic_articulation": false,
+    "controller_preset_bank_mutation": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Attempt the real host factory's advertised custom-editor wrapper lifecycle after all core state/audio observations. Preserve native VST3 attachment and authored-control interaction as BLOCKED without direct witnesses; a visible wrapper or JUCE snapshot must not imply native attachment or verified editor contents.",
+  "exercise_editor": true,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.000001
+  },
+  "frame_count": 96000,
+  "hold_reason": "The exact #838 corrected distribution passed authenticated source/package intake and is admitted only for this additive independent-host infrastructure witness. Owner acceptance, catalogue promotion, release, stock-application qualification and physical listening remain separate and unauthorized by this case.",
+  "identity_basis": {
+    "package": "#838 exact corrected LOGOS/ARTICULUM package; authenticated read-only distribution intake",
+    "parameter_source_sha": "672c3384f9c0162eb4fb83f7ec4685e7aee2ab23",
+    "parameters_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/articulum_vst3.cpp",
+    "parameters_source_blob": "e3163756e5b42360d5246b1a6a848ed174995d84",
+    "default_state_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/state.hpp",
+    "default_state_source_blob": "ad2ceaa0241b9b92a9177e4c59d8f961e6bf3deb",
+    "phrase_authoring_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/phrase_authoring.hpp",
+    "phrase_authoring_source_blob": "4f43e3f0e8255109765a115d052c5f7e50b1d67d",
+    "engine_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/articulum.hpp",
+    "engine_source_blob": "7d1c6e58a6cb008875ec4c75a8e5e06f705c5b74",
+    "midi_priority_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/mono_notes.hpp",
+    "midi_priority_source_blob": "13180a99b944e9661085669d1eac72bb409f1c26",
+    "default_state": "Source-default automatic=false manual tract. The component retains the inactive 'machine voice' phrase and its default articulation plan, but this case does not activate, edit or audition an authored articulation timeline.",
+    "parameter_identity_scope": "Seven IDs were asserted by the exact pinned producer probe in built/first/final extracted modules and both reloads. Names are source-reviewed expectations. This intake loads no instance.",
+    "intake_run_id": 46307741798,
+    "intake_job_id": 141486878479,
+    "intake_implementation_sha": "fe1319374fa5753e5f1571ce1b5214e781e8fa9c",
+    "intake_receipt_git_blob": "b1a92760445c7c56c323bb1a4d6d1006d48adf60",
+    "signal_bound_basis": "The exact engine's tick/internal_tick output is explicitly bounded by clamp1; the positive default-mode note stimulus must exceed the case-specific RMS floor. No universal experimental-plugin signal bound is inferred."
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "module_binary": "Contents/x86_64-win/MHACArticulum.vst3",
+  "negative_controls": [
+    {
+      "kind": "missing-module",
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "rationale": "The literal authenticated ARTICULUM bundle must exist; an installed or rebuilt replacement cannot substitute."
+    },
+    {
+      "kind": "wrong-class",
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "rationale": "The actual instantiated processor CID must match the exact reviewed ARTICULUM class."
+    },
+    {
+      "kind": "malformed-state",
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "rationale": "Malformed native host state must be refused rather than reconstructed from default settings."
+    },
+    {
+      "kind": "no-signal",
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "rationale": "This MIDI-triggered ARTICULUM default-mode case requires nonzero audio; removing all driving note and parameter stimuli must fail its positive RMS requirement."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "2200",
+      "value": 0.5
+    },
+    {
+      "id": "2201",
+      "value": 0.5
+    },
+    {
+      "id": "2202",
+      "value": 0.25
+    },
+    {
+      "id": "2203",
+      "value": 0.08
+    },
+    {
+      "id": "2204",
+      "value": 0.05
+    },
+    {
+      "id": "2205",
+      "value": 0.5
+    },
+    {
+      "id": "2206",
+      "value": 0.5
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+    "Contents/Resources/articulum.uidesc": "09cbfd04d98395ba68f1043914d748705d1473df9111adbb8df416b6b40fde2f",
+    "Contents/Resources/moduleinfo.json": "2b32e32efabee84ee135fce49f7ed4a85f87f3834e5c00d3b6f504611b234e41",
+    "Contents/x86_64-win/MHACArticulum.vst3": "c94a3615febcc458477fdcd5cb26289dd63e801490097f02b4e513ba1f1f2b92",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "class_id": "5F86D4A1C7284A91B8C12F7DE09A6354",
+    "controller_id": "D21A8E9063CF4B109A287E5B4471C2DF",
+    "name": "MHAC ARTICULUM",
+    "parameters": [
+      {
+        "id": "2200",
+        "name": "Tongue front/back"
+      },
+      {
+        "id": "2201",
+        "name": "Tongue height"
+      },
+      {
+        "id": "2202",
+        "name": "Lip round"
+      },
+      {
+        "id": "2203",
+        "name": "Aspiration"
+      },
+      {
+        "id": "2204",
+        "name": "Nasal coupling"
+      },
+      {
+        "id": "2205",
+        "name": "Pitch (-24..24 st)"
+      },
+      {
+        "id": "2206",
+        "name": "Gain"
+      }
+    ],
+    "type": "instrument"
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "672c3384f9c0162eb4fb83f7ec4685e7aee2ab23",
+    "tree": "5371c70eed80e2a6d1813942f6a928597cefb132"
+  },
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "The exact corrected #838 processor publishes its project snapshot at native process completion. Initial and fresh-restored parameters must be observed before any callback. Exactly one declared silent audio-input block adopts the configured parameter state before save; restore then runs the same declared block without reapplication. The explicit host MIDI policy requires the source-derived sequence of 17 Bespoke pressure initialization messages to be confirmed by actual input-byte capture, and requires Element to observe an empty input buffer. Source-default automatic=false manual tract. The component retains the inactive 'machine voice' phrase and its default articulation plan, but this case does not activate, edit or audition an authored articulation timeline. This is native project/parameter reconstruction, not transient DSP, note-ownership or stopped-edit fidelity.",
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2206",
+      "type": "parameter",
+      "value": 0.4
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    }
+  ],
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,718 @@
+{
+  "schema_version": 1,
+  "target": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "run_id": 46289075343,
+    "implementation_sha": "1f8418b074e70e0f26278789d109d5e9aa6272e6",
+    "implementation_tree": "c9a383f2c95a6a5c751a67001cd53b29001742f3",
+    "conclusion": "failure"
+  },
+  "inspection": {
+    "run_id": 46292163450,
+    "job_id": 141437968662,
+    "implementation_sha": "264420a7a3664ec2294ad32181b27f157ec49fed",
+    "status": "PASS",
+    "qualification_credit": false,
+    "artifact_id": 15322078977,
+    "artifact_size_in_bytes": 2285018,
+    "artifact_sha256_server_declared": "217950a2dbdb44a7f1cecb5e8f1bef4d4a0748bebbc3289cd8502e9a6673830e",
+    "artifact_downloaded_by_principal": false,
+    "method": "The authenticated original four input ZIPs were downloaded, hashed and inspected inside this read-only CI job. The principal fetched its complete decoded job log through GitHub and parsed all 77 one-line records without omissions."
+  },
+  "preservation": {
+    "raw_text_files": 71,
+    "raw_text_bytes": 1357378,
+    "unique_git_blobs": 69,
+    "all_git_blob_ids_matched_inspector_computed_ids": true,
+    "new_binary_project_or_audio_blobs_published": false,
+    "earlier_campaign006_native_projects_and_audio_already_preserved": true,
+    "structured_findings_format": "Parsed JSON records materialized by principal; original text/log/XML files retain exact byte identity."
+  },
+  "artifacts": [
+    {
+      "lane": "bespoke-windows",
+      "id": 15320984348,
+      "job_id": 141428286265,
+      "size_in_bytes": 32989,
+      "sha256": "638bd22408eeee372c9e11a4ea9fabe83f0bef5c5374c2587363823f1e04812c",
+      "name": "independent-host-bespoke-windows-x64-46289075343-1",
+      "verified_by_inspector": true
+    },
+    {
+      "lane": "element-linux",
+      "id": 15321841287,
+      "job_id": 141428286226,
+      "size_in_bytes": 56928,
+      "sha256": "fc074c50f8fe7d32177e3d82ab18f1b2126bc685492ae59f00f8af0d36c55718",
+      "name": "independent-host-element-linux-x86_64-46289075343-1",
+      "verified_by_inspector": true
+    },
+    {
+      "lane": "bespoke-linux",
+      "id": 15321169143,
+      "job_id": 141428286272,
+      "size_in_bytes": 97752,
+      "sha256": "b203c5eaf7f5690d3a1b9c4a5af6e01cd19e2ce077aeabdb983b01eab9379673",
+      "name": "independent-host-bespoke-linux-x86_64-46289075343-1",
+      "verified_by_inspector": true
+    },
+    {
+      "lane": "element-windows",
+      "id": 15321762267,
+      "job_id": 141428285985,
+      "size_in_bytes": 1336397,
+      "sha256": "b99a56d5cf4907bcf2d10c3e891cb122013bc8f703aa8f82691223ee19f2ba4c",
+      "name": "independent-host-element-windows-x64-46289075343-1",
+      "verified_by_inspector": true
+    }
+  ],
+  "raw_text_inventory": [
+    {
+      "byte_size": 149775,
+      "git_blob_sha1": "96272cc9e3168b1403b5191a623e243decc12c06",
+      "lane": "bespoke-windows",
+      "member": "job.log",
+      "preserved_path": "selected-text/bespoke-windows/job.log",
+      "sha256": "322a87d8d5ec129bf1bcf071bbbbde3918dcb6ec806b6c13536b98ba6adcf2ae",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 740,
+      "git_blob_sha1": "b0a50ab2fe856b08920099aecb24454d0f466e33",
+      "lane": "bespoke-windows",
+      "member": "infrastructure.json",
+      "preserved_path": "selected-text/bespoke-windows/infrastructure.json",
+      "sha256": "607b7018ec5d2645e254525d9b0f7ba903e3198b12fe2895b42a2421f65d9ed3",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 29807,
+      "git_blob_sha1": "f2fd738158bdf4db80d64b9800de53000f872ca1",
+      "lane": "bespoke-windows",
+      "member": "host-build.json",
+      "preserved_path": "selected-text/bespoke-windows/host-build.json",
+      "sha256": "9cf27d6dd8bc472263d6bbb071074ea41e241b5388ad487916b28529ec0b1ef0",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 24647,
+      "git_blob_sha1": "361f0b6607b4760f2ea238dc5a8f144f26ea28c0",
+      "lane": "bespoke-windows",
+      "member": "adapter-build-receipt.json",
+      "preserved_path": "selected-text/bespoke-windows/adapter-build-receipt.json",
+      "sha256": "28f4691133c25980886e7a70b5832b6e348f3a775d8afb0a5f066a008422545b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 382,
+      "git_blob_sha1": "0847954c5f7ddf6fa3a08095f1d64b58567494c4",
+      "lane": "bespoke-windows",
+      "member": "campaign/campaign.json",
+      "preserved_path": "selected-text/bespoke-windows/campaign/campaign.json",
+      "sha256": "ae5c80d5a790705646dc48a4b6c5b4530c2c7d9d3e4269763d22b93007c632f0",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 65381,
+      "git_blob_sha1": "5a74cb8846ec747518481bef0ad036c735559e79",
+      "lane": "bespoke-windows",
+      "member": "host-build.log",
+      "offset_bytes": 0,
+      "original_byte_size": 65381,
+      "original_sha256": "7f84fb8fac80048999eeb8811ea4c31e062f0046c0729ca87e4672dd1b91c5da",
+      "preserved_path": "selected-text/bespoke-windows/host-build.log.tail.txt",
+      "sha256": "7f84fb8fac80048999eeb8811ea4c31e062f0046c0729ca87e4672dd1b91c5da",
+      "type": "raw_text_tail"
+    },
+    {
+      "byte_size": 89172,
+      "git_blob_sha1": "156b3e88198fa42f6fe3b223b848389e9c489f91",
+      "lane": "element-linux",
+      "member": "job.log",
+      "preserved_path": "selected-text/element-linux/job.log",
+      "sha256": "bf9a1004d3ba2cb7bb837c556c8f7f5777aeb597dc67f8453bcab332b5830939",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 728,
+      "git_blob_sha1": "4d80c810c6f2accda89d48bc218ace0cb42bf118",
+      "lane": "element-linux",
+      "member": "infrastructure.json",
+      "preserved_path": "selected-text/element-linux/infrastructure.json",
+      "sha256": "0df49cbf38d755b1c0cad640d8580e3379178974cf93742265ba084ee59e6d92",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 54354,
+      "git_blob_sha1": "64eb1949069b17027d639dd94d32cbaa10b05db3",
+      "lane": "element-linux",
+      "member": "host-build.json",
+      "preserved_path": "selected-text/element-linux/host-build.json",
+      "sha256": "0b8d6679e3fed5a3f94765f94f89d5a2bfa226e145eb0bd50a9b61e64780c2b5",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 3534,
+      "git_blob_sha1": "81a8632f7cc45900c7d0a64f4617a3e5d17d0739",
+      "lane": "element-linux",
+      "member": "adapter-build-receipt.json",
+      "preserved_path": "selected-text/element-linux/adapter-build-receipt.json",
+      "sha256": "4c3cc54f3156d6e6b414f8bade31cd7e9333b22063fa33d2d9ddd664069b9f7b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 519,
+      "git_blob_sha1": "b4abbc80d72e17d0362207385f64698584209cc8",
+      "lane": "element-linux",
+      "member": "campaign/campaign.json",
+      "preserved_path": "selected-text/element-linux/campaign/campaign.json",
+      "sha256": "b4e8c3b560ec66aa2f1a74f7c8ba6447223b7ba6227cde99a3afc61e9b17a78e",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 57899,
+      "git_blob_sha1": "a2efea22ec8afff85aa4a023723882458bb6ca55",
+      "lane": "element-linux",
+      "member": "startup/startup-probe.json",
+      "preserved_path": "selected-text/element-linux/startup/startup-probe.json",
+      "sha256": "f354cfdd03ef580d1829bb3688efc6a1685bcfe13c3de53db9717e698682fc02",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 700,
+      "git_blob_sha1": "95e9d0274475d4f7cd7f78d4c48e11a87355d434",
+      "lane": "element-linux",
+      "member": "startup/adapter.json",
+      "preserved_path": "selected-text/element-linux/startup/adapter.json",
+      "sha256": "5b4ea8578fac617b6b891c875424b56c36ec5ba1a36c6949a9a9fa2a1a767081",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 43,
+      "git_blob_sha1": "6a4ebc18c3159c7e46d69c1a3e8647c6a3fd0e8a",
+      "lane": "element-linux",
+      "member": "startup/process.log",
+      "preserved_path": "selected-text/element-linux/startup/process.log",
+      "sha256": "0acaa283fe76a512264d1a18cc129f0ebdb094821f2bcf152d0a937000cc3c9e",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 84660,
+      "git_blob_sha1": "de8887d0cd5efbaefd9d2e8e2db641d17de3ed40",
+      "lane": "bespoke-linux",
+      "member": "job.log",
+      "preserved_path": "selected-text/bespoke-linux/job.log",
+      "sha256": "04b386b4e73b68c1631377f7985a4c44c6284c4ec2804f4f4121b00a1233c45b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 728,
+      "git_blob_sha1": "4d80c810c6f2accda89d48bc218ace0cb42bf118",
+      "lane": "bespoke-linux",
+      "member": "infrastructure.json",
+      "preserved_path": "selected-text/bespoke-linux/infrastructure.json",
+      "sha256": "0df49cbf38d755b1c0cad640d8580e3379178974cf93742265ba084ee59e6d92",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 91079,
+      "git_blob_sha1": "9eed17f4af5e1b223072932b57bf22e356ad9a07",
+      "lane": "bespoke-linux",
+      "member": "host-build.json",
+      "preserved_path": "selected-text/bespoke-linux/host-build.json",
+      "sha256": "6669f019b5c0ca99a14e788e7f40585232b51c3cc6917fa6d0bf960a6ae8387a",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 36422,
+      "git_blob_sha1": "b15bbb2d9c6fc59193b1a193b31c39cbce5c547f",
+      "lane": "bespoke-linux",
+      "member": "adapter-build-receipt.json",
+      "preserved_path": "selected-text/bespoke-linux/adapter-build-receipt.json",
+      "sha256": "725dcdffef968dd9d21bfe9e9a4bef9c8174df0d256fda5725e9bfd45c9f8472",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 519,
+      "git_blob_sha1": "52f53726e5f5dcebf3b625650f920d1338c60358",
+      "lane": "bespoke-linux",
+      "member": "campaign/campaign.json",
+      "preserved_path": "selected-text/bespoke-linux/campaign/campaign.json",
+      "sha256": "49535db47f411a3c13235214f7b4c82b3bab832d55274b152d0918ab6851d7ce",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 97024,
+      "git_blob_sha1": "633463098dd1655d35e8b554373cde3b76e58c04",
+      "lane": "bespoke-linux",
+      "member": "startup/startup-probe.json",
+      "preserved_path": "selected-text/bespoke-linux/startup/startup-probe.json",
+      "sha256": "0078cb89792e95b8f48c7624e2e45eff6075389b3b03a68a0d3b41bdd7758826",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 1860,
+      "git_blob_sha1": "2afacf694f3280500f3ec73d66e248695d9c9fd9",
+      "lane": "bespoke-linux",
+      "member": "startup/adapter.json",
+      "preserved_path": "selected-text/bespoke-linux/startup/adapter.json",
+      "sha256": "2c64b055fd4cf2f1d7fa93f1439884f4484c3a47415bcaf675444ec9735927b8",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 910,
+      "git_blob_sha1": "b8cc7a9a16ef5760f423ac216cbcf54cdb9b2c15",
+      "lane": "bespoke-linux",
+      "member": "startup/process.log",
+      "preserved_path": "selected-text/bespoke-linux/startup/process.log",
+      "sha256": "baf9556557ef8570470a6256ce8475ea32f49a7f8e5f3cb05dea887fa793dfec",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 2595,
+      "git_blob_sha1": "14f2e0ded998564c4161bcca542469ff7eefe3f9",
+      "lane": "bespoke-linux",
+      "member": "startup/save-startup-trace.jsonl",
+      "preserved_path": "selected-text/bespoke-linux/startup/save-startup-trace.jsonl",
+      "sha256": "2d478d9f971030e385200c12a462ca3e1d1b852bda158ca4ba17349277bbbcb0",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 219276,
+      "git_blob_sha1": "225e807f055981b7e1f4385ccb274b8d9383c1b1",
+      "lane": "element-windows",
+      "member": "job.log",
+      "preserved_path": "selected-text/element-windows/job.log",
+      "sha256": "c85ceaf31bed603381a16446c70504ff8a0cb9db0533be3814ccf5bc8c610006",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 740,
+      "git_blob_sha1": "b0a50ab2fe856b08920099aecb24454d0f466e33",
+      "lane": "element-windows",
+      "member": "infrastructure.json",
+      "preserved_path": "selected-text/element-windows/infrastructure.json",
+      "sha256": "607b7018ec5d2645e254525d9b0f7ba903e3198b12fe2895b42a2421f65d9ed3",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 13300,
+      "git_blob_sha1": "3cbc53f36c8d6f0e850893b8ce140b9ae8ac56da",
+      "lane": "element-windows",
+      "member": "host-build.json",
+      "preserved_path": "selected-text/element-windows/host-build.json",
+      "sha256": "256c9a8d182b1fc9a55f96b6eabcab4c60b2fa3d7406c3f187889cdaf64724ce",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 3568,
+      "git_blob_sha1": "cc79bc67d5720073be3ea2918b093814b9888c34",
+      "lane": "element-windows",
+      "member": "adapter-build-receipt.json",
+      "preserved_path": "selected-text/element-windows/adapter-build-receipt.json",
+      "sha256": "f88737a0e3cf800db42ee02dd0f92714c55b9fe4dc7277ef735d7680bb0c0970",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 1152,
+      "git_blob_sha1": "7c1513c450f6696218136719ad5175fd9566a3b0",
+      "lane": "element-windows",
+      "member": "campaign/campaign.json",
+      "preserved_path": "selected-text/element-windows/campaign/campaign.json",
+      "sha256": "7b006f06399c6dceb663d0d8ba00e2d587c2ad601d819fdf22d0e6720d325862",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 16914,
+      "git_blob_sha1": "a72f14050be20f939b598c4f9f18de7d7815ee66",
+      "lane": "element-windows",
+      "member": "startup/startup-probe.json",
+      "preserved_path": "selected-text/element-windows/startup/startup-probe.json",
+      "sha256": "312e779ac2e156347dd38fde76b830fc8a7ef7d3243ba2d2691161f8d2c8d2f1",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 700,
+      "git_blob_sha1": "d3ea8c191849ee9e277dd61e62f1199129697cb6",
+      "lane": "element-windows",
+      "member": "startup/adapter.json",
+      "preserved_path": "selected-text/element-windows/startup/adapter.json",
+      "sha256": "17ce528b6d9c9125f96ac662c0cde5be0c1ced3e53872603a2b90f3141f4e02a",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 44,
+      "git_blob_sha1": "d5c144dc73834a624cd1fadc5b16d5d68c7e99e2",
+      "lane": "element-windows",
+      "member": "startup/process.log",
+      "preserved_path": "selected-text/element-windows/startup/process.log",
+      "sha256": "593cd4f36640bae746654e4bba7f0d059d876b0033cf8715875094f85da70442",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 21960,
+      "git_blob_sha1": "61d837c05da9e32ff2e2f6370951dde4091c2415",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/result.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/result.json",
+      "sha256": "70baf0fbc782529791aa26596c5878e33f16f3990058140ff6f53ee3433e6a3a",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6064,
+      "git_blob_sha1": "e03624ab91c8072158b985e732dbb804925de5b9",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/save/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/save/case.json",
+      "sha256": "38f40a48776c4d93a564cf0d232a35a63e1db91aae8055c9095fd4f7a552c196",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 5426,
+      "git_blob_sha1": "11ea5187b1d2cc860334e6c5dd765bf60ad8fe92",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/save/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/save/adapter.json",
+      "sha256": "6c4222648a2aff42dd31a08a5deee4c6b502be8410732864f8852b755419bb57",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6064,
+      "git_blob_sha1": "17a695e8c0f149a9f5c31e91c140a74e0271a5ae",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/restore/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/restore/case.json",
+      "sha256": "abd41095f95ecfb02ca0fbaf9f0c2a127e70948f2fe3faf15209c90bd59e003f",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 2801,
+      "git_blob_sha1": "b4eb25a2a000525127e0645514b2f2b6e2d2d1b7",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/restore/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/restore/adapter.json",
+      "sha256": "3dcefe7a668faddb38a5b10b43941ffd675ede5ffbb224143c1c54610156b3e8",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 7522,
+      "git_blob_sha1": "5d9c6fbfa8a85a0af6c4ad194ae4bae9fdd61e08",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256/save/session-inspect.xml",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256/save/session-inspect.xml",
+      "sha256": "c8ea3e10f5c36dd0d4d924d537af8241f66259c155a7dd303e09e512de614611",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 33598,
+      "git_blob_sha1": "020c1a0c49c44e5c8a1605147ee34ecbc8444e4c",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/result.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/result.json",
+      "sha256": "2c35b8086e85cc1669b0478a577ffa52e434c01f3cf11337ae1a8971dddd5e27",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6609,
+      "git_blob_sha1": "7b76deaf57190b754767bca89581d7779fccf1d6",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/save/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/save/case.json",
+      "sha256": "530e89beebb27f0f6407b24fb9dcf3e10a1caa04e82e70dd9704a03b91631ea1",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6673,
+      "git_blob_sha1": "f0bf69e88d91b976f6236d19f5edff9fd86d499f",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/save/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/save/adapter.json",
+      "sha256": "05ed78f51cc22d9b67f55e731cf66d20f877b6741aea54f9868264d58a2c701b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6609,
+      "git_blob_sha1": "49f3dc021748638391d66e9a0b8d43fb49e45313",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/restore/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/restore/case.json",
+      "sha256": "8566878bfb55d2097545a6c26415a6d7c513931eb17e55f451ac6ccf06e59b85",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6701,
+      "git_blob_sha1": "5e882f0d2f42008f30b2d91db0b28ed4ecd837fa",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/restore/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/restore/adapter.json",
+      "sha256": "265a568926e76f7131bae255666b271d0fc636d2464a1c7c9fd90e8d90cb3355",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 7561,
+      "git_blob_sha1": "0aaed7e67e48716537872b230a08b91d1a332eb1",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/save/session-inspect.xml",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/save/session-inspect.xml",
+      "sha256": "7754513e83a9b3ee2b75c1940af9f0fbb7876576b8b9454f5c8e843bc9db6773",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6607,
+      "git_blob_sha1": "91e2d4c8800d0b0607adc3ea533df206f19e25c7",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/case.json",
+      "sha256": "aed99520747a20e4a0d133888281982394d5a73f4ab7dc093000b61c002ec4be",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 715,
+      "git_blob_sha1": "6d840e30516c1dfe2d5a0a7a84215c10358e64f2",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "sha256": "97725f0341e75726d8af1ab1921c273d6794bb1496f0a05efe24c7d1f18aef23",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6632,
+      "git_blob_sha1": "bfb84ba84c93bbbf43aad09ed1aac8be451a7433",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "sha256": "a97fc401be3bc05e7cae4a5654de56054cd7627b0339c04988c259ab1a8646b9",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 1194,
+      "git_blob_sha1": "10360be6aac3e7b051dbcfd1767d08250484a085",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "sha256": "2958fc5aec6e87dcd1e9a97f079b58b2f5938702d18f3771d2e0bedcd9b1e24b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6636,
+      "git_blob_sha1": "dbf2d571c4169d498cce440a3f8a285eaa2e46e8",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "sha256": "ad5d990ab9c90614977471f5c7035872613c75e46dc54c589739653229896536",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 900,
+      "git_blob_sha1": "4c5c436b4994725497ff6005ee4d3935f09a96eb",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "sha256": "a1e99cc6cf1c80927b5e31f0aa072bb2f673ddcd0a3b46fb792034b736679d4f",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 5723,
+      "git_blob_sha1": "e471d4971a465ac9d31f85a73a53b759b6c84514",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/case.json",
+      "sha256": "20a65a13c8a8ac823d5218f91c4b8dac2fd9c48515a33ea05d51f123273e6860",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 4558,
+      "git_blob_sha1": "76403b68495eb0b0737f3880e9faca11496d7a8a",
+      "lane": "element-windows",
+      "member": "campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/golden-receipt-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "sha256": "ec55d422864d2062bc7508200c0a0b71a0acffb360ba81dbff61d0f62256d61c",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 22377,
+      "git_blob_sha1": "84f0224ad2b10ccf6367b1f38d053fc027e5bfd1",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/result.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/result.json",
+      "sha256": "8637cfc4bc3de820b9a8e00b49287b460d2d74435a2da863fa4d3543d5edfcc0",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 5861,
+      "git_blob_sha1": "790a733c9341b2e49b723de8882d09dc45614344",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/save/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/save/case.json",
+      "sha256": "e6e89da16de384d1664b59d8532ecf0f138c27c09ff13eeded19b5b77200cf10",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6037,
+      "git_blob_sha1": "60435729c70e75925901356b2e10af00ff37d664",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/save/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/save/adapter.json",
+      "sha256": "64c41f81876dd5dfbc9c819cf9e9cfd13050865b110b4f3703ce42a342c8af8c",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 5861,
+      "git_blob_sha1": "c1fe27ed6874e55eba5c33c441d9d3b9d9af7ada",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/restore/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/restore/case.json",
+      "sha256": "2c3681dbde803433365d9ef90a3d642b921a93a69c1c86d7728d1774079aa97e",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 3134,
+      "git_blob_sha1": "fc06746becc311eb1553fc43b5a7e3e620694818",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/restore/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/restore/adapter.json",
+      "sha256": "082192a70fe0604da6c70f14ddc5dcbbdf3dc08e02d67786852f27b66703f6c1",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 8768,
+      "git_blob_sha1": "d25d5142a710b65831a822bbc351eca7485766e3",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256/save/session-inspect.xml",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256/save/session-inspect.xml",
+      "sha256": "cc57b391ec41f227c04240846ad07a3847dc6cf84bd42b93949d5df513a4f803",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 35509,
+      "git_blob_sha1": "3c96289bf8d3ff42b5fbee2ef99a04a7bd506bb1",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/result.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/result.json",
+      "sha256": "d59ed3e63d9b969186c94049118e183122ccbd7029d27e10f647c662083b6d9d",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6406,
+      "git_blob_sha1": "de137114553cdc00b235a220c2a00a7952b363c3",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/save/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/save/case.json",
+      "sha256": "90d2a16abe0e4f6731b75433e9017dfa03e053d510df9ff65f17307f3becf4b1",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 7491,
+      "git_blob_sha1": "4149d19a2abead1bbd5ffc108cadc6e1668fd625",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/save/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/save/adapter.json",
+      "sha256": "3f9edf670c46850df4ecad1b46e6dc1192463fd7c617c258de25f18c5dd2875f",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6406,
+      "git_blob_sha1": "46859bfb95d728f6bbbac849f5ecddd1ed5bdc39",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/restore/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/restore/case.json",
+      "sha256": "539d3194c2a8970b6d020744c77b9e63cdbd05cb81f5c4779e2983a2b30551ce",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 7519,
+      "git_blob_sha1": "07391322a95c5376a3ec202b34bc98ead81afb21",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/restore/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/restore/adapter.json",
+      "sha256": "b96edd090cc183c710ea677e6371b6b4263bc9cbf7b8e8a82f8fa75b7b2bcb60",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 8806,
+      "git_blob_sha1": "d84a0eed8fe14154e943caaa78d66e2487e41780",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/save/session-inspect.xml",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/save/session-inspect.xml",
+      "sha256": "28c7ed2e31c0cb85f9437fd29c51d5357064b508e086f17b00d540962c8f675b",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6409,
+      "git_blob_sha1": "e3b6e511d2127d92ee84570571ae94a6baefdb2e",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/case.json",
+      "sha256": "71a3e4575a2cc63d749f8bc1c0a4c995086da5ffcde4b40065b5ca2eac25976d",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 714,
+      "git_blob_sha1": "bb900fa4e2f9ff9f4e26e8a2ef305ee8dfe954d3",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/missing-module/adapter.json",
+      "sha256": "3baf7daad29c147a7bfb74e5d3d3fa6561f1f9b3c8d850c34dd3e11c03a46694",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6429,
+      "git_blob_sha1": "2858fcf70a39c5d179e8b39e2a38562615c3980c",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/case.json",
+      "sha256": "6b3c2708dba345b6ea4a08df030c75708b02bc5aeb27111ce817a67d32790557",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 1186,
+      "git_blob_sha1": "1170bf9e9eeea1d3c071b28cea89311174533e65",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/wrong-class/adapter.json",
+      "sha256": "f21b497d741f5ba32cd3279fef6bc2dfb4ebad76deb44436d9a106c07ba40d9a",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6433,
+      "git_blob_sha1": "35e631fe65541c1db83309907f2a2e6681d26a6d",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/case.json",
+      "sha256": "b47163fad1b2bd26a31f86b4ce06489aa9620157593156326a8134b90b7169fe",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 899,
+      "git_blob_sha1": "0b1825618980c9c5fad8806aaa2aab6e95c7feb7",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/malformed-state/adapter.json",
+      "sha256": "8ca26d6ffd582af1b6cbaf8506fe67eb3d14ee9891821abd102737ca5f274c07",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 6278,
+      "git_blob_sha1": "47c45a98a320e1a907bd01b6b9c60840b913b958",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/case.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/case.json",
+      "sha256": "8008fdf765e7e9e6963fe831aa9d0f1e2083282a6fe326badb67e8a559d3af71",
+      "type": "raw_text"
+    },
+    {
+      "byte_size": 5130,
+      "git_blob_sha1": "ea4f8852532371e850319df2820ceb192f200b32",
+      "lane": "element-windows",
+      "member": "campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "preserved_path": "selected-text/element-windows/campaign/freeze-socket-windows-48k-256-active-state/negative/no-signal/adapter.json",
+      "sha256": "38008efc797dd2cdcc0a357abd5d0134d852ef6639d14ed430a50158e366a876",
+      "type": "raw_text"
+    }
+  ],
+  "limitations": [
+    "Inspection consistency PASS does not change original hosting FAIL/BLOCKED outcomes.",
+    "The original campaign007 native project/audio/image files remain in their authenticated original ZIPs and the inspection artifact. The local workspace was unavailable for direct binary preservation.",
+    "Actions artifacts have finite retention; the preserved repository text evidence and campaign006 native audition collection are separate durable records."
+  ]
+}
