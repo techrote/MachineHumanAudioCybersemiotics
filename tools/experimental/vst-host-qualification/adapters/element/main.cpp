@@ -380,7 +380,15 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     const double sampleRate = field (spec, "sample_rate"); const int blockSize = field (spec, "block_size");
     require (sampleRate >= 8000 && sampleRate <= 192000 && blockSize > 0 && blockSize <= 8192, "Unsupported play configuration");
     const auto setupMode = text (spec, "state_setup");
-    require (setupMode.isEmpty() || setupMode == "one_silent_processing_block", "Unsupported explicit state setup policy");
+    const bool nativeInitialMidiSetup = setupMode == "one_silent_processing_block_with_native_initial_midi";
+    require (setupMode.isEmpty() || setupMode == "one_silent_processing_block" || nativeInitialMidiSetup,
+             "Unsupported explicit state setup policy");
+    if (nativeInitialMidiSetup)
+    {
+        const auto declaredElementMidi = field (field (spec, "state_setup_midi_by_host"), "element");
+        require (declaredElementMidi.isArray() && declaredElementMidi.getArray()->isEmpty(),
+                 "Element native-initialization scenario requires an explicitly empty MIDI expectation");
+    }
     const bool activeStateSetup = setupMode.isNotEmpty();
     auto setupEvidence = object(); Array<var> setupOrder;
     if (activeStateSetup)
@@ -516,6 +524,8 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         put (setupEvidence, "audio", setupAudio);
         put (setupEvidence, "input_peak", field (setupAudio, "input_peak"));
         put (setupEvidence, "midi_event_count", field (setupAudio, "native_input_midi_events"));
+        if (nativeInitialMidiSetup)
+            put (setupEvidence, "native_input_midi_total_count", field (setupAudio, "native_input_midi_events"));
         put (setupEvidence, "native_process_calls_after", (int64) observedProcessCalls.load());
         recordSetupStage ("silent_native_callback");
         require (observedProcessCalls.load() == 1 && observedProcessFrames.load() == (uint64_t) blockSize
@@ -525,6 +535,14 @@ void execute (const var& spec, const String& phase, var& report, const File& out
                  "Explicit state setup did not complete exactly one finite native plugin callback");
         require ((double) field (setupAudio, "input_peak") == 0.0 && (int64) field (setupAudio, "native_input_midi_events") == 0,
                  "Explicit silent state setup received audio or MIDI input");
+        if (nativeInitialMidiSetup)
+        {
+            // The graphbuilder observer counted the actual plugin input buffer
+            // before processBlock. An observed count of zero proves an empty
+            // sequence; never echo the declared sequence as an observation.
+            put (setupEvidence, "native_input_midi_messages", var (Array<var>()));
+            put (setupEvidence, "native_input_midi_overflow", false);
+        }
         pass (report, "state_setup", "One declared silent/no-MIDI native callback observed separately from primary rendering");
     }
     else
@@ -578,8 +596,18 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     // observations. Re-editing before each render could reset hidden state in
     // both processes and mask a failed native restoration.
     put (report, "editor_observation_phase", "after_core_state_and_audio_observations");
+    // Xlib can terminate the process without unwinding C++ exceptions. Preserve
+    // measured core evidence before entering native UI code, but never let this
+    // incomplete checkpoint count as a successfully completed host phase.
+    put (report, "status", "FAIL");
+    put (report, "completion_state", "CORE_COMPLETE_EDITOR_PENDING");
+    put (report, "error", "Incomplete host phase: core observations preserved; editor lifecycle and cleanup pending");
+    require (output.replaceWithText (JSON::toString (report, true)), "Cannot preserve pre-editor failure checkpoint");
     editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir);
-    graph.releaseResources(); manager.clear(); graph.clear(); put (report, "status", "PASS");
+    graph.releaseResources(); manager.clear(); graph.clear();
+    report.getDynamicObject()->removeProperty ("error");
+    put (report, "completion_state", "COMPLETE");
+    put (report, "status", "PASS");
 }
 } // namespace
 

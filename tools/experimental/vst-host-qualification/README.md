@@ -58,6 +58,7 @@ change during restoration, and executes declared negative controls.
 | [Acquisition](orchestration/acquire.py) | Live producer metadata, archive hashes, bounded safe extraction, complete payload and architecture checks. |
 | [Host builder](orchestration/build_host.py) | Source checkout, complete cache identity, dependency/build receipts and corresponding-source preservation. |
 | [Case runner](orchestration/run.py) | Separate processes, actual reports/specimens, fresh-state comparisons and application-level refusal controls. |
+| [Linux graphical session](orchestration/linux_graphical_session.py) | Bounded real Openbox startup, live manager/protocol readiness and cleanup inside Xvfb; no editor or plugin qualification credit. |
 | [Campaign runner](orchestration/campaign.py) | Explicit platform admission, optional single-case targeting and campaign JSON/JUnit. |
 | [Campaign request](campaign-request.json) | Reviewed explicit request; change its sequence to request a new PR campaign. |
 | [Workflow](../../../.github/workflows/vst-independent-hosts.yml) | Four independent hosted lanes with failure-preserving evidence. |
@@ -108,7 +109,7 @@ sudo apt-get install -y --no-install-recommends build-essential pkg-config pytho
   libboost-dev libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
   libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
   libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
-  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth \
+  libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \
   libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 \
   libglib2.0-0t64 libcairo2 libpangocairo-1.0-0 libpangoft2-1.0-0 libpango-1.0-0
 python3 -m venv .venv
@@ -160,25 +161,39 @@ a changed MHAC distribution is a new manifest with new exact provenance.
 
 ## Local Linux execution
 
-The same builder runs on Linux. For each host, use Xvfb/software rendering for
-the application stage:
+The same builder runs on Linux. For each host, use Xvfb/software rendering and
+the real window-manager helper for the application stage. The helper preserves
+the wrapped command and its acquisition environment, starts Openbox with isolated
+settings, verifies the live manager and existing protocol atoms, and records
+bounded cleanup. [Element campaign 009](reports/element/CAMPAIGN-009-LINUX-GRAPHICAL-FAILURE.md)
+retains the actual zero-atom X11 failure under bare Xvfb and its source-supported
+missing-window-manager diagnosis. Supplying this facility does not prove native
+plugin-editor attachment or authored control interaction.
 
 ```sh
 qualification=tools/experimental/vst-host-qualification
 python -m unittest discover -s "$qualification/tests" -v
+python -m unittest discover -s "$qualification/orchestration/graphical_tests" -v
 python "$qualification/orchestration/build_host.py" --host element \
   --root .mhac-hosts/element --output host-evidence/element/host-build.json --jobs 2
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+  python "$qualification/orchestration/linux_graphical_session.py" \
+  --output host-evidence/element/startup-display-001 --timeout 180 -- \
   python "$qualification/orchestration/startup_probe.py" --host element \
   --host-receipt host-evidence/element/host-build.json --output host-evidence/element/startup-001
 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+  python "$qualification/orchestration/linux_graphical_session.py" \
+  --output host-evidence/element/campaign-display-001 --timeout 3600 -- \
   python "$qualification/orchestration/campaign.py" --host element --platform linux-x86_64 \
   --host-receipt host-evidence/element/host-build.json --request campaign-request.json \
   --output host-evidence/element/campaign-001
 ```
 
-Use `bespoke` in place of `element` for the other host, and use new startup and
-campaign output directories for each run. The startup probe actually launches
+Use `bespoke` in place of `element` for the other host. Each run needs fresh
+startup, campaign and graphical-session evidence directories; the helper refuses
+to reuse a previous display receipt or replace an existing window manager.
+Its `graphical-session.json`, WM/probe logs and wrapped-command log distinguish
+environment readiness from application outcomes. The startup probe actually launches
 the built application and checks its specific refusal of a deliberately missing
 module. It consumes no MHAC distribution and earns no module-qualification or
 negative-control credit. The campaign command now selects the exact authenticated

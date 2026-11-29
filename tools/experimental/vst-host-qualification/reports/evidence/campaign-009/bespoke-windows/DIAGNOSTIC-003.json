@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "derived corrected independent Bespoke009 audit; original raw evidence byte-identical",
+  "inspector_sha": "6254fa18b0e4fa4cb75c388a4e55646cf2bd0353",
+  "run_id": 46304884426,
+  "job_id": 141477847425,
+  "source_campaign": {
+    "implementation_sha": "1bb01ff70aad3fd08aaebcd3379be2529982da35",
+    "tree": "a6e210aee713ad436eb1d22067fe7cbd0e6cfdc0",
+    "run_id": 46299303099,
+    "job_id": 141460596356,
+    "artifact_id": 15326251710,
+    "archive_sha256": "cee84e05be604e24aa324da9842553c33c4127bb2471d2c35666af21f113099b",
+    "archive_bytes": 673114
+  },
+  "auditor_blob": "76dbc7574cbce58b413916a9a87f3666ecfcfd89",
+  "test_suites": [
+    10,
+    7,
+    21
+  ],
+  "skipped": 0,
+  "diagnostic_status": "PASS",
+  "audit_consistency_status": "PASS",
+  "distinct_native_invocations": 15,
+  "audited_members": 63,
+  "output_artifact": {
+    "id": 15327617121,
+    "byte_size": 1076238,
+    "api_reported_sha256": "539c3981895a40ee48f78fb194a5ddd7562aea0a0b80a4d848312fb719543970",
+    "independent_root_output_zip_rehash": false
+  },
+  "all_97_original_raw_records_byte_identical": true,
+  "module_campaign_status": "FAIL",
+  "functional_cases": [
+    "golden-receipt-windows-48k-256",
+    "freeze-socket-windows-48k-256"
+  ],
+  "original_active_state_cases": "FAIL preserved: initial native MIDI count17 violates zero-MIDI mode",
+  "native_project_export": "Two native archive members exported without rewriting; repository Git IDs match independent original-byte hashes.",
+  "qualification_credit": false,
+  "promotion_authorized": false
+}

@@ -266,15 +266,33 @@ index 156d4f7..721095f 100644
     void SaveState(std::string file, bool autosave);
     void SaveState(const SaveTarget& target, bool autosave);
 diff --git a/Source/VSTPlugin.cpp b/Source/VSTPlugin.cpp
-index 1603261..4a965dd 100644
+index 1603261..9007018 100644
 --- a/Source/VSTPlugin.cpp
 +++ b/Source/VSTPlugin.cpp
-@@ -1472,7 +1472,15 @@ void VSTPlugin::Process(double time)
+@@ -1472,7 +1472,33 @@ void VSTPlugin::Process(double time)
                 mMidiBuffer.addEvent(juce::MidiMessage::allSoundOff(channel), 1);
           }
  
 +#if BESPOKE_MHAC_QUALIFICATION
 +         const auto mhacInputMidiEvents = mMidiBuffer.getNumEvents();
++         mMHACMidiObservedCount += mhacInputMidiEvents;
++         const auto mhacBlockFrame = mMHACProcessedFrames.load() - mMHACMidiObservationFrameBase;
++         for (const auto metadata : mMidiBuffer)
++         {
++            if (mMHACMidiCapturedCount >= kMHACMidiEventCapacity)
++            {
++               mMHACMidiOverflow = true;
++               continue;
++            }
++            auto& observed = mMHACMidiMessages[mMHACMidiCapturedCount++];
++            observed.frame = mhacBlockFrame;
++            observed.sampleOffset = metadata.samplePosition;
++            observed.byteCount = metadata.numBytes;
++            if (metadata.numBytes < 1 || metadata.numBytes > kMHACMidiByteCapacity)
++               mMHACMidiOverflow = true;
++            for (int byte = 0; byte < metadata.numBytes && byte < kMHACMidiByteCapacity; ++byte)
++               observed.bytes[byte] = metadata.data[byte];
++         }
 +#endif
           mPlugin->processBlock(buffer, mMidiBuffer);
 +#if BESPOKE_MHAC_QUALIFICATION
@@ -286,22 +304,44 @@ index 1603261..4a965dd 100644
  #if BESPOKE_IOS
           if (mPluginMidiOutput != nullptr)
 diff --git a/Source/VSTPlugin.h b/Source/VSTPlugin.h
-index bc209c9..e44bbf1 100644
+index bc209c9..e04b694 100644
 --- a/Source/VSTPlugin.h
 +++ b/Source/VSTPlugin.h
-@@ -92,6 +92,11 @@ public:
+@@ -92,6 +92,33 @@ public:
     void Exit() override;
  
     juce::AudioProcessor* GetAudioProcessor() { return mPlugin.get(); }
 +#if BESPOKE_MHAC_QUALIFICATION
++   static constexpr int kMHACMidiEventCapacity = 256;
++   static constexpr int kMHACMidiByteCapacity = 16;
++   struct MHACMidiInput
++   {
++      std::uint64_t frame{ 0 };
++      int sampleOffset{ 0 };
++      int byteCount{ 0 };
++      unsigned char bytes[kMHACMidiByteCapacity]{};
++   };
 +   std::uint64_t MHACProcessCalls() const { return mMHACProcessCalls.load(); }
 +   std::uint64_t MHACProcessedFrames() const { return mMHACProcessedFrames.load(); }
 +   std::uint64_t MHACInputMidiEvents() const { return mMHACInputMidiEvents.load(); }
++   // Qualification calls these only with its hardware-free callback pipeline quiescent.
++   // Resetting the bounded observation window never resets plugin counters or MIDI/state.
++   void MHACBeginInputMidiObservation()
++   {
++      mMHACMidiObservationFrameBase = mMHACProcessedFrames.load();
++      mMHACMidiObservedCount = 0;
++      mMHACMidiCapturedCount = 0;
++      mMHACMidiOverflow = false;
++   }
++   std::uint64_t MHACObservedInputMidiCount() const { return mMHACMidiObservedCount; }
++   int MHACCapturedInputMidiCount() const { return mMHACMidiCapturedCount; }
++   bool MHACInputMidiOverflow() const { return mMHACMidiOverflow; }
++   const MHACMidiInput* MHACInputMidiMessages() const { return mMHACMidiMessages; }
 +#endif
  
     void SetVST(juce::PluginDescription pluginDesc);
     void OnVSTWindowClosed();
-@@ -185,6 +190,11 @@ private:
+@@ -185,6 +212,16 @@ private:
     std::atomic<int> mWantRemoveSliderIndex{ -1 };
  
     std::atomic<bool> mPluginReady{ false };
@@ -309,6 +349,11 @@ index bc209c9..e44bbf1 100644
 +   std::atomic<std::uint64_t> mMHACProcessCalls{ 0 };
 +   std::atomic<std::uint64_t> mMHACProcessedFrames{ 0 };
 +   std::atomic<std::uint64_t> mMHACInputMidiEvents{ 0 };
++   std::uint64_t mMHACMidiObservationFrameBase{ 0 };
++   std::uint64_t mMHACMidiObservedCount{ 0 };
++   int mMHACMidiCapturedCount{ 0 };
++   bool mMHACMidiOverflow{ false };
++   MHACMidiInput mMHACMidiMessages[kMHACMidiEventCapacity]{};
 +#endif
  #if BESPOKE_IOS
     std::unique_ptr<IOSAUMidiOutput::Receiver, IOSAUMidiOutput::Deleter> mPluginMidiOutput; //declared before mPlugin, because it has to outlive it

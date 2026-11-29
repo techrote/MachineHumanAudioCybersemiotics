@@ -66,7 +66,8 @@ replace the originals or erase their observed restoration failures.
 | `required_checks` | Explicit required checks; discovery, identity and actual processing cannot be removed to turn a scanner into a host qualification. |
 | `negative_controls` | Nonempty explicit case policy naming each mutation, its expected FAIL stage and rationale. A no-signal control is optional and requires this case's positive RMS floor; self-generating effects must choose appropriate controls. |
 | `processing_witness` | `native-instance-callback-count`; the real application's callback observer must witness the exact block and frame count for the loaded plugin. |
-| `state_setup`, `state_setup_rationale` | Optional exact mode `one_silent_processing_block` with a source-appropriate rationale. Omission means stopped save before any callback. Declaring this mode creates a separate active-save scenario with its own mandatory ordering, parameter and audio evidence. |
+| `state_setup`, `state_setup_rationale` | Optional exact `one_silent_processing_block` or separately named `one_silent_processing_block_with_native_initial_midi`, with a source-appropriate rationale. Omission means stopped save before any callback. Every mode keeps its own mandatory ordering, parameter and audio evidence. |
+| `state_setup_midi_by_host` | Required only by the native-initial-MIDI mode: exact ordered `element` and `bespoke` setup sequences. The original zero-MIDI mode rejects this field. These are expected observations, never instructions to inject, remove or replace the host's MIDI. |
 
 Acquisition verifies the live Actions metadata: the successful completed producer
 run and artifact must name the literal source commit, and GitHub's commit tree
@@ -154,7 +155,7 @@ graph callback before save. Fresh restoration must already recover the requested
 parameters **before any callback or reassignment**, then runs the identical
 declared setup before its primary render. This is a distinct active-save
 qualification; it cannot establish stopped-edit state fidelity. The original
-stopped cases remain in the campaign and keep their own FAIL evidence.
+stopped cases remain in the campaign and retain their own host-specific outcomes.
 
 The actual frozen Golden Receipt and Freeze Socket implementations publish
 controller parameter changes to their component state snapshot during processing.
@@ -165,7 +166,7 @@ diagnosis and saved-component observations are retained in the
 [independent state review](reports/bespoke/element-stopped-state-independent-review.json).
 The primary fresh-process sample comparison remains decisive.
 
-Every successful active-state phase requires a `state_setup` object with:
+Every successful original zero-MIDI active-state phase requires a `state_setup` object with:
 
 | Evidence | Mandatory value or observation |
 |---|---|
@@ -186,6 +187,62 @@ evidence. Primary audio and native callback counts exclude the separately
 observed setup: the initial fixtures still require 375 calls and 96,000 frames
 for their main render. The result labels `state_qualification_mode` as
 `active-save-after-one-silent-block` or `stopped-save`.
+
+### Separately declared native initialization MIDI
+
+The original zero-MIDI setup remains unchanged. Bespoke campaign 9 actually
+delivered 17 MIDI messages in the first native callback and refused the original
+setup before native save. That result remains FAIL. Its count-only observation
+does not establish the bytes or their semantic effect. The exact pinned
+[VSTPlugin source](https://github.com/BespokeSynth/BespokeSynth/blob/e5195c38fdb2a7de5372a5e6d86fc63a0e433450/Source/VSTPlugin.cpp)
+supports a separate expectation: initialization of 17 modulation slots can
+produce channel-pressure value 63, on channel 1, at offset 0.
+
+The additive POLYPHONEME fixtures use
+`one_silent_processing_block_with_native_initial_midi` and explicitly declare:
+
+- `state_setup_midi_by_host.element`: an empty array.
+- `state_setup_midi_by_host.bespoke`: exactly 17 ordered
+  `{"sample_offset": 0, "bytes": [208, 63]}` observations.
+
+The declaration does not inject these messages. The adapter observes actual
+input immediately before the real plugin callback, with a bounded fixed capture,
+and publishes it only for completed processing. No native MIDI is suppressed,
+replaced or cleared. No hidden warmup or parameter reassignment is permitted.
+A different sequence, incomplete capture or overflow fails this separate case.
+
+The setup report must retain `native_input_midi_messages`,
+`native_input_midi_total_count` and `native_input_midi_overflow: false`.
+`midi_event_count` must equal the complete observed sequence length. Bespoke's
+absolute MIDI counters must show zero before the first callback and the same
+observed length afterward. Element must observe zero input events before
+reporting an empty sequence. The common contract bounds setup sequences to 64
+messages, checks channel-voice message lengths and integer bytes/offsets, and
+compares every ordered message against the host's explicit declaration.
+
+All other setup conditions remain mandatory: exactly one callback of 256
+frames for these fixtures, silent audio input, zero fixture parameter events,
+full restored parameter observation before any callback, native save after the
+declared setup, a distinct setup WAV, and the unchanged 375-call/96,000-frame
+primary rendering. The result uses the distinct label
+`active-save-after-declared-native-initial-midi`. Original stopped and
+zero-MIDI fixtures retain their original identities and outcomes.
+
+The new Bespoke observer also records primary actual plugin-input MIDI in
+`audio.native_input_midi_messages`, with absolute primary `frame`, block-local
+`sample_offset` and raw `bytes`. The common verifier checks the complete bounded
+sequence (at most 256 messages of at most 16 bytes), typed count, overflow,
+monotonic in-range timing, and cumulative counters. The observed primary frame
+must equal its block start plus the actual sample offset. Absolute pre-primary
+callback/frame/MIDI observations must match the declared setup, so an extra
+callback cannot be hidden between setup and primary rendering. The observer
+window can restart; native plugin counters and state do not reset.
+
+Fixture dispatch and actual plugin input remain separate observations. Native
+host initialization or modulation may contribute messages in addition to the
+declared notes. An older receipt lacking the primary observer does not establish
+a complete input sequence. Element's absent primary byte observation is kept
+explicitly absent; the gate does not manufacture it from the fixture.
 
 Processes receive a minimal environment with isolated settings/temp paths and
 no GitHub tokens. Host-specific settings hooks are still required where native
@@ -211,6 +268,43 @@ prefixes and their digest scope; complete files retain their original byte
 digest. These text diagnostics are copied outside the excluded isolated profile.
 The collector never copies bundled examples, resources or dumps and cannot
 change the process or qualification status.
+
+### Linux graphical session prerequisite
+
+Graphical host execution uses a fresh Xvfb server and an actual Openbox window
+manager. Campaign 9's bare Xvfb Element run terminated with X11 `BadAtom`, an
+`X_ChangeProperty` request and atom zero after core specimens were written.
+The source-supported correction supplies a real window manager; it neither
+synthesizes atoms nor suppresses native errors. This is a separate environment
+facility and gives no custom-editor attachment or authored-interaction credit.
+
+`linux_graphical_session.py` wraps the existing startup or campaign command.
+Before and after that command it verifies the launched Openbox executable,
+live PID, root/child `_NET_SUPPORTING_WM_CHECK`, `_OPENBOX_PID`, manager name
+and existing nonzero `WM_PROTOCOLS`, `WM_DELETE_WINDOW` and `WM_TAKE_FOCUS`
+atoms. It refuses to replace an existing manager and keeps bounded probe,
+command, readiness and cleanup receipts. Before launching children it enables
+and verifies Linux child-subreaper behavior. After manager/process-group
+cleanup, a ten-second cleanup observes only this wrapper's direct or adopted
+children and proves current parentage with nonblocking waitpid before
+signalling or reaping them. A detached native session cannot outlive an expired
+outer campaign silently; remaining descendants make the environment fail. The WM and probes receive a sanitized
+environment with private HOME/XDG/TMP roots and no artifact credentials; the
+wrapped acquisition command retains its existing environment. Normal runtime
+plugin isolation still removes those credentials before plugin execution.
+
+The Linux workflow installs `openbox` and `x11-utils` before recording its
+actual package/version inventory. The separate nine-test boundary suite checks
+malformed/stale readiness, token exclusion, manager launch failure, kernel
+containment refusal and owned-descendant cleanup. Linux runs a real detached
+orphan regression; Windows checks explicit non-Linux refusal. These tests do
+not constitute an actual X11 witness. Native campaigns must establish that the manager
+was ready and that the original application operation completed. Startup is
+bounded at 180 seconds around the existing 90-second process probe; the Linux
+campaign wrapper is bounded at 3,600 seconds, with the existing per-process
+120-second limits inside it. The job itself remains bounded at 120 minutes.
+Private WM profiles are excluded from uploaded evidence alongside other
+isolated profiles; exact readiness and process logs remain available.
 
 ## Negative controls and review gates
 
@@ -324,9 +418,10 @@ receipts and exact historical workflow remain reviewable; no routine
 qualification caller needs Actions write permission for completed maintenance.
 
 The four CI lanes build their hosts independently. The first campaign's two
-Windows fixtures consume the audited frozen #819 archive. Both Linux host builds
-are attempted, but Linux plugin hosting remains BLOCKED until an eligible Linux
-distribution exists. LOGOS and ARTICULUM remain deferred while their corrected
+Windows fixtures consume the audited frozen #819 archive. That initial campaign retained Linux module hosting as BLOCKED because no exact
+Linux distribution had been admitted. The later additive POLYPHONEME scenarios
+consume authenticated #837 candidate distributions on both platforms solely as
+infrastructure witnesses under the existing Draft/HOLD disposition. LOGOS and ARTICULUM remain deferred while their corrected
 distribution mission closes. No MHAC plugin is rebuilt inside this workflow.
 After a successful host build, a separate bounded startup probe launches the
 actual application (under Xvfb on Linux) with a deliberately missing module.
@@ -359,9 +454,9 @@ contents/actions permissions, bounded job/process duration and failure-preservin
 evidence uploads. All active jobs request only read permissions. GitHub's
 [reusable workflow permission rule](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)
 permits a called workflow to retain or reduce caller token permissions; the
-completed write-scoped cleanup job is no longer part of this interface. An actual
-read-only reusable caller execution is still required before claiming that
-invocation route qualified. The caller and checked-out implementation identities
+completed write-scoped cleanup job is no longer part of this interface. The actual campaign 7 and later read-only reusable executions provide this
+invocation witness; their exact implementation and called-workflow identities
+remain part of the corresponding campaign evidence. The caller and checked-out implementation identities
 remain separately visible in the existing `github_workflow_ref`,
 `github_workflow_sha` and infrastructure commit/tree receipt fields. Isolated application profiles are
 excluded from evidence uploads because they may contain stock examples or driver

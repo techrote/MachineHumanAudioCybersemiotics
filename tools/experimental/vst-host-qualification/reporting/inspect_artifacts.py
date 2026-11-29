@@ -255,6 +255,18 @@ def preserve_text(lane, member, raw, *, tail=False):
     record(item)
     return {key: value for key, value in item.items() if key != "content"}
 
+def validate_hosted_test_inventory(counts, campaign_sequence):
+    require(type(campaign_sequence) is int and 1 <= campaign_sequence <= 1000000,
+            "reviewed campaign sequence is invalid")
+    require(isinstance(counts, list) and all(type(count) is int and 1 <= count <= 10000 for count in counts),
+            "reviewed test suite inventory is invalid")
+    if campaign_sequence == 10:
+        require(counts == [52, 11, 9], "campaign 10 requires its exact common/provider/graphical test inventory")
+    else:
+        require(len(counts) == 2, "historical campaign requires its reviewed two-suite test inventory")
+    return counts
+
+
 def inspect_job_log(raw, expected_counts):
     text = raw.decode("utf-8-sig")
     begin = text.find("##[group]GITHUB_TOKEN Permissions")
@@ -471,11 +483,7 @@ def main():
     # Defaults preserve the original, immutable campaign-007 inspection request.
     expected.setdefault("campaign_sequence", 7)
     expected.setdefault("test_suite_counts", [42, 7])
-    require(type(expected["campaign_sequence"]) is int and 1 <= expected["campaign_sequence"] <= 1000000,
-            "reviewed campaign sequence is invalid")
-    require(isinstance(expected["test_suite_counts"], list) and len(expected["test_suite_counts"]) == 2 and
-            all(type(count) is int and 1 <= count <= 10000 for count in expected["test_suite_counts"]),
-            "reviewed test suite inventory is invalid")
+    validate_hosted_test_inventory(expected["test_suite_counts"], expected["campaign_sequence"])
     require(len(lanes) == 4 and {(lane["host"], lane["platform"]) for lane in lanes} ==
             {(host, platform) for host in ("element", "bespoke") for platform in ("linux-x86_64", "windows-x64")},
             "request must name exactly four host/platform lanes")

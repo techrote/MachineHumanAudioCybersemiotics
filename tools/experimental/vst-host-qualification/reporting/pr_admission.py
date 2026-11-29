@@ -25,6 +25,7 @@ WATCHED = {
                        BASE + "reporting/audit_element.py", BASE + "reporting/audit_element_campaign9.py",
                        BASE + "reporting/audit_bespoke_campaign9.py",
                        BASE + "reporting/completed_lane_tests/test_completed_lane.py",
+                       BASE + "reporting/completed_lane_tests/test_hosted_suite_inventory.py",
                        BASE + "reporting/campaign9_tests/test_element_campaign9_audit.py",
                        BASE + "reporting/campaign9_tests/test_bespoke_audit.py",
                        ".github/workflows/vst-independent-hosts-lane-evidence.yml"),

@@ -33,11 +33,8 @@ def validate_request(request):
             type(expected.get("run_id")) is int and expected["run_id"] > 0 and
             type(expected.get("run_attempt")) is int and expected["run_attempt"] == 1 and
             type(expected.get("campaign_sequence")) is int and
-            expected["campaign_sequence"] == 9, "reviewed run/attempt/sequence invalid")
-    require(isinstance(expected.get("test_suite_counts"), list) and
-            len(expected["test_suite_counts"]) == 2 and
-            all(type(n) is int and 1 <= n <= 10000 for n in expected["test_suite_counts"]),
-            "reviewed hosted test inventory invalid")
+            expected["campaign_sequence"] in (9, 10), "reviewed run/attempt/sequence invalid")
+    core.validate_hosted_test_inventory(expected.get("test_suite_counts"), expected["campaign_sequence"])
     require(isinstance(jobs, list) and len(jobs) == 5 and
             all(isinstance(job, dict) and type(job.get("id")) is int and job["id"] > 0 for job in jobs) and
             len({job["id"] for job in jobs}) == 5, "reviewed five-job inventory invalid")
@@ -112,6 +109,22 @@ def selected_members(case_ids):
                       ("case.json", "adapter.json", "process.log", "save-startup-trace.jsonl",
                        "restore-startup-trace.jsonl", "native-crash/collection.json")]
     return names
+
+def graphical_diagnostic_members(inventory):
+    """Select only public display receipts/logs; never private WM profiles."""
+    names, counts = [], {}
+    for scope in ("startup-display", "campaign-display"):
+        names += [scope + "/" + name for name in
+                  ("graphical-session.json", "openbox-rc.xml", "window-manager.log", "command.log")
+                  if scope + "/" + name in inventory]
+        probes = sorted(name for name in inventory
+                        if re.fullmatch(re.escape(scope) + r"/probe-[0-9]{3}\.log", name))
+        chosen = sorted(set(probes[:8] + probes[-8:]))
+        names += chosen
+        counts[scope] = {"available_probe_logs": len(probes), "selected_probe_logs": len(chosen),
+                         "selection": "first eight and last eight exact probe logs; full archive retained"}
+    return names, counts
+
 
 def main():
     core.END = time.monotonic() + 480
@@ -191,7 +204,13 @@ def main():
         result["authenticated_archive"] = {"byte_size": len(raw), "sha256": core.sha256(raw), "members": inventory}
         result["selected_text"] = []
         # Preserve exact bounded diagnostics before interpreting campaign/audit outcomes.
-        for member in selected_members(selected["case_ids"]):
+        text_members = selected_members(selected["case_ids"])
+        if expected["campaign_sequence"] == 10 and selected["platform"] == "linux-x86_64":
+            graphical_members, probe_selection = graphical_diagnostic_members(inventory)
+            text_members += graphical_members
+            result["graphical_diagnostic_selection"] = probe_selection
+            result["graphical_environment_qualification_credit"] = False
+        for member in text_members:
             if member in inventory:
                 item = core.preserve_text(lane, member, core.read_member(archive, member))
                 if item:
@@ -221,6 +240,25 @@ def main():
         require(isinstance(rows, list) and len(rows) <= len(selected["case_ids"]) and
                 all(isinstance(row, dict) and row.get("case_id") in selected["case_ids"] for row in rows) and
                 len({row["case_id"] for row in rows}) == len(rows), "unexpected/substituted case in diagnostic")
+        if expected["campaign_sequence"] == 10 and selected["platform"] == "linux-x86_64":
+            result["observed_graphical_environment"] = {}
+            for scope in ("startup-display", "campaign-display"):
+                member = scope + "/graphical-session.json"
+                if member in inventory:
+                    value = receipt(member)
+                    require(value.get("qualification_credit") is False and value.get("promotion_authorized") is False,
+                            "display facility receipt claims module/promotion credit")
+                    result["observed_graphical_environment"][scope] = {
+                        "member": member, "sha256": inventory[member]["sha256"],
+                        "status": value.get("status"), "environment_status": value.get("environment_status"),
+                        "readiness": value.get("readiness"), "subreaper": value.get("subreaper"),
+                        "cleanup": value.get("cleanup"), "descendant_cleanup": value.get("descendant_cleanup"),
+                        "qualification_credit": False,
+                        "scope": "Authenticated raw environment observations; no independent native editor credit."}
+                else:
+                    result["observed_graphical_environment"][scope] = {
+                        "status": "MISSING", "qualification_credit": False,
+                        "reason": "No graphical-session receipt in the selected completed artifact."}
         result["observed_host_build_status"] = build.get("status")
         result["observed_module_campaign"] = campaign
         result["case_diagnostics"] = {}
@@ -236,7 +274,7 @@ def main():
                                                                      "returncode": phase.get("process", {}).get("returncode"),
                                                                      "timed_out": phase.get("process", {}).get("timed_out")}
                                                                for key, phase in value.get("phases", {}).items()}}
-        if selected["host"] == "element":
+        if expected["campaign_sequence"] == 9 and selected["host"] == "element":
             from audit_element_campaign9 import audit_element_campaign9
             audit = audit_element_campaign9(archive, platform=selected["platform"],
                                            infrastructure_sha=expected["head_sha"],
@@ -246,7 +284,7 @@ def main():
             result["independent_audit_status"] = audit.get("audit_consistency_status")
             # Diagnostic success only means authenticated data were retained.
             # A failed or incomplete independent audit remains adverse evidence.
-        elif selected["host"] == "bespoke":
+        elif expected["campaign_sequence"] == 9 and selected["host"] == "bespoke":
             from audit_bespoke_campaign9 import audit_bespoke_campaign9
             audit = audit_bespoke_campaign9(archive, platform=selected["platform"],
                                            infrastructure_sha=expected["head_sha"],
@@ -257,6 +295,11 @@ def main():
             result["independent_audit_status"] = audit.get("audit_consistency_status")
             # Explicit bounded native-project export is archived evidence; neither
             # export nor diagnostic consistency grants promotion or stock-host credit.
+        else:
+            result["independent_audit_status"] = "NOT_RUN"
+            result["independent_audit_reason"] = (
+                "Campaign 10 raw diagnostics only. Its changed adapter/fixture bytes require separately reviewed auditors; "
+                "campaign 9 auditors are not applied to the new source.")
         result["diagnostic_status"] = "PASS"
     core.write_json(core.OUT / "diagnostic-summary.json", result)
     core.record({"type": "completed_lane_summary", "summary": result})

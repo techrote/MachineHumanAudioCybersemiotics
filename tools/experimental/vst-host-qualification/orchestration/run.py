@@ -15,8 +15,9 @@ import uuid
 import xml.etree.ElementTree as ET
 
 from acquire import acquire
-from common import (QualificationError, STATUSES, bounded_process, canonical_hash,
+from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bounded_process, canonical_hash,
                     confined, load_json, require, sha256, validate_manifest,
+                    validate_setup_midi_sequence, validate_state_setup_midi_policy,
                     verify_payload, write_json)
 from diagnostics import collect_bespoke_crash_text
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
@@ -86,12 +87,90 @@ def require_adapter_exit(host, status, returncode, phase):
             f"(expected {expected} for {host} {status}); preserved report cannot override process failure")
 
 
-def validate_state_setup(report, case, phase, output, primary_wave):
+def validate_state_setup_midi(setup, case, host):
+    """Never reinterpret a zero-MIDI scenario as an initialization-MIDI scenario."""
+    mode = case.get("state_setup")
+    if mode != NATIVE_INITIAL_MIDI_SETUP:
+        require(type(setup.get("midi_event_count")) is int and setup["midi_event_count"] == 0,
+                "zero-MIDI native-state setup received native MIDI input")
+        for key, expected in (("native_input_midi_messages", []),
+                              ("native_input_midi_total_count", 0),
+                              ("native_input_midi_overflow", False)):
+            if key in setup:
+                require(type(setup[key]) is type(expected) and setup[key] == expected,
+                        "zero-MIDI setup contains contradictory native MIDI evidence")
+        return None
+    declared = validate_state_setup_midi_policy(case)
+    require(host in ("element", "bespoke"), "native initialization MIDI needs an exact host identity")
+    actual = validate_setup_midi_sequence(setup.get("native_input_midi_messages"),
+                                         case["block_size"], "observed native setup MIDI")
+    expected = declared[host]
+    require(actual == expected, "observed native initialization MIDI differs from the exact declared sequence")
+    for key in ("midi_event_count", "native_input_midi_total_count"):
+        require(type(setup.get(key)) is int and setup[key] == len(actual),
+                "native initialization MIDI count disagrees with the observed sequence")
+    require(setup.get("native_input_midi_overflow") is False,
+            "native initialization MIDI observation is incomplete or overflowed")
+    if host == "bespoke":
+        for key, expected_count in (("native_input_midi_events_before", 0),
+                                    ("native_input_midi_events_after", len(actual))):
+            require(type(setup.get(key)) is int and setup[key] == expected_count,
+                    "native initialization MIDI cumulative counter disagrees with the first callback")
+    return {"native_input_midi_messages": actual,
+            "native_input_midi_total_count": len(actual),
+            "native_input_midi_overflow": False, "exact_declared_sequence_observed": True}
+
+
+def validate_primary_midi_observation(audio, case, host, report=None):
+    """Validate a bounded actual sequence without equating host input with fixture notes."""
+    keys = {"native_input_midi_messages", "native_input_midi_total_count", "native_input_midi_overflow"}
+    present = keys.intersection(audio)
+    if not present:
+        require(not (host == "bespoke" and case.get("state_setup") == NATIVE_INITIAL_MIDI_SETUP),
+                "declared native initialization scenario lacks primary native MIDI observations")
+        return None
+    require(present == keys, "partial primary native MIDI observation")
+    events = audio["native_input_midi_messages"]
+    require(isinstance(events, list) and len(events) <= 256, "primary native MIDI sequence exceeds bound")
+    require(type(audio["native_input_midi_total_count"]) is int and
+            audio["native_input_midi_total_count"] == len(events) and
+            audio["native_input_midi_overflow"] is False, "primary native MIDI count/overflow mismatch")
+    previous = -1
+    for event in events:
+        require(isinstance(event, dict) and set(event) == {"frame", "sample_offset", "bytes"},
+                "primary native MIDI event fields mismatch")
+        frame, offset, data = event["frame"], event["sample_offset"], event["bytes"]
+        require(type(frame) is int and previous <= frame < case["frame_count"] and frame >= 0 and
+                type(offset) is int and 0 <= offset < case["block_size"] and
+                frame % case["block_size"] == offset, "primary native MIDI time/order mismatch")
+        require(isinstance(data, list) and 1 <= len(data) <= 16 and
+                all(type(value) is int and 0 <= value <= 255 for value in data),
+                "primary native MIDI byte observation outside bound")
+        previous = frame
+    if host == "bespoke":
+        before, after = audio.get("native_input_midi_events_before"), audio.get("native_input_midi_events_after")
+        expected_before = (len(case["state_setup_midi_by_host"]["bespoke"])
+                           if case.get("state_setup") == NATIVE_INITIAL_MIDI_SETUP else 0)
+        require(type(before) is int and type(after) is int and before == expected_before <= after and
+                after - before == len(events), "primary native MIDI cumulative counter mismatch")
+        require(isinstance(report, dict), "primary native MIDI observation lacks callback continuity")
+        setup_calls = 1 if case.get("state_setup") else 0
+        for key, value in (("pre_primary_native_process_calls", setup_calls),
+                           ("pre_primary_native_processed_frames", setup_calls * case["block_size"]),
+                           ("pre_primary_native_input_midi_events", expected_before)):
+            require(type(report.get(key)) is int and report[key] == value,
+                    "native processing before primary rendering differs from the declared setup")
+    return {"native_input_midi_messages": events, "native_input_midi_total_count": len(events),
+            "native_input_midi_overflow": False,
+            "scope": "Observed actual plugin-input bytes; fixture dispatch is a separate observation."}
+
+
+def validate_state_setup(report, case, phase, output, primary_wave, host=None):
     setup = report.get("state_setup")
     if case.get("state_setup") is None:
         require(setup is None, "stopped-state fixture reported an undeclared processing prelude")
         return None
-    require(isinstance(setup, dict) and setup.get("mode") == "one_silent_processing_block",
+    require(isinstance(setup, dict) and setup.get("mode") == case["state_setup"],
             "active-state setup evidence missing or mode mismatch")
     timing = "before_native_save" if phase == "save" else "after_native_restore_and_parameter_verification"
     order = (["initial_parameters_verified", "silent_native_callback", "native_session_saved", "primary_render"]
@@ -99,8 +178,9 @@ def validate_state_setup(report, case, phase, output, primary_wave):
              ["native_session_loaded", "restored_parameters_verified", "silent_native_callback", "primary_render"])
     require(setup.get("timing") == timing and setup.get("order") == order, "native-state setup operation order mismatch")
     for key, value in (("native_process_calls_before", 0), ("native_process_calls_after", 1),
-                       ("midi_event_count", 0), ("stimulus_parameter_event_count", 0)):
+                       ("stimulus_parameter_event_count", 0),):
         require(type(setup.get(key)) is int and setup[key] == value, f"native-state setup {key} mismatch")
+    midi = validate_state_setup_midi(setup, case, host or report.get("host"))
     require(type(setup.get("input_peak")) in (int, float) and setup["input_peak"] == 0,
             "native-state setup input was not silent")
     parameters = setup.get("parameters_before")
@@ -130,9 +210,12 @@ def validate_state_setup(report, case, phase, output, primary_wave):
         require(type(audio.get(key)) in (int, float) and math.isfinite(audio[key]) and
                 abs(audio[key] - measured[key]) <= max(1e-5, measured[key] * 1e-4),
                 f"native-state setup {key} disagrees with specimen")
-    return {"status": "PASS", "mode": setup["mode"], "timing": timing, "order": order,
-            "parameters_observed_before_any_callback": parameters, "measured_audio": measured,
-            "native_process_calls_before": 0, "native_process_calls_after": 1}
+    result = {"status": "PASS", "mode": setup["mode"], "timing": timing, "order": order,
+              "parameters_observed_before_any_callback": parameters, "measured_audio": measured,
+              "native_process_calls_before": 0, "native_process_calls_after": 1}
+    if midi is not None:
+        result["native_initial_midi"] = midi
+    return result
 
 
 def validate_report(report, case, host, phase, output):
@@ -214,10 +297,11 @@ def validate_report(report, case, host, phase, output):
         require(measured["rms"] <= expectations["rms_max"], "audio above case-specific RMS ceiling")
     if "peak_max" in expectations:
         require(measured["peak"] <= expectations["peak_max"], "audio above case-specific peak bound")
-    state_setup = validate_state_setup(report, case, phase, output, wav)
+    primary_midi = validate_primary_midi_observation(audio, case, host, report)
+    state_setup = validate_state_setup(report, case, phase, output, wav, host)
     return {"status": "PASS", "checks": statuses, "measured_audio": measured,
             "loaded_module_path": str(loaded_path), "loaded_path_kind": loaded_path_kind,
-            "state_setup": state_setup,
+            "state_setup": state_setup, "primary_native_midi": primary_midi,
             "native_session_sha256": sha256(session), "topology_sha256": canonical_hash(report["topology"]),
             "parameters": actual_parameters}, samples
 
@@ -412,7 +496,9 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
               "status": "FAIL", "qualification_kind": "instrumented-application",
               "required_checks": manifest["required_checks"],
               "qualification_scope": "Declared functional checks for this single-plugin fixture",
-              "state_qualification_mode": "active-save-after-one-silent-block" if manifest.get("state_setup") else "stopped-save",
+              "state_qualification_mode": ("active-save-after-declared-native-initial-midi"
+                                           if manifest.get("state_setup") == NATIVE_INITIAL_MIDI_SETUP else
+                                           "active-save-after-one-silent-block" if manifest.get("state_setup") else "stopped-save"),
               "milestone_m1_status": "BLOCKED",
               "stock_application": {"status": "BLOCKED", "reason": "Separate stock application witness required"},
               "physical_owner_audition": {"status": "BLOCKED", "reason": "No human listening acceptance"},

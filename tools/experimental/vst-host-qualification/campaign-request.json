@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "campaign_id": "independent-hosts-001-first-vertical-slice",
-  "sequence": 9,
+  "sequence": 10,
   "disposition": "Draft/HOLD infrastructure qualification only",
   "platforms": {
     "windows-x64": {
@@ -10,19 +10,21 @@
         "fixtures/effects/freeze-socket-windows-48k-256.json",
         "fixtures/instruments/golden-receipt-windows-48k-256-active-state.json",
         "fixtures/effects/freeze-socket-windows-48k-256-active-state.json",
-        "fixtures/instruments/polyphoneme-default-score-windows-active-state.json"
+        "fixtures/instruments/polyphoneme-default-score-windows-active-state.json",
+        "fixtures/instruments/polyphoneme-default-score-windows-native-initial-midi.json"
       ]
     },
     "linux-x86_64": {
       "cases": [
-        "fixtures/instruments/polyphoneme-default-score-linux-active-state.json"
+        "fixtures/instruments/polyphoneme-default-score-linux-active-state.json",
+        "fixtures/instruments/polyphoneme-default-score-linux-native-initial-midi.json"
       ]
     }
   },
   "deferred": {
     "LOGOS": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
     "ARTICULUM": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
-    "complete_catalogue": "Retain the four frozen Windows witnesses and add one authenticated #837 default-score POLYPHONEME candidate on each platform. Full eligible-catalogue and Linux effect coverage remain deferred until their own exact distributions and adapters are qualified.",
+    "complete_catalogue": "Retain all six original campaign 9 cases unchanged, including their adverse zero-MIDI and stopped-state evidence. Add only one separately declared native-initial-MIDI POLYPHONEME scenario on each platform. Full eligible-catalogue, Linux effect and multi-plugin coverage remain deferred until their own exact distributions and adapters are qualified.",
     "stock_application": "Separate stock application and owner listening witnesses remain required."
   }
 }

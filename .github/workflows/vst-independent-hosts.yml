@@ -102,7 +102,7 @@ jobs:
             libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
             libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
-            libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth \
+            libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \
             libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 libpangocairo-1.0-0
       - name: Pinned build tools
         run: python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
@@ -110,6 +110,8 @@ jobs:
         run: |
           python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
           python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
+      - name: Graphical-session boundary tests
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
       - name: Complete host and toolchain cache identity
         id: identity
         run: |
@@ -146,6 +148,8 @@ jobs:
             --output host-evidence/startup --timeout 90)
           if [ "$RUNNER_OS" = Linux ]; then
             xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \
+                --output host-evidence/startup-display --timeout 180 -- \
               python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
           else
             python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
@@ -161,6 +165,8 @@ jobs:
           if [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi
           if [ "$RUNNER_OS" = Linux ]; then
             xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \
+                --output host-evidence/campaign-display --timeout 3600 -- \
               python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
           else
             python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"

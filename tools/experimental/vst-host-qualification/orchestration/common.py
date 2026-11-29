@@ -385,11 +385,53 @@ def bounded_process(command, *, cwd, log_path, timeout, env=None):
             "elapsed_seconds": time.monotonic() - start, "log": str(log_path.resolve()), "pid": process.pid}
 
 
+NATIVE_INITIAL_MIDI_SETUP = "one_silent_processing_block_with_native_initial_midi"
+
+
+def validate_setup_midi_sequence(sequence, block_size, label):
+    """Bound a declared/observed ordered channel-voice sequence for one setup block."""
+    require(type(block_size) is int and 16 <= block_size <= 8192, "invalid setup MIDI block size")
+    require(isinstance(sequence, list) and len(sequence) <= 64, f"{label} must contain at most 64 messages")
+    previous = -1
+    for event in sequence:
+        require(isinstance(event, dict) and set(event) == {"sample_offset", "bytes"},
+                f"{label} event fields mismatch")
+        offset, data = event["sample_offset"], event["bytes"]
+        require(type(offset) is int and 0 <= offset < block_size and offset >= previous,
+                f"{label} sample offset is unordered or outside the setup block")
+        previous = offset
+        require(isinstance(data, list) and 2 <= len(data) <= 3 and
+                all(type(value) is int for value in data),
+                f"{label} requires integer channel-voice MIDI bytes")
+        require(0x80 <= data[0] <= 0xef and all(0 <= value <= 127 for value in data[1:]),
+                f"{label} contains invalid channel-voice MIDI bytes")
+        required_size = 2 if (data[0] & 0xf0) in (0xc0, 0xd0) else 3
+        require(len(data) == required_size, f"{label} MIDI message length mismatch")
+    return sequence
+
+
+def validate_state_setup_midi_policy(manifest):
+    mode = manifest.get("state_setup")
+    declared = manifest.get("state_setup_midi_by_host")
+    if mode != NATIVE_INITIAL_MIDI_SETUP:
+        require("state_setup_midi_by_host" not in manifest,
+                "native initialization MIDI policy requires its separately declared setup mode")
+        return None
+    require(isinstance(declared, dict) and set(declared) == {"element", "bespoke"},
+            "native initialization MIDI policy must declare exactly both hosts")
+    for host in ("element", "bespoke"):
+        validate_setup_midi_sequence(declared[host], manifest["block_size"], host + " declared setup MIDI")
+    require(declared["element"] == [], "Element native initialization scenario requires an explicit empty sequence")
+    require(declared["bespoke"], "native initialization scenario must declare its expected Bespoke messages")
+    return declared
+
+
 def validate_manifest(manifest):
     require(isinstance(manifest, dict), "manifest must be an object")
     require(manifest.get("schema_version") == 1, "manifest schema_version must be 1")
     setup = manifest.get("state_setup")
-    require(setup is None or setup == "one_silent_processing_block", "unsupported explicit native-state setup")
+    require(setup is None or setup in ("one_silent_processing_block", NATIVE_INITIAL_MIDI_SETUP),
+            "unsupported explicit native-state setup")
     if setup is not None:
         require(isinstance(manifest.get("state_setup_rationale"), str) and manifest["state_setup_rationale"],
                 "active-state fixture requires a source-appropriate setup rationale")
@@ -432,6 +474,7 @@ def validate_manifest(manifest):
     require(16 <= manifest["block_size"] <= 8192, "block size outside contract")
     require(isinstance(manifest.get("sample_rate"), (int, float)) and 8000 <= manifest["sample_rate"] <= 192000, "invalid sample rate")
     require(manifest["frame_count"] % manifest["block_size"] == 0, "frame_count must contain complete blocks")
+    validate_state_setup_midi_policy(manifest)
     channels = manifest.get("channels", {})
     require(type(channels.get("input")) is int and 0 <= channels["input"] <= 16 and
             type(channels.get("output")) is int and 1 <= channels["output"] <= 16, "invalid channel layout")

@@ -88,12 +88,13 @@ void EnableWindowsExceptionTrace() {
  Put(context->report,"windows_exception_trace_path",path.getFullPathName());
 }
 #endif
-bool HasStateSetup() { return Str(context->test,"state_setup")=="one_silent_processing_block"; }
+bool HasNativeInitialMidiSetup() { return Str(context->test,"state_setup")=="one_silent_processing_block_with_native_initial_midi"; }
+bool HasStateSetup() { return Str(context->test,"state_setup")=="one_silent_processing_block"||HasNativeInitialMidiSetup(); }
 void StateSetupStage(const char* stage) {
  if(!HasStateSetup())return;
  context->stateSetupOrder.add(stage);
  auto setup=Get(context->report,"state_setup");if(!setup.isObject())setup=Object();
- Put(setup,"mode","one_silent_processing_block");Put(setup,"order",context->stateSetupOrder);Put(context->report,"state_setup",setup);
+ Put(setup,"mode",Get(context->test,"state_setup"));Put(setup,"order",context->stateSetupOrder);Put(context->report,"state_setup",setup);
 }
 void Check(const char* name, const char* status, const juce::String& detail) {
  var item = Object(); Put(item,"status",status); Put(item,"detail",detail); Put(context->checks,name,item);
@@ -228,6 +229,45 @@ void SetHostParameter(const juce::String& id, float target) {
  parameter->beginChangeGesture();control->SetValue(target,gTime,true);parameter->endChangeGesture();
  Require(std::abs(parameter->getValue()-target)<=1e-6f,"native parameter slider did not apply requested value");
 }
+void PutInputMidiObservation(var& target,bool includeFrame) {
+ const auto* module=context->module;const auto* events=module->MHACInputMidiMessages();
+ const auto count=module->MHACCapturedInputMidiCount();juce::Array<var> messages;
+ for(int i=0;i<count;++i) {
+  const auto& event=events[i];var item=Object();juce::Array<var> bytes;
+  for(int byte=0;byte<event.byteCount&&byte<VSTPlugin::kMHACMidiByteCapacity;++byte)bytes.add((int)event.bytes[byte]);
+  Put(item,"sample_offset",event.sampleOffset);Put(item,"bytes",bytes);
+  if(includeFrame)Put(item,"frame",(juce::int64)event.frame+event.sampleOffset);
+  messages.add(item);
+ }
+ Put(target,"native_input_midi_messages",messages);
+ Put(target,"native_input_midi_total_count",(juce::int64)module->MHACObservedInputMidiCount());
+ Put(target,"native_input_midi_captured_count",count);
+ Put(target,"native_input_midi_overflow",module->MHACInputMidiOverflow());
+ Put(target,"native_input_midi_capture_capacity",VSTPlugin::kMHACMidiEventCapacity);
+ Put(target,"native_input_midi_byte_capacity",VSTPlugin::kMHACMidiByteCapacity);
+}
+void RequireCompleteInputMidiObservation(std::uint64_t completedMidiEvents) {
+ Require(!context->module->MHACInputMidiOverflow(),"native input MIDI observation exceeded the bounded capture");
+ Require(context->module->MHACObservedInputMidiCount()==completedMidiEvents&&
+         (std::uint64_t)context->module->MHACCapturedInputMidiCount()==completedMidiEvents,
+         "native input MIDI observation/completed callback count mismatch");
+ const auto* events=context->module->MHACInputMidiMessages();const int block=(int)Get(context->test,"block_size");
+ for(int i=0;i<context->module->MHACCapturedInputMidiCount();++i)
+  Require(events[i].sampleOffset>=0&&events[i].sampleOffset<block,"native input MIDI offset outside actual block");
+}
+void RequireDeclaredSetupMidi(const var& setup) {
+ auto actual=Get(setup,"native_input_midi_messages");
+ auto expected=Get(Get(context->test,"state_setup_midi_by_host"),"bespoke");
+ Require(actual.isArray()&&expected.isArray()&&actual.size()==expected.size(),
+         "declared native initial MIDI message count mismatch");
+ for(int i=0;i<actual.size();++i) {
+  Require(Get(actual[i],"sample_offset")==Get(expected[i],"sample_offset"),
+          "declared native initial MIDI sample offset mismatch");
+  const auto a=Get(actual[i],"bytes"),e=Get(expected[i],"bytes");
+  Require(a.isArray()&&e.isArray()&&a.size()==e.size(),"declared native initial MIDI byte count mismatch");
+  for(int j=0;j<a.size();++j)Require(a[j]==e[j],"declared native initial MIDI bytes/order mismatch");
+ }
+}
 void RunDeclaredStateSetup(ModularSynth& synth) {
  if(!HasStateSetup())return;
  // This is a separately declared active-save case. The stopped path never calls it.
@@ -237,7 +277,8 @@ void RunDeclaredStateSetup(ModularSynth& synth) {
  Put(setup,"parameters_before",Get(Get(context->report,"plugin"),"parameters"));
  const auto callsBefore=context->module->MHACProcessCalls();const auto framesBefore=context->module->MHACProcessedFrames();const auto midiBefore=context->module->MHACInputMidiEvents();
  Put(setup,"native_process_calls_before",(juce::int64)callsBefore);Put(context->report,"state_setup",setup);
- Require(callsBefore==0&&framesBefore==0,"declared state setup requires zero preceding native plugin callbacks");
+ Require(callsBefore==0&&framesBefore==0&&midiBefore==0,"declared state setup requires zero preceding native plugin callbacks or MIDI input");
+ context->module->MHACBeginInputMidiObservation();
  const int block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
  juce::AudioBuffer<float> input(2,block),output(2,block);input.clear();output.clear();
  Put(setup,"input_peak",input.getMagnitude(0,block));Put(setup,"stimulus_parameter_event_count",0);
@@ -248,6 +289,7 @@ void RunDeclaredStateSetup(ModularSynth& synth) {
  Put(setup,"native_process_calls_after",(juce::int64)callsAfter);
  const auto midiAfter=context->module->MHACInputMidiEvents();Put(setup,"midi_event_count",(juce::int64)(midiAfter-midiBefore));
  Put(setup,"native_input_midi_events_before",(juce::int64)midiBefore);Put(setup,"native_input_midi_events_after",(juce::int64)midiAfter);
+ PutInputMidiObservation(setup,false);
  double energy=0,peak=0;bool finite=true;
  for(int ch=0;ch<2;++ch)for(int n=0;n<block;++n){const double v=output.getSample(ch,n);finite=finite&&std::isfinite(v);if(std::isfinite(v)){energy+=v*v;peak=std::max(peak,std::abs(v));}}
  const auto wavPath=context->result.getSiblingFile(context->phase+"-state-setup.wav");wavPath.deleteFile();
@@ -260,7 +302,9 @@ void RunDeclaredStateSetup(ModularSynth& synth) {
  Put(setup,"audio",audio);Put(context->report,"state_setup",setup);StateSetupStage("silent_native_callback");Persist();
  Require(callsAfter-callsBefore==1&&framesAfter-framesBefore==(std::uint64_t)block,"declared state-setup callback/frame count mismatch");
  Require(finite,"declared state-setup audio contains non-finite values");
- Require(midiAfter==midiBefore,"declared silent state setup received native MIDI input");
+ RequireCompleteInputMidiObservation(midiAfter-midiBefore);
+ if(HasNativeInitialMidiSetup())RequireDeclaredSetupMidi(setup);
+ else Require(midiAfter==midiBefore,"declared silent state setup received native MIDI input");
 }
 void PrepareParametersAndState(ModularSynth& synth) {
  CaptureIdentity(); auto& instance=Instance(); auto values=Get(context->test,"parameters");
@@ -374,6 +418,13 @@ void Render(ModularSynth& synth) {
  auto stimuli=Get(context->test,"stimuli");juce::Array<var> automation;double energy=0,peak=0;bool finite=true;
  Require(context->module->IsEnabled(),"native VSTPlugin is bypassed");
  auto callsBefore=context->module->MHACProcessCalls();auto framesBefore=context->module->MHACProcessedFrames();
+ const auto midiBefore=context->module->MHACInputMidiEvents();
+ Put(context->report,"pre_primary_native_process_calls",(juce::int64)callsBefore);
+ Put(context->report,"pre_primary_native_processed_frames",(juce::int64)framesBefore);
+ Put(context->report,"pre_primary_native_input_midi_events",(juce::int64)midiBefore);
+ Require(callsBefore==(HasStateSetup()?1u:0u)&&framesBefore==(HasStateSetup()?(std::uint64_t)block:0u),
+         "unexpected native callbacks before primary rendering");
+ context->module->MHACBeginInputMidiObservation();
  if(context->keyboard)context->keyboard->SetEnabled(false);
  int dispatchedNotes=0,dispatchedCC=0;gTime=0;synth.SetAudioPaused(false);
  for(int frame=0;frame<frames;frame+=block) {
@@ -406,6 +457,7 @@ void Render(ModularSynth& synth) {
  }
  synth.SetAudioPaused(true);if(context->keyboard)context->keyboard->SetEnabled(true);
  auto processCalls=context->module->MHACProcessCalls()-callsBefore;auto processedFrames=context->module->MHACProcessedFrames()-framesBefore;
+ const auto midiAfter=context->module->MHACInputMidiEvents();
  Require(processCalls==(std::uint64_t)(frames/block)&&processedFrames==(std::uint64_t)frames,"native VSTPlugin processBlock callback/frame count mismatch");
  auto midi=Get(context->report,"midi_routing");if(midi.isObject()){Put(midi,"fixture_note_events_dispatched",dispatchedNotes);Put(midi,"fixture_cc_events_dispatched",dispatchedCC);Put(midi,"keyboard_ui_enabled_during_render",false);}
  auto wavPath=context->result.getSiblingFile(context->phase+"-audio.wav");wavPath.deleteFile();
@@ -413,7 +465,10 @@ void Render(ModularSynth& synth) {
  std::unique_ptr<juce::AudioFormatWriter> writer(wav.createWriterFor(stream.release(),rate,2,32,{},0));
  Require(writer&&writer->writeFromAudioSampleBuffer(render,0,frames),"cannot encode audio witness");writer.reset();
  double rms=std::sqrt(energy/(frames*2.0));var audio=Object();Put(audio,"frames",frames);Put(audio,"channels",2);Put(audio,"sample_rate",rate);
- Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)processedFrames);Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());Put(context->report,"audio",audio);
+ Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)processedFrames);Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());
+ Put(audio,"native_input_midi_events_before",(juce::int64)midiBefore);Put(audio,"native_input_midi_events_after",(juce::int64)midiAfter);
+ PutInputMidiObservation(audio,true);Put(context->report,"audio",audio);Persist();
+ RequireCompleteInputMidiObservation(midiAfter-midiBefore);
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");
  Check("processing","PASS","Deterministic stimuli traversed ModularSynth AudioIn/AudioOut, native patch routing and VSTPlugin::Process");
@@ -438,6 +493,22 @@ bool Configure(const juce::StringArray& args) {
   int frames=(int)Get(context->test,"frame_count"),block=(int)Get(context->test,"block_size"),rate=(int)Get(context->test,"sample_rate");
   Require(rate>=8000&&rate<=192000,"unsupported sample rate");
   Require(block>=16&&block<=4096&&frames>0&&frames<=rate*120&&frames%block==0,"unbounded/unsupported frame or block count");
+  if(HasNativeInitialMidiSetup()) {
+   const auto map=Get(context->test,"state_setup_midi_by_host");const auto expected=Get(map,"bespoke");
+   Require(map.isObject()&&expected.isArray()&&expected.size()<=VSTPlugin::kMHACMidiEventCapacity,
+           "explicit bounded Bespoke initial MIDI sequence required");
+   for(const auto& message:*expected.getArray()) {
+    const auto offset=Get(message,"sample_offset"),bytes=Get(message,"bytes");
+    Require(message.isObject()&&message.getDynamicObject()->getProperties().size()==2&&
+            (offset.isInt()||offset.isInt64())&&(juce::int64)offset>=0&&(juce::int64)offset<block&&
+            bytes.isArray()&&bytes.size()>0&&bytes.size()<=VSTPlugin::kMHACMidiByteCapacity,
+            "invalid declared initial MIDI message/offset");
+    for(const auto& byte:*bytes.getArray())
+     Require((byte.isInt()||byte.isInt64())&&(juce::int64)byte>=0&&(juce::int64)byte<=255,
+             "invalid declared initial MIDI byte");
+   }
+  } else Require(Get(context->test,"state_setup_midi_by_host").isVoid(),
+                 "initial MIDI expectations require the explicit native-initialization mode");
   Require((int)Get(Get(context->test,"channels"),"output")==2,"initial Bespoke slice requires stereo output");
   Require((int)Get(Get(context->test,"channels"),"input")==0||(int)Get(Get(context->test,"channels"),"input")==2,"initial Bespoke slice supports zero or stereo input");
   Require(!Str(context->test,"invocation_id").empty(),"missing invocation nonce");
