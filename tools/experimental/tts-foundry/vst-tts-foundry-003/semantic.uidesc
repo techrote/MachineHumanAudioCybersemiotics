@@ -45,10 +45,46 @@
     <control-tag name="UI::Workshop9362" tag="9362"/>
     <control-tag name="UI::Workshop9363" tag="9363"/>
     <control-tag name="UI::Workshop9390" tag="9390"/>
+    <control-tag name="UI::M29400" tag="9400"/>
+    <control-tag name="UI::M29401" tag="9401"/>
+    <control-tag name="UI::M29402" tag="9402"/>
+    <control-tag name="UI::M29403" tag="9403"/>
+    <control-tag name="UI::M29404" tag="9404"/>
+    <control-tag name="UI::M29405" tag="9405"/>
+    <control-tag name="UI::M29406" tag="9406"/>
+    <control-tag name="UI::M29407" tag="9407"/>
+    <control-tag name="UI::M29410" tag="9410"/>
+    <control-tag name="UI::M29411" tag="9411"/>
+    <control-tag name="UI::M29420" tag="9420"/>
+    <control-tag name="UI::M29412" tag="9412"/>
+    <control-tag name="UI::M29413" tag="9413"/>
+    <control-tag name="UI::M29414" tag="9414"/>
+    <control-tag name="UI::M29415" tag="9415"/>
+    <control-tag name="UI::M29416" tag="9416"/>
+    <control-tag name="UI::M29417" tag="9417"/>
+    <control-tag name="UI::M29418" tag="9418"/>
+    <control-tag name="UI::M29500" tag="9500"/>
+    <control-tag name="UI::M29501" tag="9501"/>
+    <control-tag name="UI::M29502" tag="9502"/>
+    <control-tag name="UI::M29503" tag="9503"/>
+    <control-tag name="UI::M29504" tag="9504"/>
+    <control-tag name="UI::M29505" tag="9505"/>
+    <control-tag name="UI::M29506" tag="9506"/>
+    <control-tag name="UI::M29510" tag="9510"/>
+    <control-tag name="UI::M29511" tag="9511"/>
+    <control-tag name="UI::M29512" tag="9512"/>
+    <control-tag name="UI::M29513" tag="9513"/>
+    <control-tag name="UI::M29514" tag="9514"/>
+    <control-tag name="UI::M29515" tag="9515"/>
+    <control-tag name="UI::M29516" tag="9516"/>
+    <control-tag name="UI::M29517" tag="9517"/>
+    <control-tag name="UI::M29520" tag="9520"/>
+    <control-tag name="UI::M29521" tag="9521"/>
+    <control-tag name="UI::M29522" tag="9522"/>
   </control-tags>
-  <template class="CViewContainer" name="FoundryEditor" origin="0, 0" size="1040, 745" background-color="Panel" transparent="false" mouse-enabled="true">
+  <template class="CViewContainer" name="FoundryEditor" origin="0, 0" size="1040, 870" background-color="Panel" transparent="false" mouse-enabled="true">
     <view class="CTextLabel" origin="20, 12" size="1000, 28" title="MHAC SEMANTIC VOICES — contextual event ledger" font="~ NormalFontVeryBig" font-color="Accent" frame-color="Panel" back-color="Panel" style-no-frame="true" text-alignment="left"/>
-    <view class="CViewContainer" origin="20, 50" size="1000, 680" background-color="Panel" transparent="true" sub-controller="AuthoringController">
+    <view class="CViewContainer" origin="20, 50" size="1000, 805" background-color="Panel" transparent="true" sub-controller="AuthoringController">
       <view class="CTextLabel" origin="0, 0" size="1000, 20" title="Author event/rule/role command (editable)" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextEdit" control-tag="UI::Command" origin="0, 24" size="1000, 30" title="rule 0 | the lamp is violet" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
       <view class="CTextButton" control-tag="UI::Apply" origin="0, 65" size="140, 28" title="Apply" kick-style="true"/>
@@ -56,19 +92,7 @@
       <view class="CTextButton" control-tag="UI::Cancel" origin="300, 65" size="110, 28" title="Cancel" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Prev" origin="770, 65" size="100, 28" title="Prev page" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Next" origin="880, 65" size="120, 28" title="Next page" kick-style="true"/>
-      <view class="CTextLabel" origin="0, 103" size="1000, 20" title="role index note pan gain character rate style(0..5)   •   preset 0..7" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" origin="0, 124" size="1000, 20" title="event slot id source time-ms intent(0..4) knowledge(0..2) target | optional phrase | optional phones" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" origin="0, 145" size="1000, 20" title="rule 0..6 | phrase | phones    •    phone slot index duration-ms stress pitch-cents token    •    remove slot" font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" origin="0, 166" size="1000, 20" title="Intents: statement/revision/ack/disagree/interrupt; knowledge: asserted/unknown/uncertain. Pages show 8 events." font-color="~ GreyCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextLabel" control-tag="UI::Status" origin="0, 197" size="1000, 23" title="Ready" font-color="Accent" back-color="Field" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row0" origin="88, 230" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row1" origin="88, 261" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row2" origin="88, 292" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row3" origin="88, 323" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row4" origin="88, 354" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row5" origin="88, 385" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row6" origin="88, 416" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowA" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" control-tag="UI::Row7" origin="88, 447" size="912, 28" title="" font-color="~ WhiteCColor" back-color="RowB" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextButton" control-tag="UI::Workshop9300" origin="0, 230" size="82, 28" title="Select" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9301" origin="0, 261" size="82, 28" title="Select" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9302" origin="0, 292" size="82, 28" title="Select" kick-style="true"/>
@@ -78,17 +102,70 @@
       <view class="CTextButton" control-tag="UI::Workshop9306" origin="0, 416" size="82, 28" title="Select" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9307" origin="0, 447" size="82, 28" title="Select" kick-style="true"/>
       <view class="CTextLabel" control-tag="UI::Workshop9390" origin="0, 480" size="1000, 23" title="Select" font-color="Accent" back-color="Field" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
-      <view class="CTextLabel" origin="0, 510" size="1000, 20" title="Select an event to inspect its actual compiler receipt. Timing edits preserve event ID and authored phrase." font-color="Accent" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextButton" control-tag="UI::Workshop9350" origin="0, 548" size="194, 27" title="Earlier 100ms" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9351" origin="200, 548" size="194, 27" title="Later 100ms" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9352" origin="400, 548" size="194, 27" title="Cycle role style" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9353" origin="600, 548" size="194, 27" title="Remove event" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9354" origin="800, 548" size="194, 27" title="Audition score" kick-style="true"/>
-      <view class="CTextLabel" origin="0, 590" size="1000, 20" title="Exact role, event, target, phrase and rule fields remain editable through the command path." font-color="Accent" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
       <view class="CTextButton" control-tag="UI::Workshop9360" origin="0, 646" size="244, 27" title="Two Lanterns" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9361" origin="250, 646" size="244, 27" title="Unsent Atlas" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9362" origin="500, 646" size="244, 27" title="Glass Door" kick-style="true"/>
       <view class="CTextButton" control-tag="UI::Workshop9363" origin="750, 646" size="244, 27" title="Tide of Clocks" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29400" origin="420, 65" size="75, 28" title="Undo" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29401" origin="500, 65" size="75, 28" title="Redo" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29402" origin="580, 65" size="75, 28" title="Zoom +" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29403" origin="660, 65" size="100, 28" title="Zoom -" kick-style="true"/>
+      <view class="CTextLabel" origin="0, 100" size="127, 17" title="Role 0..3" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29502" origin="0, 118" size="125, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="130, 100" size="127, 17" title="Time ms" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29503" origin="130, 118" size="125, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="260, 100" size="127, 17" title="Intent 0..4" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29504" origin="260, 118" size="125, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="390, 100" size="127, 17" title="Knowledge 0..2" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29505" origin="390, 118" size="125, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="520, 100" size="127, 17" title="Target ID" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29506" origin="520, 118" size="125, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::M29411" origin="650, 118" size="173, 23" title="Apply event fields" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29412" origin="830, 118" size="170, 23" title="Add event" kick-style="true"/>
+      <view class="CTextLabel" origin="0, 146" size="440, 17" title="Override text (empty: use rule)" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="440, 146" size="300, 17" title="Optional phone tokens" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29500" origin="0, 164" size="435, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextEdit" control-tag="UI::M29501" origin="440, 164" size="295, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::M29410" origin="740, 164" size="145, 23" title="Recompile override" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29413" origin="890, 164" size="110, 23" title="Use rule" kick-style="true"/>
+      <view class="CView" custom-view-name="WorkshopTimeline" origin="88, 230" size="912, 245" mouse-enabled="true" transparent="false"/>
+      <view class="CTextButton" control-tag="UI::M29404" origin="0, 510" size="90, 27" title="Time -" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29405" origin="95, 510" size="90, 27" title="Time +" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29406" origin="190, 510" size="75, 27" title="Snap" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29407" origin="270, 510" size="75, 27" title="Home" kick-style="true"/>
+      <view class="CTextLabel" control-tag="UI::M29420" origin="350, 510" size="650, 27" title="Time viewport" font-color="Accent" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 588" size="1000, 21" title="Intent 0 say, 1 revise, 2 acknowledge, 3 disagree, 4 interrupt | Knowledge 0 asserted, 1 unknown, 2 uncertain" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 683" size="1000, 19" title="Role profile (style 0 spoken, 1 melodic, 2 breathy, 3 rhythmic, 4 abstract, 5 cue)" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextLabel" origin="0, 704" size="95, 17" title="Role index" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29510" origin="0, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="98, 704" size="95, 17" title="Note" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29511" origin="98, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="196, 704" size="95, 17" title="Pitch st" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29512" origin="196, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="294, 704" size="95, 17" title="Pan" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29513" origin="294, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="392, 704" size="95, 17" title="Gain" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29514" origin="392, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="490, 704" size="95, 17" title="Character" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29515" origin="490, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="588, 704" size="95, 17" title="Rate" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29516" origin="588, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="686, 704" size="95, 17" title="Style" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29517" origin="686, 722" size="92, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::M29414" origin="790, 704" size="100, 20" title="Load role" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29415" origin="790, 726" size="100, 23" title="Apply role" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::M29416" origin="895, 726" size="105, 23" title="Add role" kick-style="true"/>
+      <view class="CTextLabel" origin="0, 754" size="1000, 18" title="Rule 0..6: statements 0..2, revision 3, acknowledgement 4, disagreement 5, interruption 6" font-color="~ WhiteCColor" back-color="Panel" frame-color="Panel" style-no-frame="true" text-alignment="left"/>
+      <view class="CTextEdit" control-tag="UI::M29520" origin="0, 777" size="54, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::M29417" origin="58, 777" size="80, 23" title="Load" kick-style="true"/>
+      <view class="CTextEdit" control-tag="UI::M29521" origin="145, 777" size="405, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextEdit" control-tag="UI::M29522" origin="555, 777" size="285, 23" title="" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::M29418" origin="845, 777" size="155, 23" title="Recompile rule" kick-style="true"/>
     </view>
   </template>
 </vstgui-ui-description>

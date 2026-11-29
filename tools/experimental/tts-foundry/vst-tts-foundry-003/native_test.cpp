@@ -1,4 +1,5 @@
 #include "authoring.hpp"
+#include "workshop_timeline.hpp"
 #include <thread>
 #include <chrono>
 #include <cstdlib>
@@ -337,8 +338,84 @@ void publication_tests() {
     writer.join();
     std::cout<<"PASS: concurrent mailbox publication and coherent parameter snapshots\n";
 }
+void workshop_m2_tests() {
+    std::string status;
+    auto s=poly_preset(4);
+    auto items=timeline_items(s);
+    check(!items.empty()&&items.front().row==0&&items.front().index==0,"proportional timeline items");
+    const auto i=items.front();
+    const double width=912.;
+    TimelineWindow w{};
+    check(std::abs(w.time(w.x(1250.,width),width)-1250.)<1e-9,"timeline inverse mapping");
+    check(timeline_resize_delta(w,i,w.width(width)/w.span*100.,width)==100,"reference duration drag");
+    w.cycle_snap();w.cycle_snap();
+    check(w.snap==125&&w.quantize(186.)==125.&&w.quantize(188.)==250.,"125ms grid");
+    check(timeline_move_target(items,i,(items[2].begin+items[2].end)*.5)==2,"drag crosses phone units");
+    auto original=s;
+    EditHistory<Score> history;
+    check(edit_command(s,"move 0 0 2",status),"arbitrary phone reorder");
+    check(s.lanes[0].phrase.phones[2]==original.lanes[0].phrase.phones[0]&&
+          s.lanes[0].phrase.performance[2].durationMs==original.lanes[0].phrase.performance[0].durationMs,
+          "phone move retains exact performance tuple");
+    history.accept(HistoryStep::Record,original);
+    Score restored{};
+    check(history.prepare(HistoryStep::Undo,s,restored)&&restored.generation>s.generation,"fresh undo generation");
+    auto normalized=restored;normalized.generation=original.generation;
+    check(encode_score(normalized)==encode_score(original),"undo restores exact author content");
+    check(history.available(HistoryStep::Undo)&&!history.available(HistoryStep::Redo),"prepare does not mutate history");
+    history.accept(HistoryStep::Undo,s);
+    Score redo{};
+    check(history.prepare(HistoryStep::Redo,restored,redo)&&redo.generation>restored.generation,"fresh redo generation");
+    normalized=redo;normalized.generation=s.generation;
+    check(encode_score(normalized)==encode_score(s),"redo restores edited content");
+    history.accept(HistoryStep::Redo,restored);
+    history.clear();check(!history.available(HistoryStep::Undo)&&!history.available(HistoryStep::Redo),"history reset on project load");
+    const auto phones=encode_phrase_wire(s.lanes[0].phrase);
+    check(edit_command(s,"lanepatch 0 2 -.25 .6 1.2 .5 750 1 2",status),"patch-only authoring");
+    const auto& p=s.lanes[0].phrase;
+    auto same=p;same.generation=original.lanes[0].phrase.generation+1;same.mode=original.lanes[0].phrase.mode;
+    check(encode_phrase_wire(same)==phones&&s.lanes[0].patch.rate==.5,"patch preserves all phone tuples");
+    items=timeline_items(s);
+    check(items.front().begin==750.&&items.front().end-items.front().begin==2.*p.performance[0].durationMs,"rate-aware lane geometry");
+    const auto bytes=encode_score(s);
+    check(!edit_command(s,"lanepatch 0 0 0 1 1 0 0 0 0",status)&&encode_score(s)==bytes,"invalid patch transactional refusal");
+    check(edit_command(s,"lanephrase 0 | a door | A D O R",status)&&s.lanes[0].phrase.count==4&&s.lanes[0].patch.rate==.5,
+          "phrase-only override preserves patch");
+    auto d=semantic_preset(5);
+    auto previous=d;
+    const auto originalPhrase=encode_phrase_wire(d.events[0].phrase);
+    check(edit_command(d,"eventmeta 1 0 150 0 2 0",status),"metadata-only contextual authoring");
+    check(d.events[0].id==1&&d.events[0].atMs==150&&encode_phrase_wire(d.events[0].phrase)==originalPhrase,
+          "metadata preserves ID and exact override");
+    std::uint32_t high=0;
+    for(unsigned j=0;j<d.count;++j)high=std::max({high,d.events[j].id,d.events[j].target});
+    check(edit_command(d,"eventnew 0 200 0 1 0",status),"add authored event");
+    bool found=false;
+    for(unsigned j=0;j<d.count;++j)if(d.events[j].id==high+1)found=true;
+    check(found,"new ID never reuses surviving targets");
+    check(edit_command(d,"eventphrase 1 | new light | N U L A I T",status),"explicit event override");
+    check(edit_command(d,"clearphrase 1",status)&&!d.events[0].overridePhrase,"return to rule");
+    const auto beforeRole=d.roles[0].patch.excitation;
+    check(edit_command(d,"rolepatch 0 65 2 -.3 .5 1.1 .75 4",status)&&d.roles[0].patch.excitation==beforeRole,
+          "role inspector preserves unmapped excitation");
+    auto cp=std::make_unique<Dialogue>();
+    check(compile_dialogue(d,48000,*cp),"dialogue compiler for visual receipt geometry");
+    auto events=timeline_items(d,cp.get(),0);
+    check(events.front().id==1&&events.front().begin==150.,"event geometry preserves ID");
+    TimelineWindow sw{};
+    check(timeline_event_time(sw,events.front(),sw.width(width)/sw.span*100.,width)==250,"event drag reference time");
+    check(timeline_event_time(sw,events.front(),-10000.,width)==0,"negative drag clamps to zero");
+    const auto db=encode_scenario(d);
+    check(!edit_command(d,"eventmeta 999 0 200 0 0 0",status)&&encode_scenario(d)==db,"missing event transactional refusal");
+    EditHistory<Scenario> dialogueHistory;dialogueHistory.accept(HistoryStep::Record,previous);
+    Scenario undo{};
+    check(dialogueHistory.prepare(HistoryStep::Undo,d,undo),"contextual history prepare");
+    undo.generation=previous.generation;
+    check(encode_scenario(undo)==encode_scenario(previous),"history retains unresolved authored events");
+    std::cout<<"WORKSHOP_M2_NATIVE_PASS timeline, rate, snap, range move, metadata, history, refusal\n";
+}
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();wire_tests();publication_tests();workshop_tests();
+    poly_tests();dialogue_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;

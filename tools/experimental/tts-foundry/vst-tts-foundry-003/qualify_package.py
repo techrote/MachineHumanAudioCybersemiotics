@@ -106,6 +106,7 @@ def main():
         editor_result=run([editor,bundle,first],out/f"{tag}-{bundle.stem}-editor.txt","VST_TTS003_EDITOR_PASS")
         if WINDOWS:
             need(f"WORKSHOP_GUI_PASS {first}" in editor_result,"actual workshop GUI interaction")
+            need(f"WORKSHOP_M2_GUI_PASS {first}" in editor_result,"actual proportional editor gesture and form qualification")
     for bundle in built.values():
         exercise(bundle,"built")
     stage=build/"distribution-staging"
@@ -119,10 +120,12 @@ def main():
     (stage/"Documentation").mkdir()
     shutil.copy2(SOURCE/"README.md",stage/"Documentation"/"README.md")
     shutil.copy2(SOURCE/"WORKSHOP-004.md",stage/"Documentation"/"WORKSHOP-004.md")
+    shutil.copy2(SOURCE/"WORKSHOP-M2.md",stage/"Documentation"/"WORKSHOP-M2.md")
+    shutil.copy2(SOURCE/"WORKSHOP-RECONCILIATION.md",stage/"Documentation"/"WORKSHOP-RECONCILIATION.md")
     (stage/"Provenance").mkdir()
     shutil.copytree(out,stage/"Provenance"/"BuiltValidation")
     pins=(PREDECESSOR/"SDK-LOCK.txt").read_text()
-    receipt={"source_sha":head,"source_tree":tree,"sdk_pins":pins,"sdk_recursive":git(sdk,"submodule","status","--recursive"),"platform":sys.platform,"components":BUNDLES,"editor_scope":"Windows HWND workshop selection/resize/move/retime/style, stopped-save and audition/cancel; Linux headless view construction","status":"Draft/HOLD; final extraction receipts external"}
+    receipt={"source_sha":head,"source_tree":tree,"sdk_pins":pins,"sdk_recursive":git(sdk,"submodule","status","--recursive"),"platform":sys.platform,"components":BUNDLES,"editor_scope":"Windows HWND workshop proportional edge/body drag, contextual retime, undo/redo, structured forms, stopped-save and audition/cancel; Linux headless view construction","status":"Draft/HOLD; final extraction receipts external"}
     (stage/"Provenance"/"source.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
     (stage/"manifest.json").write_text(json.dumps(manifest(stage),indent=2),encoding="utf-8")
     package=build/"MHAC-VST-TTS-FOUNDRY-003.zip"

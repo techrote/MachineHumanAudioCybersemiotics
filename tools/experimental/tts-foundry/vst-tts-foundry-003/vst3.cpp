@@ -1,4 +1,5 @@
 #include "plugin_state.hpp"
+#include "workshop_timeline.hpp"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
 #include "public.sdk/source/main/pluginfactory.h"
@@ -11,6 +12,10 @@
 #include "vstgui/lib/controls/ctextlabel.h"
 #include "vstgui/lib/controls/cbuttons.h"
 #include "vstgui/uidescription/icontroller.h"
+#include "vstgui/uidescription/uiattributes.h"
+#include "vstgui/lib/cdrawcontext.h"
+#include "vstgui/lib/cfont.h"
+#include <functional>
 #include <mutex>
 #include <type_traits>
 
@@ -274,10 +279,10 @@ template<class T> class ProcessorT final:public AudioEffect {
         if(d.numOutputs)d.outputs[0].silenceFlags=silence;
         return kResultOk;
     }
-    void receipt(int64 status,std::uint32_t generation,std::uint32_t superseded) {
+    void receipt(int64 status,std::uint32_t generation,std::uint32_t superseded,int64 request) {
         if(auto msg=owned(allocateMessage())) {
             msg->setMessageID(receiptID);auto* a=msg->getAttributes();
-            a->setInt("Status",status);a->setInt("Generation",generation);a->setInt("SupersededEpoch",superseded);
+            a->setInt("Status",status);a->setInt("Generation",generation);a->setInt("SupersededEpoch",superseded);a->setInt("Request",request);
             (void)sendMessage(msg);
         }
     }
@@ -327,8 +332,9 @@ public:
     tresult PLUGIN_API notify(IMessage* msg) override {
         if(!msg||!msg->getMessageID())return kInvalidArgument;
         if(std::strcmp(msg->getMessageID(),commandID)!=0)return AudioEffect::notify(msg);
-        auto* a=msg->getAttributes();int64 kind=-1;
-        if(!a||a->getInt("Action",kind)!=kResultOk||kind<0||kind>2){receipt(1,0,0);return kResultOk;}
+        auto* a=msg->getAttributes();int64 kind=-1,request=0;
+        if(a)(void)a->getInt("Request",request);
+        if(!a||a->getInt("Action",kind)!=kResultOk||kind<0||kind>2){receipt(1,0,0,request);return kResultOk;}
         int64 status=1;std::uint32_t gen=0,superseded=0;
         {
             std::lock_guard<std::mutex> lock(authorMutex_);
@@ -352,7 +358,7 @@ public:
                 }
             }
         }
-        receipt(status,gen,superseded);return kResultOk;
+        receipt(status,gen,superseded,request);return kResultOk;
     }
     tresult PLUGIN_API process(ProcessData& d) override {
         if(d.numSamples<0||d.numSamples>processSetup.maxSamplesPerBlock||d.numInputs!=0||
@@ -395,9 +401,36 @@ template<class T> class ControllerT final:public EditControllerEx1,public VSTGUI
     using Author=typename T::Author;
     Author current_=T::defaults(),pending_=T::defaults();
     bool waiting_=false;
+    int64 nextRequest_=0,pendingRequest_=0;
+    std::uint64_t viewRevision_=1;
+    Action pendingAction_=Action::Apply;
+    EditHistory<Author> history_;
+    HistoryStep pendingHistory_=HistoryStep::None;
     std::string status_="Ready: edit, then Apply or Audition";
     std::vector<EditorUI<T>*> editors_;
     void sync() {for(auto* e:editors_)if(e)e->sync();}
+    bool submit(Action action,const Author& candidate,HistoryStep history) {
+        if(waiting_){status_="Previous edit awaiting processor receipt";sync();return false;}
+        if(nextRequest_==std::numeric_limits<int64>::max()){status_="Request identity exhausted";sync();return false;}
+        if(auto msg=owned(allocateMessage())) {
+            msg->setMessageID(commandID);auto* a=msg->getAttributes();
+            if(!a)return false;
+            auto bytes=T::encode(candidate);
+            if(action!=Action::Cancel&&bytes.empty()){status_="State encoding refused";sync();return false;}
+            const auto request=++nextRequest_;
+            if(a->setInt("Action",static_cast<int64>(action))!=kResultOk||
+               a->setInt("Request",request)!=kResultOk||
+               (action!=Action::Cancel&&a->setBinary("Author",bytes.data(),static_cast<uint32>(bytes.size()))!=kResultOk)){
+                status_="Controller message refused";sync();return false;
+            }
+            pending_=candidate;pendingAction_=action;pendingHistory_=history;pendingRequest_=request;waiting_=true;
+            const auto sent=sendMessage(msg);
+            // A synchronous response may already have committed or rejected the edit.
+            if(sent==kResultOk||!waiting_){sync();return sent==kResultOk;}
+            waiting_=false;pendingRequest_=0;pendingHistory_=HistoryStep::None;
+        }
+        status_="Controller transport unavailable";sync();return false;
+    }
     bool send(Action action,std::string_view command) {
         if(waiting_){status_="Previous edit awaiting processor receipt";sync();return false;}
         auto candidate=current_;
@@ -407,17 +440,13 @@ template<class T> class ControllerT final:public EditControllerEx1,public VSTGUI
                 ++candidate.generation;
             } else if(!edit_command(candidate,command,status_)){sync();return false;}
         }
-        if(auto msg=owned(allocateMessage())) {
-            msg->setMessageID(commandID);auto* a=msg->getAttributes();
-            a->setInt("Action",static_cast<int64>(action));
-            auto bytes=T::encode(candidate);
-            if(action!=Action::Cancel&&bytes.empty()){status_="State encoding refused";sync();return false;}
-            if(action!=Action::Cancel)a->setBinary("Author",bytes.data(),static_cast<uint32>(bytes.size()));
-            pending_=candidate;waiting_=true;
-            if(sendMessage(msg)==kResultOk){sync();return true;}
-            waiting_=false;
-        }
-        status_="Controller transport unavailable";sync();return false;
+        return submit(action,candidate,action!=Action::Cancel&&!command.empty()?HistoryStep::Record:HistoryStep::None);
+    }
+    void history_step(HistoryStep step) {
+        if(waiting_){status_="Previous edit awaiting processor receipt";sync();return;}
+        auto candidate=current_;
+        if(!history_.prepare(step,current_,candidate)){status_="No available history step";sync();return;}
+        (void)submit(Action::Apply,candidate,step);
     }
 public:
     static FUnknown* create(void*){return static_cast<IEditController*>(new ControllerT);}
@@ -433,22 +462,26 @@ public:
     tresult PLUGIN_API setComponentState(IBStream* stream) override {
         Bytes b;PluginState<T> s{};
         if(!read_bytes(stream,b)||!decode_plugin(b,s))return kResultFalse;
-        current_=std::move(s.author);waiting_=false;
+        current_=std::move(s.author);++viewRevision_;waiting_=false;pendingRequest_=0;pendingHistory_=HistoryStep::None;history_.clear();
         for(unsigned i=0;i<paramCount;++i)setParamNormalized(firstID+i,s.params[i]);
         status_="Restored authored generation "+std::to_string(current_.generation);sync();return kResultOk;
     }
     tresult PLUGIN_API notify(IMessage* msg) override {
         if(!msg||!msg->getMessageID())return kInvalidArgument;
         if(std::strcmp(msg->getMessageID(),receiptID)!=0)return EditControllerEx1::notify(msg);
-        int64 status=-1,gen=0,old=0;auto* a=msg->getAttributes();
-        if(!a||a->getInt("Status",status)!=kResultOk||a->getInt("Generation",gen)!=kResultOk)return kResultFalse;
+        int64 status=-1,gen=0,old=0,request=0;auto* a=msg->getAttributes();
+        if(!a||a->getInt("Status",status)!=kResultOk||a->getInt("Generation",gen)!=kResultOk||
+           a->getInt("Request",request)!=kResultOk)return kResultFalse;
         (void)a->getInt("SupersededEpoch",old);
-        if((status==0||status==2)&&waiting_&&gen==pending_.generation) {
-            current_=pending_;status_="Accepted generation "+std::to_string(gen);
+        // Delayed/stale receipts cannot consume a new transaction or its history.
+        if(!waiting_||request!=pendingRequest_)return kResultOk;
+        if((status==0||status==2)&&pendingAction_!=Action::Cancel&&gen==pending_.generation) {
+            history_.accept(pendingHistory_,current_);
+            current_=pending_;++viewRevision_;status_="Accepted generation "+std::to_string(gen);
             if(status==2)status_+="; superseded pending epoch "+std::to_string(old);
-        } else if(status==3)status_="Cancellation accepted";
+        } else if(status==3&&pendingAction_==Action::Cancel&&gen==current_.generation)status_="Cancellation accepted";
         else status_="Processor rejected edit";
-        waiting_=false;sync();return kResultOk;
+        waiting_=false;pendingRequest_=0;pendingHistory_=HistoryStep::None;sync();return kResultOk;
     }
     IPlugView* PLUGIN_API createView(const char* name) override {
         if(name&&std::strcmp(name,ViewType::kEditor)==0)return new VSTGUI::VST3Editor(this,"FoundryEditor",resource);
@@ -457,6 +490,131 @@ public:
     VSTGUI::IController* createSubController(VSTGUI::UTF8StringPtr name,const VSTGUI::IUIDescription*,VSTGUI::VST3Editor*) override {
         if(name&&std::strcmp(name,"AuthoringController")==0)return new EditorUI<T>(this);
         return nullptr;
+    }
+};
+// Native VSTGUI surface. Geometry is expressed in the view's parent coordinates;
+// all transactions go through the existing controller/processor receipt path.
+class WorkshopTimeline final:public VSTGUI::CView {
+    using Item=TimelineItem;
+    using Point=VSTGUI::CPoint;
+    using Rect=VSTGUI::CRect;
+    bool poly_;
+    std::vector<Item> items_;
+    TimelineWindow window_{};
+    std::uint64_t generation_=0,dragGeneration_=0;
+    unsigned row_=capacity,index_=0;
+    bool dragging_=false,resizing_=false;
+    Item dragItem_{};
+    double startX_=0,currentX_=0;
+    std::function<void(const Item&)> select_;
+    std::function<void(const Item&,bool,double,double,std::uint64_t)> commit_;
+    double width() const {return getViewSize().getWidth();}
+    Rect itemRect(const Item& i) const {
+        const auto r=getViewSize();
+        const double x0=r.left+window_.x(i.begin,width()),x1=r.left+window_.x(i.end,width());
+        return {x0,r.top+31.*i.row+3,std::max(x0+5.,x1),r.top+31.*i.row+27};
+    }
+    bool visible(const Item& i) const {
+        return i.end>=window_.origin&&i.begin<=window_.origin+window_.span;
+    }
+    static VSTGUI::CColor colour(unsigned n) {
+        constexpr std::array<std::array<unsigned char,3>,8> palette{{
+            {{54,122,170}},{{44,143,119}},{{141,100,172}},{{183,116,64}},
+            {{64,134,144}},{{158,86,116}},{{108,130,72}},{{100,109,173}}
+        }};
+        const auto p=palette[n%palette.size()];return {p[0],p[1],p[2],255};
+    }
+public:
+    WorkshopTimeline(bool poly,std::function<void(const Item&)> select,
+                     std::function<void(const Item&,bool,double,double,std::uint64_t)> commit)
+        :CView(Rect(0,0,912,245)),poly_(poly),select_(std::move(select)),commit_(std::move(commit)) {
+        setMouseEnabled(true);setTransparency(false);
+    }
+    void update(std::vector<Item> items,const TimelineWindow& window,unsigned row,unsigned index,std::uint64_t generation) {
+        if(generation!=generation_)dragging_=false;
+        items_=std::move(items);window_=window;row_=row;index_=index;generation_=generation;invalid();
+    }
+    void draw(VSTGUI::CDrawContext* ctx) override {
+        using namespace VSTGUI;
+        const auto r=getViewSize();const double left=r.left+TimelineWindow::gutter;
+        ctx->saveGlobalState();
+        ctx->setFillColor(CColor(18,24,32,255));ctx->drawRect(r,kDrawFilled);
+        ctx->setFont(kNormalFontSmall);ctx->setFontColor(CColor(224,232,239,255));
+        for(unsigned row=0;row<8;++row) {
+            const double y=r.top+31.*row;
+            ctx->setFillColor(row%2?CColor(29,39,49,255):CColor(36,47,60,255));
+            ctx->drawRect(Rect(r.left,y,r.right,std::min(r.bottom,y+29)),kDrawFilled);
+            std::string label=poly_?"Lane "+std::to_string(row+1):"";
+            if(!poly_)for(const auto& item:items_)if(item.row==row) {
+                label="#"+std::to_string(item.id)+" R"+std::to_string(item.role+1);break;
+            }
+            if(row==row_)label="> "+label;
+            ctx->drawString(label.c_str(),Rect(r.left+3,y,left-2,y+28),kLeftText);
+        }
+        // Clip all scrolling time-domain graphics away from fixed lane labels.
+        Rect old;ctx->getClipRect(old);
+        Rect domain(left,r.top,r.right,r.bottom);domain.bound(old);ctx->setClipRect(domain);
+        const double tick=window_.span<=4000?500.:window_.span/8.;
+        const auto firstTick=std::ceil(window_.origin/tick)*tick;
+        ctx->setFrameColor(CColor(70,85,100,255));ctx->setLineWidth(1.);
+        for(double t=firstTick;t<=window_.origin+window_.span;t+=tick) {
+            const double x=r.left+window_.x(t,width());
+            ctx->drawLine(Point(x,r.top),Point(x,r.bottom));
+        }
+        for(const auto& item:items_)if(visible(item)) {
+            auto b=itemRect(item);
+            const bool selected=item.row==row_&&item.index==index_;
+            auto c=colour(item.role);
+            if(!poly_&&item.decision==Decision::Rejected)c=CColor(145,70,72,255);
+            if(!poly_&&item.decision==Decision::Unresolved)c=CColor(145,119,62,255);
+            if(!poly_&&item.decision==Decision::Supersedes)c=CColor(131,87,166,255);
+            ctx->setFillColor(c);ctx->drawRect(b,kDrawFilled);
+            ctx->setFrameColor(selected?CColor(255,234,143,255):CColor(22,29,37,255));
+            ctx->setLineWidth(selected?2.:1.);ctx->drawRect(b,kDrawStroked);
+            ctx->setFontColor(CColor(247,247,245,255));
+            if(b.getWidth()>=16)ctx->drawString(item.label.c_str(),b,poly_?kCenterText:kLeftText);
+            else if(!poly_)ctx->drawString(item.label.c_str(),Rect(b.right+3,b.top,b.right+275,b.bottom),kLeftText);
+            if(poly_&&b.getWidth()>=10) {
+                // A short line within each block displays authored pitch and stress.
+                const double y=b.top+5.+(2400.-item.pitch)/4800.*14.;
+                ctx->setFrameColor(CColor(237,210,134,255));ctx->setLineWidth(item.stress>0?2.:1.);
+                ctx->drawLine(Point(b.left+2,y),Point(b.right-2,y));
+                if(item.loopEnd){ctx->setFrameColor(CColor(255,220,96,255));ctx->drawLine(Point(b.right-1,b.top),Point(b.right-1,b.bottom));}
+            }
+        }
+        if(dragging_) {
+            ctx->setFrameColor(CColor(255,233,138,255));ctx->setLineWidth(2.);
+            ctx->drawLine(Point(currentX_,r.top+31.*dragItem_.row),Point(currentX_,r.top+31.*dragItem_.row+29));
+        }
+        ctx->setClipRect(old);ctx->restoreGlobalState();setDirty(false);
+    }
+    VSTGUI::CMouseEventResult onMouseDown(Point& where,const VSTGUI::CButtonState& buttons) override {
+        using namespace VSTGUI;
+        if(!buttons.isLeftButton()||where.x<getViewSize().left+TimelineWindow::gutter)return kMouseEventNotHandled;
+        for(auto it=items_.rbegin();it!=items_.rend();++it) {
+            if(!visible(*it))continue;
+            const auto b=itemRect(*it);
+            if(!b.pointInside(where))continue;
+            dragItem_=*it;dragGeneration_=generation_;startX_=currentX_=where.x;
+            resizing_=poly_&&b.getWidth()>=8&&b.right<=getViewSize().right&&where.x>=b.right-5;
+            dragging_=true;
+            select_(dragItem_);invalid();return kMouseEventHandled;
+        }
+        return kMouseDownEventHandledButDontNeedMovedOrUpEvents;
+    }
+    VSTGUI::CMouseEventResult onMouseMoved(Point& where,const VSTGUI::CButtonState&) override {
+        if(!dragging_)return VSTGUI::kMouseEventNotHandled;
+        currentX_=where.x;invalid();return VSTGUI::kMouseEventHandled;
+    }
+    VSTGUI::CMouseEventResult onMouseUp(Point& where,const VSTGUI::CButtonState&) override {
+        if(!dragging_)return VSTGUI::kMouseEventNotHandled;
+        const auto dx=where.x-startX_;const auto item=dragItem_;const auto gen=dragGeneration_;
+        dragging_=false;invalid();
+        if(std::abs(dx)>=3.&&generation_==gen)commit_(item,resizing_,dx,width(),gen);
+        return VSTGUI::kMouseEventHandled;
+    }
+    VSTGUI::CMouseEventResult onMouseCancel() override {
+        dragging_=false;invalid();return VSTGUI::kMouseEventHandled;
     }
 };
 template<class T> class EditorUI final:public VSTGUI::IController {
@@ -468,6 +626,100 @@ template<class T> class EditorUI final:public VSTGUI::IController {
     unsigned page_=0,lane_=0,phone_=0,phonePage_=0;
     std::uint32_t eventID_=0;
     VSTGUI::CTextLabel* selection_=nullptr;
+    VSTGUI::CTextLabel* viewportLabel_=nullptr;
+    WorkshopTimeline* timeline_=nullptr;
+    TimelineWindow window_{};
+    double timelineEnd_=0;
+    std::vector<TimelineItem> timelineItems_;
+    std::array<VSTGUI::CTextEdit*,32> fields_{};
+    std::uint64_t fieldsGeneration_=0;
+    std::uint32_t fieldsEvent_=0;
+    unsigned fieldsLane_=capacity,role_=0,rule_=0,fieldsRole_=roleCapacity,fieldsRule_=7;
+    std::string field(unsigned i) const {
+        if(i>=fields_.size()||!fields_[i])return {};
+        const char* p=fields_[i]->getText().data();return p?p:"";
+    }
+    void put(unsigned i,const std::string& value) {
+        if(i<fields_.size()&&fields_[i])fields_[i]->setText(VSTGUI::UTF8String(value.c_str()));
+    }
+    template<class N> void number(unsigned i,N n) {
+        std::ostringstream out;out.imbue(std::locale::classic());out<<std::setprecision(17)<<n;put(i,out.str());
+    }
+    std::string join(unsigned first,unsigned last) const {
+        std::string value;
+        for(unsigned i=first;i<=last;++i)value+=" "+field(i);
+        return value;
+    }
+    bool safe_text(const std::string& s) const {return s.find('|')==std::string::npos;}
+    void phrase_command(const std::string& prefix,unsigned text,unsigned phones) {
+        const auto t=field(text),p=field(phones);
+        if(!safe_text(t)||!safe_text(p)){owner_->status_="Text/phones cannot contain a pipe";sync();return;}
+        workshop_command(prefix+" | "+t+(p.empty()?"":" | "+p));
+    }
+    void timeline_select(const TimelineItem& item) {
+        if constexpr(poly){lane_=item.row;phone_=item.index;phonePage_=phone_/8;}
+        else {eventID_=item.id;if(item.role<owner_->current_.roleCount)role_=item.role;}
+        sync();
+    }
+    void timeline_commit(const TimelineItem& item,bool resize,double dx,double width,std::uint64_t generation) {
+        if(owner_->viewRevision_!=generation||owner_->waiting_)return;
+        if constexpr(poly) {
+            if(resize) {
+                const auto change=timeline_resize_delta(window_,item,dx,width);
+                if(change)workshop_command("slice "+std::to_string(item.row)+" "+std::to_string(item.index)+" 1 duration "+std::to_string(change));
+            } else {
+                const auto target=timeline_move_target(timelineItems_,item,(item.begin+item.end)*.5+window_.delta(dx,width));
+                if(target!=item.index) {
+                    workshop_command("move "+std::to_string(item.row)+" "+std::to_string(item.index)+" "+std::to_string(target));
+                }
+            }
+        } else {
+            const auto ms=timeline_event_time(window_,item,dx,width);
+            if(ms!=item.begin)workshop_command("retime "+std::to_string(item.id)+" "+std::to_string(ms));
+        }
+    }
+    void refresh_fields() {
+        const auto& s=owner_->current_;
+        const bool changed=fieldsGeneration_!=owner_->viewRevision_;
+        if constexpr(poly) {
+            if(lane_>=s.count)return;
+            if(changed||fieldsLane_!=lane_) {
+                const auto& l=s.lanes[lane_];
+                put(0,std::string(l.phrase.text.data()));put(1,"");
+                number(2,l.patch.pitch);number(3,l.patch.pan);number(4,l.patch.gain);
+                number(5,l.patch.character);number(6,l.patch.rate);number(7,l.delayMs);
+                number(8,l.phrase.mode==mhac::tts::PhrasePlaybackMode::Loop?1:0);
+                number(9,static_cast<unsigned>(l.patch.excitation));
+                fieldsLane_=lane_;
+            }
+        } else {
+            const auto index=selected_event();
+            if(changed||fieldsEvent_!=eventID_) {
+                if(index<s.count) {
+                    const auto& e=s.events[index];number(2,e.source);number(3,e.atMs);
+                    number(4,static_cast<unsigned>(e.intent));number(5,static_cast<unsigned>(e.knowledge));number(6,e.target);
+                    put(0,e.overridePhrase?std::string(e.phrase.text.data()):"");put(1,"");
+                } else {for(unsigned i=2;i<=6;++i)number(i,0);put(0,"");put(1,"");}
+                fieldsEvent_=eventID_;
+            }
+            if(role_>=s.roleCount)role_=0;
+            if(changed||fieldsRole_!=role_) {
+                const auto& r=s.roles[role_];number(10,role_);number(11,unsigned(r.note));number(12,r.patch.pitch);
+                number(13,r.patch.pan);number(14,r.patch.gain);number(15,r.patch.character);
+                number(16,r.patch.rate);number(17,static_cast<unsigned>(r.style));fieldsRole_=role_;
+            }
+            if(changed||fieldsRule_!=rule_) {
+                const auto& p=rule_<3?s.rules.statement[rule_]:s.rules.relation[rule_-3];
+                number(20,rule_);put(21,std::string(p.text.data()));put(22,"");fieldsRule_=rule_;
+            }
+        }
+        fieldsGeneration_=owner_->viewRevision_;
+    }
+    bool field_index(unsigned i,unsigned max,unsigned& dest) {
+        std::istringstream in(field(i));unsigned n=0;
+        if(!(in>>n)||!done(in)||n>=max){owner_->status_="Invalid selection index";sync();return false;}
+        dest=n;return true;
+    }
     std::array<VSTGUI::CTextButton*,8> selectRows_{},phoneBlocks_{};
     unsigned selected_event() const {
         if constexpr(!poly) {
@@ -491,15 +743,45 @@ public:
     void valueChanged(VSTGUI::CControl* control) override {
         if(!control||control->getValueNormalized()<=.5f)return;
         const auto tag=control->getTag();
-        if(tag==9013){if(page_)--page_;sync();return;}
-        if(tag==9014){if(page_<3)++page_;sync();return;}
+        if(tag==9400||tag==9401){owner_->history_step(tag==9400?HistoryStep::Undo:HistoryStep::Redo);return;}
+        if(tag==9402||tag==9403){window_.zoom(tag==9402,timelineEnd_);sync();return;}
+        if(tag==9404||tag==9405){window_.pan(tag==9405,timelineEnd_);sync();return;}
+        if(tag==9406){window_.cycle_snap();sync();return;}
+        if(tag==9407){window_.origin=0;sync();return;}
+        if constexpr(poly) {
+            if(tag==9410){phrase_command("lanephrase "+std::to_string(lane_),0,1);return;}
+            if(tag==9411){workshop_command("lanepatch "+std::to_string(lane_)+join(2,9));return;}
+        } else {
+            if(tag==9410){phrase_command("eventphrase "+std::to_string(eventID_),0,1);return;}
+            if(tag==9411){workshop_command("eventmeta "+std::to_string(eventID_)+join(2,6));return;}
+            if(tag==9412){workshop_command("eventnew"+join(2,6));return;}
+            if(tag==9413){workshop_command("clearphrase "+std::to_string(eventID_));return;}
+            if(tag==9414){if(field_index(10,owner_->current_.roleCount,role_)){fieldsRole_=roleCapacity;sync();}return;}
+            if(tag==9415){workshop_command("rolepatch "+std::to_string(role_)+join(11,17));return;}
+            if(tag==9416){workshop_command("addrole");return;}
+            if(tag==9417){if(field_index(20,7,rule_)){fieldsRule_=7;sync();}return;}
+            if(tag==9418){phrase_command("rule "+std::to_string(rule_),21,22);return;}
+        }
+        if(tag==9013||tag==9014) {
+            if constexpr(!poly) {
+                const auto& s=owner_->current_;
+                const auto old=page_;
+                if(tag==9013&&page_)--page_;
+                if(tag==9014&&(page_+1)*8<s.count)++page_;
+                if(page_!=old&&page_*8<s.count)window_.origin=s.events[page_*8].atMs;
+            }
+            sync();return;
+        }
         if(tag>=9300&&tag<9308) {
             const unsigned row=static_cast<unsigned>(tag-9300);
             if constexpr(poly) {
                 if(row<owner_->current_.count){lane_=row;phone_=0;phonePage_=0;}
             } else {
                 const unsigned index=row+page_*8;
-                if(index<owner_->current_.count)eventID_=owner_->current_.events[index].id;
+                if(index<owner_->current_.count) {
+                    eventID_=owner_->current_.events[index].id;
+                    if(owner_->current_.events[index].source<owner_->current_.roleCount)role_=owner_->current_.events[index].source;
+                }
             }
             sync();return;
         }
@@ -555,8 +837,22 @@ public:
             if(command_)command_->setText(VSTGUI::UTF8String(""));
         }
     }
+    VSTGUI::CView* createView(const VSTGUI::UIAttributes& attributes,const VSTGUI::IUIDescription*) override {
+        const auto* name=attributes.getAttributeValue("custom-view-name");
+        if(name&&*name=="WorkshopTimeline") {
+            timeline_=new WorkshopTimeline(poly,[this](const TimelineItem& item){timeline_select(item);},
+                [this](const TimelineItem& item,bool resize,double dx,double width,std::uint64_t gen){timeline_commit(item,resize,dx,width,gen);});
+            return timeline_;
+        }
+        return nullptr;
+    }
     VSTGUI::CView* verifyView(VSTGUI::CView* view,const VSTGUI::UIAttributes&,const VSTGUI::IUIDescription*) override {
-        if(auto* e=dynamic_cast<VSTGUI::CTextEdit*>(view);e&&e->getTag()==9001)command_=e;
+        if(auto* e=dynamic_cast<VSTGUI::CTextEdit*>(view)) {
+            if(e->getTag()==9001)command_=e;
+            if(e->getTag()>=9500&&e->getTag()<9532) {
+                fields_[static_cast<unsigned>(e->getTag()-9500)]=e;fieldsGeneration_=0;
+            }
+        }
         if(auto* b=dynamic_cast<VSTGUI::CTextButton*>(view)) {
             const auto tag=b->getTag();
             if(tag>=9300&&tag<9308)selectRows_[static_cast<unsigned>(tag-9300)]=b;
@@ -566,6 +862,7 @@ public:
             const auto tag=l->getTag();
             if(tag==9090)status_=l;
             if(tag==9390)selection_=l;
+            if(tag==9420)viewportLabel_=l;
             if(tag>=9200&&tag<9208)rows_[static_cast<unsigned>(tag-9200)]=l;
         }
         sync();return view;
@@ -576,6 +873,26 @@ public:
         if constexpr(!poly) {
             compiled=std::make_unique<Dialogue>();
             if(!compile_dialogue(s,48000,*compiled))compiled.reset();
+        }
+        if constexpr(poly) {
+            if(lane_>=s.count){lane_=0;phone_=0;phonePage_=0;}
+            if(lane_<s.count&&phone_>=s.lanes[lane_].phrase.count){phone_=0;phonePage_=0;}
+        } else if(page_*8>=s.count&&page_>0)page_=s.count?(s.count-1)/8:0;
+        refresh_fields();
+        if constexpr(poly)timelineItems_=timeline_items(s);
+        else timelineItems_=timeline_items(s,compiled.get(),page_);
+        timelineEnd_=timeline_end(timelineItems_);
+        window_.fit(timelineEnd_);
+        if(timeline_) {
+            const auto e=selected_event();
+            timeline_->update(timelineItems_,window_,poly?lane_:(e<eventCapacity&&e/8==page_?e%8:capacity),
+                poly?phone_:e,owner_->viewRevision_);
+        }
+        if(viewportLabel_) {
+            const auto view=std::to_string(static_cast<unsigned>(window_.origin))+".."+
+                std::to_string(static_cast<unsigned>(window_.origin+window_.span))+" ms | snap "+
+                (window_.snap?std::to_string(window_.snap)+" ms":"off")+" | 120 BPM ref";
+            viewportLabel_->setText(VSTGUI::UTF8String(view.c_str()));
         }
         if(status_)status_->setText(VSTGUI::UTF8String(owner_->status_.c_str()));
         for(unsigned i=0;i<selectRows_.size();++i)if(selectRows_[i]) {

@@ -173,6 +173,34 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
         p.excitation=static_cast<Excitation>(mode);
         if(!p.valid()||!phrase_from(c,s.lanes[lane].phrase,gen,loop!=0)){status="Invalid patch or phrase";return false;}
         s.lanes[lane].patch=p;s.lanes[lane].delayMs=delay;
+    } else if(op=="lanephrase") {
+        if(!(in>>lane)||!done(in)||lane>=s.count||
+           !phrase_from(c,s.lanes[lane].phrase,gen,s.lanes[lane].phrase.mode==PhrasePlaybackMode::Loop)){
+            status="Invalid lane phrase / pronunciation";return false;
+        }
+    } else if(op=="lanepatch") {
+        Patch patch{};double delay=0;unsigned loop=0,mode=0;
+        if(!(in>>lane>>patch.pitch>>patch.pan>>patch.gain>>patch.character>>patch.rate>>delay>>loop>>mode)||
+           !done(in)||c.hasText||lane>=s.count||loop>1||mode>2||!foundry3::in(delay,0,60000)){
+            status="Invalid lane controls";return false;
+        }
+        patch.excitation=static_cast<Excitation>(mode);
+        if(!patch.valid()){status="Lane patch outside bounds";return false;}
+        auto& l=s.lanes[lane];l.patch=patch;l.delayMs=delay;
+        l.phrase.mode=loop?PhrasePlaybackMode::Loop:PhrasePlaybackMode::OneShot;
+        l.phrase.generation=gen;
+    } else if(op=="move") {
+        unsigned from=0,to=0;
+        if(!(in>>lane>>from>>to)||!done(in)||c.hasText||lane>=s.count||
+           from>=s.lanes[lane].phrase.count||to>=s.lanes[lane].phrase.count||from==to){
+            status="Invalid phone move";return false;
+        }
+        auto& p=s.lanes[lane].phrase;
+        const auto rotate=[&](auto& values) {
+            if(from<to)std::rotate(values.begin()+from,values.begin()+from+1,values.begin()+to+1);
+            else std::rotate(values.begin()+to,values.begin()+from,values.begin()+from+1);
+        };
+        rotate(p.phones);rotate(p.performance);p.generation=gen;
     } else if(op=="phone") {
         unsigned index=0,duration=0;int stress=0,pitch=0;std::string token;Phone phone{};
         if(!(in>>lane>>index>>duration>>stress>>pitch>>token)||!done(in)||c.hasText||
@@ -258,7 +286,7 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
         unsigned n=0;
         if(!(in>>n)||!done(in)||c.hasText||n>=8){status="Preset 0..7";return false;}
         s=poly_preset(n);
-    } else {status="Unknown command (lane, phone, slice, copy, reverse, group, preset)";return false;}
+    } else {status="Unknown command (lane, lanephrase, lanepatch, phone, move, slice, copy, reverse, group, preset)";return false;}
     s.generation=gen;CompiledScore prepared{};
     if(!compile_score(s,48000,prepared)){status="Score compilation rejected";return false;}
     score=s;status="Edited score generation "+std::to_string(gen);return true;
@@ -274,6 +302,57 @@ inline bool edit_command(Scenario& scenario,std::string_view text,std::string& s
         if(!(in>>index>>note>>r.patch.pan>>r.patch.gain>>r.patch.character>>r.patch.rate>>style)||
            !done(in)||c.hasText||index>=s.roleCount||note>127||style>5||!r.patch.valid()){status="Invalid role";return false;}
         r.note=static_cast<std::uint8_t>(note);r.style=static_cast<Style>(style);s.roles[index]=r;
+    } else if(op=="rolepatch"||op=="addrole") {
+        if(op=="addrole") {
+            if(!done(in)||c.hasText||s.roleCount>=roleCapacity){status="Role capacity reached";return false;}
+            s.roles[s.roleCount++]=Role{};
+        } else {
+            unsigned note=0,style=0;double pitch=0,pan=0,gain=0,character=0,rate=0;
+            if(!(in>>index>>note>>pitch>>pan>>gain>>character>>rate>>style)||
+               !done(in)||c.hasText||index>=s.roleCount||note>127||style>5){
+                status="Invalid role controls";return false;
+            }
+            auto& r=s.roles[index];r.note=static_cast<std::uint8_t>(note);r.style=static_cast<Style>(style);
+            r.patch.pitch=pitch;r.patch.pan=pan;r.patch.gain=gain;r.patch.character=character;r.patch.rate=rate;
+            if(!r.patch.valid()){status="Role patch outside bounds";return false;}
+        }
+    } else if(op=="eventmeta"||op=="eventnew") {
+        std::uint32_t id=0,ms=0,target=0;unsigned source=0,intent=0,knowledge=0;
+        if(op=="eventmeta"&&(!(in>>id)||!id)){status="Select a unique event";return false;}
+        if(!(in>>source>>ms>>intent>>knowledge>>target)||!done(in)||c.hasText||
+           source>=s.roleCount||ms>60000||intent>4||knowledge>2){status="Invalid event metadata";return false;}
+        unsigned found=eventCapacity;
+        if(op=="eventnew") {
+            if(s.count>=eventCapacity){status="Event capacity reached";return false;}
+            // Never reuse an ID still referred to by any surviving authored event.
+            std::uint32_t high=target;
+            for(unsigned j=0;j<s.count;++j)high=std::max({high,s.events[j].id,s.events[j].target});
+            if(high==std::numeric_limits<std::uint32_t>::max()){status="Event ID exhausted";return false;}
+            id=high+1;found=s.count++;s.events[found]=Event{};s.events[found].id=id;
+        } else {
+            for(unsigned j=0;j<s.count;++j)if(s.events[j].id==id){
+                if(found!=eventCapacity){status="Ambiguous event ID";return false;}found=j;
+            }
+            if(found==eventCapacity){status="Unknown event ID";return false;}
+        }
+        auto& e=s.events[found];e.source=source;e.atMs=ms;e.intent=static_cast<Intent>(intent);
+        e.knowledge=static_cast<Knowledge>(knowledge);e.target=target;
+        std::stable_sort(s.events.begin(),s.events.begin()+s.count,[](const Event& x,const Event& y){return x.atMs<y.atMs;});
+    } else if(op=="eventphrase"||op=="clearphrase") {
+        std::uint32_t id=0;unsigned found=eventCapacity;
+        if(!(in>>id)||!id||!done(in)){status="Select a unique event";return false;}
+        for(unsigned j=0;j<s.count;++j)if(s.events[j].id==id){
+            if(found!=eventCapacity){status="Ambiguous event ID";return false;}found=j;
+        }
+        if(found==eventCapacity){status="Unknown event ID";return false;}
+        auto& e=s.events[found];
+        if(op=="clearphrase"){
+            if(c.hasText){status="Unexpected phrase";return false;}
+            e.overridePhrase=false;e.phrase=PhraseDocument{};
+        } else {
+            if(!phrase_from(c,e.phrase,gen)){status="Invalid event phrase / pronunciation";return false;}
+            e.overridePhrase=true;
+        }
     } else if(op=="retime") {
         std::uint32_t id=0,ms=0;
         if(!(in>>id>>ms)||!done(in)||c.hasText||!id||ms>60000){status="Invalid retime";return false;}
@@ -322,7 +401,7 @@ inline bool edit_command(Scenario& scenario,std::string_view text,std::string& s
     } else if(op=="preset") {
         unsigned n=0;if(!(in>>n)||!done(in)||c.hasText||n>=8){status="Preset 0..7";return false;}
         s=semantic_preset(n);
-    } else {status="Unknown command (role, event, retime, style, rule, phone, remove, preset)";return false;}
+    } else {status="Unknown command (role, rolepatch, addrole, event, eventnew, eventmeta, eventphrase, clearphrase, retime, style, rule, phone, remove, preset)";return false;}
     s.generation=gen;
     auto p=std::make_unique<Dialogue>();
     if(!scenario_valid(s)||!compile_dialogue(s,48000,*p)){status="Scenario compilation rejected";return false;}

@@ -1,4 +1,5 @@
 #include "plugin_state.hpp"
+#include "workshop_timeline.hpp"
 #include "public.sdk/source/vst/hosting/module.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
 #include "public.sdk/source/vst/hosting/plugprovider.h"
@@ -201,6 +202,107 @@ void exercise_editor(const char* path,ParamID first){
             require(f::decode_plugin(save(component),styled),"styled scenario decode");
             require(styled.author.roles[0].style!=after.author.roles[0].style,"workshop role style changed");
         }
+        // Native HWND gesture witnesses for proportional time-domain editing.
+        // Coordinates share the actual resource's fixed 912px timeline and
+        // native model, but the component state is the authoritative result.
+        const f::TimelineWindow window{};
+        constexpr double timelineWidth=912.;
+        constexpr int timelineX=20+88,timelineY=50+230;
+        if(first==2300) {
+            f::PluginState<f::PolyTraits> before{},after{},undone{},redone{};
+            require(f::decode_plugin(save(component),before),"M2 original poly state");
+            const auto items=f::timeline_items(before.author);
+            const f::TimelineItem* item=nullptr;
+            for(const auto& candidate:items)if(candidate.row==0&&
+                window.x(candidate.end,timelineWidth)-window.x(candidate.begin,timelineWidth)>=9.&&
+                candidate.end<window.span-300.){
+                item=&candidate;break;
+            }
+            require(item!=nullptr,"M2 visible resizable phonetic block");
+            const int x=timelineX+static_cast<int>(std::floor(window.x(item->end,timelineWidth)))-2;
+            const int y=timelineY+14;
+            const auto delta=f::timeline_resize_delta(window,*item,40.,timelineWidth);
+            drag(hwnd,x,y,x+40,y);
+            require(f::decode_plugin(save(component),after),"M2 resized poly state");
+            require(after.author.lanes[0].phrase.performance[item->index].durationMs==
+                    before.author.lanes[0].phrase.performance[item->index].durationMs+delta,
+                    "actual phonetic edge drag changes duration");
+            click(hwnd,478,129); // undo
+            require(f::decode_plugin(save(component),undone),"M2 undo decode");
+            require(undone.author.generation>after.author.generation,"undo is a new transaction");
+            undone.author.generation=before.author.generation;
+            require(f::encode_score(undone.author)==f::encode_score(before.author),"undo exact phonetic document");
+            click(hwnd,558,129); // redo
+            require(f::decode_plugin(save(component),redone),"M2 redo decode");
+            require(redone.author.generation>after.author.generation,"redo is a new transaction");
+            redone.author.generation=after.author.generation;
+            require(f::encode_score(redone.author)==f::encode_score(after.author),"redo exact phonetic document");
+            // Drag a sufficiently wide body to a different unit, then check
+            // both phone and performance moved. Keep it away from resize edge.
+            const auto changed=f::timeline_items(after.author);
+            const f::TimelineItem* src=nullptr;const f::TimelineItem* dest=nullptr;
+            for(const auto& candidate:changed)if(candidate.row==0&&candidate.end<window.span&&
+                window.x(candidate.end,timelineWidth)-window.x(candidate.begin,timelineWidth)>=13.){
+                if(!src)src=&candidate;else if(candidate.index!=src->index){dest=&candidate;break;}
+            }
+            require(src&&dest,"M2 visible move witnesses");
+            const int from=timelineX+static_cast<int>(std::lround(window.x((src->begin+src->end)*.5,timelineWidth)));
+            const int to=timelineX+static_cast<int>(std::lround(window.x((dest->begin+dest->end)*.5,timelineWidth)));
+            drag(hwnd,from,y,to,y);
+            f::PluginState<f::PolyTraits> moved{};
+            require(f::decode_plugin(save(component),moved),"M2 dragged move decode");
+            const auto expected=after.author.lanes[0].phrase.performance[src->index];
+            const auto actual=moved.author.lanes[0].phrase.performance[dest->index];
+            require(moved.author.lanes[0].phrase.phones[dest->index]==after.author.lanes[0].phrase.phones[src->index]&&
+                    actual.durationMs==expected.durationMs&&actual.stress==expected.stress&&actual.pitchCents==expected.pitchCents&&
+                    moved.author.generation>after.author.generation,"actual body drag reorders full phone tuple");
+            // The dedicated phrase form must recompile the selected lane,
+            // retaining its patch; use the existing displayed source.
+            click(hwnd,890,180);
+            f::PluginState<f::PolyTraits> rebuilt{};
+            require(f::decode_plugin(save(component),rebuilt)&&rebuilt.author.generation>moved.author.generation,
+                    "actual phrase form commits");
+            const auto fresh=mhac::tts::make_phrase_document(rebuilt.author.lanes[0].phrase.text.data());
+            require(rebuilt.author.lanes[0].phrase.count==fresh.count&&
+                    rebuilt.author.lanes[0].phrase.performance[0].durationMs==fresh.performance[0].durationMs,
+                    "phrase form recompiled actual source");
+        } else {
+            f::PluginState<f::SemanticTraits> before{},after{},undone{},redone{},added{},cleared{};
+            require(f::decode_plugin(save(component),before),"M2 original context state");
+            auto compiled=std::make_unique<f::Dialogue>();
+            require(f::compile_dialogue(before.author,48000,*compiled),"M2 actual compiler");
+            const auto events=f::timeline_items(before.author,compiled.get(),0);
+            require(!events.empty()&&events.front().begin<window.span-500.,"M2 visible event");
+            const auto item=events.front();
+            const int x=timelineX+static_cast<int>(std::floor(window.x(item.begin,timelineWidth)))+2;
+            const int y=timelineY+14;
+            const auto time=f::timeline_event_time(window,item,40.,timelineWidth);
+            drag(hwnd,x,y,x+40,y);
+            require(f::decode_plugin(save(component),after),"M2 dragged context decode");
+            require(after.author.events[0].id==before.author.events[0].id&&after.author.events[0].atMs==time&&
+                    mhac::tts::encode_phrase_wire(after.author.events[0].phrase)==mhac::tts::encode_phrase_wire(before.author.events[0].phrase),
+                    "actual event drag preserves identity and phrase");
+            click(hwnd,478,129);
+            require(f::decode_plugin(save(component),undone)&&undone.author.generation>after.author.generation,"M2 contextual undo");
+            undone.author.generation=before.author.generation;
+            require(f::encode_scenario(undone.author)==f::encode_scenario(before.author),"undo exact contextual document");
+            click(hwnd,558,129);
+            require(f::decode_plugin(save(component),redone)&&redone.author.generation>after.author.generation,"M2 contextual redo");
+            redone.author.generation=after.author.generation;
+            require(f::encode_scenario(redone.author)==f::encode_scenario(after.author),"redo exact contextual document");
+            click(hwnd,935,180); // add using dedicated metadata fields
+            require(f::decode_plugin(save(component),added)&&added.author.count==redone.author.count+1,"actual event form adds event");
+            // Re-select original event, then use the rule instead of override.
+            click(hwnd,61,294);click(hwnd,960,225);
+            require(f::decode_plugin(save(component),cleared)&&!cleared.author.events[0].overridePhrase&&
+                    cleared.author.events[0].id==before.author.events[0].id,
+                    "actual event form clears override without changing ID");
+        }
+        // Viewport-only operations must not mutate the authored state.
+        const auto noEdit=save(component);
+        click(hwnd,638,129);click(hwnd,720,129);
+        require(save(component)==noEdit,"zoom does not alter authored state");
+        std::cout<<"WORKSHOP_M2_GUI_PASS "<<first<<" proportional drag, undo/redo, structured form, viewport\n";
         const auto workshop=save(component);
         restore_controller(controller,workshop);
         ok(proc->setProcessing(true),"resume after authored save");
