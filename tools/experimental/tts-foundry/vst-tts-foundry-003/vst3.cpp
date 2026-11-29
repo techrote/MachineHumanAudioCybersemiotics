@@ -17,6 +17,7 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 namespace {
 using namespace mhac::tts::foundry3;
+using VstEvent=Steinberg::Vst::Event;
 #ifdef MHAC_SEMANTIC
 using Traits=SemanticTraits;
 const FUID processorID(0xC69FD176,0x98464E02,0xB871A2C3,0x5169DF04);
@@ -75,7 +76,7 @@ struct Cursor {
 };
 struct EventRead {
     IEventList* list=nullptr;int32 count=0,index=0;
-    Event event{};bool pending=false;
+    VstEvent event{};bool pending=false;
     bool next() {
         pending=index<count;
         return !pending||list->getEvent(index++,event)==kResultOk;
@@ -85,16 +86,16 @@ struct EventRead {
         if(count<0||count>4096)return false;
         int32 last=-1;
         for(int32 i=0;i<count;++i) {
-            Event e{};
+            VstEvent e{};
             if(list->getEvent(i,e)!=kResultOk||e.sampleOffset<0||e.sampleOffset>=frames||
                e.sampleOffset<last||e.busIndex!=0)return false;
             last=e.sampleOffset;
-            if(e.type==Event::kNoteOnEvent) {
+            if(e.type==VstEvent::kNoteOnEvent) {
                 const auto& n=e.noteOn;
                 if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
                    !mhac::tts::foundry3::in(n.velocity,0,1)||!std::isfinite(n.tuning))return false;
             }
-            if(e.type==Event::kNoteOffEvent) {
+            if(e.type==VstEvent::kNoteOffEvent) {
                 const auto& n=e.noteOff;
                 if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
                    !mhac::tts::foundry3::in(n.velocity,0,1)||!std::isfinite(n.tuning))return false;
@@ -138,7 +139,7 @@ template<class T> class ProcessorT final:public AudioEffect {
     std::atomic<double> sampleRate_{48000};
     double tempo_=120;
     TriggerNotes notes_{};
-    bool transport_=false,positionValid_=false;
+    bool transport_=false,positionValid_=false,transportSuppressed_=false;
     int64 expectedPosition_=0;
     int midiTranspose_=0;
     bool publish_locked(const PluginState<T>& proposed,Action action,bool restore) {
@@ -188,6 +189,7 @@ template<class T> class ProcessorT final:public AudioEffect {
             for(unsigned i=0;i<paramCount;++i)saved_[i].store(runtime_[i],std::memory_order_release);
         }
         set_expression();
+        transportSuppressed_=p->action==Action::Cancel;
         if(p->action==Action::Audition)start_score();
         applied_.store(p->epoch,std::memory_order_release);
     }
@@ -197,6 +199,7 @@ template<class T> class ProcessorT final:public AudioEffect {
         set_expression();
         const bool play=c&&runtime_[3]>=.5&&(c->state&ProcessContext::kPlaying);
         if(play) {
+            if(transportSuppressed_)return;
             const bool jump=positionValid_&&expectedPosition_!=c->projectTimeSamples;
             if(!transport_||jump)start_score();
             transport_=true;
@@ -204,14 +207,14 @@ template<class T> class ProcessorT final:public AudioEffect {
             if(positionValid_)expectedPosition_=c->projectTimeSamples+d.numSamples;
         } else {
             if(transport_)stop_notes();
-            transport_=false;positionValid_=false;
+            transport_=false;positionValid_=false;transportSuppressed_=false;
         }
     }
-    void note_event(const Event& e) noexcept {
-        if(e.type!=Event::kNoteOnEvent&&e.type!=Event::kNoteOffEvent)return;
-        const bool on=e.type==Event::kNoteOnEvent&&e.noteOn.velocity>0;
+    void note_event(const VstEvent& e) noexcept {
+        if(e.type!=VstEvent::kNoteOnEvent&&e.type!=VstEvent::kNoteOffEvent)return;
+        const bool on=e.type==VstEvent::kNoteOnEvent&&e.noteOn.velocity>0;
         Identity key{};
-        if(e.type==Event::kNoteOnEvent)key={e.noteOn.noteId,static_cast<std::uint8_t>(e.noteOn.channel),static_cast<std::uint8_t>(e.noteOn.pitch)};
+        if(e.type==VstEvent::kNoteOnEvent)key={e.noteOn.noteId,static_cast<std::uint8_t>(e.noteOn.channel),static_cast<std::uint8_t>(e.noteOn.pitch)};
         else key={e.noteOff.noteId,static_cast<std::uint8_t>(e.noteOff.channel),static_cast<std::uint8_t>(e.noteOff.pitch)};
         if constexpr(poly) {
             if(on) {
@@ -466,7 +469,8 @@ public:
         if(tag==9013){if(page_)--page_;sync();return;}
         if(tag==9014){if(page_<3)++page_;sync();return;}
         if(tag!=9010&&tag!=9011&&tag!=9012)return;
-        const std::string cmd=command_?command_->getText().data():"";
+        const char* raw=command_?command_->getText().data():nullptr;
+        const std::string cmd=raw?raw:"";
         if(owner_->send(tag==9010?Action::Apply:tag==9011?Action::Audition:Action::Cancel,
                        tag==9012?std::string_view{}:std::string_view(cmd))) {
             if(command_)command_->setText(VSTGUI::UTF8String(""));
