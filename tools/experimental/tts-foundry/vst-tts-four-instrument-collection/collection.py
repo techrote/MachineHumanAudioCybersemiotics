@@ -182,7 +182,7 @@ def write_zip(files, path):
         for p, data in sorted(files.items()):
             i = zipfile.ZipInfo(p, (1980,1,1,0,0,0))
             i.create_system = 3
-            mode = 0o755 if p.endswith("/mhac_tts_audition") else 0o644
+            mode = 0o755 if p.endswith(("/mhac_tts_audition","/mhac_collection_render")) else 0o644
             i.external_attr = (stat.S_IFREG | mode) << 16
             z.writestr(i, data, compress_type=zipfile.ZIP_DEFLATED)
 

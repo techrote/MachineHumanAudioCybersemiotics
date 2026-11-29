@@ -56,3 +56,68 @@ jobs:
           name: MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}
           path: collection output/*
           if-no-files-found: error
+  render:
+    needs: assembly
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: windows-x64
+          - os: ubuntu-latest
+            platform: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}
+          path: 'collection input'
+      - name: Authenticate assembly archive and exact checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --verify 'collection input/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
+      - name: Clone and verify exact recursive SDK
+        run: |
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
+          git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
+          python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "$RUNNER_TEMP/vst3sdk"
+      - name: Linux module runtime and SDK dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
+      - name: Configure only SDK host and validator
+        if: runner.os == 'Linux'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-four-instrument-collection -B collection-host -DCMAKE_BUILD_TYPE=Release -DMHAC_VST3_SDK="$RUNNER_TEMP/vst3sdk"
+      - name: Configure only SDK host and validator
+        if: runner.os == 'Windows'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-four-instrument-collection -B collection-host -A x64 -DMHAC_VST3_SDK="$RUNNER_TEMP/vst3sdk"
+      - name: Build actual module renderer and SDK validator (no instrument rebuild)
+        run: cmake --build collection-host --config Release --target mhac_collection_render validator --parallel 2
+      - name: Render four actual modules and repeat from final extraction
+        run: |
+          mkdir -p 'render output'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/render_collection.py --platform ${{ matrix.platform }} --partial 'collection input/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip' --build collection-host --output 'render output/MHAC-TTS-FOUR-SDK-RENDER-${{ matrix.platform }}.zip' --source "$(git rev-parse HEAD)" --tree "$(git rev-parse 'HEAD^{tree}')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-TTS-FOUR-SDK-RENDER-${{ matrix.platform }}
+          path: render output/*
+          if-no-files-found: error
+      - name: Retain adverse actual module receipts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-TTS-FOUR-RENDER-ADVERSE-${{ matrix.platform }}
+          path: render output/replay receipts/*
+          if-no-files-found: warn
