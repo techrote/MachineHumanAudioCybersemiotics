@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "scope": "Same original Bespoke Linux artifact, corrected truthful coverage and recovered crash text",
+  "inspector_sha": "f2bd5261c81571c7390877780bc0afc23e7a250f",
+  "inspector_tree": "1f1997fe05c9514e5979014fe6d3f5e0db978271",
+  "run_id": 46310050974,
+  "job_id": 141494164292,
+  "target_source_sha": "ed2d6f75b0df701eb6e62a16d383e5741436349f",
+  "target_run_id": 46305966077,
+  "target_job_id": 141481363000,
+  "artifact_id": 15328317411,
+  "artifact_sha256": "d46fae90d269f628bd42c09db061779532dbc41a894ea4e695ed51953b1b030e",
+  "tests": {
+    "suites": [
+      10,
+      21,
+      21,
+      27,
+      14
+    ],
+    "methods": 93,
+    "skips": 0,
+    "status": "PASS"
+  },
+  "independent_audit_status": "PASS",
+  "meaning": "Evidence consistency only; neither native case is functionally qualified",
+  "actual_native_campaign_status": "FAIL",
+  "qualification_credit": false,
+  "promotion_authorized": false,
+  "previous53raw_records_byte_identical": true,
+  "new_crash_record": {
+    "byte_size": 5170,
+    "git_blob_sha1": "e58a147a90f4ef2f993ba104a89991fd920b13a3",
+    "lane": "bespoke-linux",
+    "member": "campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/native-crash/crash_2026-11-29_20-32.txt",
+    "preserved_path": "selected-text/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/native-crash/crash_2026-11-29_20-32.txt",
+    "sha256": "c3668e6835aa4e1da63008d5291dea8e58a1b7a04119d7ec996037ec7115230c",
+    "type": "raw_text",
+    "repository_path": "tools/experimental/vst-host-qualification/reports/evidence/campaign-010/selected-text/bespoke-linux/campaign/polyphoneme-default-score-linux-48k-256-native-initial-midi/save/native-crash/crash_2026-11-29_20-32.txt"
+  },
+  "partial_primary_midi": {
+    "exact_fixture_bytes_and_times_match": false,
+    "expected_source_and_fixture_sequence": [
+      {
+        "bytes": [
+          144,
+          60,
+          95
+        ],
+        "frame": 512,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          144,
+          64,
+          64
+        ],
+        "frame": 8192,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          144,
+          67,
+          64
+        ],
+        "frame": 12288,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "frame": 32000,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          128,
+          64,
+          0
+        ],
+        "frame": 40000,
+        "sample_offset": 64
+      },
+      {
+        "bytes": [
+          128,
+          67,
+          0
+        ],
+        "frame": 48000,
+        "sample_offset": 128
+      }
+    ],
+    "messages": [
+      {
+        "bytes": [
+          144,
+          60,
+          95
+        ],
+        "frame": 512,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          144,
+          64,
+          64
+        ],
+        "frame": 8192,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          144,
+          67,
+          64
+        ],
+        "frame": 12288,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          128,
+          60,
+          0
+        ],
+        "frame": 32000,
+        "sample_offset": 0
+      },
+      {
+        "bytes": [
+          128,
+          64,
+          0
+        ],
+        "frame": 40000,
+        "sample_offset": 64
+      },
+      {
+        "bytes": [
+          128,
+          67,
+          0
+        ],
+        "frame": 47999,
+        "sample_offset": 127
+      }
+    ],
+    "native_initialization_in_primary_count": 0,
+    "native_input_after": 23,
+    "native_input_before": 17,
+    "overflow": false,
+    "qualification_credit": false,
+    "scope": "Actual input and counter continuity decoded after an adverse native phase; neither complete input capture nor a matching sequence overrides process failure.",
+    "total_count": 6
+  },
+  "observed_coverage": {
+    "both_positive_phases_match_exact_primary_fixture": null,
+    "both_positive_phases_primary_midi_checked": false,
+    "positive_phases_with_checked_pre_primary_counters": [
+      "save"
+    ],
+    "positive_phases_with_decoded_primary_midi": [
+      "save"
+    ],
+    "positive_phases_with_decoded_setup_midi": [
+      "save"
+    ],
+    "qualification_credit": false
+  },
+  "crash_observation": "The native report contains six module-relative stack frames inside the authentic MHACPolyphoneme.so, without symbol names. Exact function/line attribution requires data-only symbolization; no driver or plugin-source cause is asserted here.",
+  "module_relative_frames": [
+    "0x28de12",
+    "0x28aa8d",
+    "0x270123",
+    "0x1dc53f",
+    "0x130b09",
+    "0x137e6f"
+  ],
+  "native_source_changed": false
+}
