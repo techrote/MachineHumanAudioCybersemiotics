@@ -38,7 +38,8 @@ struct Declick {
         if(remaining) {
             const double t=double(remaining)/length;
             const double g=t*t*(3-2*t);
-            dry.l+=from.l*g;dry.r+=from.r*g;
+            // Convex crossfade: repeated retirement cannot accumulate amplitude.
+            dry.l=dry.l*(1-g)+from.l*g;dry.r=dry.r*(1-g)+from.r*g;
             --remaining;
         }
         last=dry;
@@ -492,7 +493,7 @@ class SemanticVoices {
         };
         const double trajectory=blend(contour(v.phone,progress),contour(next,0),glide);
         const double pitch=std::min(utterance.pitchHz*blend(u.ratio,following.ratio,glide)*(1+trajectory)*transpose_,sr*.35);
-        const double rhythm=style==Style::Rhythmic?std::min(3*speed_/u.frames,sr*.05/sr):0;
+        const double rhythm=style==Style::Rhythmic?std::min(3*speed_/u.frames,.05):0;
         v.phase=wrap(v.phase+pitch/sr);
         v.rhythmPhase=wrap(v.rhythmPhase+rhythm);
         // Reserve the amplitude-modulation sideband bandwidth. This is

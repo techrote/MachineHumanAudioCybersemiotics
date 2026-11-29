@@ -148,6 +148,68 @@ void transport_and_dense(IAudioProcessor* proc,ParamID first,double rate,int32 b
     for(unsigned j=0;j<blocks_for(std::uint64_t(proc->getTailSamples())+std::uint64_t(block)*2,block);++j)ok(proc->process(d),"transport stop");
     require(std::all_of(l.begin(),l.end(),[](double v){return v==0;}),"transport stop tail");
 }
+// Actual loaded module: a sample-offset retrigger on a known sustained vowel,
+// followed by a restore published while processing is active and automation
+// delivered at a later sample in the adoption block.
+void performance_continuity(IComponent* c,IAudioProcessor* proc,ParamID first) {
+    using namespace mhac::tts;
+    using namespace mhac::tts::foundry3;
+    constexpr int32 block=127;constexpr double rate=48000;
+    const auto original=save(c);
+    Bytes fixture;
+    if(first==2300) {
+        PluginState<PolyTraits> st{};st.author.count=1;st.author.generation=700;
+        auto& lane=st.author.lanes[0];lane.patch=Patch{};lane.delayMs=0;
+        lane.phrase=make_phrase_document("a",1,PhrasePlaybackMode::Loop);
+        for(unsigned i=0;i<lane.phrase.count;++i)
+            require(edit_phone(lane.phrase,i,Phone::A,400,0,0),"actual poly vowel");
+        st.params={{.8,0,0,0}};fixture=encode_plugin(st);
+    } else {
+        PluginState<SemanticTraits> st{};st.author=Scenario{};
+        st.author.generation=700;st.author.count=1;st.author.roleCount=1;
+        auto& e=st.author.events[0];e.id=1;e.knowledge=Knowledge::Asserted;e.overridePhrase=true;
+        e.phrase=make_phrase_document("a");
+        for(unsigned i=0;i<e.phrase.count;++i)
+            require(edit_phone(e.phrase,i,Phone::A,400,0,0),"actual semantic vowel");
+        st.params={{.8,0,0,0}};fixture=encode_plugin(st);
+    }
+    restore(c,fixture);
+    ProcessSetup setup{kRealtime,kSample64,block,rate};ok(proc->setupProcessing(setup),"performance setup");
+    ok(c->setActive(true),"performance active");ok(proc->setProcessing(true),"performance processing");
+    std::array<double,block> l{},r{};double* buffers[]{l.data(),r.data()};
+    AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+    EventList events;events.setMaxSize(16);ProcessData d{};
+    d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;
+    add_on(events,60,.9f,17);
+    double energy=0;
+    for(unsigned j=0;j<8;++j) {
+        ok(proc->process(d),"performance sustained vowel");events.clear();
+        for(double x:l)energy+=x*x;
+    }
+    require(energy>1e-8,"performance fixture nonzero");
+    add_on(events,72,.9f,17,17);
+    ok(proc->process(d),"sample-offset retrigger");events.clear();
+    require(l[17]==l[16]&&r[17]==r[16],"actual retrigger boundary discontinuity");
+    // Publication and automation intentionally share this adoption block;
+    // the completed-block snapshot must contain the later host value.
+    restore(c,fixture);
+    ParameterChanges change(1);int32 qi=0,pi=0;
+    auto* gain=change.addParameterData(first,qi);require(gain,"restore interleave gain");
+    ok(gain->addPoint(13,.57,pi),"restore interleave point");
+    d.inputParameterChanges=&change;ok(proc->process(d),"active restore plus later automation");d.inputParameterChanges=nullptr;
+    require(std::all_of(l.begin(),l.end(),[](double x){return x==0;})&&
+            std::all_of(r.begin(),r.end(),[](double x){return x==0;}),"restore is hard silence");
+    if(first==2300) {
+        PluginState<PolyTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==.57&&st.author.generation==700,
+            "poly completed-block restore snapshot");
+    } else {
+        PluginState<SemanticTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==.57&&st.author.generation==700,
+            "semantic completed-block restore snapshot");
+    }
+    ok(proc->setProcessing(false),"performance stop");ok(c->setActive(false),"performance deactivate");
+    restore(c,original);
+    std::cout<<"WORKSHOP_M5_CONTINUITY_PASS "<<first<<" sample-offset retrigger; active restore then automation\n";
+}
 void exercise_session(IComponent* c,IAudioProcessor* proc,ParamID first,double rate,int32 block){
     ProcessSetup setup{kRealtime,kSample32,block,rate};ok(proc->setupProcessing(setup),"setup");ok(c->setActive(true),"active");ok(proc->setProcessing(true),"processing");
     const auto original=save(c);ParameterChanges changes(1);int32 qi=0,pi=0;auto* q=changes.addParameterData(first,qi);require(q,"param queue");ok(q->addPoint(0,.731,pi),"param point");ProcessData flush{};flush.processMode=kRealtime;flush.symbolicSampleSize=kSample32;flush.inputParameterChanges=&changes;ok(proc->process(flush),"flush");const auto changed=save(c);require(changed!=original,"state did not change");restore(c,original);
@@ -221,6 +283,8 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
     ProcessData data{};data.processMode=kRealtime;data.symbolicSampleSize=kSample32;
     data.numOutputs=1;data.outputs=&bus;data.inputEvents=&events;
     std::size_t next=0;double energy=0,peak=0;
+    std::vector<double> durations;durations.reserve(frames/static_cast<unsigned>(block)+1);
+    unsigned misses=0;double maxBudgetRatio=0;
     for(std::uint32_t frame=0;frame<frames;) {
         const auto n=std::min<std::uint32_t>(block,frames-frame);
         data.numSamples=static_cast<int32>(n);events.clear();l.fill(0);r.fill(0);bus.silenceFlags=0;
@@ -238,7 +302,11 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
             }
             ok(events.addEvent(e),"raw scheduled MIDI event");
         }
+        const auto t0=std::chrono::steady_clock::now();
         ok(proc->process(data),"raw actual module render");
+        const auto us=std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-t0).count();
+        durations.push_back(us);const double budget=n*1000000.0/rate;
+        maxBudgetRatio=std::max(maxBudgetRatio,us/budget);if(us>budget)++misses;
         for(unsigned j=0;j<n;++j)for(float sample:{l[j],r[j]}) {
             require(std::isfinite(sample)&&std::abs(sample)<=1.f,"raw module sample bounds");
             peak=std::max(peak,std::abs(static_cast<double>(sample)));energy+=double(sample)*sample;
@@ -250,6 +318,10 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
     require(next==notes.size()&&energy>1e-8&&wav.size()==44u+frames*8u,"complete nontrivial raw module capture");
     ok(proc->setProcessing(false),"raw module stop");ok(c->setActive(false),"raw module deactivate");
     std::cout<<"RAW_STEREO frames="<<frames<<" peak="<<peak<<" rms="<<std::sqrt(energy/(2.*frames))<<"\n";
+    std::sort(durations.begin(),durations.end());
+    std::cout<<"WORKSHOP_M5_RAW_PROFILE frames="<<frames<<" blocks="<<durations.size()
+             <<" p50_us="<<durations[durations.size()/2]<<" p99_us="<<durations[durations.size()*99/100]
+             <<" max_us="<<durations.back()<<" max_budget_ratio="<<maxBudgetRatio<<" misses="<<misses<<"\n";
     return wav;
 }
 void write_or_verify_wave(const std::filesystem::path& path,const std::vector<std::uint8_t>& wave,bool create) {
@@ -337,15 +409,18 @@ void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditContr
         require(save(component)==expected,"raw render retains exact preset state");
         std::cout<<"WORKSHOP_RAW_MODULE_PASS "<<name<<" original stereo float PCM"<<(create?" written":" exact extracted replay")<<"\n";
         if((first==2300&&i==0)||(first==2400&&i==2)) {
-            const auto session=dir.parent_path().parent_path()/"WorkshopSession";
-            std::ifstream frameFile(session/"session-frames.txt");std::uint32_t frames=0;
-            require(bool(frameFile>>frames)&&frames>0&&frames<=48000u*120,"session frame count");
-            const std::string track=first==2300?"polyphoneme":"semantic-voices";
-            const auto notes=load_schedule(session/(track+".csv"),frames);
-            restore(component,expected);
-            const auto stem=capture_raw_module(component,proc,notes,frames);
-            write_or_verify_wave(session/"Stems"/(track+".wav"),stem,create);
-            std::cout<<"WORKSHOP_SESSION_STEM_PASS "<<track<<" "<<frames<<" frames\n";
+            for(bool refined:{false,true}) {
+                const auto session=dir.parent_path().parent_path()/(refined?"WorkshopSessionRefined":"WorkshopSession");
+                std::ifstream frameFile(session/"session-frames.txt");std::uint32_t frames=0;
+                require(bool(frameFile>>frames)&&frames>0&&frames<=48000u*120,"session frame count");
+                const std::string track=first==2300?"polyphoneme":"semantic-voices";
+                const auto notes=load_schedule(session/(track+".csv"),frames);
+                restore(component,expected);
+                const auto stem=capture_raw_module(component,proc,notes,frames);
+                write_or_verify_wave(session/"Stems"/(track+".wav"),stem,create);
+                require(save(component)==expected,"composition retains exact preset state");
+                std::cout<<(refined?"WORKSHOP_REFINED_STEM_PASS ":"WORKSHOP_SESSION_STEM_PASS ")<<track<<" "<<frames<<" frames\n";
+            }
         }
         std::cout<<"WORKSHOP_VSTPRESET_PASS "<<name<<" exact component/controller adoption\n";
     }
@@ -372,6 +447,7 @@ void exercise_module(const char* path,ParamID first,unsigned pass,const std::fil
         found=true;auto c=factory.createInstance<IComponent>(info.ID());require(bool(c),"component");FUnknownPtr<IAudioProcessor> proc(c.get());require(proc.getInterface()!=nullptr,"processor");ok(c->initialize(host.get()),"initialize");require(c->getBusCount(kAudio,kInput)==0,"unexpected audio input");require(c->getBusCount(kAudio,kOutput)==1,"output count");require(c->getBusCount(kEvent,kInput)==1,"event input");SpeakerArrangement out=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&out,1),"arrangement");ok(c->activateBus(kAudio,kOutput,0,true),"activate audio");ok(c->activateBus(kEvent,kInput,0,true),"activate events");
         const std::array<std::pair<double,int32>,4> configs{{{44100.,1},{48000.,64},{88200.,128},{96000.,511}}};for(const auto& cfg:configs)exercise_session(c.get(),proc.getInterface(),first,cfg.first,cfg.second);
         ProcessSetup denseSetup{kRealtime,kSample64,128,48000.0};ok(proc->setupProcessing(denseSetup),"64-bit setup");ok(c->setActive(true),"64-bit active");ok(proc->setProcessing(true),"64-bit processing");transport_and_dense(proc.getInterface(),first,48000,128);ok(proc->setProcessing(false),"64-bit stop");ok(c->setActive(false),"64-bit deactivate");
+        performance_continuity(c.get(),proc.getInterface(),first);
         const auto tail=proc->getTailSamples();const auto latency=proc->getLatencySamples();
         if(pass==1&&specimenDir)render_module_specimens(c.get(),proc.getInterface(),first,*specimenDir,info.name());
         if(pass==1&&(specimenDir||verifyPresetDir)) {

@@ -67,6 +67,7 @@ def main():
     built={p.stem:p for p in build.rglob("*.vst3") if p.is_dir() and p.stem in BUNDLES}
     need(set(built)==set(BUNDLES),"two plugin bundles required")
     workshop_session.build(SOURCE/"workshop-score.json",build/"WorkshopSession")
+    workshop_session.build(SOURCE/"workshop-score-performance.json",build/"WorkshopSessionRefined")
     def verify(bundle):
         first,ui,processor,controller=BUNDLES[bundle.stem]
         resources=bundle/"Contents"/"Resources"
@@ -107,6 +108,10 @@ def main():
         need(result.count("WORKSHOP_VSTPRESET_PASS")==4,"four real standard preset round trips")
         need(result.count("WORKSHOP_RAW_MODULE_PASS")==4,"four actual stereo module renders or exact extracted replay")
         need(result.count("WORKSHOP_SESSION_STEM_PASS")==1,"actual composition stem or exact extracted replay")
+        need(result.count("WORKSHOP_REFINED_STEM_PASS")==1,"refined composition stem or exact extracted replay")
+        need(result.count("WORKSHOP_M5_CONTINUITY_PASS")==2,"actual sample-offset continuity and restore witness")
+        need(result.count("WORKSHOP_M4_PROCESS_PROFILE")==2,"actual irregular block process profiles")
+        need(result.count("WORKSHOP_M5_RAW_PROFILE")==6,"actual raw workload process profiles")
         editor_args=[editor,bundle,first]
         if WINDOWS and tag=="built":
             editor_args.append(build/"Screenshots")
@@ -133,9 +138,10 @@ def main():
         shutil.copytree(build/name,stage/target)
     need(len(list((stage/"ModuleSpecimens"/"Presets").glob("*.vstpreset")))==8,"eight standard workshop presets")
     need(len(list((stage/"ModuleSpecimens"/"WorkshopRaw").glob("*.wav")))==8,"eight actual raw stereo module renders")
-    shutil.copytree(build/"WorkshopSession",stage/"WorkshopSession")
-    workshop_session.verify(stage/"WorkshopSession")
-    need({p.stem for p in (stage/"WorkshopSession"/"Stems").glob("*.wav")}=={"polyphoneme","semantic-voices"},"exact two supported actual composition stems")
+    for edition in ("WorkshopSession","WorkshopSessionRefined"):
+        shutil.copytree(build/edition,stage/edition)
+        workshop_session.verify(stage/edition)
+        need({p.stem for p in (stage/edition/"Stems").glob("*.wav")}=={"polyphoneme","semantic-voices"},"exact two supported actual composition stems: "+edition)
     (stage/"Documentation").mkdir()
     if (build/"Screenshots").is_dir():
         shutil.copytree(build/"Screenshots",stage/"Documentation"/"Screenshots")
@@ -143,6 +149,9 @@ def main():
     shutil.copy2(SOURCE/"WORKSHOP-004.md",stage/"Documentation"/"WORKSHOP-004.md")
     shutil.copy2(SOURCE/"WORKSHOP-M2.md",stage/"Documentation"/"WORKSHOP-M2.md")
     shutil.copy2(SOURCE/"WORKSHOP-M3.md",stage/"Documentation"/"WORKSHOP-M3.md")
+    shutil.copy2(SOURCE/"WORKSHOP-M4.md",stage/"Documentation"/"WORKSHOP-M4.md")
+    shutil.copy2(SOURCE/"WORKSHOP-M5.md",stage/"Documentation"/"WORKSHOP-M5.md")
+    shutil.copy2(SOURCE/"performance_compare.py",stage/"Documentation"/"performance_compare.py")
     shutil.copy2(SOURCE/"WORKSHOP-RECONCILIATION.md",stage/"Documentation"/"WORKSHOP-RECONCILIATION.md")
     (stage/"Provenance").mkdir()
     shutil.copytree(out,stage/"Provenance"/"BuiltValidation")
@@ -155,6 +164,7 @@ def main():
     final=build/"final extracted package"
     extract(package,final)
     workshop_session.verify(final/"WorkshopSession")
+    workshop_session.verify(final/"WorkshopSessionRefined")
     for name in BUNDLES:
         exercise(final/(name+".vst3"),"extracted")
     need(json.loads((final/"manifest.json").read_text())==manifest(final),"extracted payload changed")

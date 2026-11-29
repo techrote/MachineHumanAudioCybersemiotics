@@ -123,6 +123,15 @@ void dialogue_tests() {
     check(!a->adopt_stopped(s,48000),"unsorted event timeline rejected");
 }
 void performance_tests() {
+    // A repeated replacement can occur before the previous residue fades.
+    // Convex mixing bounds even a pathological constant, same-sign input.
+    Declick residue{};(void)residue.mix({.5,-.5});
+    for(unsigned i=0;i<100000;++i) {
+        if(i%3==0)residue.retire(192000);
+        const auto x=residue.mix({.5,-.5});
+        check(x.l<=.500000000001&&x.l>=.499999999999&&x.r>=-.500000000001&&x.r<=-.499999999999,
+              "repeated residue cannot accumulate");
+    }
     for(double sr:{8000.,44100.,48000.,96000.,192000.}) {
         auto sc=score(false);sc.count=1;auto& lane=sc.lanes[0];
         lane.phrase=make_phrase_document("a",1,PhrasePlaybackMode::OneShot);
@@ -149,7 +158,21 @@ void performance_tests() {
         check(p->active()==0&&p->tick().l==0,"poly residual finite");
         check(!p->note_on({2,0,60},0,1,sr*100),"completed one-shot seek remains silent");
         CompiledLane cl{};check(compile_lane(lane,sr,cl),"seek fixture compile");
-        cl.loop=true;double total=0;for(unsigned i=0;i<cl.count;++i)total+=cl.units[i].frames;
+        double total=0;for(unsigned i=0;i<cl.count;++i)total+=cl.units[i].frames;
+        // Irregular tempo boundaries. The independently accumulated reference
+        // clock must cross the authored one-shot extent within one step.
+        p->reset();check(p->note_on({6,0,60},0,.8),"timing fixture start");
+        constexpr std::array<double,4> bpms{{80.,240.,137.,60.}};
+        constexpr std::array<unsigned,4> blocks{{17u,251u,63u,109u}};
+        double elapsed=0,lastStep=0;unsigned blocksRun=0;
+        while(p->active()&&elapsed<cl.delay+total+8) {
+            const auto j=blocksRun++%4;check(p->set_tempo(bpms[j],true),"timing tempo");lastStep=bpms[j]/120.;
+            for(unsigned k=0;k<blocks[j]&&p->active();++k){safe(p->tick());elapsed+=lastStep;}
+        }
+        const double error=elapsed-(cl.delay+total);
+        check(!p->active()&&error>=-1e-5&&error<=lastStep+1e-5,"bounded cumulative tempo error");
+        std::cout<<"WORKSHOP_M5_TIMING rate="<<sr<<" blocks="<<blocksRun<<" reference_error_frames="<<error<<" last_step="<<lastStep<<"\n";
+        cl.loop=true;
         unsigned a=0,b=0;double af=0,bf=0,ad=0,bd=0;
         check(locate_lane(cl,cl.delay+7,a,af,ad)&&locate_lane(cl,cl.delay+total*10000+7,b,bf,bd)&&
               a==b&&af==bf&&ad==bd,"bounded loop seek modulo");
