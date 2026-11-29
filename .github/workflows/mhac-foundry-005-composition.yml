@@ -45,8 +45,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir inputs
-          gh api "/repos/${{ github.repository }}/actions/artifacts/${{ matrix.first }}/zip" > inputs/first.zip
-          gh api "/repos/${{ github.repository }}/actions/artifacts/${{ matrix.second }}/zip" > inputs/second.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.first }}/zip" > inputs/first.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.second }}/zip" > inputs/second.zip
       - name: Clone exact VST3 SDK
         run: |
           git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
@@ -64,7 +64,6 @@ jobs:
       - name: Exact artifact verification and four-instrument composition
         run: |
           python tools/experimental/tts-foundry/vst-tts-foundry-005-composition/compose.py "${{ matrix.platform }}" inputs four-vst composition
-          git rev-parse HEAD > composition/evidence-head.txt
       - uses: actions/upload-artifact@v4
         if: success()
         with:
