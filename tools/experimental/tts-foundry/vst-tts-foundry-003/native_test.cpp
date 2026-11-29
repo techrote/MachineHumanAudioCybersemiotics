@@ -122,6 +122,63 @@ void dialogue_tests() {
     s.generation=2;s.events[1].atMs=90000;
     check(!a->adopt_stopped(s,48000),"unsorted event timeline rejected");
 }
+void performance_tests() {
+    for(double sr:{8000.,44100.,48000.,96000.,192000.}) {
+        auto sc=score(false);sc.count=1;auto& lane=sc.lanes[0];
+        lane.phrase=make_phrase_document("a",1,PhrasePlaybackMode::OneShot);
+        for(unsigned i=0;i<lane.phrase.count;++i)
+            check(edit_phone(lane.phrase,i,Phone::A,400,0,0),"performance vowel");
+        lane.delayMs=50;
+        auto p=std::make_unique<Polyphoneme>();
+        check(p->adopt_stopped(sc,sr),"performance score");
+        check(p->note_on({1,0,60},0,.8,sr*.04),"seek into delay");
+        const auto delay=static_cast<unsigned>(std::llround(sr*.01));
+        for(unsigned i=0;i<delay;++i){auto x=p->tick();check(x.l==0&&x.r==0,"remaining delay");}
+        Stereo last{};double energy=0;
+        for(unsigned i=0;i<static_cast<unsigned>(sr*.03);++i){last=p->tick();safe(last);energy+=last.l*last.l;}
+        check(energy>1e-9,"post-delay seek signal");
+        check(p->note_on({1,0,72},0,.8),"explicit retrigger");
+        auto first=p->tick();
+        check(first.l==last.l&&first.r==last.r,"poly retrigger preserves previous mixed sample");
+        for(unsigned j=0;j<200;++j) {
+            check(p->note_on({1,0,60},0,.8),"rapid retrigger");
+            safe(p->tick());
+        }
+        p->all_notes_off();
+        for(unsigned j=0;j<static_cast<unsigned>(sr*.025);++j)safe(p->tick());
+        check(p->active()==0&&p->tick().l==0,"poly residual finite");
+        check(!p->note_on({2,0,60},0,1,sr*100),"completed one-shot seek remains silent");
+        CompiledLane cl{};check(compile_lane(lane,sr,cl),"seek fixture compile");
+        cl.loop=true;double total=0;for(unsigned i=0;i<cl.count;++i)total+=cl.units[i].frames;
+        unsigned a=0,b=0;double af=0,bf=0,ad=0,bd=0;
+        check(locate_lane(cl,cl.delay+7,a,af,ad)&&locate_lane(cl,cl.delay+total*10000+7,b,bf,bd)&&
+              a==b&&af==bf&&ad==bd,"bounded loop seek modulo");
+        Scenario dialogue{};dialogue.roleCount=2;dialogue.count=3;
+        for(unsigned i=0;i<3;++i) {
+            auto& e=dialogue.events[i];e.id=i+1;e.atMs=i*50;e.source=i==2?1:0;
+            e.knowledge=Knowledge::Asserted;e.overridePhrase=true;e.phrase=lane.phrase;
+        }
+        dialogue.events[1].target=1;dialogue.events[1].intent=Intent::Revision;
+        dialogue.events[2].target=2;dialogue.events[2].intent=Intent::Interrupt;
+        auto q=std::make_unique<SemanticVoices>();
+        check(q->adopt_stopped(dialogue,sr),"performance dialogue");
+        q->play();
+        for(unsigned i=0;i<static_cast<unsigned>(sr*.05);++i){last=q->tick();safe(last);}
+        check(q->owns_event(1),"pre-revision authority");
+        first=q->tick();safe(first);
+        check(first.l==last.l&&first.r==last.r&&!q->owns_event(1)&&q->owns_event(2),"revision declick and authority revocation");
+        q->play_at(sr*.125);
+        check(!q->owns_event(1)&&!q->owns_event(2)&&q->owns_event(3),"seek reconstructs contextual order");
+        energy=0;for(unsigned i=0;i<static_cast<unsigned>(sr*.03);++i){last=q->tick();safe(last);energy+=last.l*last.l;}
+        check(energy>1e-9,"seek fresh acoustic state");
+        q->release();check(!q->owns_event(3),"release revokes authority immediately");
+        first=q->tick();check(first.l==last.l&&first.r==last.r,"release continuity");
+        for(unsigned i=0;i<static_cast<unsigned>(sr*.005);++i)safe(q->tick());
+        check(!q->active()&&q->tick().l==0&&q->tick().r==0,"bounded semantic residue");
+        q->play_at(sr*100);check(q->tick().l==0&&!q->active(),"completed dialogue seek silence");
+    }
+    std::cout<<"WORKSHOP_M4_NATIVE_PASS bounded residues, immediate authority revocation, delay and loop seek, five rates\n";
+}
 void wire_tests() {
     auto s=score();
     auto bytes=encode_score(s);Score decoded{};
@@ -415,7 +472,7 @@ void workshop_m2_tests() {
     std::cout<<"WORKSHOP_M2_NATIVE_PASS timeline, rate, snap, range move, metadata, history, refusal\n";
 }
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
+    poly_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;

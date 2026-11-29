@@ -178,19 +178,19 @@ template<class T> class ProcessorT final:public AudioEffect {
         notes_.clear();midiTranspose_=0;transport_=false;positionValid_=false;transportSuppressed_=false;
     }
     void stop_notes() noexcept {
-        if constexpr(poly)engine_.all_notes_off();else engine_.cancel();
+        if constexpr(poly)engine_.all_notes_off();else engine_.release();
         notes_.clear();midiTranspose_=0;
     }
     void set_expression() noexcept {
         (void)engine_.set_tempo(tempo_,runtime_[2]>=.5);
         if constexpr(!poly)(void)engine_.set_transpose(std::clamp(24*runtime_[1]+midiTranspose_,-48.,48.));
     }
-    void start_score(unsigned auditionLane=capacity) noexcept {
+    void start_score(unsigned auditionLane=capacity,double elapsed=0) noexcept {
         reset_runtime();set_expression();
         if constexpr(poly) {
             for(unsigned i=0;i<engine_.lane_count();++i)if(auditionLane==capacity||auditionLane==i)
-                (void)engine_.note_on({static_cast<std::int32_t>(i+2000000000u),15,static_cast<std::uint8_t>(55+i*3),true},i,.82);
-        } else engine_.play();
+                (void)engine_.note_on({static_cast<std::int32_t>(i+2000000000u),15,static_cast<std::uint8_t>(55+i*3),true},i,.82,elapsed);
+        } else engine_.play_at(elapsed);
     }
     void adopt() noexcept {
         const auto* p=mailbox_.consume();
@@ -214,7 +214,19 @@ template<class T> class ProcessorT final:public AudioEffect {
         if(play) {
             if(transportSuppressed_)return;
             const bool jump=positionValid_&&expectedPosition_!=c->projectTimeSamples;
-            if(!transport_||jump)start_score();
+            if(!transport_||jump) {
+                // Authored time has an explicit project-zero origin.
+                // Tempo-synchronised material uses 120-BPM reference beats;
+                // without valid musical position do not invent a tempo map.
+                double elapsed=0;
+                if(runtime_[2]>=.5) {
+                    if((c->state&ProcessContext::kProjectTimeMusicValid)&&std::isfinite(c->projectTimeMusic)) {
+                        const double reference=c->projectTimeMusic*sampleRate_.load(std::memory_order_relaxed)*.5;
+                        if(std::isfinite(reference))elapsed=std::max(0.0,reference);
+                    }
+                } else elapsed=std::max(0.0,static_cast<double>(c->projectTimeSamples));
+                start_score(capacity,elapsed);
+            }
             transport_=true;
             positionValid_=c->projectTimeSamples<=std::numeric_limits<int64>::max()-d.numSamples;
             if(positionValid_)expectedPosition_=c->projectTimeSamples+d.numSamples;
@@ -238,7 +250,7 @@ template<class T> class ProcessorT final:public AudioEffect {
         } else {
             if(on) {notes_.press(key);midiTranspose_=int(key.pitch)-60;set_expression();engine_.play();}
             else if(notes_.release(key)) {
-                if(!notes_.count) {if(!transport_)engine_.cancel();midiTranspose_=0;}
+                if(!notes_.count) {if(!transport_)engine_.release();midiTranspose_=0;}
                 else midiTranspose_=int(notes_.keys[notes_.count-1].pitch)-60;
                 set_expression();
             }
@@ -320,7 +332,7 @@ public:
         return kResultOk;
     }
     uint32 PLUGIN_API getLatencySamples() override{return 0;}
-    uint32 PLUGIN_API getTailSamples() override{return poly?static_cast<uint32>(std::ceil(sampleRate_.load()*.02)):0;}
+    uint32 PLUGIN_API getTailSamples() override{return static_cast<uint32>(std::ceil(sampleRate_.load()*(poly?.02:declickSeconds)));}
     tresult PLUGIN_API getState(IBStream* s) override {
         std::lock_guard<std::mutex> lock(authorMutex_);return write_bytes(s,encode_plugin(snapshot_locked()));
     }

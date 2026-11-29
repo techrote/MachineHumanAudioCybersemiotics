@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -113,6 +114,36 @@ void transport_and_dense(IAudioProcessor* proc,ParamID first,double rate,int32 b
     }
     require(energy>1e-8,"transport start did not sound");
     ctx.projectTimeSamples+=100000;ctx.tempo=80;ok(proc->process(d),"transport seek + tempo change");
+    // Explicit valid musical position at the next discontinuity. Measure
+    // actual process callbacks under changing block sizes and dense gain points.
+    ctx.state|=ProcessContext::kProjectTimeMusicValid;
+    ctx.projectTimeSamples=0;ctx.projectTimeMusic=0;
+    std::vector<double> times;times.reserve(128);
+    double budgetRatio=0;unsigned misses=0;
+    for(unsigned j=0;j<128;++j) {
+        const int32 count=1+static_cast<int32>((j*37u)%static_cast<unsigned>(block));
+        d.numSamples=count;
+        ParameterChanges dense(1);auto* g=dense.addParameterData(first,qi);require(g,"performance gain");
+        for(int32 i=0;i<count;++i)ok(g->addPoint(i,.65+.2*(i%2),pi),"performance dense point");
+        d.inputParameterChanges=&dense;
+        const auto t0=std::chrono::steady_clock::now();
+        ok(proc->process(d),"irregular actual module process");
+        const double us=std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-t0).count();
+        const double budget=count*1000000.0/rate;
+        times.push_back(us);budgetRatio=std::max(budgetRatio,us/budget);if(us>budget)++misses;
+        for(int32 i=0;i<count;++i)require(std::isfinite(l[static_cast<std::size_t>(i)])&&std::isfinite(r[static_cast<std::size_t>(i)]),"irregular finite");
+        ctx.projectTimeSamples+=count;ctx.projectTimeMusic+=count*ctx.tempo/(60*rate);
+        if(j==63)ctx.tempo=160;
+    }
+    d.inputParameterChanges=nullptr;d.numSamples=block;
+    std::sort(times.begin(),times.end());
+    std::cout<<"WORKSHOP_M4_PROCESS_PROFILE "<<first<<" callbacks="<<times.size()<<" p50_us="<<times[64]
+             <<" p99_us="<<times[126]<<" max_us="<<times.back()<<" max_budget_ratio="<<budgetRatio<<" misses="<<misses<<"\n";
+    if(first==2400) {
+        ctx.projectTimeSamples+=static_cast<int64>(rate*1000);ctx.projectTimeMusic=2000;
+        ok(proc->process(d),"actual module seek past dialogue");
+        require(std::all_of(l.begin(),l.end(),[](double x){return x==0;}),"past-end seek must not restart dialogue");
+    }
     ctx.state=ProcessContext::kTempoValid;
     for(unsigned j=0;j<blocks_for(std::uint64_t(proc->getTailSamples())+std::uint64_t(block)*2,block);++j)ok(proc->process(d),"transport stop");
     require(std::all_of(l.begin(),l.end(),[](double v){return v==0;}),"transport stop tail");
