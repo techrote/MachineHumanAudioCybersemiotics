@@ -1,0 +1,58 @@
+name: MHAC TTS four-instrument partial assembly
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-four-instrument-collection/**'
+      - '.github/workflows/mhac-tts-four-instrument-collection.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assembly:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: windows-x64
+            first: 15326294815
+            second: 15321228636
+          - os: ubuntu-latest
+            platform: linux-x86_64
+            first: 15326706757
+            second: 15320844667
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact checkout and negative controls
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          cd tools/experimental/tts-foundry/vst-tts-four-instrument-collection
+          python -m unittest -v
+      - name: Recover exact upstream artifact ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p 'collection inputs'
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.first }}/zip" > 'collection inputs/first.zip'
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.second }}/zip" > 'collection inputs/second.zip'
+      - name: Authenticate and assemble (no module execution)
+        run: |
+          mkdir -p 'collection output'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --first-wave 'collection inputs/first.zip' --second-wave 'collection inputs/second.zip' --output 'collection output/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --verify 'collection output/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}
+          path: collection output/*
+          if-no-files-found: error

@@ -1,0 +1,42 @@
+# Integration and admission ledger — 2026-11-29
+
+Draft/HOLD; no merge or release. Base frozen first-wave #838 application 672c3384f9c0162eb4fb83f7ec4685e7aee2ab23.
+Artifact-driven convergence only: no merge of the #837 source tree or changes to
+either frozen branch. M3 b0ad3689c256aea4c210af00354d8dcb99e5263d admitted as the exact qualified second-wave input,
+not the advancing #837 M4 head 6b722a5ba594cd5c1be6994daa366ed97ac4bdbd.
+
+#838 first-wave 5/5 + integrity PASS; #837 M3 native 3/3, modules 2/2, integrity
+PASS; prior independent audit reports both platforms rehashed. This branch
+checks downloaded outer and inner hashes anew in the scoped assembly workflow.
+Frozen #819 and #827 candidate catalogue inventories are compared for eight
+new CID and four bundle-name collisions. No other candidate is admitted here.
+
+#836 reconciled F3-R01 coherent completed-block state and restore epoch;
+R02 exact displaced mailbox receipt; R03 isolated host/internal note identity;
+R04 lifecycle suppression reset; R05 trailing-state refusal; R06 exact two-class
+metadata and packaging. M3 includes transient selected-lane audition, generation
+guard, actual channel-1 host automation, original four-track MIDI and two real
+stems, actual Windows editor gestures, raw float32 module captures. F3-Q04 is
+partially addressed for second-wave raw captures; Q01, Q02, Q03, Q05 and full
+four-engine replay remain open. Linux attached editor and Windows screenshot
+availability are not established. #832 independent application-host campaign
+009 aggregate FAIL, campaign 010 separate; do not duplicate or relax it.
+
+Next corrective tranche:
+1. Add a source-pinned SDK first-wave schedule renderer using the actual
+   module factory, controller text/trajectory state and standard PresetFile.
+   Render the existing M3 LOGOS and ARTICULUM frame schedules, original authored
+   plans and authentic standard presets; preserve original M3 score and stems.
+2. Re-render all four extracted modules with sample-offset events at 48 kHz,
+   1,536,000 frames, real latency/tail and peak receipts. Validate stopped
+   save/reload, cancellation, foreign CID, rate/block and malformed state.
+   Use a documented explicit gain matrix for the stereo mix; retain raw stems.
+3. Verify the final combined archive on Windows and Linux, actual host/editor
+   probes, clean extraction to spaces, and independent archive-byte audit.
+   No collection-qualified PASS until those gates complete.
+4. #831/#832: use the exact original admitted upstream artifacts (IDs in lock)
+   until this collection has its own actual module receipts. #834/#835:
+   consume original raw evidence with existing scope. #607: no catalogue admission
+   until separate review and owner approval; attach verified collection pins then.
+
+No specialist subagent or physical hardware access was available in this session.
