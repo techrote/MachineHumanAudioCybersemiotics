@@ -50,11 +50,37 @@ jobs:
           $actual = (git rev-parse "HEAD:$prefix").Trim()
           if ($LASTEXITCODE -or $actual -ne $candidate) { throw 'Exact cumulative candidate tree mismatch; require fresh review and pins' }
           $archive = Join-Path $root 'MHAC-v79-072-Cumulative-v1-HOLD.zip'
-          git archive --format=zip "--output=$archive" "HEAD:$prefix"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Subtree git archive can apply CRLF conversion. Stage raw committed
+          # Git blobs instead; verify complete ZIP inventory and bytes before admission.
           @'
-          import hashlib,json,pathlib,shutil,sys,zipfile
-          root=pathlib.Path(sys.argv[1]); archive=pathlib.Path(sys.argv[2])
+          import hashlib,json,pathlib,shutil,subprocess,sys,zipfile
+          root=pathlib.Path(sys.argv[1]); archive=pathlib.Path(sys.argv[2]); tree=sys.argv[3]
+          expected={}
+          for row in subprocess.check_output(['git','ls-tree','-r','-z',tree]).split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1)
+              mode,kind,oid=meta.decode('ascii').split()
+              if kind!='blob' or mode not in ('100644','100755'):
+                  raise ValueError('non-regular archive source '+repr(name))
+              expected[name.decode('utf-8')]=oid
+          if len(expected)!=70: raise ValueError('cumulative candidate inventory mismatch')
+          def raw_blob(oid):
+              return subprocess.check_output(['git','cat-file','blob',oid])
+          with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as z:
+              for name,oid in sorted(expected.items()):
+                  z.writestr(name,raw_blob(oid))
+          archive_evidence={}
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None: raise ValueError('archive CRC failure')
+              names=[i.filename for i in z.infolist() if not i.is_dir()]
+              if len(names)!=len(set(names)) or set(names)!=set(expected):
+                  raise ValueError('archive file inventory mismatch')
+              for name,oid in expected.items():
+                  raw=raw_blob(oid)
+                  if z.read(name)!=raw: raise ValueError('archive byte mismatch '+name)
+                  archive_evidence[name]={'git_blob':oid,'sha256':hashlib.sha256(raw).hexdigest()}
+          (root/'archive-byte-receipt.json').write_text(json.dumps({'candidate_tree':tree,'files':archive_evidence,'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest()},indent=2)+'\n',encoding='utf-8')
+          print('PASS exact 70 archived Git blob bytes')
           pkg=root/'clean owner package'; pkg.mkdir()
           with zipfile.ZipFile(archive) as z:
               if z.testzip() is not None: raise RuntimeError('archive CRC failure')
@@ -83,7 +109,7 @@ jobs:
           evidence['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
           (root/'stage-receipt.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf-8')
           print('PASS exact 62 source placements, source and manifest negative controls')
-          '@ | python - $root $archive
+          '@ | python - $root $archive $actual
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git rev-parse HEAD | Out-File (Join-Path $root 'workflow-head.txt') -Encoding utf8
           $actual | Out-File (Join-Path $root 'candidate-tree.txt') -Encoding utf8
