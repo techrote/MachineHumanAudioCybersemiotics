@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "base": "495a98ca12bae467a507031f04931aa4254b1866",
-  "mission": "VST-MAINLINE-CONSOLIDATION-001",
-  "scope": "frozen implementation inventory with six source subtree adapter state-exchange corrections and two inactive-aux integration compatibility repairs; not accepted until fresh combined tests and independent review",
+  "mission": "VST-MAINLINE-CUMULATIVE-SUCCESSOR-001",
+  "scope": "HOLD: staged exact Guest 0.4.0 source plus Axis Memory 0.1.0 additions; 15 other frozen foundation plugin implementations preserved. Full fresh combined qualification and independent acceptance required.",
   "sdk": {
     "root": "9fad9770f2ae8542ab1a548a68c1ad1ac690abe0",
     "gitlinks": {
@@ -70,16 +70,29 @@
     },
     {
       "pr": 623,
-      "source": "d353a21780379b127bec4f3bbcaf2f78392ff813",
+      "source": "52d2db48857bf8534fba2e440f5bea33e538cd0c",
       "path": "tools/experimental/instrument-foundry/guest-organ-622",
-      "tree": "708115a7d50ff66b12ddaf102f72741311ef62a3",
+      "tree": "eadbd0f74c906a229eaae9f3699486c273b97dfe",
       "original_workflow": ".github/workflows/mhac-guest-organ-windows.yml",
-      "original_workflow_sha": "4d799c419a5d42887108285997733bad8030800f",
+      "original_workflow_sha": "8c6edca731421b6d6df9aa82616cd9a225ff43cf",
       "release_workflow": "mhac-guest-organ-windows.yml",
-      "windows_run": 45747487281,
-      "integrity_run": 45747487340,
-      "integration_tree": "d7fff143679f30b17a7c33e9fed7142779426cb4",
-      "integration_correction": "Audio-owned fixed-size state exchange, block-boundary restore, coherent saved patch. Original DSP, CIDs, state wire format preserved. Narrow inactive negotiated mono auxiliary zero-channel/null host profile accepted, as in Three Winters #726; original bus maximum, active/main and pointer checks retained."
+      "windows_run": 46223272949,
+      "integrity_run": 46223272822,
+      "integration_tree": "eadbd0f74c906a229eaae9f3699486c273b97dfe",
+      "integration_correction": "Standalone helper copies match frozen shared helpers exactly; frozen release trigger retained and corrected extracted-package qualification adopted.",
+      "predecessor_snapshot": {
+        "pr": 623,
+        "source": "d353a21780379b127bec4f3bbcaf2f78392ff813",
+        "path": "tools/experimental/instrument-foundry/guest-organ-622",
+        "tree": "708115a7d50ff66b12ddaf102f72741311ef62a3",
+        "original_workflow": ".github/workflows/mhac-guest-organ-windows.yml",
+        "original_workflow_sha": "4d799c419a5d42887108285997733bad8030800f",
+        "release_workflow": "mhac-guest-organ-windows.yml",
+        "windows_run": 45747487281,
+        "integrity_run": 45747487340,
+        "integration_tree": "d7fff143679f30b17a7c33e9fed7142779426cb4",
+        "integration_correction": "Audio-owned fixed-size state exchange, block-boundary restore, coherent saved patch. Original DSP, CIDs, state wire format preserved. Narrow inactive negotiated mono auxiliary zero-channel/null host profile accepted, as in Three Winters #726; original bus maximum, active/main and pointer checks retained."
+      }
     },
     {
       "pr": 627,
@@ -180,7 +193,25 @@
       "original_workflow_sha": "fe78ee72fc8d1bed49ff99ab0868ea6dd9f1be99",
       "release_workflow": "mhac-counterfactual-resonator-windows.yml",
       "windows_run": 46086268207,
-      "integrity_run": 46086268113
+      "integrity_run": 46086268113,
+      "integration_tree": "d34c3346266e9d5a83cf22f289dabfb9fdd8adcb",
+      "axis_source": "6f495d71b18cbb6ed52aa6f6e608848a681e83f7",
+      "axis_windows_run": 46214722621,
+      "axis_integrity_run": 46214722635,
+      "axis_original_workflow_sha": "e14094198c319d4ac36cf7e81270f4115dba1fb8",
+      "axis_files": {
+        "AXIS-MEMORY.md": "6af5d8b0de6970d709da964c1dac75f90915e0e0",
+        "AXIS-VST3.md": "59007474a03cf2cd80b89c5786d1748a0e9e039b",
+        "axis_host.hpp": "d7ecd9a27d7ba4484c2a494b7c18f7345e916c0f",
+        "axis_host_test.cpp": "44f8fdbc569cb2bd9400fa06f6cfccfb873e04ba",
+        "axis_memory.hpp": "f30a1888203966a97e0a4480d31fdebae7396bc0",
+        "axis_memory_test.cpp": "2b952d734b26e5a660042946e821a9c2d42c60a1",
+        "axis_plugin.cpp": "d276f79bf2dbbc5991cffb7179abaf2247e5ee0c",
+        "axis_presets.cpp": "99d5a6cb4a39af26ae0b57a2755c1bba62416bb0",
+        "axis_sdk_replay.cpp": "b394d5394e1f1afa28222ebac04199422ae65636",
+        "verify_moduleinfo.py": "2b1dc90d59007d4d20bae675ad45b136d8ba6e0d"
+      },
+      "integration_correction": "Axis-only source addition and scoped build/qualification additions; Counterfactual Resonator 0.2.0 and Bank 0.2.0 implementations, replay and parameter contract retained. Excludes later Bank budget/key/adapter changes."
     }
   ],
   "stacks": [
@@ -360,8 +391,8 @@
       "name": "Guest Organ",
       "bundle": "MHACGuestOrgan.vst3",
       "kind": "Instruments",
-      "version": "0.3.1",
-      "bundle_version": "0.3.1",
+      "version": "0.4.0",
+      "bundle_version": "0.4.0",
       "classes": {
         "Audio Module Class": "5CB726D194DA4CEFAE0F5035B66D1478",
         "Component Controller Class": "6B53AF1258934F5EACCCEA119A27AB09"
@@ -382,10 +413,10 @@
       "validator": "validator.txt",
       "artifact": "MHACGuestOrgan-Windows-x64",
       "historical": {
-        "run_id": 45747487281,
-        "artifact_id": 15083723526,
-        "sha256": "8f8f7c85e3552608e74f0024bc9c835bd8cd933054c7531e7163de77c06dbd00",
-        "source": "d353a21780379b127bec4f3bbcaf2f78392ff813"
+        "run_id": 46223272949,
+        "artifact_id": 15294857231,
+        "sha256": "127fb52ac8d97e3453f9a7b8c2fc7ce006392dc03c2f314dbfc0f810b012335d",
+        "source": "52d2db48857bf8534fba2e440f5bea33e538cd0c"
       }
     },
     {
@@ -732,6 +763,40 @@
         "sha256": "a718d3d7a137f526fc425217b73373513586dbf41713748bf17da14f061063d5",
         "source": "ae5010fb7f50088095114581b9469c55bb8d315f"
       }
+    },
+    {
+      "pr": 749,
+      "name": "Axis Memory",
+      "bundle": "MHACAxisMemory.vst3",
+      "kind": "Effects",
+      "version": "0.1.0",
+      "bundle_version": "0.1.0",
+      "classes": {
+        "Audio Module Class": "BA382D3588BA4CE49F2AC29CE1ADEF4E",
+        "Component Controller Class": "978B5FAF16CD4A7C826BA2A7026566DC"
+      },
+      "parameter_ids": [
+        2100,
+        2101,
+        2102,
+        2103,
+        2104,
+        2105,
+        2106,
+        2107,
+        2108,
+        2109,
+        2110,
+        2111
+      ],
+      "validator": "axis-validator.txt",
+      "artifact": "MHACAxisMemory-Windows-x64",
+      "historical": {
+        "run_id": 46214722621,
+        "artifact_id": 15290713481,
+        "sha256": "3c717af2f0b15058675be73d71a034e33aecae6046add1fa1ac0def68235d3cb",
+        "source": "6f495d71b18cbb6ed52aa6f6e608848a681e83f7"
+      }
     }
   ],
   "known_limits": [
@@ -777,5 +842,6 @@
       "local_asan_ubsan": "PASS",
       "scope": "source-derived host profile; actual corrected Windows modules pending"
     }
-  }
+  },
+  "predecessor": "df0175aa80487423d3dc9048e98b5de3c2bb1ad5"
 }
