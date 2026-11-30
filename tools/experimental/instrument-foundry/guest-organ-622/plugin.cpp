@@ -1,5 +1,5 @@
-#include "../../vst-mainline/state_bridge.hpp"
-#include "../../vst-mainline/inactive_aux.hpp"
+#include "state_bridge.hpp"
+#include "inactive_aux.hpp"
 #include "control.hpp"
 #include <type_traits>
 #include "public.sdk/source/vst/vstaudioeffect.h"
@@ -37,6 +37,7 @@ struct Events {
             if(event.busIndex==0){
                 if(event.type==Event::kNoteOnEvent){const auto& n=event.noteOn;const int k=key(n.noteId,n.channel,n.pitch);if(n.velocity>0)e.on(k,n.pitch,n.tuning,n.velocity);else e.off(k);}
                 if(event.type==Event::kNoteOffEvent){const auto& n=event.noteOff;e.off(key(n.noteId,n.channel,n.pitch));}
+                if(event.type==Event::kPolyPressureEvent){const auto& n=event.polyPressure;e.pressure(key(n.noteId,n.channel,n.pitch),n.pressure);}
             }
             next();
         }
@@ -141,7 +142,7 @@ public:
 }
 BEGIN_FACTORY_DEF("MHAC","https://github.com/techrote/MachineHumanAudioCybersemiotics","")
 DEF_CLASS2(INLINE_UID_FROM_FUID(processorID),PClassInfo::kManyInstances,kVstAudioEffectClass,
-"MHAC Guest Organ",Vst::kDistributable,"Instrument|Synth","0.3.1",kVstVersionString,Processor::create)
+"MHAC Guest Organ",Vst::kDistributable,"Instrument|Synth","0.4.0",kVstVersionString,Processor::create)
 DEF_CLASS2(INLINE_UID_FROM_FUID(controllerID),PClassInfo::kManyInstances,kVstComponentControllerClass,
-"MHAC Guest Organ Controller",0,"","0.3.1",kVstVersionString,Controller::create)
+"MHAC Guest Organ Controller",0,"","0.4.0",kVstVersionString,Controller::create)
 END_FACTORY
