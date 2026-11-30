@@ -1,0 +1,86 @@
+name: MHAC Bespoke Linux editor fault diagnostic
+
+on:
+  pull_request:
+    branches: [mhac-vst-independent-hosts-001]
+    paths:
+      - '.github/workflows/mhac-linux-editor-fault-witness.yml'
+      - 'tools/experimental/vst-host-qualification/reporting/linux-editor-fault-witness/**'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  diagnostic:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'mhac-831/linux-editor-fault-witness'
+    name: Bespoke Linux debugger only (not native qualification)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      PYTHONUTF8: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - name: Checkout immutable diagnostic head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: techrote/MachineHumanAudioCybersemiotics
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+      - name: Infrastructure provenance
+        env:
+          EXPECTED_INFRASTRUCTURE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          q=tools/experimental/vst-host-qualification
+          python "$q/orchestration/infrastructure_receipt.py" --output host-evidence/infrastructure.json
+          sha256sum .github/workflows/mhac-linux-editor-fault-witness.yml > host-evidence/debugger-workflow.sha256
+          git diff --exit-code 757ff098dbc074ea0635d1dee811eaed06aac0af -- "$q/adapters" "$q/orchestration" "$q/fixtures" "$q/HOST-LOCK.json"
+      - name: Linux build, debugger and isolated display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config ninja-build libboost-dev \
+            libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
+            libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \
+            libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 libpangocairo-1.0-0 gdb
+          python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
+          gdb --version > host-evidence/gdb-version.txt
+          gdb --nx --nh --batch -ex 'python import sys; print(sys.version)' >> host-evidence/gdb-version.txt
+      - name: Diagnostic and graphical boundary tests
+        run: |
+          q=tools/experimental/vst-host-qualification
+          python -m unittest discover -s "$q/reporting/linux-editor-fault-witness" -v
+          python -m unittest discover -s "$q/orchestration/graphical_tests" -v
+      - name: Build actual pinned Bespoke host
+        run: |
+          python tools/experimental/vst-host-qualification/orchestration/build_host.py \
+            --host bespoke --root .mhac-hosts/bespoke --output host-evidence/host-build.json --jobs 3
+      - name: One authenticated native save under GDB
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          q=tools/experimental/vst-host-qualification
+          xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+            python "$q/orchestration/linux_graphical_session.py" \
+            --output host-evidence/debugger-display --timeout 360 -- \
+            python "$q/reporting/linux-editor-fault-witness/run_debugger.py" \
+            --host-receipt host-evidence/host-build.json --output host-evidence/debugger
+      - name: Retain diagnostic and adverse evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bespoke-linux-editor-fault-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            host-evidence/
+            !host-evidence/**/input/actions-artifact.zip
+            !host-evidence/**/input/outer/**
+            !host-evidence/**/input/distribution/**
+            !host-evidence/**/isolated/**
+          if-no-files-found: error
+          retention-days: 30
