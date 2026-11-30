@@ -14,6 +14,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 using namespace Steinberg;
 using namespace Steinberg::Vst;

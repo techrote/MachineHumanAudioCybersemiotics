@@ -51,6 +51,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Preset delivery and native import admission regressions
+        run: |
+          py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p 'test_counterfactual_delivery.py'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p 'test_cr_import_receipt.py'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Collect only successful exact-checkout packages
         env:
           GH_TOKEN: ${{ github.token }}

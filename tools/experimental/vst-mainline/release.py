@@ -2,6 +2,7 @@
 import argparse, hashlib, io, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, wave, zipfile
 from pathlib import Path, PurePosixPath
 from counterfactual_delivery import BUNDLE as CR_BUNDLE, EXPECTED as CR_EXPECTED, require_bank as require_cr_bank
+from cr_import_receipt import require_import_receipt
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))
 def require(condition, message):
@@ -158,8 +159,7 @@ def finish(out,archive):
     bank = out / "Presets" / CR_BUNDLE
     require_cr_bank(cr[0]["version"], [p.relative_to(bank).as_posix() for p in bank.rglob("*") if p.is_file()], lambda n: (bank/n).read_bytes())
     import_log=(out/"Qualification"/"sdk-cr-import.txt").read_text(encoding="utf-8-sig")
-    imported=re.findall(r"^SDK_CR_IMPORT_PASS file=(.+?\.vstpreset) component=12 controller=8 negative=2 stereo_frames=1024 delta=([^\s]+)\s*$",import_log,re.M)
-    require(len(imported)==8 and {n for n,_ in imported}=={Path(n).name for n in CR_EXPECTED} and all(0<=float(d)<=1e-6 for _,d in imported) and "SDK_CR_IMPORT_FAIL" not in import_log,"actual canonical preset import evidence")
+    require_import_receipt(import_log, CR_EXPECTED)
     catalogue=["# MHAC VST3 catalogue","","Source: "+manifest["source"],"","| Plugin | Type | Class version | Windows binary SHA-256 |","|---|---|---|---|"]
     catalogue.extend("| "+p["name"]+" | "+p["kind"]+" | "+p["version"]+" | "+p["binary_sha256"]+" |" for p in manifest["plugins"])
     (out/"Catalogue"/"README.md").write_text("\n".join(catalogue)+"\n",encoding="utf-8")
