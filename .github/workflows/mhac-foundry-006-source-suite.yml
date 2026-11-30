@@ -6,6 +6,10 @@ on:
       - 'tools/experimental/tts-foundry/vst-tts-foundry-001/**'
       - 'tools/experimental/tts-foundry/vst-tts-foundry-003/**'
       - '.github/workflows/mhac-foundry-006-source-suite.yml'
+      - 'tools/experimental/vst-mainline/release-request.json'
+  push:
+    branches: [main]
+    paths: ['tools/experimental/vst-mainline/release-request.json']
   workflow_dispatch:
 permissions:
   contents: read

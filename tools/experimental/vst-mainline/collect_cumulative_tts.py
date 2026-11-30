@@ -128,7 +128,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('out', type=Path)
     p.add_argument('--source', required=True)
-    p.add_argument('--event', required=True, choices=('pull_request','workflow_dispatch'))
+    p.add_argument('--event', required=True, choices=('pull_request','workflow_dispatch','push'))
     p.add_argument('--suite-zip', required=True, type=Path)
     a = p.parse_args()
     def git(*args):
