@@ -1,0 +1,115 @@
+name: MHAC Foundry 006 unified source suite
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-006-suite/**'
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-001/**'
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-003/**'
+      - '.github/workflows/mhac-foundry-006-source-suite.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mhac-foundry-006-source-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            mode: native
+          - os: ubuntu-latest
+            mode: native
+          - os: ubuntu-latest
+            mode: sanitizer
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify literal source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Build and run both native projects
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-006-suite/suite.py ${{ matrix.mode }} --build suite-native --jobs 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHAC-006-${{ matrix.os }}-${{ matrix.mode }}
+          path: |
+            suite-native/*.json
+            suite-native/*/Testing/Temporary/LastTest.log
+            suite-native/*/specimens/
+          if-no-files-found: warn
+  modules:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify literal source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Clone exact shared SDK
+        shell: bash
+        run: |
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
+          git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
+      - name: Install SDK build and runtime dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
+      - name: Build and qualify both pairs from the same checkout
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-006-suite/suite.py vst3 --build suite-vst --sdk "${{ runner.temp }}/vst3sdk" --jobs 2
+      - name: Preserve inherited clean Linux first-wave runtime gate
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          docker run --rm -v "$PWD/suite-vst/first/final extracted package:/fresh audition:ro" \
+            -w "/fresh audition" "ubuntu:$VERSION_ID" bash -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends libstdc++6 libgcc-s1 libx11-6 libx11-xcb1 libfreetype6 libwayland-client0 libxcb1 libxcb-util1 libxcb-cursor0 libxcb-keysyms1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libglib2.0-0t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libfontconfig1 libgtkmm-3.0-1t64
+              for f in Utilities/mhac_tts_audition MHACLogos.vst3/Contents/x86_64-linux/MHACLogos.so MHACArticulum.vst3/Contents/x86_64-linux/MHACArticulum.so; do
+                deps="$(ldd "$f")"
+                printf "%s\n" "$deps"
+                if printf "%s\n" "$deps" | grep -q "not found"; then exit 1; fi
+              done
+              ./Utilities/mhac_tts_audition ./MHACLogos.vst3 logos "the word grows a mouth" /tmp/logos.wav 57 3
+              ./Utilities/mhac_tts_audition ./MHACArticulum.vst3 articulum "the word grows a mouth" /tmp/articulum.wav 57 3
+              test -s /tmp/logos.wav && test -s /tmp/articulum.wav
+              echo CLEAN_LINUX_RUNTIME_PASS
+            ' 2>&1 | tee suite-vst/first/validation/clean-linux-runtime.txt
+          grep -q CLEAN_LINUX_RUNTIME_PASS suite-vst/first/validation/clean-linux-runtime.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: MHAC-006-SOURCE-QUALIFICATION-${{ runner.os }}
+          path: |
+            suite-vst/*.json
+            suite-vst/first/MHAC-VST-TTS-FOUNDRY-002.zip
+            suite-vst/second/MHAC-VST-TTS-FOUNDRY-003.zip
+            suite-vst/*/source-head.txt
+            suite-vst/*/validation/*.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: MHAC-006-SOURCE-ADVERSE-${{ runner.os }}
+          path: |
+            suite-vst/*.json
+            suite-vst/*/source-head.txt
+            suite-vst/*/validation/*.txt
+            suite-vst/*/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
