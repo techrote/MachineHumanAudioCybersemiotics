@@ -1,6 +1,7 @@
 """Bounded exact-checkout Windows collection; never relabel historical binaries."""
 import argparse, hashlib, io, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, wave, zipfile
 from pathlib import Path, PurePosixPath
+from counterfactual_delivery import BUNDLE as CR_BUNDLE, require_bank as require_cr_bank
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))
 def require(condition, message):
@@ -78,6 +79,8 @@ def audit(p,raw,source,digest,out=None):
         ids=sorted({int(i) for i in re.findall(r"Parameter \d+ \(id=(\d+)\)",log)})
         require(ids==sorted(p["parameter_ids"]),"parameter IDs "+str(ids))
         probe_receipt(z,p)
+        if out is not None and bundle == CR_BUNDLE:
+            require_cr_bank(p["version"], names, z.read)
         counts={"presets":0,"custom_states":0,"audio":0}
         for n in names:
             data=z.read(n); suffix=Path(n).suffix.lower()
@@ -150,6 +153,10 @@ def finish(out,archive):
     sdklog=(out/"Qualification"/"sdk-concurrent-state.txt").read_text(encoding="utf-8-sig")
     require(sdklog.count("SDK_CONCURRENT_STATE_PASS ")==7,"expected seven corrected module state probes")
     manifest=json.loads((out/"Catalogue"/"catalogue.json").read_text(encoding="utf-8"))
+    cr = [p for p in manifest["plugins"] if p["bundle"] == CR_BUNDLE]
+    require(len(cr) == 1, "Counterfactual catalogue entry")
+    bank = out / "Presets" / CR_BUNDLE
+    require_cr_bank(cr[0]["version"], [p.relative_to(bank).as_posix() for p in bank.rglob("*") if p.is_file()], lambda n: (bank/n).read_bytes())
     catalogue=["# MHAC VST3 catalogue","","Source: "+manifest["source"],"","| Plugin | Type | Class version | Windows binary SHA-256 |","|---|---|---|---|"]
     catalogue.extend("| "+p["name"]+" | "+p["kind"]+" | "+p["version"]+" | "+p["binary_sha256"]+" |" for p in manifest["plugins"])
     (out/"Catalogue"/"README.md").write_text("\n".join(catalogue)+"\n",encoding="utf-8")

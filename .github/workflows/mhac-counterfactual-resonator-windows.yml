@@ -86,6 +86,10 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & build-core/Release/counterfactual_probe.exe --render delivery
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/experimental/vst-mainline/test_counterfactual_delivery.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & build-core/Release/counterfactual_presets.exe delivery
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($part in @('base','pluginterfaces','public.sdk','cmake','doc','tutorials','vstgui4')) {
             $root = Join-Path $env:SDK380 $part
             Get-ChildItem $root -File | Where-Object { $_.Name -match '^(LICENSE|NOTICE|COPYING)([.-]|$)' } | ForEach-Object { Copy-Item $_.FullName ("delivery/SDK-" + $part + "-" + $_.Name) }
