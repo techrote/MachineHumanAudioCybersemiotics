@@ -107,6 +107,8 @@ def build(package, expected_sha, source, out):
     for group in sorted({r['group'] for r,_ in clips}):
         page.append(f'<article><h3>{esc(group)}</h3>')
         for r,_ in clips:
+            if r['group'] != group:
+                continue
             page.append(f"<div>{esc(r['original'][len(ROOT):])} ({r['frames']/48000:.2f} s)<audio controls preload=\"none\" src=\"{r['preview']}\"></audio></div>")
         page.append('</article>')
     page.append('<p><a href="receipt.json">Source and derivative hashes</a></p><script>document.addEventListener("play",e=>{if(e.target.tagName==="AUDIO")document.querySelectorAll("audio").forEach(a=>{if(a!==e.target)a.pause()})},true)</script></html>')
