@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "campaign_id": "mhac-831-exact-841-stopped-save-windows",
+  "sequence": 1,
+  "disposition": "Draft/HOLD targeted infrastructure witness only",
+  "platforms": {
+    "windows-x64": {
+      "cases": [
+        "fixtures/instruments/golden-receipt-windows-48k-256-841-stopped.json",
+        "fixtures/effects/freeze-socket-windows-48k-256-841-stopped.json"
+      ]
+    }
+  },
+  "deferred": {
+    "scope": "Only fresh exact #841 Windows stopped-save cases; existing #819 failures and all other host/platform evidence remain unchanged. Run Element and Bespoke separately; do not dispatch unchanged four-lane request. Zero-frame causal trace is a separate diagnostic, not part of these fixtures."
+  }
+}
