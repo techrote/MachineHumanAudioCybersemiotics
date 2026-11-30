@@ -49,4 +49,10 @@ if(MHAC_VST3_SDK)
     target_compile_definitions(mhac_state_probe PRIVATE NOMINMAX)
     target_include_directories(mhac_state_probe PRIVATE "${SDK_ROOT}")
     target_link_libraries(mhac_state_probe PRIVATE sdk_hosting Threads::Threads)
+    add_executable(mhac_cr_import_probe sdk_cr_import_probe.cpp
+        "${SDK_ROOT}/public.sdk/source/vst/hosting/module_win32.cpp"
+        "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp")
+    target_compile_definitions(mhac_cr_import_probe PRIVATE NOMINMAX)
+    target_include_directories(mhac_cr_import_probe PRIVATE "${SDK_ROOT}")
+    target_link_libraries(mhac_cr_import_probe PRIVATE sdk_hosting sdk_common Threads::Threads)
 endif()

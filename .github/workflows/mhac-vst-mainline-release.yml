@@ -70,7 +70,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cmake -S tools/experimental/vst-mainline -B build-sdk -A x64 "-DMHAC_VST3_SDK=$sdk"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cmake --build build-sdk --config Release --target mhac_state_probe --parallel 2
+          cmake --build build-sdk --config Release --target mhac_state_probe mhac_cr_import_probe --parallel 2
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $probe = @(Get-ChildItem build-sdk -Recurse -File -Filter mhac_state_probe.exe)
           if ($probe.Count -ne 1) { throw 'Expected exactly one SDK state probe' }
@@ -85,6 +85,20 @@ jobs:
             if ($LASTEXITCODE) { $failedProbes += $p.bundle }
           }
           if ($failedProbes.Count -ne 0) { throw ("Failed SDK probes: " + ($failedProbes -join ", ")) }
+      - name: Actual Windows standard preset import
+        shell: pwsh
+        run: |
+          $probe = @(Get-ChildItem build-sdk -Recurse -File -Filter mhac_cr_import_probe.exe)
+          if ($probe.Count -ne 1) { throw 'Expected exactly one SDK preset import probe' }
+          $bundle = (Resolve-Path 'delivery/VST3/Effects/MHACCounterfactualResonator.vst3').Path
+          $bank = @(Get-ChildItem 'delivery/Presets/MHACCounterfactualResonator.vst3/Presets' -File -Filter '*.vstpreset' | Sort-Object Name)
+          if ($bank.Count -ne 8) { throw 'Expected eight canonical presets' }
+          $failed = @()
+          foreach ($p in $bank) {
+            & $probe[0].FullName $bundle $p.FullName 2>&1 | Tee-Object -Append delivery/Qualification/sdk-cr-import.txt
+            if ($LASTEXITCODE) { $failed += $p.Name }
+          }
+          if ($failed.Count -ne 0) { throw ("Failed preset imports: " + ($failed -join ", ")) }
       - name: Actual Windows module and cross-plugin tests
         run: py -3.12 tools/experimental/vst-mainline/host_probe.py delivery
       - name: Deterministic verified archive

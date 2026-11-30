@@ -1,7 +1,7 @@
 """Bounded exact-checkout Windows collection; never relabel historical binaries."""
 import argparse, hashlib, io, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, wave, zipfile
 from pathlib import Path, PurePosixPath
-from counterfactual_delivery import BUNDLE as CR_BUNDLE, require_bank as require_cr_bank
+from counterfactual_delivery import BUNDLE as CR_BUNDLE, EXPECTED as CR_EXPECTED, require_bank as require_cr_bank
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))
 def require(condition, message):
@@ -145,7 +145,7 @@ def collect(source,event,out):
     (cat/"catalogue.json").write_text(json.dumps({"source":source,"event":event,"qualification_scope":"exact-checkout Windows candidate; independent review and owner DAW audition separate","plugins":reports},indent=2)+"\n",encoding="utf-8")
     shutil.copyfile(HERE/"catalogue.json",cat/"source-inventory.json")
     (out/"README.md").write_text("# MHAC VST3 collection\n\nSource: "+source+"\n\nBuild event: "+event+"\n\nCandidate software qualification only; no scientific acceptance or physical listening claim.\n",encoding="utf-8")
-    (out/"INSTALL.md").write_text("Copy each complete .vst3 directory from VST3/Instruments or VST3/Effects into the Windows VST3 directory (normally C:/Program Files/Common Files/VST3). Do not copy only the DLL. Remove conflicting prior versions first after backing up sessions. Rescan your DAW. Original presets and custom states are separate. Start at low monitoring gain; no acoustic calibration. See Catalogue and Qualification for precise version and host limitations.\n",encoding="utf-8")
+    (out/"INSTALL.md").write_text("Copy each complete .vst3 directory from VST3/Instruments or VST3/Effects into the Windows VST3 directory (normally C:/Program Files/Common Files/VST3). Do not copy only the DLL. Remove conflicting prior versions first after backing up sessions. Rescan your DAW. Original presets and custom states are separate. Counterfactual Resonator 0.2.0 standard .vstpreset files are in Presets/MHACCounterfactualResonator.vst3/Presets; raw .cr01 states are not standard host presets. Importing a CR01 preset resets peak excitation mix to zero; CR02 peak-mix states are not backwards-compatible with CR01-only readers. Pulse and live resonator memory are not stored. Start at low monitoring gain; no acoustic calibration. See Catalogue and Qualification for precise version and host limitations.\n",encoding="utf-8")
 def finish(out,archive):
     require((out/"Qualification"/"combined-host.json").is_file(),"missing fresh combined host qualification")
     require(json.loads((out/"Qualification"/"combined-host.json").read_text())["status"]=="pass","host qualification failed")
@@ -157,6 +157,9 @@ def finish(out,archive):
     require(len(cr) == 1, "Counterfactual catalogue entry")
     bank = out / "Presets" / CR_BUNDLE
     require_cr_bank(cr[0]["version"], [p.relative_to(bank).as_posix() for p in bank.rglob("*") if p.is_file()], lambda n: (bank/n).read_bytes())
+    import_log=(out/"Qualification"/"sdk-cr-import.txt").read_text(encoding="utf-8-sig")
+    imported=re.findall(r"^SDK_CR_IMPORT_PASS file=(.+?\.vstpreset) component=12 controller=8 negative=2 stereo_frames=1024 delta=([^\s]+)\s*$",import_log,re.M)
+    require(len(imported)==8 and {n for n,_ in imported}=={Path(n).name for n in CR_EXPECTED} and all(0<=float(d)<=1e-6 for _,d in imported) and "SDK_CR_IMPORT_FAIL" not in import_log,"actual canonical preset import evidence")
     catalogue=["# MHAC VST3 catalogue","","Source: "+manifest["source"],"","| Plugin | Type | Class version | Windows binary SHA-256 |","|---|---|---|---|"]
     catalogue.extend("| "+p["name"]+" | "+p["kind"]+" | "+p["version"]+" | "+p["binary_sha256"]+" |" for p in manifest["plugins"])
     (out/"Catalogue"/"README.md").write_text("\n".join(catalogue)+"\n",encoding="utf-8")
