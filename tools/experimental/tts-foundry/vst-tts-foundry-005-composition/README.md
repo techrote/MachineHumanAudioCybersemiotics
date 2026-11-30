@@ -1,0 +1,5 @@
+# M5 artifact-fed four-instrument composition closure
+
+This separate evidence-only lane continues PR #837. It does not modify the M5 application source, first-wave branches, SDK, independent laboratory, or Element/Bespoke applications. Exact M5 and #838 artifacts are pinned by outer/inner hashes, full manifest membership, and source/tree IDs. The M5 SDK probe's sample-offset schedule and stereo float WAV renderer are reused with a narrow first-wave preset adapter. The output includes the unchanged original and refined scores/MIDI, standard authored presets, four stems and fixed-gain mix for each edition. No alternate independent host is built. Offline rendering does not qualify simultaneous host graphs, physical listening, or release/merge. Draft/HOLD.
+
+Reproduce with the workflow or invoke compose.py with the platform, an inputs directory containing first.zip and second.zip (exact outer archives), the build directory of mhac_four_composition, and a new output directory. See PINS for all artifact identities. Both first-wave module reloads must render byte-exactly from the generated preset.
