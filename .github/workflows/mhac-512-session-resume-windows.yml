@@ -1,0 +1,93 @@
+name: MHAC 512 existing-session alias and CLI witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/session-resume-evaluation-v79/**'
+      - '.github/workflows/mhac-512-session-resume-windows.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mhac-512-session-resume-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-session-resume:
+    if: github.event.pull_request.number == 513 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Retrieve immutable previous Windows launcher artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac512-session-resume'
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/15321967549/zip"
+          curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root 'launcher.zip') $api
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify exact archive, source and harness bytes
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          @'
+          import hashlib, io, json, os, pathlib, subprocess, zipfile
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mhac512-session-resume'
+          stage=root/'extracted kit'
+          src=stage/'candidate'
+          src.mkdir(parents=True)
+          prefix='tools/experimental/integration-512-pcm-relay/session-resume-evaluation-v79/'
+          for name,expected in [('resume-integration.cjs','8fecf8f5ff72e7b38c4ef2af1ae43d8b2649ca63ef6f59fcef929f8499ca8f25'),('qualify-resume.py','8bf35bdf29daaf5459c5c0194e8ff0616e596d3b448fa320e06085c9ba2631a5')]:
+              b=subprocess.check_output(['git','show','HEAD:'+prefix+name])
+              assert sha(b)==expected,name
+              (stage/name).write_bytes(b)
+          archive=root/'launcher.zip'
+          assert sha(archive.read_bytes())=='d7aa44050b46e7f439cf931f034928bfb62d26fb44f0e60b7cebda9cb5dd396c'
+          with zipfile.ZipFile(archive) as outer:
+              assert outer.testzip() is None
+              inner=outer.read('source-only-preview.zip')
+          assert sha(inner)=='4f238c9fcba550416847c4636039e080ef59cfcb50abe76eabb3cfc393de16f2'
+          with zipfile.ZipFile(io.BytesIO(inner)) as z:
+              assert z.testzip() is None
+              manifest=z.read('Evidence/preview-pins.json')
+              assert sha(manifest)=='76157ca1a9543a9ef7857ed5ed13bf6b3e6a82544fce0dffae44108c4e9d3301'
+              pins={pathlib.PurePosixPath(n).name:v for n,v in json.loads(manifest).items() if n.startswith('Integration preview/')}
+              assert len(pins)==52
+              for name,pin in pins.items():
+                  b=z.read('Integration preview/'+name)
+                  assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==pin,name
+                  (src/name).write_bytes(b)
+              pb=(json.dumps(pins,indent=2,sort_keys=True)+'\n').encode()
+              assert sha(pb)=='4b908bd89bf5756e7733a9e4555c6866954babf4f390a7f789039e0df442cdff'
+              (stage/'pins.json').write_bytes(pb)
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Actual Windows NTFS alias and explicit resume
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'mhac512-session-resume'
+          python (Join-Path $root 'extracted kit/qualify-resume.py') (Join-Path $root 'launcher.zip') (Join-Path $root 'receipt.json')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve actual execution
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-512-session-resume-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac512-session-resume
+          if-no-files-found: warn
+          retention-days: 14

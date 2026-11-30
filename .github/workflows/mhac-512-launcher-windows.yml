@@ -1,0 +1,77 @@
+name: MHAC 512 extracted live launcher witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/launcher-evaluation-v79/**'
+      - '.github/workflows/mhac-512-launcher-windows.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mhac-512-launcher-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-extracted-launcher:
+    if: github.event.pull_request.number == 513 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Retrieve exact already-qualified input archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "mhac512-launcher-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          "MHAC_LAUNCHER_WITNESS=$root" >> $env:GITHUB_ENV
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root 'integration.zip') "$api/15310427705/zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root 'interaction.zip') "$api/15303716069/zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Reconstruct source-only stage and freshly extract
+        run: |
+          python "tools/experimental/integration-512-pcm-relay/launcher-evaluation-v79/stage-preview.py" $env:MHAC_LAUNCHER_WITNESS --repo $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install ordinary pinned Chromium environment
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Execute actual launchers, ordinary browser and export
+        env:
+          PYTHONIOENCODING: cp1252
+        run: |
+          $root = $env:MHAC_LAUNCHER_WITNESS
+          $stage = Join-Path $root 'Extracted 演奏 preview'
+          python (Join-Path $stage 'qualify-launchers.py') $stage --output (Join-Path $root 'launcher-witness') --browser
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Direct CMD exit propagation on invalid source pin
+        if: always() && env.MHAC_LAUNCHER_WITNESS != ''
+        run: |
+          if (!(Test-Path (Join-Path $env:MHAC_LAUNCHER_WITNESS 'staging.json'))) { throw 'Stage not available' }
+          python "tools/experimental/integration-512-pcm-relay/launcher-evaluation-v79/stage-preview.py" $env:MHAC_LAUNCHER_WITNESS --cmd-negative
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve actual witnesses and adverse evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-512-launcher-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac512-launcher-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 14

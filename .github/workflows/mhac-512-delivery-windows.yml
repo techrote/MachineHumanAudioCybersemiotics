@@ -1,0 +1,146 @@
+name: MHAC 512 Windows delivery witness
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/delivery-qualification/**'
+      - '.github/workflows/mhac-512-delivery-windows.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mhac-512-delivery-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  windows-witness:
+    if: github.event.pull_request.number == 513 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage explicitly dispositioned cumulative candidate
+        id: stage
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP "mhac512-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          "MHAC_WITNESS=$root" >> $env:GITHUB_ENV
+          $prefix = 'tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          $baseline = '9cadc14bc5ad23ba7123b87eab2feb58de59f3c3'
+          $candidate = 'd861a2fbc6bcf2cd90458011ac14ade3a486e3b5'
+          git fetch --no-tags --depth=1 origin $baseline
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $changed = @(git diff --name-only $baseline HEAD)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (@($changed | Where-Object { $_ -ne '.github/workflows/mhac-512-delivery-windows.yml' -and -not $_.StartsWith($prefix + '/') }).Count) { throw 'Unreviewed paths changed since dispositioned intake baseline' }
+          $actual = (git rev-parse "HEAD:$prefix").Trim()
+          if ($LASTEXITCODE -or $actual -ne $candidate) { throw 'Exact cumulative candidate tree mismatch; require fresh review and pins' }
+          $archive = Join-Path $root 'MHAC-v79-072-Cumulative-v1-HOLD.zip'
+          # Subtree git archive can apply CRLF conversion. Stage raw committed
+          # Git blobs instead; verify complete ZIP inventory and bytes before admission.
+          @'
+          import hashlib,json,pathlib,shutil,subprocess,sys,zipfile
+          root=pathlib.Path(sys.argv[1]); archive=pathlib.Path(sys.argv[2]); tree=sys.argv[3]
+          expected={}
+          for row in subprocess.check_output(['git','ls-tree','-r','-z',tree]).split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1)
+              mode,kind,oid=meta.decode('ascii').split()
+              if kind!='blob' or mode not in ('100644','100755'):
+                  raise ValueError('non-regular archive source '+repr(name))
+              expected[name.decode('utf-8')]=oid
+          if len(expected)!=70: raise ValueError('cumulative candidate inventory mismatch')
+          def raw_blob(oid):
+              return subprocess.check_output(['git','cat-file','blob',oid])
+          with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as z:
+              for name,oid in sorted(expected.items()):
+                  z.writestr(name,raw_blob(oid))
+          archive_evidence={}
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None: raise ValueError('archive CRC failure')
+              names=[i.filename for i in z.infolist() if not i.is_dir()]
+              if len(names)!=len(set(names)) or set(names)!=set(expected):
+                  raise ValueError('archive file inventory mismatch')
+              for name,oid in expected.items():
+                  raw=raw_blob(oid)
+                  if z.read(name)!=raw: raise ValueError('archive byte mismatch '+name)
+                  archive_evidence[name]={'git_blob':oid,'sha256':hashlib.sha256(raw).hexdigest()}
+          (root/'archive-byte-receipt.json').write_text(json.dumps({'candidate_tree':tree,'files':archive_evidence,'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest()},indent=2)+'\n',encoding='utf-8')
+          print('PASS exact 70 archived Git blob bytes')
+          pkg=root/'clean owner package'; pkg.mkdir()
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None: raise RuntimeError('archive CRC failure')
+              z.extractall(pkg)
+          sys.path.insert(0,str(pkg))
+          from source_pin_gate import verify_sources
+          I=root/'native source stage'/'Integration v79'; J=root/'native source stage'/'Interaction 072'
+          shutil.copytree(pkg/'source'/'integration',I); shutil.copytree(pkg/'source'/'interaction',J)
+          manifest=pkg/'pins.json'
+          evidence=verify_sources(manifest,I,J)
+          target=J/'dialogue-072.cjs'; original=target.read_bytes()
+          try:
+              target.write_bytes(original+b'\n// deliberate pin negative control\n')
+              try: verify_sources(manifest,I,J)
+              except ValueError as e:
+                  if 'pin mismatch' not in str(e): raise
+              else: raise RuntimeError('tampered source admitted')
+          finally: target.write_bytes(original)
+          bad=root/'tampered-manifest.json'; bad.write_bytes(manifest.read_bytes()+b' ')
+          try: verify_sources(bad,I,J)
+          except ValueError as e:
+              if 'manifest mismatch' not in str(e): raise
+          else: raise RuntimeError('tampered manifest admitted')
+          verify_sources(manifest,I,J)
+          evidence['negative_controls']={'source_corruption':'PASS','manifest_corruption':'PASS'}
+          evidence['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
+          (root/'stage-receipt.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf-8')
+          print('PASS exact 62 source placements, source and manifest negative controls')
+          '@ | python - $root $archive $actual
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git rev-parse HEAD | Out-File (Join-Path $root 'workflow-head.txt') -Encoding utf8
+          $actual | Out-File (Join-Path $root 'candidate-tree.txt') -Encoding utf8
+          node --version | Out-File (Join-Path $root 'runtime.txt') -Encoding utf8
+          python --version | Out-File (Join-Path $root 'runtime.txt') -Append -Encoding utf8
+      - name: Install pinned Playwright and ordinary Chromium
+        id: browser
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip freeze | Out-File (Join-Path $env:MHAC_WITNESS 'python-packages.txt') -Encoding utf8
+      - name: Strict cumulative native storage and ordinary owner browser qualification
+        if: steps.stage.outcome == 'success' && steps.browser.outcome == 'success'
+        run: |
+          $root = $env:MHAC_WITNESS
+          $pkg = Join-Path $root 'clean owner package'
+          python (Join-Path $pkg 'qualify-delivery.py') --package $pkg --integration (Join-Path $root 'native source stage/Integration v79') --interaction (Join-Path $root 'native source stage/Interaction 072') --output (Join-Path $root 'qualification')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Independently extracted owner package lifecycle and crash-lock witness
+        if: always() && steps.stage.outcome == 'success'
+        run: |
+          $root = $env:MHAC_WITNESS
+          python (Join-Path $root 'clean owner package/evaluate.py') (Join-Path $root 'MHAC-v79-072-Cumulative-v1-HOLD.zip') (Join-Path $root 'lifecycle-receipt.json')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve actual witness and negative evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-512-windows-witness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mhac512-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 14
