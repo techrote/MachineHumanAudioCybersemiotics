@@ -200,7 +200,7 @@ int main(int argc,char** argv){
         SpeakerArrangement stereo=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&stereo,1),"stereo arrangement");
         ok(component->activateBus(kAudio,kOutput,0,true),"activate output");ok(component->activateBus(kEvent,kInput,0,true),"activate notes");
         std::cout<<"FACTORY_CIDS "<<processor<<" "<<controller<<"\n";
-        require(action=="create"||action=="load","action");
+        require(action=="create"||action=="load"||action=="load-exact"||action=="inspect","action");
         if(action=="create"){
             const auto expected=authored(track);restore(component.get(),expected);
             require(save(component.get())==expected,"actual authored component exact state");
@@ -221,7 +221,15 @@ int main(int argc,char** argv){
         MemoryStream positive(bytes.data(),TSize(bytes.size()));
         require(PresetFile::loadPreset(&positive,cid,component.get(),ctrl.get()),"actual SDK preset restore");
         const auto expected=save(component.get());
-        if(lg||ar)require(expected==authored(track),"authored first-wave exact preset state");
+        // Historical M3 modes retain their original generated-state gate. The
+        // convergence driver independently compares the exact Comp chunk of
+        // each authentic pinned preset to this actual SDK state witness.
+        if((lg||ar)&&(action=="create"||action=="load"))require(expected==authored(track),"authored first-wave exact preset state");
+        if(action=="inspect"){
+            write(argv[6],expected);
+            ok(ctrl->terminate(),"controller terminate");ok(component->terminate(),"component terminate");
+            std::cout<<"COLLECTION_PRESET_PASS "<<track<<"\n";return 0;
+        }
         constexpr std::uint32_t frames=48000u*32u;
         const auto notes=load_schedule(argv[3],frames);
         const auto wave=capture_raw_module(component.get(),proc.getInterface(),notes,frames);

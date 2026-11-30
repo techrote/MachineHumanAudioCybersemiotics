@@ -1,4 +1,4 @@
-name: MHAC TTS four-instrument partial assembly
+name: MHAC TTS four-instrument M5 convergence
 on:
   pull_request:
     paths:
@@ -16,11 +16,13 @@ jobs:
           - os: windows-2022
             platform: windows-x64
             first: 15326294815
-            second: 15321228636
+            second: 15330892535
+            composition: 15330963484
           - os: ubuntu-latest
             platform: linux-x86_64
             first: 15326706757
-            second: 15320844667
+            second: 15330623882
+            composition: 15331371357
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -46,14 +48,15 @@ jobs:
           mkdir -p 'collection inputs'
           gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.first }}/zip" > 'collection inputs/first.zip'
           gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.second }}/zip" > 'collection inputs/second.zip'
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ matrix.composition }}/zip" > 'collection inputs/composition.zip'
       - name: Authenticate and assemble (no module execution)
         run: |
           mkdir -p 'collection output'
-          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --first-wave 'collection inputs/first.zip' --second-wave 'collection inputs/second.zip' --output 'collection output/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
-          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --verify 'collection output/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/convergence.py assemble --platform ${{ matrix.platform }} --first 'collection inputs/first.zip' --second 'collection inputs/second.zip' --composition 'collection inputs/composition.zip' --output 'collection output/MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}.zip'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/convergence.py verify --platform ${{ matrix.platform }} --partial 'collection output/MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}.zip'
       - uses: actions/upload-artifact@v4
         with:
-          name: MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}
+          name: MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}
           path: collection output/*
           if-no-files-found: error
   render:
@@ -81,12 +84,12 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}
+          name: MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}
           path: 'collection input'
       - name: Authenticate assembly archive and exact checkout
         run: |
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/collection.py --platform ${{ matrix.platform }} --verify 'collection input/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip'
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/convergence.py verify --platform ${{ matrix.platform }} --partial 'collection input/MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}.zip'
       - name: Clone and verify exact recursive SDK
         run: |
           git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
@@ -108,10 +111,10 @@ jobs:
       - name: Render four actual modules and repeat from final extraction
         run: |
           mkdir -p 'render output'
-          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/render_collection.py --platform ${{ matrix.platform }} --partial 'collection input/MHAC-TTS-FOUR-PARTIAL-${{ matrix.platform }}.zip' --build collection-host --output 'render output/MHAC-TTS-FOUR-SDK-RENDER-${{ matrix.platform }}.zip' --source "$(git rev-parse HEAD)" --tree "$(git rev-parse 'HEAD^{tree}')"
+          python tools/experimental/tts-foundry/vst-tts-four-instrument-collection/convergence.py render --platform ${{ matrix.platform }} --partial 'collection input/MHAC-TTS-FOUR-M5-PARTIAL-${{ matrix.platform }}.zip' --build collection-host --output 'render output/MHAC-TTS-FOUR-M5-${{ matrix.platform }}.zip' --source "$(git rev-parse HEAD)" --tree "$(git rev-parse 'HEAD^{tree}')"
       - uses: actions/upload-artifact@v4
         with:
-          name: MHAC-TTS-FOUR-SDK-RENDER-${{ matrix.platform }}
+          name: MHAC-TTS-FOUR-M5-${{ matrix.platform }}
           path: render output/*
           if-no-files-found: error
       - name: Retain adverse actual module receipts
