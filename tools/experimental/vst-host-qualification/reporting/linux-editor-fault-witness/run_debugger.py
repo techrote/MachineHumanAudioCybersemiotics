@@ -16,14 +16,47 @@ MODULE_SHA = '51b52c90f701e3e050600b1b47173adc0f355d6fb3c4297812fdfad4ab155033'
 PREFIX = 'MHAC_EDITOR_FAULT_JSON '
 
 
-def debugger_command(gdb, executable, case, report, helper):
+DEBUGGER_CONFLICT_KEYS = ('LD_LIBRARY_PATH', 'PYTHONHOME', 'PYTHONPATH')
+PREFLIGHT_MARKER = 'MHAC_GDB_PYTHON_READY'
+
+
+def debugger_environment(inferior_env):
+    """Keep host runtime paths out of GDB's embedded system Python."""
+    env = dict(inferior_env)
+    commands = []
+    for key in DEBUGGER_CONFLICT_KEYS:
+        if key not in env:
+            continue
+        value = env.pop(key)
+        if not isinstance(value, str) or value != value.strip() or any(ord(c) < 32 or ord(c) == 127 for c in value):
+            raise ValueError('unsafe GDB inferior environment value: ' + key)
+        commands.extend(['-ex', 'set environment ' + key + ' = ' + value])
+    return env, commands
+
+
+def preflight_command(gdb):
+    return [str(gdb), '--nx', '--nh', '--batch',
+            '-iex', 'set auto-load off', '-iex', 'set debuginfod enabled off',
+            '-ex', "python import hashlib, json, os, pathlib, struct, math; hashlib.sha256(b'').digest(); hashlib.blake2b(b'').digest(); hashlib.blake2s(b'').digest(); print('MHAC_GDB_PYTHON_READY')"]
+
+
+def verify_preflight(log, process):
+    if process['timed_out'] or process['returncode'] != 0:
+        raise ValueError('GDB embedded Python preflight failed')
+    with Path(log).open('rb') as f:
+        raw = f.read(65537)
+    if len(raw) > 65536 or raw.decode('utf-8', errors='replace').splitlines() != [PREFLIGHT_MARKER]:
+        raise ValueError('GDB embedded Python preflight output invalid')
+
+
+def debugger_command(gdb, executable, case, report, helper, inferior_commands=()):
     helper = str(helper)
     return [str(gdb), '--nx', '--nh', '--batch',
             '-iex', 'set auto-load off', '-iex', 'set debuginfod enabled off',
             '-ex', 'set startup-with-shell off', '-ex', 'set disable-randomization off',
-            '-ex', 'handle SIGSEGV stop print nopass', '-ex', 'run',
+            '-ex', 'handle SIGSEGV stop print nopass', *inferior_commands, '-ex', 'run',
             '-ex', f'python exec(compile(open({helper!r}, "rb").read(), {helper!r}, "exec"))',
-            '-ex', 'thread backtrace 12', '--args', str(executable),
+            '-ex', 'thread apply all backtrace 12', '--args', str(executable),
             '--mhac-case', str(case), '--mhac-output', str(report), '--mhac-phase', 'save']
 
 
@@ -88,9 +121,15 @@ def main():
         env = isolated_environment(output / 'isolated', receipt.get('environment'))
         env['BESPOKE_DATA_DIR'] = str(output / 'isolated/bespoke')
         apply_runtime_environment(env, receipt)
-        command = debugger_command(gdb, executable, case_path, report_path, HERE / 'linux_editor_fault.py')
+        debugger_env, inferior_commands = debugger_environment(env)
+        cwd = receipt.get('working_directory', str(executable.parent))
+        preflight_log = output / 'debugger-preflight.log'
+        result['debugger_preflight'] = bounded_process(preflight_command(gdb), cwd=cwd,
+                                                       log_path=preflight_log, timeout=15, env=debugger_env)
+        verify_preflight(preflight_log, result['debugger_preflight'])
+        command = debugger_command(gdb, executable, case_path, report_path, HERE / 'linux_editor_fault.py', inferior_commands)
         result['process'] = bounded_process(command, cwd=receipt.get('working_directory', str(executable.parent)),
-                                            log_path=log, timeout=120, env=env)
+                                            log_path=log, timeout=120, env=debugger_env)
         result['native_crash_diagnostics'] = collect_bespoke_crash_text(env, output)
         verify_payload(acquisition['module_path'], manifest['payload'])
         if report_path.is_file():
