@@ -3,15 +3,13 @@ import argparse, itertools, hashlib, io, json, os, re, shutil, struct, subproces
 from pathlib import Path, PurePosixPath
 from counterfactual_delivery import BUNDLE as CR_BUNDLE, EXPECTED as CR_EXPECTED, require_bank as require_cr_bank
 from cr_import_receipt import require_import_receipt
+from release_metadata import read_moduleinfo as read_json, read_source_receipt
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8"))
 def require(condition, message):
     if not condition:
         raise ValueError(message)
 def sha(data): return hashlib.sha256(data).hexdigest()
-def read_json(data):
-    # SDK moduleinfo has trailing commas.
-    return json.loads(re.sub(r",(\s*[}\]])", r"\1", data.decode("utf-8-sig")))
 def members(z):
     seen = set()
     require(len(z.infolist()) <= 2048 and sum(x.file_size for x in z.infolist()) <= 128*1024**2, "archive limit")
@@ -74,7 +72,7 @@ def audit(p,raw,source,digest,out=None):
         inner=outer.read(names[0])
     with zipfile.ZipFile(io.BytesIO(inner)) as z:
         names=members(z); bundle=p["bundle"]
-        receipt=dict(x.split("=",1) for x in z.read("BUILD-SOURCE.txt").decode("utf-8-sig").splitlines() if x)
+        receipt=read_source_receipt(z.read("BUILD-SOURCE.txt"))
         require(receipt=={"sdk":CAT["sdk"]["root"],"source":source},"source/SDK identity")
         links={}
         for line in z.read("SDK-GITLINKS.txt").decode("utf-8-sig").splitlines():

@@ -60,7 +60,7 @@ jobs:
       - name: Cumulative admission regressions
         shell: pwsh
         run: |
-          foreach ($pattern in @('test_final_21_inventory.py','test_final_21_admission.py','test_verify_final_composition.py','test_verify_cumulative_host.py','test_collect_cumulative_tts.py','test_tts_fresh_intake.py','test_tts_composition_replay.py','test_cumulative_host_plan.py')) {
+          foreach ($pattern in @('test_release_metadata.py','test_final_21_inventory.py','test_final_21_admission.py','test_verify_final_composition.py','test_verify_cumulative_host.py','test_collect_cumulative_tts.py','test_tts_fresh_intake.py','test_tts_composition_replay.py','test_cumulative_host_plan.py')) {
             py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p $pattern
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
