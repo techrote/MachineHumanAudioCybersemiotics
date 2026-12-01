@@ -81,13 +81,19 @@ jobs:
           set -euo pipefail
           . /etc/os-release
           test "$ID" = ubuntu
-          bash tools/experimental/vst-mainline/test_provision_clean_runtime.sh
-          test -s /etc/ssl/certs/ca-certificates.crt
-          docker run --rm -v "$PWD/suite-vst/first/final extracted package:/fresh audition:ro" \
-            -v "$PWD/tools/experimental/vst-mainline/provision_clean_runtime.sh:/run/mhac-provision.sh:ro" \
-            -v /etc/ssl/certs/ca-certificates.crt:/run/mhac-ca.pem:ro \
-            -w "/fresh audition" "ubuntu:$VERSION_ID" bash -ec '
-              bash /run/mhac-provision.sh /etc/apt/sources.list.d/ubuntu.sources /run/mhac-ca.pem libstdc++6 libgcc-s1 libx11-6 libx11-xcb1 libfreetype6 libwayland-client0 libxcb1 libxcb-util1 libxcb-cursor0 libxcb-keysyms1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libglib2.0-0t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libfontconfig1 libgtkmm-3.0-1t64
+          bash tools/experimental/vst-mainline/test_offline_clean_runtime.sh
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          packages=(libstdc++6 libgcc-s1 libx11-6 libx11-xcb1 libfreetype6 libwayland-client0 libxcb1 libxcb-util1 libxcb-cursor0 libxcb-keysyms1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libglib2.0-0t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libfontconfig1 libgtkmm-3.0-1t64)
+          {
+            docker pull "ubuntu:$VERSION_ID"
+            image=$(docker image inspect --format '{{.Id}}' "ubuntu:$VERSION_ID")
+            bash tools/experimental/vst-mainline/offline_clean_runtime.sh stage "$image" "$stage" "${packages[@]}"
+            docker run --rm --network none -v "$PWD/suite-vst/first/final extracted package:/fresh audition:ro" \
+              -v "$PWD/tools/experimental/vst-mainline/offline_clean_runtime.sh:/run/mhac-offline.sh:ro" \
+              -v "$stage:/run/mhac-offline:ro" \
+              -w "/fresh audition" "$image" bash -ec '
+              bash /run/mhac-offline.sh install /run/mhac-offline "$@"
               for f in Utilities/mhac_tts_audition MHACLogos.vst3/Contents/x86_64-linux/MHACLogos.so MHACArticulum.vst3/Contents/x86_64-linux/MHACArticulum.so; do
                 deps="$(ldd "$f")"
                 printf "%s\n" "$deps"
@@ -97,7 +103,8 @@ jobs:
               ./Utilities/mhac_tts_audition ./MHACArticulum.vst3 articulum "the word grows a mouth" /tmp/articulum.wav 57 3
               test -s /tmp/logos.wav && test -s /tmp/articulum.wav
               echo CLEAN_LINUX_RUNTIME_PASS
-            ' 2>&1 | tee suite-vst/first/validation/clean-linux-runtime.txt
+            ' _ "${packages[@]}"
+          } 2>&1 | tee suite-vst/first/validation/clean-linux-runtime.txt
           grep -q CLEAN_LINUX_RUNTIME_PASS suite-vst/first/validation/clean-linux-runtime.txt
       - uses: actions/upload-artifact@v4
         if: success()
