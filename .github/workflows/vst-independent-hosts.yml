@@ -12,6 +12,11 @@ on:
         description: Optional exact case_id from the request
         required: false
         type: string
+      windows_only:
+        description: Retry only the two Windows lanes when Linux evidence is already pinned
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       infrastructure_sha:
@@ -26,6 +31,10 @@ on:
         default: ''
         required: false
         type: string
+      windows_only:
+        default: false
+        required: false
+        type: boolean
 
 permissions:
   contents: read
@@ -42,15 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         host: [element, bespoke]
-        platform: [linux-x86_64, windows-x64]
-        include:
-          - platform: linux-x86_64
-            os: ubuntu-24.04
-            python: '3.12.16' # Observed in both real Linux host-build receipts.
-          - platform: windows-x64
-            os: windows-2022
-            python: '3.12.10' # Observed in the real Windows campaign receipt.
-    runs-on: ${{ matrix.os }}
+        platform: ${{ fromJSON(inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
+    runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     defaults:
       run:
@@ -61,6 +63,10 @@ jobs:
       CAMPAIGN_REQUEST: ${{ inputs.request || 'campaign-request.json' }}
       TARGET_CASE: ${{ inputs.case_id || '' }}
       PYTHONUTF8: '1'
+      # Process-scoped config survives checkout's temporary HOME, as qualified in #842.
+      GIT_CONFIG_COUNT: ${{ matrix.platform == 'windows-x64' && '1' || '0' }}
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     steps:
       - name: Validate literal infrastructure checkout identity
         id: source
@@ -73,6 +79,7 @@ jobs:
           fi
           echo "sha=$REQUESTED_INFRASTRUCTURE_SHA" >> "$GITHUB_OUTPUT"
       - name: Exact infrastructure checkout
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; repository pin
         with:
           repository: techrote/MachineHumanAudioCybersemiotics
@@ -81,11 +88,16 @@ jobs:
       - name: Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5, resolved 2026-11-29
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ matrix.platform == 'windows-x64' && '3.12.10' || '3.12.16' }}
       - name: Record independently pinned gate infrastructure
+        id: infrastructure
         env:
           EXPECTED_INFRASTRUCTURE_SHA: ${{ steps.source.outputs.sha }}
-        run: python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            test "$(git config --type=bool --get core.longpaths)" = true || exit 1
+          fi
+          python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
       - name: MSVC x64 environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, resolved 2026-11-29
@@ -155,7 +167,7 @@ jobs:
             python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
           fi
       - name: Actual extracted-module hosting and fresh-process restoration
-        if: always()
+        if: always() && steps.infrastructure.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -176,6 +188,16 @@ jobs:
         run: |
           echo 'The actual application startup diagnostic failed or was blocked; inspect host-evidence/startup.' >&2
           exit 1
+      - name: Record blocked infrastructure admission
+        if: always() && steps.infrastructure.outcome != 'success'
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          INFRASTRUCTURE_OUTCOME: ${{ steps.infrastructure.outcome }}
+        run: |
+          mkdir -p host-evidence
+          printf '{"status":"BLOCKED","stage":"infrastructure-admission","host":"%s","platform":"%s","checkout_outcome":"%s","identity_outcome":"%s","native_cases_executed":0}\n' "$HOST_NAME" "$HOST_PLATFORM" "$CHECKOUT_OUTCOME" "$INFRASTRUCTURE_OUTCOME" > host-evidence/admission-blocked.json
+          echo 'BLOCKED: infrastructure checkout or identity verification did not complete; zero native cases executed.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Preserve per-lane evidence, including adverse results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, resolved 2026-11-29
@@ -190,7 +212,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Per-lane summary
-        if: always()
+        if: always() && steps.infrastructure.outcome == 'success'
         run: |
           python tools/experimental/vst-host-qualification/reporting/summary.py \
             --input host-evidence --output "$GITHUB_STEP_SUMMARY"

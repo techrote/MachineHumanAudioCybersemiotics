@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "status": "REQUEST_METADATA_PREFLIGHT_ONLY",
+  "promotion_authorized": false,
+  "case_source_head": "5944e622f8c15587e5f3d4c74eafdfbfcbb8f4b1",
+  "frozen_infrastructure_base": "eede8729672257721f853ef5367372ec1e6e0cbe",
+  "producer": {
+    "sha": "778439ddcfbf705eace8576f409e25dadacf6c41",
+    "tree": "b4766f333aaff29142416993b5bd894c4e8a8554",
+    "run_id": 46398346821,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "metadata_artifacts": [
+    {
+      "id": 15367853489,
+      "name": "MHAC-TTS-FOUR-M5-linux-x86_64",
+      "digest": "sha256:fe90f7ea9bb000df050aa2bba0f67fdea21531a4bd55a844b830a55f3ad9afac",
+      "expired": false
+    },
+    {
+      "id": 15369197038,
+      "name": "MHAC-TTS-FOUR-M5-windows-x64",
+      "digest": "sha256:4f39527e691f73a0758ef068c426cf502327cf36f4349621eb381680dd4bf26c",
+      "expired": false
+    }
+  ],
+  "positive": [
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "blob": "64d70fca497558bbf5e402a04bb339cfc8d8b292",
+      "artifact": 15367853489
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "blob": "07e2ee4be90cb6246d9dded907a40f5d77dda31b",
+      "artifact": 15367853489
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "blob": "1fb1fd46c75b4678c4aff0d3ef976c927a5ebea0",
+      "artifact": 15367853489
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "blob": "f7b90af2e1efd6b041d9263099be8462f8dde12a",
+      "artifact": 15367853489
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "blob": "1c48197f8176742fab38ac2c685721970e6fd32a",
+      "artifact": 15369197038
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "blob": "5e2027c852e39ae33019b65d405759a55efe8f53",
+      "artifact": 15369197038
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "blob": "09c1715e735727b0b43b8998e3e83390b43c567c",
+      "artifact": 15369197038
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "blob": "c4291222ae59a697dd00bafbf4382cfaa380ed4e",
+      "artifact": 15369197038
+    }
+  ],
+  "negative": [
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-linux-x86_64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-linux-x86_64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-linux-x86_64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-linux-x86_64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-logos-windows-x64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-articulum-windows-x64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-polyphoneme-windows-x64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "wrong-platform",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "wrong-source",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "partial-archive",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "editor-scope-creep",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "initial-midi-loss",
+      "result": "REFUSED"
+    },
+    {
+      "case": "m5-semantic-voices-windows-x64-core-48k-256",
+      "control": "undeclared-module-binary",
+      "result": "REFUSED"
+    }
+  ],
+  "execution": "Connector JavaScript metadata and fixture contract cross-check, not exact Python validate_manifest/acquire execution. No archive bytes newly downloaded or native hosts run in this step. Eight positive and 48 negative cases actually executed. Four cross-platform pairs have matching CIDs and distinct platform binary hashes.",
+  "prior_campaign": "Preserved on frozen #832; no prior outcome superseded."
+}
