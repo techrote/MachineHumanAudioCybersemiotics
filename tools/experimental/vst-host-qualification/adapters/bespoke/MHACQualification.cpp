@@ -440,7 +440,8 @@ void Render(ModularSynth& synth) {
  const auto timestampMode=juce::SystemStats::getEnvironmentVariable("MHAC_BESPOKE_FIXTURE_TIMESTAMP",{});
  Require(timestampMode.isEmpty()||timestampMode=="1","invalid fixture timestamp diagnostic flag");
  const bool correctTimestamp=timestampMode=="1";
- Require(!correctTimestamp||Str(context->test,"case_id")=="m5-logos-windows-x64-core-48k-256","timestamp correction limited to the pinned LOGOS diagnostic");
+ const auto timestampCase=Str(context->test,"case_id");
+ Require(!correctTimestamp||(timestampCase=="m5-logos-windows-x64-core-48k-256"||timestampCase=="m5-articulum-windows-x64-core-48k-256"||timestampCase=="m5-polyphoneme-windows-x64-core-48k-256"||timestampCase=="m5-semantic-voices-windows-x64-core-48k-256"),"timestamp correction limited to the four pinned Windows M5 diagnostics");
  unsigned timestampSteps=0;
  int dispatchedNotes=0,dispatchedCC=0;gTime=0;synth.SetAudioPaused(false);
  for(int frame=0;frame<frames;frame+=block) {
