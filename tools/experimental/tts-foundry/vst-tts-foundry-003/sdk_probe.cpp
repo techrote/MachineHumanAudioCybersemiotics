@@ -1,4 +1,5 @@
 #include "plugin_state.hpp"
+#include "runtime_controls.hpp"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "public.sdk/source/vst/hosting/module.h"
@@ -148,6 +149,134 @@ void transport_and_dense(IAudioProcessor* proc,ParamID first,double rate,int32 b
     for(unsigned j=0;j<blocks_for(std::uint64_t(proc->getTailSamples())+std::uint64_t(block)*2,block);++j)ok(proc->process(d),"transport stop");
     require(std::all_of(l.begin(),l.end(),[](double v){return v==0;}),"transport stop tail");
 }
+// Namespace-scope extent avoids MSVC treating a lambda-captured local
+// constexpr as a nonconstant std::array template argument.
+constexpr std::size_t kRuntimeProbeFrames = 127;
+// Actual SDK module comparison, not an oracle based on the production ramp.
+void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID first,
+                                const mhac::tts::foundry3::Bytes& fixture) {
+    using namespace mhac::tts::foundry3;
+    constexpr int32 block=static_cast<int32>(kRuntimeProbeFrames);constexpr double rate=48000;
+    using Frame=std::array<double,2>;
+    const auto begin=[&](const Bytes& state){
+        restore(c,state);
+        ProcessSetup setup{kRealtime,kSample64,block,rate};
+        ok(proc->setupProcessing(setup),"runtime control setup");
+        ok(c->setActive(true),"runtime control active");
+        ok(proc->setProcessing(true),"runtime control processing");
+    };
+    const auto end=[&](){
+        ok(proc->setProcessing(false),"runtime control stop");
+        ok(c->setActive(false),"runtime control deactivate");
+    };
+    const auto require_raw_gain_zero=[&](){
+        if(first==2300){PluginState<PolyTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==0,"poly saved raw mute");}
+        else{PluginState<SemanticTraits> st{};require(decode_plugin(save(c),st)&&st.params[0]==0,"semantic saved raw mute");}
+    };
+    // Reinitialize identical authored state for baseline, sample-offset mute
+    // and zero-frame mute. The oscillator and event sequence are unchanged.
+    const auto render_gain=[&](unsigned mode){
+        begin(fixture);
+        std::vector<Frame> out;out.reserve(block*6);
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
+        AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+        EventList events;events.setMaxSize(16);
+        ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;
+        d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;
+        add_on(events,60,.9f,77);
+        for(unsigned b=0;b<6;++b){
+            ParameterChanges change(1);
+            if(b==2&&mode!=0){
+                int32 qi=0,pi=0;auto* g=change.addParameterData(first,qi);require(g,"mute queue");
+                ok(g->addPoint(mode==1?17:0,0.,pi),"mute point");
+                if(mode==1)d.inputParameterChanges=&change;
+                else{
+                    ProcessData flush{};flush.processMode=kRealtime;flush.symbolicSampleSize=kSample64;
+                    flush.inputParameterChanges=&change;ok(proc->process(flush),"active zero-frame mute");
+                    require_raw_gain_zero();
+                }
+            }
+            ok(proc->process(d),"runtime gain render");
+            d.inputParameterChanges=nullptr;events.clear();
+            for(int32 i=0;i<block;++i)out.push_back({l[static_cast<std::size_t>(i)],r[static_cast<std::size_t>(i)]});
+            if(b==2&&mode!=0)require_raw_gain_zero();
+        }
+        if(mode==0){
+            const auto state=save(c);
+            for(bool on:{true,false})for(float invalid:{std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::infinity(),-std::numeric_limits<float>::infinity()}){
+                Steinberg::Vst::Event e{};e.type=on?Steinberg::Vst::Event::kNoteOnEvent:Steinberg::Vst::Event::kNoteOffEvent;
+                if(on){e.noteOn.channel=0;e.noteOn.pitch=60;e.noteOn.noteId=77;e.noteOn.velocity=.9f;e.noteOn.tuning=invalid;}
+                else{e.noteOff.channel=0;e.noteOff.pitch=60;e.noteOff.noteId=77;e.noteOff.velocity=0;e.noteOff.tuning=invalid;}
+                ok(events.addEvent(e),"invalid tuning fixture");
+                require(proc->process(d)!=kResultOk,"nonfinite tuning accepted");
+                require(save(c)==state,"invalid tuning changed saved state");events.clear();
+            }
+        }
+        end();return out;
+    };
+    const auto baseline=render_gain(0);
+    for(unsigned mode:{1u,2u}){
+        const auto actual=render_gain(mode);
+        const auto event=static_cast<std::size_t>(2*block+(mode==1?17:0));
+        double energy=0;
+        require(actual.size()==baseline.size(),"gain comparison length");
+        for(std::size_t i=0;i<actual.size();++i){
+            const double ratio=i<event?1.:std::max(0.,1.-double(i-event+1)/240.);
+            for(unsigned ch=0;ch<2;++ch){
+                const auto expected=baseline[i][ch]*ratio;
+                require(std::isfinite(actual[i][ch])&&std::abs(actual[i][ch]-expected)<=2e-12,"actual five-ms gain shape");
+                if(i>=event&&i<event+240)energy+=baseline[i][ch]*baseline[i][ch];
+                if(i>=event+239)require(actual[i][ch]==0,"exact mute endpoint");
+            }
+        }
+        require(energy>1e-8,"gain ramp must cover nonzero audio");
+    }
+    Bytes syncFixture;
+    if(first==2300){PluginState<PolyTraits> st{};require(decode_plugin(fixture,st),"poly sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
+    else{PluginState<SemanticTraits> st{};require(decode_plugin(fixture,st),"semantic sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
+    const auto capture_seek=[&](double target,bool warm){
+        begin(syncFixture);
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
+        AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+        ProcessContext ctx{};ctx.state=ProcessContext::kPlaying|ProcessContext::kTempoValid|ProcessContext::kProjectTimeMusicValid;
+        ctx.sampleRate=rate;ctx.tempo=120;
+        ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;
+        d.numOutputs=1;d.outputs=&bus;d.processContext=&ctx;
+        if(warm){
+            for(unsigned i=0;i<8;++i){
+                ok(proc->process(d),"continuous transport before musical seek");
+                ctx.projectTimeSamples+=block;ctx.projectTimeMusic+=block*ctx.tempo/(60*rate);
+            }
+        }
+        // A fresh component and a musical-only seek have the same PPQ origin.
+        // In the warm case the sample counter has NOT jumped.
+        ctx.projectTimeMusic=target;ok(proc->process(d),"musical seek capture");
+        std::array<Frame,kRuntimeProbeFrames> result{};
+        for(int32 i=0;i<block;++i){
+            const auto j=static_cast<std::size_t>(i);
+            require(std::isfinite(l[j])&&std::isfinite(r[j]),"finite seek output");result[j]={l[j],r[j]};
+        }
+        end();return result;
+    };
+    for(double target:{0.,.25}){
+        const auto fresh=capture_seek(target,false),seek=capture_seek(target,true);
+        double energy=0;
+        for(std::size_t i=0;i<fresh.size();++i)for(unsigned ch=0;ch<2;++ch){
+            energy+=fresh[i][ch]*fresh[i][ch];
+            require(std::abs(fresh[i][ch]-seek[i][ch])<=2e-12,"musical-only seek vs fresh reference");
+        }
+        require(energy>1e-12,"seek reference must sound");
+    }
+    // Invalid and overflowing musical positions must use the existing safe
+    // project-zero fallback rather than feed a nonfinite engine cursor.
+    const auto zero=capture_seek(0.,false);
+    for(double bad:{std::numeric_limits<double>::quiet_NaN(),std::numeric_limits<double>::infinity(),-std::numeric_limits<double>::infinity(),std::numeric_limits<double>::max()}){
+        const auto invalid=capture_seek(bad,false);
+        require(invalid==zero,"invalid musical position did not fall back to zero");
+    }
+    std::cout<<"FOUNDRY_RUNTIME_CONTROLS_PASS "<<first<<" actual gain/flush/seek/invalid tuning\n";
+}
+
 // Actual loaded module: a sample-offset retrigger on a known sustained vowel,
 // followed by a restore published while processing is active and automation
 // delivered at a later sample in the adoption block.
@@ -207,6 +336,7 @@ void performance_continuity(IComponent* c,IAudioProcessor* proc,ParamID first) {
             "semantic completed-block restore snapshot");
     }
     ok(proc->setProcessing(false),"performance stop");ok(c->setActive(false),"performance deactivate");
+    runtime_control_regression(c,proc,first,fixture);
     restore(c,original);
     std::cout<<"WORKSHOP_M5_CONTINUITY_PASS "<<first<<" sample-offset retrigger; active restore then automation\n";
 }

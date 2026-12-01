@@ -8,10 +8,11 @@ import re
 import stat
 import struct
 import zipfile
+from tts_source_profile import FIRST, FRESH_SECOND, verify_source_receipts, verify_runtime_controls
 
 WAVES = {
-    'first': ('002', '001', '1227465e2a609e894d30d22270a6d0f358366898', 'PAYLOAD-MANIFEST.json', 'final'),
-    'second': ('003', '003', '83a819dfc8ca2d327e703891f92868f62ac21fd8', 'manifest.json', 'extracted'),
+    'first': ('002', '001', FIRST, 'PAYLOAD-MANIFEST.json', 'final'),
+    'second': ('003', '003', FRESH_SECOND, 'manifest.json', 'extracted'),
 }
 MODULES = {
     'MHACLogos': ('first', 2100, 7, '0.2.0', 'logos.uidesc', 'E3B14C6F32DA44F1A221D9836F4AC587', '8D4750C2B91E4F36A3F7C0125EDE2B9A'),
@@ -58,12 +59,10 @@ def lock(data):
     lines=data.decode().splitlines(); need(lines[0]=='VST3 SDK: 3.8.0 build 66','SDK version')
     need(len(lines)==len(SDK)+1 and dict(l.split('=',1) for l in lines[1:])==SDK,'SDK lock')
 
-def admit(outer, source, tree, platform):
+def admit(outer, source, tree, platform, *, historical_fixture=False):
     need(platform in ('windows-x64','linux-x86_64') and all(re.fullmatch('[0-9a-f]{40}',x) for x in (source,tree)), 'expected identity')
     done=parse(outer['completed.json']); started=parse(outer['source.json'])
-    waves={w:{'path':'tools/experimental/tts-foundry/vst-tts-foundry-'+v[1],'tree':v[2]} for w,v in WAVES.items()}
-    expected={'source':source,'tree':tree,'waves':waves}
-    need(started==expected and all(done.get(k)==v for k,v in expected.items()) and done.get('mode')=='vst3' and done.get('status')=='PASS','fresh source suite identity')
+    verify_source_receipts(started, done, source, tree, historical_fixture=historical_fixture)
     result={}; payloads={}; win=platform=='windows-x64'
     for w,(number,_,_,manifest,tag) in WAVES.items():
         name='MHAC-VST-TTS-FOUNDRY-'+number+'.zip'; data=outer[w+'/'+name]
@@ -102,7 +101,8 @@ def admit(outer, source, tree, platform):
             need([l for l in lines if l.startswith('FACTORY_CIDS ')]==[f'FACTORY_CIDS {processor} {controller}']*2 and len([l for l in lines if l.startswith('VST_TTS_HOST_PASS ')])==2 and all(f'reload_pass={i} ' in host for i in (1,2)),'native host receipt')
             need(('VST_TTS_EDITOR_PASS' if w=='first' else 'VST_TTS003_EDITOR_PASS') in logs['editor'].decode(),'editor receipt')
             if w=='second': need(all(host.count(k)==n for k,n in [('WORKSHOP_VSTPRESET_PASS',4),('WORKSHOP_RAW_MODULE_PASS',4),('WORKSHOP_M5_CONTINUITY_PASS',2),('WORKSHOP_SESSION_STEM_PASS',1),('WORKSHOP_REFINED_STEM_PASS',1)]),'M5 replay receipt')
-            else:
+            if w=='second' and not historical_fixture: verify_runtime_controls(lines,first)
+            if w=='first':
                 logs['audition']=outer[f'{w}/validation/{tag}-{m}-audition.txt']; need(b'VST_TTS_AUDITION_PASS' in logs['audition'],'audition utility receipt')
             result[m]={'wave':w,'version':version,'parameter_ids':ids,'processor':processor,'controller':controller,'binary':binary,'binary_sha256':sha(b),'presets':selected,'receipt_sha256':{k:sha(v) for k,v in logs.items()},'package_sha256':sha(data)}
     return {'source':source,'tree':tree,'platform':platform,'scope':'source-suite receipt admission only; combined final extraction and preset imports still required','modules':result},payloads
