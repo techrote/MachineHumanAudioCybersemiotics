@@ -100,6 +100,35 @@ void poly_tests() {
     for(unsigned i=0;i<16384;++i){auto x=a->tick(),y=b->tick();check(x.l==y.l&&x.r==y.r,"same-instance deterministic replay");}
     a->reset();check(b->active()==1,"instance isolation");
 }
+void pressure_voice_tests() {
+    auto a=std::make_unique<Polyphoneme>(),b=std::make_unique<Polyphoneme>();
+    auto s=score();const Identity note{77,0,60};
+    check(a->adopt_stopped(s,48000)&&b->adopt_stopped(s,48000),"pressure score adopt");
+    check(a->note_on(note,0,.5)&&b->note_on(note,0,.5),"pressure comparison note");
+    for(unsigned i=0;i<512;++i){auto x=a->tick(),y=b->tick();check(x.l==y.l&&x.r==y.r,"unmodulated parity");}
+    check(b->note_pressure({78,0,60},1)==0&&b->note_pressure({77,1,60},1)==0,"pressure ownership isolation");
+    check(b->note_pressure(note,1)==1,"explicit pressure applied");
+    double energy=0;
+    for(unsigned i=1;i<=480;++i){
+        const double gain=1+std::min(1.,double(i)/240.);
+        const auto x=a->tick(),y=b->tick();safe(y);
+        check(std::abs(y.l-x.l*gain)<1e-12&&std::abs(y.r-x.r*gain)<1e-12,"voice pressure acoustic ramp");
+        energy+=x.l*x.l+x.r*x.r;
+    }
+    check(energy>1e-8,"nontrivial pressure specimen");
+    check(b->note_pressure({-1,0,60},0)==1,"anonymous pressure release");
+    for(unsigned i=1;i<=480;++i){
+        const double gain=2-std::min(1.,double(i)/240.);
+        const auto x=a->tick(),y=b->tick();safe(y);
+        check(std::abs(y.l-x.l*gain)<1e-12&&std::abs(y.r-x.r*gain)<1e-12,"voice pressure acoustic return");
+    }
+    check(b->note_off(note)&&b->note_pressure(note,1)==0,"released voice cannot be retargeted");
+    b->reset();
+    check(b->note_on({77,0,60,true},0,.5)&&b->note_on(note,1,.5),"internal/host coexist");
+    check(b->note_pressure(note,1)==1&&b->note_pressure({-1,0,60},0)==1,"internal audition pressure isolation");
+    check(b->note_on({78,0,60},0,.5)&&b->note_pressure({-1,0,60},1)==2,"anonymous pressure broadcast");
+    std::cout<<"POLYPHONEME_PRESSURE_NATIVE_PASS\n";
+}
 void dialogue_tests() {
     auto s=scenario();
     auto a=std::make_unique<SemanticVoices>(),b=std::make_unique<SemanticVoices>();
@@ -495,7 +524,7 @@ void workshop_m2_tests() {
     std::cout<<"WORKSHOP_M2_NATIVE_PASS timeline, rate, snap, range move, metadata, history, refusal\n";
 }
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
+    poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;

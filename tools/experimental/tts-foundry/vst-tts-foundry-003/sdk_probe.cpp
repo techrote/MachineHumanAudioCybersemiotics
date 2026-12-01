@@ -266,6 +266,56 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
     require(capture_tuned(60,1e30f,false)==capture_tuned(60,1200,false),"finite positive tuning saturation");
     require(capture_tuned(60,-1e30f,false)==capture_tuned(60,-1200,false),"finite negative tuning saturation");
     std::cout<<"FOUNDRY_NOTE_TUNING_PASS "<<first<<" actual cents/offset/held-note/saturation/state\n";
+    // Actual SDK per-note pressure: bounded velocity lift with sample-offset
+    // attack and release. No pressure is exact original gain. Other IDs do
+    // not affect this note; anonymous pressure targets its channel/pitch.
+    const auto capture_pressure=[&](unsigned mode){
+        begin(fixture);
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
+        AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+        EventList events;events.setMaxSize(16);
+        ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;
+        d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;
+        std::vector<Frame> out;out.reserve(8*kRuntimeProbeFrames);
+        add_on(events,60,.5f,77);
+        for(unsigned b=0;b<8;++b){
+            if(mode&&(b==2||b==5)){
+                Steinberg::Vst::Event e{};e.type=Steinberg::Vst::Event::kPolyPressureEvent;e.busIndex=0;
+                e.sampleOffset=b==2?17:19;e.polyPressure.channel=0;e.polyPressure.pitch=60;
+                e.polyPressure.noteId=mode==2?78:mode==3?-1:77;e.polyPressure.pressure=b==2?1.f:0.f;
+                ok(events.addEvent(e),"pressure event");
+            }
+            ok(proc->process(d),"actual pressure render");events.clear();
+            for(std::size_t j=0;j<kRuntimeProbeFrames;++j){
+                require(std::isfinite(l[j])&&std::isfinite(r[j])&&std::abs(l[j])<=1.01&&std::abs(r[j])<=1.01,"bounded pressure audio");
+                out.push_back({l[j],r[j]});
+            }
+        }
+        require(save(c)==fixture,"transient pressure must not change component state");
+        if(mode==0){
+            for(float bad:{std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::infinity(),-.1f,1.1f}){
+                Steinberg::Vst::Event e{};e.type=Steinberg::Vst::Event::kPolyPressureEvent;
+                e.polyPressure.channel=0;e.polyPressure.pitch=60;e.polyPressure.noteId=77;e.polyPressure.pressure=bad;
+                ok(events.addEvent(e),"invalid pressure event");
+                require(proc->process(d)!=kResultOk&&save(c)==fixture,"invalid pressure refusal");events.clear();
+            }
+        }
+        end();return out;
+    };
+    const auto pressureBase=capture_pressure(0),pressureActual=capture_pressure(1);
+    require(capture_pressure(2)==pressureBase,"wrong-ID pressure isolation");
+    require(capture_pressure(3)==pressureActual,"anonymous channel/pitch pressure");
+    const auto rise=2*kRuntimeProbeFrames+17,fall=5*kRuntimeProbeFrames+19;
+    double pressureEnergy=0;
+    for(std::size_t i=0;i<pressureBase.size();++i){
+        const double p=first!=2300||i<rise?0.:i<fall?std::min(1.,double(i-rise+1)/240.):std::max(0.,1.-double(i-fall+1)/240.);
+        for(unsigned ch=0;ch<2;++ch){
+            require(std::abs(pressureActual[i][ch]-pressureBase[i][ch]*(1+p))<=2e-12,"actual pressure acoustic ramp");
+            if(i>=rise&&i<fall)pressureEnergy+=pressureBase[i][ch]*pressureBase[i][ch];
+        }
+    }
+    require(pressureEnergy>1e-8,"pressure fixture must sound");
+    std::cout<<"FOUNDRY_POLY_PRESSURE_PASS "<<first<<" actual offset/ramp/identity/state\n";
     Bytes syncFixture;
     if(first==2300){PluginState<PolyTraits> st{};require(decode_plugin(fixture,st),"poly sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
     else{PluginState<SemanticTraits> st{};require(decode_plugin(fixture,st),"semantic sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
