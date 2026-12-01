@@ -1,4 +1,5 @@
 #include "runtime_controls.hpp"
+#include "note_tuning.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -22,7 +23,33 @@ std::vector<double> gain_run(double rate,const std::vector<unsigned>& blocks){
     }
     return result;
 }
+void tuning_regression(){
+    require(note_tuning_semitones(0)==0,"zero tuning parity");
+    require(note_tuning_semitones(50)==.5&&note_tuning_semitones(-25)==-.25,"fractional cents");
+    require(note_tuning_semitones(100)==1&&note_tuning_semitones(-100)==-1,"semitone equivalence");
+    require(note_tuning_semitones(1e30)==12&&note_tuning_semitones(-1e30)==-12,"bounded extremes");
+    require(note_tuning_semitones(std::numeric_limits<double>::quiet_NaN())==0,"defensive nonfinite fallback");
+    TriggerNotes held;
+    const Identity a{1,0,60},b{2,0,64},other{1,1,60};
+    require(held.empty()&&held.latest_transpose()==0,"empty held stack");
+    held.press(a,50);require(held.latest_transpose()==.5,"microtonal first note");
+    held.press(b,-25);require(held.latest_transpose()==3.75,"last-note priority");
+    require(!held.release(other)&&held.latest_transpose()==3.75,"channel identity isolation");
+    require(held.release(b)&&held.latest_transpose()==.5,"restore held tuning");
+    held.press(a,-100);require(held.latest_transpose()==-1,"same note ID retune");
+    require(held.release(a)&&held.empty(),"same ID replacement not duplicated");
+    const Identity anonymous{-1,0,60};
+    held.press(anonymous,25);held.press(anonymous,75);
+    require(held.release(anonymous)&&held.latest_transpose()==.75,"anonymous FIFO release");
+    require(held.release(anonymous)&&held.empty(),"anonymous final release");
+    for(int i=0;i<33;++i)held.press({i,0,60},i);
+    require(!held.release({0,0,60})&&held.latest_transpose()==.32,"bounded oldest eviction");
+    require(held.release({32,0,60})&&held.latest_transpose()==.31,"bounded stack fallback");
+    held.clear();require(held.empty()&&held.latest_transpose()==0,"lifecycle clear");
+    std::cout<<"NOTE_TUNING_HELPER_PASS\n";
+}
 int main(){
+    tuning_regression();
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){
         MasterGainRamp g;g.configure(rate);
         const auto n=static_cast<unsigned>(std::ceil(rate*.005));
