@@ -507,6 +507,11 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
     try:
         trace_enabled = trace_requested(host, os.environ.get("MHAC_ELEMENT_MIDI_TRACE", ""))
         result["element_midi_trace_requested"] = trace_enabled
+        timestamp_flag = os.environ.get("MHAC_BESPOKE_FIXTURE_TIMESTAMP", "")
+        require(timestamp_flag in ("", "0", "1"), "invalid Bespoke fixture timestamp flag")
+        timestamp_enabled = timestamp_flag == "1"
+        require(not timestamp_enabled or (host == "bespoke" and manifest["case_id"] == "m5-logos-windows-x64-core-48k-256"), "timestamp diagnostic only permits pinned Windows Bespoke LOGOS")
+        result["bespoke_fixture_timestamp_requested"] = timestamp_enabled
         current_platform = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
         require(manifest["platform"] == current_platform and platform.machine().lower() in {"amd64", "x86_64"}, "distribution does not match current platform")
         executable = verify_host_receipt(host_receipt, host)
@@ -527,6 +532,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             apply_runtime_environment(environment, host_receipt)
             if trace_enabled:
                 environment["MHAC_ELEMENT_MIDI_TRACE"] = "1"
+            if timestamp_enabled:
+                environment["MHAC_BESPOKE_FIXTURE_TIMESTAMP"] = "1"
             if host == "bespoke":
                 environment["BESPOKE_DATA_DIR"] = str(phase_dir / "isolated" / "bespoke")
             case_path, report_path = phase_dir / "case.json", phase_dir / "adapter.json"
@@ -548,6 +555,14 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
             if trace_enabled and verified["status"] == "PASS":
                 verified["element_midi_trace"] = verify_element_trace(report, runtime_case)
+            if timestamp_enabled and verified["status"] == "PASS":
+                audio = report["audio"]
+                expected = [(512, [144,60,95]), (8192,[144,64,64]), (12288,[144,67,64]), (32000,[128,60,0]), (40000,[128,64,0]), (48000,[128,67,0])]
+                observed = [(event["frame"], event["bytes"]) for event in audio["native_input_midi_messages"]]
+                require(audio.get("fixture_timestamp_correction") is True, "Bespoke timestamp correction not observed")
+                require(type(audio.get("fixture_timestamp_ulp_steps")) is int and 1 <= audio["fixture_timestamp_ulp_steps"] <= 4, "unexpected fixture timestamp adjustment count")
+                require(observed == expected, "corrected actual native MIDI trace differs from pinned fixture")
+                verified["bespoke_fixture_timestamp"] = {"status":"PASS","actual_events":audio["native_input_midi_messages"],"ulp_steps":audio["fixture_timestamp_ulp_steps"]}
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
                 verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
             verified["process"] = process
