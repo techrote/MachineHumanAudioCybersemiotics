@@ -112,6 +112,11 @@ struct EventRead {
                 if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
                    !mhac::tts::foundry3::in(n.velocity,0,1)||!std::isfinite(n.tuning))return false;
             }
+            if(e.type==VstEvent::kPolyPressureEvent) {
+                const auto& n=e.polyPressure;
+                if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
+                   !mhac::tts::foundry3::in(n.pressure,0,1))return false;
+            }
         }
         return next();
     }
@@ -230,6 +235,13 @@ template<class T> class ProcessorT final:public AudioEffect {
         }
     }
     void note_event(const VstEvent& e) noexcept {
+        if(e.type==VstEvent::kPolyPressureEvent) {
+            if constexpr(poly) {
+                const auto& n=e.polyPressure;
+                (void)engine_.note_pressure({n.noteId,static_cast<std::uint8_t>(n.channel),static_cast<std::uint8_t>(n.pitch)},n.pressure);
+            }
+            return; // SEMANTIC VOICES has no per-voice pressure mapping.
+        }
         if(e.type!=VstEvent::kNoteOnEvent&&e.type!=VstEvent::kNoteOffEvent)return;
         const bool on=e.type==VstEvent::kNoteOnEvent&&e.noteOn.velocity>0;
         Identity key{};

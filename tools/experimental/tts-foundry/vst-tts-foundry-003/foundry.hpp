@@ -2,6 +2,7 @@
 // Native experimental foundation. Host/editor and wire transport are separate gates.
 #include "../vst-tts-foundry-001/phrase_authoring.hpp"
 #include "note_tuning.hpp"
+#include "voice_pressure.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -178,6 +179,7 @@ struct Voice {
     std::uint32_t release=0,seed=1;
     std::uint64_t serial=0;
     double phase=0,baseHz=0,velocity=0,age=0;
+    VoicePressure pressure{};
     std::array<ComplexMode,3> modes{};
 };
 class Polyphoneme {
@@ -204,6 +206,7 @@ class Polyphoneme {
             releaseGain=double(v.release)/tail_;
             --v.release;
         }
+        const double velocity=v.pressure.tick(v.velocity);
         if(v.delay>0) {
             v.delay-=speed_;
             if(v.delay<0){v.frame=-v.delay;v.delay=0;}
@@ -239,7 +242,7 @@ class Polyphoneme {
         const double attack=std::min(1.0,v.age/(sr_*.004+1));
         const bool final=v.phone+1==l.count&&(!l.loop||v.releasing);
         const double end=final?std::min(1.0,(u.frames-v.frame)/(speed_*(sr_*.006+1))):1;
-        const double y=(.24*e+.76*resonance)*blend(u.gain,following.gain,glide)*attack*end*v.velocity*releaseGain;
+        const double y=(.24*e+.76*resonance)*blend(u.gain,following.gain,glide)*attack*end*velocity*releaseGain;
         v.age+=1;v.frame+=speed_;
         if(v.frame>=u.frames) {
             v.frame-=u.frames;
@@ -304,8 +307,17 @@ public:
         v.seed=static_cast<std::uint32_t>(v.serial)*2654435761u;
         if(!v.seed) v.seed=1;
         v.velocity=velocity;
+        v.pressure.configure(sr_);
         v.baseHz=hz(key.pitch+score_.lanes[lane].pitch+note_tuning_semitones(tuningCents));
         voices_[slot]=v;return true;
+    }
+    unsigned note_pressure(Identity key,double pressure) noexcept {
+        if(!key.valid()||key.internal||!in(pressure,0,1))return 0;
+        unsigned count=0;
+        for(auto& v:voices_)if(v.active&&!v.releasing&&pressure_matches(key,v.identity)) {
+            if(v.pressure.set(pressure))++count;
+        }
+        return count;
     }
     void all_notes_off() noexcept {
         for(auto& v:voices_) if(v.active&&!v.releasing) {v.releasing=true;v.release=tail_;}
