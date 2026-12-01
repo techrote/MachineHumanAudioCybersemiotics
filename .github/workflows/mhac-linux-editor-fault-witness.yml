@@ -39,7 +39,23 @@ jobs:
           q=tools/experimental/vst-host-qualification
           python "$q/orchestration/infrastructure_receipt.py" --output host-evidence/infrastructure.json
           sha256sum .github/workflows/mhac-linux-editor-fault-witness.yml > host-evidence/debugger-workflow.sha256
-          git diff --exit-code 757ff098dbc074ea0635d1dee811eaed06aac0af -- "$q/adapters" "$q/orchestration" "$q/fixtures" "$q/HOST-LOCK.json"
+          # Exact protected objects from 757ff098dbc074ea0635d1dee811eaed06aac0af.
+          # Compare trees/blobs rather than require the baseline commit in a shallow checkout.
+          while read -r expected path; do
+            actual=$(git rev-parse --verify "HEAD:$q/$path")
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Protected path mismatch: $path expected $expected got $actual" >&2
+              exit 1
+            fi
+            printf '%s %s\n' "$actual" "$path"
+          done > host-evidence/protected-object-identities.txt <<'PINS'
+          a33d9711171cfb05969fcb8d79c203c1f82052b8 adapters
+          3cb0fc6a3e72eabc82574707f003847dc3338ee1 orchestration
+          dba6383e4775f63435a4fb8bb2dbd36d1aa83e37 fixtures
+          9aa34fd44a460e4239b192488c94fbb35bc63cd0 HOST-LOCK.json
+          PINS
+          git diff --exit-code HEAD -- "$q/adapters" "$q/orchestration" "$q/fixtures" "$q/HOST-LOCK.json"
+          test -z "$(git status --porcelain --untracked-files=all -- "$q/adapters" "$q/orchestration" "$q/fixtures" "$q/HOST-LOCK.json")"
       - name: Linux build, debugger and isolated display dependencies
         run: |
           sudo apt-get update
