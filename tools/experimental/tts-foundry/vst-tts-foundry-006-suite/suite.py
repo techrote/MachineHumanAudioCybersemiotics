@@ -15,13 +15,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 WAVES = (
     ("first", "vst-tts-foundry-001", "1227465e2a609e894d30d22270a6d0f358366898"),
-    ("second", "vst-tts-foundry-003", "83a819dfc8ca2d327e703891f92868f62ac21fd8"),
+    ("second", "vst-tts-foundry-003", "338876e962c3b90a00ba47cddb18b4d3d6eb56b9"),
 )
 TARGETS = {
     "first": ("MHACLogos", "MHACArticulum", "validator", "mhac_tts_sdk_probe",
               "mhac_tts_editor_probe", "mhac_tts_audition", "mhac_tts_preset_bank", "mhac_tts_render"),
     "second": ("MHACPolyphoneme", "MHACSemanticVoices", "validator", "mhac_tts003_sdk_probe",
-               "mhac_tts003_editor_probe", "mhac_tts003_native"),
+               "mhac_tts003_editor_probe", "mhac_tts003_native", "mhac_tts003_runtime_controls"),
 }
 RESOURCES = {"first": (("MHACLogos","logos.uidesc"),("MHACArticulum","articulum.uidesc")),
              "second": (("MHACPolyphoneme","polyphoneme.uidesc"),("MHACSemanticVoices","semantic.uidesc"))}
