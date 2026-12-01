@@ -1,30 +1,30 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-001-first-vertical-slice",
-  "sequence": 10,
-  "disposition": "Draft/HOLD infrastructure qualification only",
+  "campaign_id": "independent-hosts-001-m5-core-exact-final-collection",
+  "sequence": 11,
+  "disposition": "Draft/HOLD; instrumented application qualification only; no promotion",
   "platforms": {
-    "windows-x64": {
-      "cases": [
-        "fixtures/instruments/golden-receipt-windows-48k-256.json",
-        "fixtures/effects/freeze-socket-windows-48k-256.json",
-        "fixtures/instruments/golden-receipt-windows-48k-256-active-state.json",
-        "fixtures/effects/freeze-socket-windows-48k-256-active-state.json",
-        "fixtures/instruments/polyphoneme-default-score-windows-active-state.json",
-        "fixtures/instruments/polyphoneme-default-score-windows-native-initial-midi.json"
-      ]
-    },
     "linux-x86_64": {
       "cases": [
-        "fixtures/instruments/polyphoneme-default-score-linux-active-state.json",
-        "fixtures/instruments/polyphoneme-default-score-linux-native-initial-midi.json"
+        "reporting/m5-final-intake/cases/m5-logos-linux-x86_64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-articulum-linux-x86_64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-polyphoneme-linux-x86_64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-semantic-voices-linux-x86_64-core-48k-256.json"
+      ]
+    },
+    "windows-x64": {
+      "cases": [
+        "reporting/m5-final-intake/cases/m5-logos-windows-x64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-articulum-windows-x64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-polyphoneme-windows-x64-core-48k-256.json",
+        "reporting/m5-final-intake/cases/m5-semantic-voices-windows-x64-core-48k-256.json"
       ]
     }
   },
   "deferred": {
-    "LOGOS": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
-    "ARTICULUM": "Corrected #828/#830 distribution remains in delivery closure; do not consume failed packages.",
-    "complete_catalogue": "Retain all six original campaign 9 cases unchanged, including their adverse zero-MIDI and stopped-state evidence. Add only one separately declared native-initial-MIDI POLYPHONEME scenario on each platform. Full eligible-catalogue, Linux effect and multi-plugin coverage remain deferred until their own exact distributions and adapters are qualified.",
-    "stock_application": "Separate stock application and owner listening witnesses remain required."
+    "editor": "Separate native process and exact-artifact editor lifecycle cases; no historical debugger failure transfer.",
+    "authored_presets": "Separate host import gate; not implied by default-phrase/native-project restoration.",
+    "stopped_save": "Historical #832/#842 evidence and correction retained, no reclassification.",
+    "stock_application": "Separate stock host and owner listening witnesses; HOLD."
   }
 }
