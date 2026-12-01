@@ -149,11 +149,14 @@ void transport_and_dense(IAudioProcessor* proc,ParamID first,double rate,int32 b
     for(unsigned j=0;j<blocks_for(std::uint64_t(proc->getTailSamples())+std::uint64_t(block)*2,block);++j)ok(proc->process(d),"transport stop");
     require(std::all_of(l.begin(),l.end(),[](double v){return v==0;}),"transport stop tail");
 }
+// Namespace-scope extent avoids MSVC treating a lambda-captured local
+// constexpr as a nonconstant std::array template argument.
+constexpr std::size_t kRuntimeProbeFrames = 127;
 // Actual SDK module comparison, not an oracle based on the production ramp.
 void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID first,
                                 const mhac::tts::foundry3::Bytes& fixture) {
     using namespace mhac::tts::foundry3;
-    constexpr int32 block=127;constexpr double rate=48000;
+    constexpr int32 block=static_cast<int32>(kRuntimeProbeFrames);constexpr double rate=48000;
     using Frame=std::array<double,2>;
     const auto begin=[&](const Bytes& state){
         restore(c,state);
@@ -175,7 +178,7 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
     const auto render_gain=[&](unsigned mode){
         begin(fixture);
         std::vector<Frame> out;out.reserve(block*6);
-        std::array<double,block> l{},r{};double* buffers[]{l.data(),r.data()};
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
         AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
         EventList events;events.setMaxSize(16);
         ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;
@@ -201,7 +204,7 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
         if(mode==0){
             const auto state=save(c);
             for(bool on:{true,false})for(float invalid:{std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::infinity(),-std::numeric_limits<float>::infinity()}){
-                Event e{};e.type=on?Event::kNoteOnEvent:Event::kNoteOffEvent;
+                Steinberg::Vst::Event e{};e.type=on?Steinberg::Vst::Event::kNoteOnEvent:Steinberg::Vst::Event::kNoteOffEvent;
                 if(on){e.noteOn.channel=0;e.noteOn.pitch=60;e.noteOn.noteId=77;e.noteOn.velocity=.9f;e.noteOn.tuning=invalid;}
                 else{e.noteOff.channel=0;e.noteOff.pitch=60;e.noteOff.noteId=77;e.noteOff.velocity=0;e.noteOff.tuning=invalid;}
                 ok(events.addEvent(e),"invalid tuning fixture");
@@ -233,7 +236,7 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
     else{PluginState<SemanticTraits> st{};require(decode_plugin(fixture,st),"semantic sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
     const auto capture_seek=[&](double target,bool warm){
         begin(syncFixture);
-        std::array<double,block> l{},r{};double* buffers[]{l.data(),r.data()};
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
         AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
         ProcessContext ctx{};ctx.state=ProcessContext::kPlaying|ProcessContext::kTempoValid|ProcessContext::kProjectTimeMusicValid;
         ctx.sampleRate=rate;ctx.tempo=120;
@@ -248,7 +251,7 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
         // A fresh component and a musical-only seek have the same PPQ origin.
         // In the warm case the sample counter has NOT jumped.
         ctx.projectTimeMusic=target;ok(proc->process(d),"musical seek capture");
-        std::array<Frame,block> result{};
+        std::array<Frame,kRuntimeProbeFrames> result{};
         for(int32 i=0;i<block;++i){
             const auto j=static_cast<std::size_t>(i);
             require(std::isfinite(l[j])&&std::isfinite(r[j]),"finite seek output");result[j]={l[j],r[j]};
