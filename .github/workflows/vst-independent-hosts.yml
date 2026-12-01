@@ -192,8 +192,11 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MHAC_BESPOKE_FIXTURE_TIMESTAMP: '0'
         run: |
-          test "$HOST_NAME" = bespoke && test "$HOST_PLATFORM" = windows-x64 && test "$TARGET_CASE" = m5-logos-windows-x64-core-48k-256
-          python tools/experimental/vst-host-qualification/orchestration/campaign.py --request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" --host-receipt host-evidence/host-build.json --output host-evidence/baseline --case "$TARGET_CASE"
+          test "$HOST_NAME" = bespoke && test "$HOST_PLATFORM" = windows-x64 || exit 1
+          arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
+            --host-receipt host-evidence/host-build.json --output host-evidence/baseline)
+          if [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi
+          python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
       - name: Actual extracted-module hosting and fresh-process restoration
         if: always() && steps.infrastructure.outcome == 'success'
         env:

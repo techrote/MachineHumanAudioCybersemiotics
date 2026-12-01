@@ -72,7 +72,6 @@ jobs:
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Narrow diagnostic only. Do not repeat or supersede the frozen M5 matrix.
+      # Paired remaining three Windows M5 cases; do not repeat frozen LOGOS or the matrix.
       windows_only: true
       bespoke_timestamp_only: true
-      case_id: m5-logos-windows-x64-core-48k-256

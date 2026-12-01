@@ -1,20 +1,15 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-001-m5-bespoke-timestamp-paired",
-  "sequence": 13,
-  "disposition": "Draft/HOLD; paired Windows Bespoke LOGOS timestamp intervention only; no replacement of sequence 11 or 12 or promotion",
+  "campaign_id": "independent-hosts-001-m5-bespoke-timestamp-batch",
+  "sequence": 14,
+  "disposition": "Draft/HOLD; paired Windows Bespoke ARTICULUM, POLYPHONEME and SEMANTIC VOICES timestamp intervention only; frozen sequences 11–13 preserved; no promotion",
   "platforms": {
     "linux-x86_64": {
-      "cases": [
-        "reporting/m5-final-intake/cases/m5-logos-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-articulum-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-polyphoneme-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-semantic-voices-linux-x86_64-core-48k-256.json"
-      ]
+      "status": "BLOCKED",
+      "reason": "Linux timestamp intervention is outside this Windows-only successor; prior Linux core evidence remains frozen."
     },
     "windows-x64": {
       "cases": [
-        "reporting/m5-final-intake/cases/m5-logos-windows-x64-core-48k-256.json",
         "reporting/m5-final-intake/cases/m5-articulum-windows-x64-core-48k-256.json",
         "reporting/m5-final-intake/cases/m5-polyphoneme-windows-x64-core-48k-256.json",
         "reporting/m5-final-intake/cases/m5-semantic-voices-windows-x64-core-48k-256.json"

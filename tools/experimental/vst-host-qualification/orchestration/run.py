@@ -510,7 +510,13 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
         timestamp_flag = os.environ.get("MHAC_BESPOKE_FIXTURE_TIMESTAMP", "")
         require(timestamp_flag in ("", "0", "1"), "invalid Bespoke fixture timestamp flag")
         timestamp_enabled = timestamp_flag == "1"
-        require(not timestamp_enabled or (host == "bespoke" and manifest["case_id"] == "m5-logos-windows-x64-core-48k-256"), "timestamp diagnostic only permits pinned Windows Bespoke LOGOS")
+        timestamp_cases = {
+            "m5-logos-windows-x64-core-48k-256",
+            "m5-articulum-windows-x64-core-48k-256",
+            "m5-polyphoneme-windows-x64-core-48k-256",
+            "m5-semantic-voices-windows-x64-core-48k-256",
+        }
+        require(not timestamp_enabled or (host == "bespoke" and manifest["platform"] == "windows-x64" and manifest["case_id"] in timestamp_cases), "timestamp diagnostic only permits the four pinned Windows Bespoke M5 cases")
         result["bespoke_fixture_timestamp_requested"] = timestamp_enabled
         current_platform = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
         require(manifest["platform"] == current_platform and platform.machine().lower() in {"amd64", "x86_64"}, "distribution does not match current platform")
