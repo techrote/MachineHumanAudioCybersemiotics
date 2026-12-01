@@ -17,12 +17,21 @@ def ordinary(p):
     return not (stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400)
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'duplicate JSON member: {key}')
+        result[key] = value
+    return result
+
+
 def module_classes(data):
     # SDK metadata permits trailing commas; tokenize strings intact before stripping them.
     raw = data.decode('utf-8-sig')
     raw = re.sub(r'"(?:\\.|[^"\\])*"|,(?=\s*[}\]])',
                  lambda m: m.group() if m.group().startswith('"') else '', raw)
-    rows = json.loads(raw)['Classes']
+    rows = json.loads(raw, object_pairs_hook=unique_object)['Classes']
     if not isinstance(rows, list) or not rows:
         raise ValueError('empty or invalid Classes')
     ids = []
@@ -43,7 +52,7 @@ def catalogue(package, sha, source):
     with zipfile.ZipFile(package) as z:
         if len(z.namelist()) != len({n.casefold() for n in z.namelist()}):
             raise ValueError('ambiguous archive paths')
-        cat = json.loads(z.read('MHAC-VST3/Catalogue/catalogue.json'))
+        cat = json.loads(z.read('MHAC-VST3/Catalogue/catalogue.json'), object_pairs_hook=unique_object)
         if cat['source'] != source or not re.fullmatch(r'[0-9a-f]{40}', source):
             raise ValueError('source mismatch')
         known = {}
@@ -131,6 +140,11 @@ def self_test():
         meta.write_text(info([a.lower(),b]))
         result = scan(known,[root]); assert result['status']=='fail' and len(result['renamed_collisions'])==2
         meta.write_text('{'); assert scan(known,[root])['status']=='inconclusive'
+        for raw in ('{"Classes":[{"CID":"'+a+'","CID":"'+c+'"}]}',
+                    '{"Classes":[{"CID":"'+a+'"}],"Classes":[{"CID":"'+c+'"}]}'):
+            meta.write_text(raw)
+            result = scan(known,[root])
+            assert result['status']=='inconclusive' and 'duplicate JSON member' in result['unresolved'][0]
         meta.write_text(info([c,c])); assert scan(known,[root])['status']=='inconclusive'
         meta.write_text(info([c])); (root/'Flat.vst3').write_bytes(b'MZ')
         assert scan(known,[root])['status']=='inconclusive'
