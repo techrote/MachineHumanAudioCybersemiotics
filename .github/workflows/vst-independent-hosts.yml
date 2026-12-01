@@ -17,6 +17,11 @@ on:
         required: false
         default: false
         type: boolean
+      element_trace_only:
+        description: Opt-in Element actual MIDI trace diagnostic, no Bespoke lane
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       infrastructure_sha:
@@ -35,6 +40,10 @@ on:
         default: false
         required: false
         type: boolean
+      element_trace_only:
+        default: false
+        required: false
+        type: boolean
 
 permissions:
   contents: read
@@ -50,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [element, bespoke]
+        host: ${{ fromJSON(inputs.element_trace_only && '["element"]' || '["element","bespoke"]') }}
         platform: ${{ fromJSON(inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
@@ -121,6 +130,7 @@ jobs:
       - name: Orchestration adversarial tests
         run: |
           python -m unittest discover -s tools/experimental/vst-host-qualification/tests -v
+          python tools/experimental/vst-host-qualification/orchestration/test_element_trace_policy.py -v
           python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
       - name: Graphical-session boundary tests
         run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
@@ -171,6 +181,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: '1'
+          MHAC_ELEMENT_MIDI_TRACE: ${{ inputs.element_trace_only && '1' || '0' }}
         run: |
           arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
             --host-receipt host-evidence/host-build.json --output host-evidence/campaign)

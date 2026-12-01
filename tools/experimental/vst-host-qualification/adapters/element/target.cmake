@@ -30,10 +30,10 @@ if(_mhac_process_found EQUAL -1)
   message(FATAL_ERROR "Pinned Element native process callback seam changed")
 endif()
 string(REPLACE "${_mhac_process_anchor}"
-  "const auto mhacInputMidiEvents = midiPipe.getWriteBuffer (0)->getNumEvents();\n                    ${_mhac_process_anchor}\n                    mhac_element_processed (processor, buffer.getNumSamples(), mhacInputMidiEvents);"
+  "const auto mhacInputMidiEvents = midiPipe.getWriteBuffer (0)->getNumEvents();\n                    if (mhac_element_midi_trace_active (processor))\n                        for (const auto metadata : *midiPipe.getWriteBuffer (0))\n                            mhac_element_midi_event (processor, buffer.getNumSamples(), metadata.samplePosition, metadata.data, metadata.numBytes);\n                    ${_mhac_process_anchor}\n                    mhac_element_processed (processor, buffer.getNumSamples(), mhacInputMidiEvents);"
   _mhac_graphbuilder "${_mhac_graphbuilder}")
 file(WRITE "${CMAKE_BINARY_DIR}/mhac-overrides/graphbuilder.cpp"
-  "extern \"C\" void mhac_element_processed (const void*, int, int);\n${_mhac_graphbuilder}")
+  "extern \"C\" void mhac_element_processed (const void*, int, int);\nextern \"C\" bool mhac_element_midi_trace_active (const void*);\nextern \"C\" void mhac_element_midi_event (const void*, int, int, const unsigned char*, int);\n${_mhac_graphbuilder}")
 get_target_property(_mhac_sources element SOURCES)
 list(REMOVE_ITEM _mhac_sources "${PROJECT_SOURCE_DIR}/src/engine/graphbuilder.cpp")
 set_property(TARGET element PROPERTY SOURCES ${_mhac_sources})

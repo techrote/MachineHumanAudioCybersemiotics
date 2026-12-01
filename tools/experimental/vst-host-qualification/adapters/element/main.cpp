@@ -12,6 +12,7 @@
 #include "ui/nodeeditorfactory.hpp"
 #include "pluginterfaces/vst/ivstcomponent.h"
 
+#include "midi_input_trace.hpp"
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -27,6 +28,18 @@ namespace {
 std::atomic<const void*> observedProcessor { nullptr };
 std::atomic<uint64_t> observedProcessCalls { 0 }, observedProcessFrames { 0 };
 std::atomic<uint64_t> observedInputMidiEvents { 0 };
+std::atomic<bool> traceActive { false };
+mhac::MidiTrace midiTrace;
+}
+
+extern "C" bool mhac_element_midi_trace_active (const void* processor)
+{
+    return traceActive.load() && processor == observedProcessor.load();
+}
+extern "C" void mhac_element_midi_event (const void* processor, int frames, int offset, const unsigned char* bytes, int size)
+{
+    if (mhac_element_midi_trace_active (processor))
+        midiTrace.observe (observedProcessFrames.load(), frames, offset, bytes, size);
 }
 
 // Called only after the pinned native Element graphbuilder processBlock returns.
@@ -308,6 +321,9 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     rendered.clear(); double sumSquares = 0, peak = 0, inputPeak = 0; bool finite = true;
     const auto callsBefore = observedProcessCalls.load(), framesBefore = observedProcessFrames.load();
     const auto midiEventsBefore = observedInputMidiEvents.load();
+    const bool traceRequested = SystemStats::getEnvironmentVariable ("MHAC_ELEMENT_MIDI_TRACE", {}) == "1";
+    struct TraceReset { ~TraceReset() { traceActive.store (false); } } traceReset;
+    if (traceRequested) { midiTrace.begin (framesBefore); traceActive.store (true); }
     for (int start = 0; start < frameCount; start += blockSize)
     {
         const int count = jmin (blockSize, frameCount - start); audio.clear(); cv.clear(); MidiBuffer midi;
@@ -348,6 +364,9 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     }
     const auto nativeCalls = observedProcessCalls.load() - callsBefore;
     const auto nativeFrames = observedProcessFrames.load() - framesBefore;
+    traceActive.store (false);
+    const auto midiEventsAfter = observedInputMidiEvents.load();
+    const auto trace = traceRequested ? midiTrace.finish (midiEventsAfter - midiEventsBefore, nativeFrames) : mhac::MidiTrace::Snapshot{};
     const double rms = std::sqrt (sumSquares / (frameCount * 2));
     const auto wav = outDir.getChildFile ("render.wav"); wav.deleteFile();
     std::unique_ptr<OutputStream> stream = wav.createOutputStream(); require (stream != nullptr, "Cannot create audio specimen");
@@ -359,7 +378,27 @@ var render (GraphNode& graph, AudioPluginInstance& instance, const var& spec, co
     writer.reset();
     auto result = object(); put (result, "frames", frameCount); put (result, "channels", 2);
     put (result, "native_process_calls", (int64) nativeCalls); put (result, "native_processed_frames", (int64) nativeFrames);
-    put (result, "native_input_midi_events", (int64) (observedInputMidiEvents.load() - midiEventsBefore));
+    put (result, "native_input_midi_events", (int64) (midiEventsAfter - midiEventsBefore));
+    if (traceRequested)
+    {
+        Array<var> messages;
+        for (int i = 0; i < trace.captured; ++i)
+        {
+            const auto& e = trace.events[i]; auto item = object(); Array<var> bytes;
+            for (int j = 0; j < e.size; ++j) bytes.add ((int) e.bytes[j]);
+            put (item, "frame", (int64) e.frame); put (item, "sample_offset", e.offset); put (item, "bytes", bytes);
+            messages.add (item);
+        }
+        put (result, "native_input_midi_messages", messages);
+        put (result, "native_input_midi_total_count", (int64) trace.total);
+        put (result, "native_input_midi_captured_count", trace.captured);
+        put (result, "native_input_midi_overflow", trace.overflow);
+        put (result, "native_input_midi_trace_complete", trace.complete);
+        put (result, "native_input_midi_capture_capacity", mhac::MidiTrace::eventCapacity);
+        put (result, "native_input_midi_byte_capacity", mhac::MidiTrace::byteCapacity);
+        put (result, "native_input_midi_events_before", (int64) midiEventsBefore);
+        put (result, "native_input_midi_events_after", (int64) midiEventsAfter);
+    }
     put (result, "input_peak", inputPeak);
     put (result, "sample_rate", sampleRate); put (result, "finite", finite);
     put (result, "rms", std::isfinite (rms) ? var (rms) : var());
@@ -522,6 +561,8 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         require (setupDirectory.createDirectory().wasOk(), "Cannot create explicit state-setup specimen directory");
         const auto setupAudio = render (graph, *instance, setupCase, setupDirectory);
         put (setupEvidence, "audio", setupAudio);
+        if (SystemStats::getEnvironmentVariable ("MHAC_ELEMENT_MIDI_TRACE", {}) == "1")
+            require ((bool) field (setupAudio, "native_input_midi_trace_complete"), "Incomplete actual setup MIDI capture");
         put (setupEvidence, "input_peak", field (setupAudio, "input_peak"));
         put (setupEvidence, "midi_event_count", field (setupAudio, "native_input_midi_events"));
         if (nativeInitialMidiSetup)
@@ -570,6 +611,8 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     // processing negative is refused. The observer is independent of signal
     // limits, so nonzero host passthrough cannot count as a successful callback.
     const auto audioResult = field (report, "audio");
+    if (SystemStats::getEnvironmentVariable ("MHAC_ELEMENT_MIDI_TRACE", {}) == "1")
+        require ((bool) field (audioResult, "native_input_midi_trace_complete"), "Incomplete actual primary MIDI capture");
     const int frameCount = field (spec, "frame_count");
     require ((int64) field (audioResult, "native_process_calls") == (frameCount + blockSize - 1) / blockSize
                  && (int64) field (audioResult, "native_processed_frames") == frameCount,
