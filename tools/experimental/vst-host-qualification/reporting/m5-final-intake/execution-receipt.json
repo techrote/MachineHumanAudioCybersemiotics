@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "python": "3.13.5",
+  "source": "778439ddcfbf705eace8576f409e25dadacf6c41",
+  "tree": "b4766f333aaff29142416993b5bd894c4e8a8554",
+  "producer_run": 46398346821,
+  "artifacts": [
+    {
+      "id": 15367853489,
+      "platform": "linux-x86_64",
+      "manifest_members_verified": 327,
+      "modules_architecture_verified": 4,
+      "state_stem_bindings": 8
+    },
+    {
+      "id": 15369197038,
+      "platform": "windows-x64",
+      "manifest_members_verified": 330,
+      "modules_architecture_verified": 4,
+      "state_stem_bindings": 8
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "Linux as Windows",
+      "status": "PASS"
+    },
+    {
+      "name": "Windows as Linux",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong content",
+      "status": "PASS"
+    },
+    {
+      "name": "outer length bound",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate JSON key",
+      "status": "PASS"
+    },
+    {
+      "name": "case collision",
+      "status": "PASS"
+    },
+    {
+      "name": "ratio bound",
+      "status": "PASS"
+    }
+  ],
+  "cross_platform": {
+    "editions": [
+      "Original",
+      "Performance"
+    ],
+    "state_byte_differences": {
+      "articulum": [],
+      "logos": [],
+      "polyphoneme": [
+        1810,
+        2711,
+        3612,
+        4513,
+        5414,
+        6315,
+        6331,
+        7216,
+        7232
+      ],
+      "semantic-voices": [
+        187
+      ]
+    }
+  },
+  "host_execution": "NOT_RUN",
+  "promotion_authorized": false,
+  "audit_blob": "25911d2d7bdfc1b09b6e6c33b3415570a42ce0d9",
+  "test_blob": "78712fd9af1e62fd6a4a3004cf7f3b0878940272"
+}
