@@ -1,0 +1,328 @@
+{
+  "artifact": {
+    "id": 15367853489,
+    "name": "MHAC-TTS-FOUR-M5-linux-x86_64",
+    "run_id": 46398346821,
+    "sha256": "fe90f7ea9bb000df050aa2bba0f67fdea21531a4bd55a844b830a55f3ad9afac",
+    "inner_archive": {
+      "path": "MHAC-TTS-FOUR-M5-linux-x86_64.zip",
+      "sha256": "605abb850c9a66114f8c4539abccdce65caed9e40d59d36b984a861095b48662"
+    }
+  },
+  "block_size": 256,
+  "bundle_path": "MHACSemanticVoices.vst3",
+  "case_id": "m5-semantic-voices-linux-x86_64-core-48k-256",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "authored_score_editing": false,
+    "custom_editor_native_attachment": false,
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "standard_preset_import": false,
+    "stock_application": false,
+    "stopped_host_edit_fidelity": false,
+    "transient_dsp_continuation": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "SKIP: core-only save/restore; separate editor case/process required.",
+  "exercise_editor": false,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.000001
+  },
+  "frame_count": 96000,
+  "hold_reason": "Exact M5 final collection admitted for independent application-host qualification only. No promotion, release, stock-app, physical, authored-preset or editor acceptance.",
+  "identity_basis": {
+    "package": "#843 exact final M5 archive; authenticated admission at 3a348f2c17e955699b458123c69738c57f03ad26",
+    "parameter_source_sha": "7c7b538bc00dc23beabbd32ef0bfb3313fbb7ae0",
+    "parameters_source": "tools/experimental/tts-foundry/vst-tts-foundry-003/vst3.cpp",
+    "parameters_source_blob": "8aabe5cc6b99b74ae5e6ef775860c72fce20b9fb",
+    "default_state": "MIDI-triggered source-default score; transport restart off.",
+    "parameter_identity_scope": "Source-derived expectations; actual native instance must verify. Platform-specific payload pins.",
+    "signal_bound_basis": "Positive MIDI stimulus at conservative gain; thresholds are requirements, not measured M5 results."
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "module_binary": "Contents/x86_64-linux/MHACSemanticVoices.so",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "Exact MHAC SEMANTIC VOICES M5 linux-x86_64: missing-module must refuse at discovery; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "Exact MHAC SEMANTIC VOICES M5 linux-x86_64: wrong-class must refuse at identity; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Exact MHAC SEMANTIC VOICES M5 linux-x86_64: malformed-state must refuse at state; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "MIDI-triggered MHAC SEMANTIC VOICES must exceed the RMS floor; removing driving notes and automation must fail."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "2400",
+      "value": 0.6
+    },
+    {
+      "id": "2401",
+      "value": 0
+    },
+    {
+      "id": "2402",
+      "value": 0
+    },
+    {
+      "id": "2403",
+      "value": 0
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+    "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+    "Contents/Resources/semantic.uidesc": "2069f6d3596cb5067668c94cd061f22de7ccb15c39a6a544f70079eb476dc292",
+    "Contents/Resources/moduleinfo.json": "df59d2bedf8600f88c10bf447914ec4387a5a0e5d77ee717bf41511106269440",
+    "Contents/x86_64-linux/MHACSemanticVoices.so": "d2ec103f26f52c6228b91ce1b0048ee0e105b866c8ae42338ed2f7acf1e52bc7"
+  },
+  "platform": "linux-x86_64",
+  "plugin": {
+    "class_id": "C69FD17698464E02B871A2C35169DF04",
+    "controller_id": "5A9C7E13A12D4F09B4C38D1E76F25AA9",
+    "name": "MHAC SEMANTIC VOICES",
+    "type": "instrument",
+    "parameters": [
+      {
+        "id": "2400",
+        "name": "Master gain"
+      },
+      {
+        "id": "2401",
+        "name": "Pitch shift +0..24 st"
+      },
+      {
+        "id": "2402",
+        "name": "Tempo sync"
+      },
+      {
+        "id": "2403",
+        "name": "Transport restart"
+      }
+    ]
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "778439ddcfbf705eace8576f409e25dadacf6c41",
+    "tree": "b4766f333aaff29142416993b5bd894c4e8a8554"
+  },
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "Observe initial and fresh-restored parameters before any callback. One declared silent-input processing block adopts parameters; verify ordered actual initial MIDI (Element empty, Bespoke 17 source-derived pressure messages). No reapplication, hidden warmup, stopped-edit or transient continuation credit. MIDI-triggered source-default score; transport restart off.",
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2400",
+      "type": "parameter",
+      "value": 0.4
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    }
+  ],
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}
