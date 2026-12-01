@@ -1,6 +1,7 @@
 #pragma once
 // Native experimental foundation. Host/editor and wire transport are separate gates.
 #include "../vst-tts-foundry-001/phrase_authoring.hpp"
+#include "note_tuning.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -54,15 +55,6 @@ inline double transition(double frame,double duration,double sr,double speed) no
 }
 inline double harmonic_weight(double frequency,double sr) noexcept {
     return std::clamp((sr*.45-frequency)/(sr*.05),0.0,1.0);
-}
-struct Identity {
-    std::int32_t id=-1;
-    std::uint8_t channel=0,pitch=60;
-    bool internal=false; // audition/transport identities never alias host MIDI IDs
-    bool valid() const noexcept { return id>=-1&&channel<16&&pitch<128; }
-};
-inline bool same(Identity a,Identity b) noexcept {
-    return a.internal==b.internal && a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
 }
 enum class Excitation : std::uint8_t { Harmonic, Breath, Hybrid };
 struct Patch {
@@ -295,8 +287,8 @@ public:
         if(!selected) return false;
         selected->releasing=true; selected->release=tail_; return true;
     }
-    bool note_on(Identity key,unsigned lane,double velocity,double elapsed=0) noexcept {
-        if(!key.valid()||lane>=score_.count||!in(velocity,0,1)) return false;
+    bool note_on(Identity key,unsigned lane,double velocity,double elapsed=0,double tuningCents=0) noexcept {
+        if(!key.valid()||lane>=score_.count||!in(velocity,0,1)||!std::isfinite(tuningCents)) return false;
         if(velocity==0) return note_off(key);
         if(serial_==std::numeric_limits<std::uint64_t>::max()) return false;
         Voice v{};
@@ -312,7 +304,7 @@ public:
         v.seed=static_cast<std::uint32_t>(v.serial)*2654435761u;
         if(!v.seed) v.seed=1;
         v.velocity=velocity;
-        v.baseHz=hz(key.pitch+score_.lanes[lane].pitch);
+        v.baseHz=hz(key.pitch+score_.lanes[lane].pitch+note_tuning_semitones(tuningCents));
         voices_[slot]=v;return true;
     }
     void all_notes_off() noexcept {

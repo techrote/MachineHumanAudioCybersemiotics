@@ -33,7 +33,7 @@ void ok(tresult r,const char* where){if(r!=kResultOk)throw std::runtime_error(st
 std::vector<std::uint8_t> save(IComponent* c){MemoryStream s;ok(c->getState(&s),"getState");require(s.getSize()>0&&s.getSize()<65536,"state size");auto* p=reinterpret_cast<const std::uint8_t*>(s.getData());return {p,p+s.getSize()};}
 void restore(IComponent* c,const std::vector<std::uint8_t>& b){MemoryStream s(const_cast<std::uint8_t*>(b.data()),TSize(b.size()));ok(c->setState(&s),"setState");}
 void reject_restore(IComponent* c,std::vector<std::uint8_t> b){require(!b.empty(),"reject state bytes");b[0]^=0x7f;MemoryStream s(b.data(),TSize(b.size()));require(c->setState(&s)!=kResultOk,"malformed state accepted");}
-void add_on(EventList& events,int16 pitch,float velocity,int32 id,int32 offset=0){Event e{};e.type=Event::kNoteOnEvent;e.sampleOffset=offset;e.busIndex=0;e.noteOn.channel=0;e.noteOn.pitch=pitch;e.noteOn.tuning=0;e.noteOn.velocity=velocity;e.noteOn.noteId=id;require(events.addEvent(e)==kResultOk,"note on event");}
+void add_on(EventList& events,int16 pitch,float velocity,int32 id,int32 offset=0,float tuning=0){Event e{};e.type=Event::kNoteOnEvent;e.sampleOffset=offset;e.busIndex=0;e.noteOn.channel=0;e.noteOn.pitch=pitch;e.noteOn.tuning=tuning;e.noteOn.velocity=velocity;e.noteOn.noteId=id;require(events.addEvent(e)==kResultOk,"note on event");}
 void add_off(EventList& events,int16 pitch,int32 id,int32 offset=0){Event e{};e.type=Event::kNoteOffEvent;e.sampleOffset=offset;e.busIndex=0;e.noteOff.channel=0;e.noteOff.pitch=pitch;e.noteOff.velocity=0;e.noteOff.noteId=id;e.noteOff.tuning=0;require(events.addEvent(e)==kResultOk,"note off event");}
 struct RenderStats{double energy=0;unsigned nonzero=0;double lastPeak=0;};
 RenderStats render(IAudioProcessor* proc,int32 block,unsigned blocks,EventList& events){
@@ -231,6 +231,41 @@ void runtime_control_regression(IComponent* c,IAudioProcessor* proc,ParamID firs
         }
         require(energy>1e-8,"gain ramp must cover nonzero audio");
     }
+    // Same acoustic pitch expressed as an integer note or a cents offset
+    // must render identically. Exercise fractional tuning, saturation, and
+    // last-note fallback with actual sample-offset host events.
+    const auto capture_tuned=[&](int16 pitch,float cents,bool overlap){
+        begin(fixture);
+        std::array<double,kRuntimeProbeFrames> l{},r{};double* buffers[]{l.data(),r.data()};
+        AudioBusBuffers bus{};bus.numChannels=2;bus.channelBuffers64=buffers;
+        EventList events;events.setMaxSize(16);
+        ProcessData d{};d.processMode=kRealtime;d.symbolicSampleSize=kSample64;d.numSamples=block;
+        d.numOutputs=1;d.outputs=&bus;d.inputEvents=&events;
+        std::vector<Frame> out;out.reserve(8*kRuntimeProbeFrames);
+        add_on(events,pitch,.9f,77,17,cents);
+        double energy=0;
+        for(unsigned b=0;b<8;++b){
+            if(overlap&&b==2)add_on(events,65,.9f,78,19,-25.f);
+            if(overlap&&b==4)add_off(events,65,78,23);
+            ok(proc->process(d),"actual tuned note render");events.clear();
+            for(std::size_t j=0;j<kRuntimeProbeFrames;++j){
+                require(std::isfinite(l[j])&&std::isfinite(r[j])&&std::abs(l[j])<=1.01&&std::abs(r[j])<=1.01,"bounded tuned audio");
+                energy+=l[j]*l[j]+r[j]*r[j];out.push_back({l[j],r[j]});
+            }
+        }
+        require(energy>1e-8,"tuning fixture must sound");
+        require(save(c)==fixture,"transient note tuning must not change component state");
+        end();return out;
+    };
+    const auto natural=capture_tuned(60,0,false),quarter=capture_tuned(60,50,false);
+    require(natural!=quarter,"quarter-tone note did not change audio");
+    for(std::size_t i=0;i<17;++i)require(natural[i]==quarter[i],"tuning leaked before note offset");
+    require(capture_tuned(60,100,false)==capture_tuned(61,0,false),"positive cents vs equivalent MIDI pitch");
+    require(capture_tuned(60,-100,false)==capture_tuned(59,0,false),"negative cents vs equivalent MIDI pitch");
+    require(capture_tuned(60,100,true)==capture_tuned(61,0,true),"held-note tuning after overlap/release");
+    require(capture_tuned(60,1e30f,false)==capture_tuned(60,1200,false),"finite positive tuning saturation");
+    require(capture_tuned(60,-1e30f,false)==capture_tuned(60,-1200,false),"finite negative tuning saturation");
+    std::cout<<"FOUNDRY_NOTE_TUNING_PASS "<<first<<" actual cents/offset/held-note/saturation/state\n";
     Bytes syncFixture;
     if(first==2300){PluginState<PolyTraits> st{};require(decode_plugin(fixture,st),"poly sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
     else{PluginState<SemanticTraits> st{};require(decode_plugin(fixture,st),"semantic sync fixture");st.params[2]=st.params[3]=1;syncFixture=encode_plugin(st);}
