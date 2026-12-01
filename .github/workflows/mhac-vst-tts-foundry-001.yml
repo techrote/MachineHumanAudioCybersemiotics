@@ -1,0 +1,194 @@
+name: MHAC VST TTS Foundry 002
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/vst-tts-foundry-001/**'
+      - '.github/workflows/mhac-vst-tts-foundry-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mhac-vst-tts-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Focused module identity and receipt regressions
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/test_module_identity.py
+      - name: Configure native
+        shell: bash
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-build -DCMAKE_BUILD_TYPE=Release
+      - name: Build native
+        run: cmake --build tts-build --config Release --parallel 2
+      - name: Native tests and original specimens
+        run: ctest --test-dir tts-build -C Release --output-on-failure
+      - name: Upload native specimens
+        uses: actions/upload-artifact@v4
+        with:
+          name: mhac-vst-tts-native-${{ matrix.os }}
+          path: tts-build/specimens/*
+          if-no-files-found: error
+  sanitizer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Configure ASan + UBSan
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
+      - name: Build sanitizer targets
+        run: cmake --build tts-san --parallel 2
+      - name: Run sanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir tts-san --output-on-failure -R 'tts_native|tts_state|tts_thread'
+  vst3:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source checkout
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Focused module identity and receipt regressions
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/test_module_identity.py
+      - name: Recover frozen identity checkpoint for comparison
+        shell: bash
+        run: git fetch --no-tags --depth=1 origin d5bd6a130bb07ab5347f1ca54442b9949fb03b33
+      - name: Clone exact VST3 SDK
+        shell: bash
+        run: |
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/vst3sdk"
+          git -C "$RUNNER_TEMP/vst3sdk" submodule update --init --recursive --depth 1
+      - name: Verify SDK provenance
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py "${{ runner.temp }}/vst3sdk"
+      - name: Reproduce pinned SDK shared-resource ownership defect and fixed controls
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tts-vst/validation
+          python tools/experimental/tts-foundry/vst-tts-foundry-001/resource_copy_repro.py "${{ runner.temp }}/vst3sdk" 2>&1 | tee tts-vst/validation/shared-resource-repro.txt
+      - name: Install VSTGUI Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libfreetype6-dev libwayland-dev wayland-protocols libxcb1-dev libxcb-util0-dev libxcb-cursor-dev libxcb-keysyms1-dev libxcb-xkb-dev libxkbcommon-dev libxkbcommon-x11-dev libglib2.0-dev libcairo2-dev libpango1.0-dev libfontconfig1-dev libgtkmm-3.0-dev
+      - name: Configure VST3 Linux
+        if: runner.os == 'Linux'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -DCMAKE_BUILD_TYPE=Release -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
+      - name: Configure VST3 Windows
+        if: runner.os == 'Windows'
+        run: cmake -S tools/experimental/tts-foundry/vst-tts-foundry-001 -B tts-vst -A x64 -DMHAC_BUILD_VST3=ON -DMHAC_VST3_SDK="${{ runner.temp }}/vst3sdk"
+      - name: Build VSTs, validator, host/editor probes and specimens
+        run: cmake --build tts-vst --config Release --target MHACLogos MHACArticulum validator mhac_tts_sdk_probe mhac_tts_editor_probe mhac_tts_audition mhac_tts_preset_bank mhac_tts_render --parallel 2
+      - name: Verify authentic resource bytes in both built bundles before packaging
+        shell: bash
+        env:
+          SDK_ROOT: ${{ runner.temp }}/vst3sdk
+        run: |
+          python - <<'PY'
+          import hashlib, os, pathlib
+          source = pathlib.Path("tools/experimental/tts-foundry/vst-tts-foundry-001")
+          sdk = pathlib.Path(os.environ["SDK_ROOT"])
+          out = pathlib.Path("tts-vst/validation")
+          out.mkdir(parents=True, exist_ok=True)
+          lines = []
+          failed = False
+          for target, mode in (("MHACLogos", "logos"), ("MHACArticulum", "articulum")):
+              folder = pathlib.Path("tts-vst/VST3/Release") / (target + ".vst3") / "Contents/Resources"
+              for expected in (sdk / "LICENSE.txt", source / "SDK-LOCK.txt", source / (mode + ".uidesc")):
+                  actual = folder / expected.name
+                  good = actual.is_file() and actual.read_bytes() == expected.read_bytes()
+                  failed = failed or not good
+                  digest = hashlib.sha256(actual.read_bytes()).hexdigest() if actual.is_file() else "MISSING"
+                  lines.append(f"{'PASS' if good else 'FAIL'} {target}/{expected.name} {digest}")
+          receipt = "\n".join(lines) + "\n"
+          (out / "built-resource-completeness.txt").write_text(receipt, encoding="utf-8")
+          print(receipt)
+          if failed:
+              raise SystemExit("built resource completeness failure")
+          PY
+      - name: Render specimens
+        run: ctest --test-dir tts-vst -C Release --output-on-failure -R 'tts_specimens|tts_preset_bank'
+      - name: Record exact source
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD > tts-vst/source-head.txt
+      - name: Validate, actual-host render, package, extract and repeat
+        run: python tools/experimental/tts-foundry/vst-tts-foundry-001/validate_bundles.py tts-vst
+      - name: Clean Linux runtime-only dependency and direct-host replay
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$ID" = ubuntu
+          bash tools/experimental/vst-mainline/test_offline_clean_runtime.sh
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          packages=(libstdc++6 libgcc-s1 libx11-6 libx11-xcb1 libfreetype6 libwayland-client0 libxcb1 libxcb-util1 libxcb-cursor0 libxcb-keysyms1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libglib2.0-0t64 libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libfontconfig1 libgtkmm-3.0-1t64)
+          {
+            docker pull "ubuntu:$VERSION_ID"
+            image=$(docker image inspect --format '{{.Id}}' "ubuntu:$VERSION_ID")
+            bash tools/experimental/vst-mainline/offline_clean_runtime.sh stage "$image" "$stage" "${packages[@]}"
+            docker run --rm --network none -v "$PWD/tts-vst/final extracted package:/fresh audition:ro" \
+              -v "$PWD/tools/experimental/vst-mainline/offline_clean_runtime.sh:/run/mhac-offline.sh:ro" \
+              -v "$stage:/run/mhac-offline:ro" \
+              -w "/fresh audition" "$image" bash -ec '
+              bash /run/mhac-offline.sh install /run/mhac-offline "$@"
+              for f in Utilities/mhac_tts_audition MHACLogos.vst3/Contents/x86_64-linux/MHACLogos.so MHACArticulum.vst3/Contents/x86_64-linux/MHACArticulum.so; do
+                deps="$(ldd "$f")"
+                printf "%s\n" "$deps"
+                if printf "%s\n" "$deps" | grep -q "not found"; then exit 1; fi
+              done
+              ./Utilities/mhac_tts_audition ./MHACLogos.vst3 logos "the word grows a mouth" /tmp/logos.wav 57 3
+              ./Utilities/mhac_tts_audition ./MHACArticulum.vst3 articulum "the word grows a mouth" /tmp/articulum.wav 57 3
+              test -s /tmp/logos.wav && test -s /tmp/articulum.wav
+              echo CLEAN_LINUX_RUNTIME_PASS
+            ' _ "${packages[@]}"
+          } 2>&1 | tee tts-vst/validation/clean-linux-runtime.txt
+          grep -q CLEAN_LINUX_RUNTIME_PASS tts-vst/validation/clean-linux-runtime.txt
+      - name: Upload qualified candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-VST-TTS-PACKAGE-CLOSURE-001-${{ runner.os }}
+          path: |
+            tts-vst/MHAC-VST-TTS-FOUNDRY-002.zip
+            tts-vst/validation/*.txt
+            tts-vst/module-specimens/*
+            tts-vst/specimens/comparative-corpus.tsv
+            tts-vst/preset-bank/**/*.vstpreset
+            tts-vst/source-head.txt
+          if-no-files-found: error
+      - name: Preserve failure receipts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MHAC-VST-TTS-PACKAGE-CLOSURE-001-adverse-${{ runner.os }}
+          path: tts-vst/validation/*
+          if-no-files-found: warn

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+  <colors>
+    <color name="Panel" rgba="#17191dff"/>
+    <color name="Field" rgba="#242830ff"/>
+    <color name="Accent" rgba="#55b7eaff"/>
+  </colors>
+  <control-tags>
+    <control-tag name="UI::Text" tag="9201"/>
+    <control-tag name="UI::Phones" tag="9202"/>
+    <control-tag name="UI::Apply" tag="9210"/>
+    <control-tag name="UI::Audition" tag="9211"/>
+    <control-tag name="UI::Cancel" tag="9212"/>
+    <control-tag name="UI::Loop" tag="9213"/>
+    <control-tag name="UI::Status" tag="9290"/>
+  </control-tags>
+  <template class="CViewContainer" name="ArticulumEditor" origin="0, 0" size="760, 500" background-color="Panel" transparent="false" mouse-enabled="true">
+    <view class="CTextLabel" origin="20, 14" size="720, 28" title="MHAC ARTICULUM — computational vocal tract" font="~ NormalFontVeryBig" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    <view class="CTextLabel" origin="20, 45" size="720, 20" title="Simplified computational anatomy; not a calibrated physiological simulation." font="~ NormalFontSmall" font-color="~ GreyCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    <view class="CView" custom-view-name="TractView" origin="20, 78" size="720, 170" mouse-enabled="true" transparent="false"/>
+    <view class="CTextLabel" origin="20, 252" size="720, 18" title="Drag in the 24-section tract view: horizontal = constriction position, vertical = constriction height. Dragging returns to manual tract mode." font="~ NormalFontSmall" font-color="~ GreyCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    <view class="CViewContainer" origin="20, 282" size="720, 198" background-color="Panel" transparent="true" sub-controller="ArticulationController">
+      <view class="CTextLabel" origin="0, 0" size="90, 20" title="Text" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Text" origin="100, 0" size="620, 24" title="artificial articulation" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="0, 36" size="90, 20" title="Phonemes" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Phones" origin="100, 34" size="620, 24" title="A R T I F I K A L" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextButton" control-tag="UI::Apply" origin="100, 72" size="120, 28" title="Plan + Apply" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Audition" origin="230, 72" size="100, 28" title="Audition" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Cancel" origin="340, 72" size="130, 28" title="Manual mode" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Loop" origin="480, 72" size="100, 28" title="Loop" kick-style="false"/>
+      <view class="CTextLabel" origin="0, 118" size="90, 20" title="Status" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextLabel" control-tag="UI::Status" origin="100, 114" size="620, 32" title="Manual tract mode" font-color="Accent" frame-color="~ GreyCColor" back-color="Field" text-alignment="left"/>
+      <view class="CTextLabel" origin="100, 158" size="620, 28" title="Text/phoneme planning creates coarticulated tongue, lip, glottal, nasal, fricative and closure trajectories outside the audio thread." font="~ NormalFontSmall" font-color="~ GreyCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    </view>
+  </template>
+</vstgui-ui-description>

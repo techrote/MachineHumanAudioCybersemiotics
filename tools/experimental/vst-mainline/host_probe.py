@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pedalboard as pb
 from pedalboard import load_plugin
+from cumulative_host_plan import plan, admit_completed
 MIDI=[(bytes([0x90,48,84]),0.0),(bytes([0x90,55,72]),0.24),(bytes([0x80,48,0]),0.80),(bytes([0x90,60,76]),0.92),(bytes([0x80,55,0]),1.05),(bytes([0x80,60,0]),1.64)]
 def require(x,msg):
     if not x: raise RuntimeError(msg)
@@ -35,8 +36,10 @@ def render(p,inst,rate,block,signal):
     return bounded(np.asarray(y),rate),time.perf_counter()-t
 def gain(x):
     return x*min(1.0,0.22/max(1e-9,float(np.max(np.abs(x)))))
-def main(root):
+def main(root, cumulative21=False):
     catalog=json.loads((root/"Catalogue/catalogue.json").read_text(encoding="utf-8")); rows={x["bundle"][:-5]:x for x in catalog["plugins"]}
+    lock=json.loads((Path(__file__).resolve().parent/"staged-21-source-lock.json").read_text(encoding="utf-8"))
+    chains=plan(lock,catalog,cumulative21)
     q=root/"Qualification"; report={"status":"running","source":catalog["source"],"host":"Pedalboard "+pb.__version__,"scope":"fresh default and matched restored-history stereo rendering, restore and block comparison; not full DAW/automation/auxiliary-bus qualification","modules":[],"chains":[],"failures":[]}
     def flush(): (q/"combined-host.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     flush()
@@ -70,13 +73,7 @@ def main(root):
                         report["failures"].append({"bundle":name,"rate":rate,"error":"partition mismatch","max_error":err})
                     flush()
         rate=48000; block=127
-        chains=[
-            ("golden-freeze-receipt",["MHACGoldenReceipt"],["MHACFreezeSocket","MHACReceiptFold"]),
-            ("orbit-counterfactual",["MHACOrbitLantern"],["MHACCounterfactualResonator"]),
-            ("winters-afterimage-memory",["MHACThreeWinters","MHACAfterimage"],["MHACHarmonicMemoryBank"]),
-            ("offcut-erasure-xl",["MHACOffcutLoom"],["MHACErasureLoom","MHACErasureLoomXL"]),
-            ("guest-clock-shuttle",["MHACGuestOrgan"],["MHACClockFold","MHACPalimpsestShuttle"]),
-            ("guest-axis",["MHACGuestOrgan"],["MHACAxisMemory"])]
+        # Routes selected and checked against immutable population before rendering.
         for label,instruments,effects in chains:
             try:
                 folder=root/"Sessions"/"Stems"/label; stems=[]
@@ -106,8 +103,11 @@ def main(root):
         (midi/"fixture.mid").write_bytes(b"MThd"+struct.pack(">IHHH",6,0,1,480)+b"MTrk"+struct.pack(">I",len(track))+track)
         require(not report["failures"],"one or more module/chain cases failed: "+str(len(report["failures"])))
         report["status"]="pass"
+        admission=admit_completed(lock,catalog,report,cumulative21)
+        if admission is not None:
+            (q/"cumulative-host-admission.json").write_text(json.dumps(admission,indent=2)+"\n",encoding="utf-8")
     except Exception as exc:
         report["status"]="fail"; report["error"]=str(exc); raise
     finally: flush()
 if __name__=="__main__":
-    a=argparse.ArgumentParser(); a.add_argument("root",type=Path); main(a.parse_args().root)
+    a=argparse.ArgumentParser(); a.add_argument("root",type=Path); a.add_argument("--cumulative-21",action="store_true"); args=a.parse_args(); main(args.root,args.cumulative_21)

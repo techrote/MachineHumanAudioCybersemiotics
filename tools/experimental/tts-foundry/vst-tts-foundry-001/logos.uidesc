@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+  <colors>
+    <color name="Panel" rgba="#17191dff"/>
+    <color name="Field" rgba="#242830ff"/>
+    <color name="Accent" rgba="#4aa3ffff"/>
+  </colors>
+  <control-tags>
+    <control-tag name="UI::Text" tag="9001"/>
+    <control-tag name="UI::Phones" tag="9002"/>
+    <control-tag name="UI::Index" tag="9003"/>
+    <control-tag name="UI::Duration" tag="9004"/>
+    <control-tag name="UI::Stress" tag="9005"/>
+    <control-tag name="UI::Pitch" tag="9006"/>
+    <control-tag name="UI::Preset" tag="9007"/>
+    <control-tag name="UI::Apply" tag="9010"/>
+    <control-tag name="UI::Audition" tag="9011"/>
+    <control-tag name="UI::Cancel" tag="9012"/>
+    <control-tag name="UI::ApplyPhone" tag="9013"/>
+    <control-tag name="UI::SavePreset" tag="9014"/>
+    <control-tag name="UI::LoadPreset" tag="9015"/>
+    <control-tag name="UI::Loop" tag="9016"/>
+    <control-tag name="UI::Status" tag="9090"/>
+  </control-tags>
+  <template class="CViewContainer" name="LogosEditor" origin="0, 0" size="760, 410" background-color="Panel" transparent="false" mouse-enabled="true">
+    <view class="CTextLabel" origin="20, 14" size="720, 28" title="MHAC LOGOS — text / phoneme timeline" font="~ NormalFontVeryBig" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    <view class="CViewContainer" origin="20, 52" size="720, 338" background-color="Panel" transparent="true" sub-controller="AuthoringController">
+      <view class="CTextLabel" origin="0, 0" size="90, 20" title="Text" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Text" origin="100, 0" size="620, 24" title="machine voice" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="0, 38" size="90, 20" title="Phonemes" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Phones" origin="100, 36" size="620, 24" title="M A K H I N E" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor" immediate-text-change="false"/>
+      <view class="CTextLabel" origin="100, 66" size="620, 18" title="Editable pronunciation override / timeline. Tokens: A E I O U AH B D G K P T M N NG R L F V S Z SH CH TH H W Y J _" font="~ NormalFontSmall" font-color="~ GreyCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextButton" control-tag="UI::Apply" origin="100, 94" size="120, 28" title="Compile + Apply" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Audition" origin="230, 94" size="100, 28" title="Audition" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Cancel" origin="340, 94" size="100, 28" title="Cancel" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::Loop" origin="450, 94" size="100, 28" title="Loop" kick-style="false"/>
+      <view class="CTextLabel" origin="0, 142" size="90, 20" title="Phone index" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Index" origin="100, 140" size="60, 24" title="0" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor"/>
+      <view class="CTextLabel" origin="175, 142" size="80, 20" title="Duration ms" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Duration" origin="255, 140" size="70, 24" title="100" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor"/>
+      <view class="CTextLabel" origin="340, 142" size="55, 20" title="Stress" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Stress" origin="395, 140" size="65, 24" title="0" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor"/>
+      <view class="CTextLabel" origin="475, 142" size="75, 20" title="Pitch cents" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Pitch" origin="550, 140" size="70, 24" title="0" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor"/>
+      <view class="CTextButton" control-tag="UI::ApplyPhone" origin="630, 140" size="90, 24" title="Apply edit" kick-style="true"/>
+      <view class="CTextLabel" origin="0, 190" size="90, 20" title="Preset 1-4" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextEdit" control-tag="UI::Preset" origin="100, 188" size="60, 24" title="1" font-color="~ WhiteCColor" back-color="Field" frame-color="~ GreyCColor"/>
+      <view class="CTextButton" control-tag="UI::SavePreset" origin="175, 188" size="100, 24" title="Save preset" kick-style="true"/>
+      <view class="CTextButton" control-tag="UI::LoadPreset" origin="285, 188" size="100, 24" title="Load preset" kick-style="true"/>
+      <view class="CTextLabel" origin="0, 242" size="90, 20" title="Status" font-color="~ WhiteCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+      <view class="CTextLabel" control-tag="UI::Status" origin="100, 238" size="620, 32" title="Ready" font-color="Accent" frame-color="~ GreyCColor" back-color="Field" text-alignment="left"/>
+      <view class="CTextLabel" origin="100, 288" size="620, 32" title="One-shot/loop playback is MIDI-triggered; Audition uses an internal test note. Linguistic compilation and phrase editing occur outside the audio thread." font="~ NormalFontSmall" font-color="~ GreyCColor" frame-color="Panel" back-color="Panel" style-no-frame="true"/>
+    </view>
+  </template>
+</vstgui-ui-description>

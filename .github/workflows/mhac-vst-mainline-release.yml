@@ -57,12 +57,25 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p 'test_cr_import_receipt.py'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Cumulative admission regressions
+        shell: pwsh
+        run: |
+          foreach ($pattern in @('test_release_metadata.py','test_final_21_inventory.py','test_final_21_admission.py','test_verify_final_composition.py','test_verify_cumulative_host.py','test_collect_cumulative_tts.py','test_tts_fresh_intake.py','test_tts_composition_replay.py','test_cumulative_host_plan.py')) {
+            py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p $pattern
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - name: Collect only successful exact-checkout packages
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           EVENT_NAME: ${{ github.event_name }}
         run: py -3.12 tools/experimental/vst-mainline/release.py collect delivery --source $env:SOURCE_SHA --event $env:EVENT_NAME
+      - name: Collect fresh exact-head TTS source-suite packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: py -3.12 tools/experimental/vst-mainline/collect_cumulative_tts.py delivery --source $env:SOURCE_SHA --event $env:EVENT_NAME --suite-zip fresh-tts-suite.zip
       - name: Install independently implemented host
         run: |
           py -3.12 -m pip install --only-binary=:all: pedalboard==0.9.23 numpy==2.3.5
@@ -105,10 +118,47 @@ jobs:
             if ($LASTEXITCODE) { $failed += $p.Name }
           }
           if ($failed.Count -ne 0) { throw ("Failed preset imports: " + ($failed -join ", ")) }
+      - name: Build exact-checkout SDK composition renderer
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'sdk380-mainline'
+          py -3.12 tools/experimental/tts-foundry/vst-tts-foundry-001/verify_sdk.py $sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake -S tools/experimental/tts-foundry/vst-tts-four-instrument-collection -B build-composition -A x64 "-DMHAC_VST3_SDK=$sdk"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build-composition --config Release --target mhac_collection_render --parallel 2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Authenticate composition data and replay freshly collected modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: pwsh
+        run: |
+          $renderer = @(Get-ChildItem build-composition -Recurse -File -Filter mhac_collection_render.exe)
+          if ($renderer.Count -ne 1) { throw 'Expected exactly one composition renderer' }
+          $rendererHash = (Get-FileHash $renderer[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $intake = Get-Content delivery/Qualification/TTS/intake.json -Raw | ConvertFrom-Json
+          if ($intake.source -ne $env:SOURCE_SHA) { throw 'TTS intake source mismatch' }
+          $tree = git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -or $intake.tree -ne $tree) { throw 'TTS intake tree mismatch' }
+          py -3.12 -c "import sys; from pathlib import Path; sys.path.insert(0,'tools/experimental/vst-mainline'); from release import api; Path('composition-donor.zip').write_bytes(api('/actions/artifacts/15330963484/zip',raw=True))"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $donorHash = (Get-FileHash composition-donor.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($donorHash -ne 'b87a85178aa97d73147aac1839239dd529721679ad407b41027e895277847097') { throw 'Composition donor digest mismatch' }
+          $argsCommon = @('--source', $env:SOURCE_SHA, '--tree', $tree, '--platform', 'windows-x64', '--suite-sha256', $intake.artifact_sha256, '--suite', 'fresh-tts-suite.zip', '--donor', 'composition-donor.zip', '--inputs', 'delivery/Qualification/TTS/CompositionInputs')
+          py -3.12 tools/experimental/vst-mainline/tts_composition_replay.py prepare @argsCommon
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          py -3.12 tools/experimental/vst-mainline/tts_composition_replay.py replay @argsCommon --bundles delivery/VST3/Instruments --renderer $renderer[0].FullName --renderer-sha256 $rendererHash --out delivery/Qualification/TTS/CompositionReplay
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Actual Windows module and cross-plugin tests
-        run: py -3.12 tools/experimental/vst-mainline/host_probe.py delivery
-      - name: Deterministic verified archive
-        run: py -3.12 tools/experimental/vst-mainline/release.py finish delivery --archive MHAC-VST3-Windows-x64.zip
+        run: py -3.12 tools/experimental/vst-mainline/host_probe.py delivery --cumulative-21
+      - name: Deterministic verified archive and cold extracted byte admission
+        shell: pwsh
+        run: |
+          $renderer = @(Get-ChildItem build-composition -Recurse -File -Filter mhac_collection_render.exe)
+          if ($renderer.Count -ne 1) { throw 'Expected exactly one composition renderer' }
+          py -3.12 tools/experimental/vst-mainline/release.py finish delivery --archive MHAC-VST3-Windows-x64.zip --suite fresh-tts-suite.zip --donor composition-donor.zip --renderer $renderer[0].FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
