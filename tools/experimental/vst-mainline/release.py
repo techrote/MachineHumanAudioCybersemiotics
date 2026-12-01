@@ -162,15 +162,18 @@ def collect(source,event,out):
     shutil.copyfile(HERE/"catalogue.json",cat/"source-inventory.json")
     (out/"README.md").write_text("# MHAC VST3 collection\n\nSource: "+source+"\n\nBuild event: "+event+"\n\nCandidate software qualification only; no scientific acceptance or physical listening claim.\n",encoding="utf-8")
     (out/"INSTALL.md").write_text("Copy each complete .vst3 directory from VST3/Instruments or VST3/Effects into the Windows VST3 directory (normally C:/Program Files/Common Files/VST3). Do not copy only the DLL. Remove conflicting prior versions first after backing up sessions. Rescan your DAW. Original presets and custom states are separate. Counterfactual Resonator 0.2.0 standard .vstpreset files are in Presets/MHACCounterfactualResonator.vst3/Presets; raw .cr01 states are not standard host presets. Importing a CR01 preset resets peak excitation mix to zero; CR02 peak-mix states are not backwards-compatible with CR01-only readers. Pulse and live resonator memory are not stored. Start at low monitoring gain; no acoustic calibration. See Catalogue and Qualification for precise version and host limitations.\n",encoding="utf-8")
-def finish(out,archive):
+def finish(out,archive,*,suite=None,donor=None,renderer=None):
+    cumulative = any(p is not None for p in (suite,donor,renderer))
+    require(not cumulative or all(p is not None and p.is_file() for p in (suite,donor,renderer)), "cumulative finish requires fresh suite, donor and actual renderer")
     require((out/"Qualification"/"combined-host.json").is_file(),"missing fresh combined host qualification")
     host=json.loads((out/"Qualification"/"combined-host.json").read_text())
     inventory=json.loads((out/"Catalogue"/"catalogue.json").read_text(encoding="utf-8"))
     require(host["status"]=="pass" and not host["failures"] and host["source"]==inventory["source"],"host qualification failed or wrong source")
-    expected=set(itertools.product((p["bundle"][:-5] for p in CAT["plugins"]),(44100,48000,96000),(127,1024)))
-    hashes={p["bundle"][:-5]:p["binary_sha256"] for p in inventory["plugins"]}
-    require(len(host["modules"])==102 and {(p["bundle"],p["rate"],p["block"]) for p in host["modules"] if p["status"]=="pass" and p["binary_sha256"]==hashes.get(p["bundle"])}==expected,"incomplete combined host matrix")
-    require(len(host["chains"])==6 and {p["name"] for p in host["chains"]}=={"golden-freeze-receipt","orbit-counterfactual","winters-afterimage-memory","offcut-erasure-xl","guest-clock-shuttle","guest-axis"},"incomplete combined chain matrix")
+    if not cumulative:
+        expected=set(itertools.product((p["bundle"][:-5] for p in CAT["plugins"]),(44100,48000,96000),(127,1024)))
+        hashes={p["bundle"][:-5]:p["binary_sha256"] for p in inventory["plugins"]}
+        require(len(host["modules"])==102 and {(p["bundle"],p["rate"],p["block"]) for p in host["modules"] if p["status"]=="pass" and p["binary_sha256"]==hashes.get(p["bundle"])}==expected,"incomplete combined host matrix")
+        require(len(host["chains"])==6 and {p["name"] for p in host["chains"]}=={"golden-freeze-receipt","orbit-counterfactual","winters-afterimage-memory","offcut-erasure-xl","guest-clock-shuttle","guest-axis"},"incomplete combined chain matrix")
     require((out/"Qualification"/"sdk-concurrent-state.txt").is_file(),"missing actual SDK concurrent-state evidence")
     sdklog=(out/"Qualification"/"sdk-concurrent-state.txt").read_text(encoding="utf-8-sig")
     require(sdklog.count("SDK_CONCURRENT_STATE_PASS ")==7,"expected seven corrected module state probes")
@@ -181,6 +184,27 @@ def finish(out,archive):
     require_cr_bank(cr[0]["version"], [p.relative_to(bank).as_posix() for p in bank.rglob("*") if p.is_file()], lambda n: (bank/n).read_bytes())
     import_log=(out/"Qualification"/"sdk-cr-import.txt").read_text(encoding="utf-8-sig")
     require_import_receipt(import_log, CR_EXPECTED)
+    if cumulative:
+        from final_21_admission import admit_final
+        from final_21_inventory import files as final_files
+        from tts_fresh_intake import parse as strict_json
+        manifest = strict_json((out/"Catalogue"/"catalogue.json").read_bytes())
+        host = strict_json((out/"Qualification"/"combined-host.json").read_bytes())
+        lock_path = HERE/"staged-21-source-lock.json"
+        lock = strict_json(lock_path.read_bytes())
+        source = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+        tree = subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
+        require(manifest["source"] == source, "final exact checkout")
+        for name,pin in lock["source_trees"].items():
+            require(subprocess.check_output(["git","rev-parse",source+":tools/experimental/tts-foundry/"+name],text=True).strip()==pin,"final TTS source tree "+name)
+        admission = admit_final(out,lock,manifest,host,source,tree,suite,donor,renderer,preset)
+        manifest["qualification_scope"] = admission["scope"]
+        (out/"Catalogue"/"catalogue.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+        shutil.copyfile(lock_path,out/"Catalogue"/"cumulative-source-lock.json")
+        (out/"Qualification"/"final-admission.json").write_text(json.dumps(admission,indent=2)+"\n",encoding="utf-8")
+        with (out/"INSTALL.md").open("a",encoding="utf-8") as stream:
+            stream.write("\nThe four TTS instruments include 18 standard presets (including two composition edits). Find the native offline original/refined composition replays, fixed-gain mixes and qualification receipts under Qualification/TTS. These are digital replay specimens, not human audition or application-host acceptance.\n")
+        final_files(out)
     catalogue=["# MHAC VST3 catalogue","","Source: "+manifest["source"],"","| Plugin | Type | Class version | Windows binary SHA-256 |","|---|---|---|---|"]
     catalogue.extend("| "+p["name"]+" | "+p["kind"]+" | "+p["version"]+" | "+p["binary_sha256"]+" |" for p in manifest["plugins"])
     (out/"Catalogue"/"README.md").write_text("\n".join(catalogue)+"\n",encoding="utf-8")
@@ -195,6 +219,9 @@ def finish(out,archive):
         expected={n:dig for dig,n in (x.split("  ",1) for x in z.read("MHAC-VST3/SHA256SUMS").decode().splitlines())}
         require(set(z.namelist())=={"MHAC-VST3/"+n for n in expected}|{"MHAC-VST3/SHA256SUMS"},"distribution inventory")
         for n,dig in expected.items(): require(sha(z.read("MHAC-VST3/"+n))==dig,"distribution member hash "+n)
+    if cumulative:
+        from final_21_admission import verify_cold_archive
+        print(json.dumps(verify_cold_archive(archive,expected,(out/"SHA256SUMS").read_bytes(),os.environ.get("RUNNER_TEMP")),indent=2))
     Path(str(archive)+".sha256").write_text(sha(archive.read_bytes())+"  "+archive.name+"\n")
 def historical(directory):
     results=[]
@@ -204,7 +231,7 @@ def historical(directory):
     require(len({c for p in results for c in p["classes"].values()})==34,"class collision")
     print(json.dumps({"scope":"historical static package audit, not integrated build","plugins":results},indent=2))
 if __name__=="__main__":
-    a=argparse.ArgumentParser(); a.add_argument("mode",choices=["collect","finish","historical"]); a.add_argument("directory",type=Path); a.add_argument("--source"); a.add_argument("--event"); a.add_argument("--archive",type=Path); x=a.parse_args()
+    a=argparse.ArgumentParser(); a.add_argument("mode",choices=["collect","finish","historical"]); a.add_argument("directory",type=Path); a.add_argument("--source"); a.add_argument("--event"); a.add_argument("--archive",type=Path); a.add_argument("--suite",type=Path); a.add_argument("--donor",type=Path); a.add_argument("--renderer",type=Path); x=a.parse_args()
     if x.mode=="collect": collect(x.source,x.event,x.directory)
-    elif x.mode=="finish": finish(x.directory,x.archive)
+    elif x.mode=="finish": finish(x.directory,x.archive,suite=x.suite,donor=x.donor,renderer=x.renderer)
     else: historical(x.directory)

@@ -57,6 +57,13 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p 'test_cr_import_receipt.py'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Cumulative admission regressions
+        shell: pwsh
+        run: |
+          foreach ($pattern in @('test_final_21_inventory.py','test_final_21_admission.py','test_verify_final_composition.py','test_verify_cumulative_host.py','test_collect_cumulative_tts.py','test_tts_fresh_intake.py','test_tts_composition_replay.py','test_cumulative_host_plan.py')) {
+            py -3.12 -m unittest discover -s tools/experimental/vst-mainline -p $pattern
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - name: Collect only successful exact-checkout packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -145,8 +152,13 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Actual Windows module and cross-plugin tests
         run: py -3.12 tools/experimental/vst-mainline/host_probe.py delivery --cumulative-21
-      - name: Deterministic verified archive
-        run: py -3.12 tools/experimental/vst-mainline/release.py finish delivery --archive MHAC-VST3-Windows-x64.zip
+      - name: Deterministic verified archive and cold extracted byte admission
+        shell: pwsh
+        run: |
+          $renderer = @(Get-ChildItem build-composition -Recurse -File -Filter mhac_collection_render.exe)
+          if ($renderer.Count -ne 1) { throw 'Expected exactly one composition renderer' }
+          py -3.12 tools/experimental/vst-mainline/release.py finish delivery --archive MHAC-VST3-Windows-x64.zip --suite fresh-tts-suite.zip --donor composition-donor.zip --renderer $renderer[0].FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
