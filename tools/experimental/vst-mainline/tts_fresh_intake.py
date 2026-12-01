@@ -43,7 +43,8 @@ def archive(data):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         need(len(z.infolist()) <= 4096 and sum(i.file_size for i in z.infolist()) <= 512*1024**2, 'archive budget')
         for i in z.infolist():
-            n=i.filename; parts=n.split('/')
+            need(i.orig_filename == i.filename, 'unsafe path: normalized ZIP member name')
+            n=i.orig_filename; parts=n.split('/')
             need(all(p and p not in ('.','..') and not p.endswith((' ','.')) and not re.search(r'[\\:<>"|?*\x00-\x1f]',p) and not re.fullmatch(r'CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]',p.split('.')[0],re.I) for p in parts), 'unsafe path')
             need(not i.is_dir() and stat.S_IFMT(i.external_attr>>16) in (0,stat.S_IFREG), 'nonregular member')
             need(n not in out, 'duplicate member')

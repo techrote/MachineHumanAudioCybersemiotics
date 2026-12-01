@@ -60,6 +60,7 @@ def verify_cold_archive(archive_path, expected, manifest_bytes, temp_root=None):
     names = {prefix+n for n in expected} | {prefix+'SHA256SUMS'}
     with zipfile.ZipFile(archive_path) as z:
         members = z.infolist()
+        need(all(i.orig_filename == i.filename for i in members), 'cold archive unsafe path: normalized ZIP member name')
         need(len(members) == len(names) and {i.filename for i in members} == names, 'cold archive inventory')
         need(len({i.filename.casefold() for i in members}) == len(names), 'cold archive case collision')
         for i in members:

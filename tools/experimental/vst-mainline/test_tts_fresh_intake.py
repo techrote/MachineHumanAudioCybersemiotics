@@ -5,6 +5,7 @@ import os
 import pathlib
 import unittest
 import zipfile
+from unittest import mock
 from tts_fresh_intake import admit, archive, sha
 
 
@@ -15,12 +16,38 @@ def packed(entries):
     return buf.getvalue()
 
 
+
+def raw_member_name(data, good, bad):
+    # Replace both local and central name bytes after writing, since ZipInfo
+    # sanitizes names on Windows (and NUL on every platform) during writestr.
+    if len(good) != len(bad) or data.count(good) != 2:
+        raise AssertionError('fixture must replace exactly two equal-length names')
+    return data.replace(good, bad)
+
+
 class Transport(unittest.TestCase):
     def test_archive(self):
         self.assertEqual(archive(packed([('a/b',b'1')])),{'a/b':b'1'})
-        for paths in [('a/B','A/c'),('a','a/b'),('../a',),('a\\b',),('CON.txt',),('a. ',)]:
+        for paths in [('a/B','A/c'),('a','a/b'),('../a',),('CON.txt',),('a. ',)]:
             with self.subTest(paths=paths), self.assertRaises(ValueError):
                 archive(packed([(p,b'1') for p in paths]))
+
+
+    def test_raw_member_names(self):
+        good = packed([('a/b', b'1')])
+        for sep in ('/', '\\'):
+            with mock.patch.object(zipfile.os, 'sep', sep):
+                self.assertEqual(archive(good), {'a/b': b'1'})
+                for bad in (b'a\\b', b'a\x00b'):
+                    with self.subTest(sep=sep, bad=bad):
+                        data = raw_member_name(good, b'a/b', bad)
+                        with zipfile.ZipFile(io.BytesIO(data)) as z:
+                            i = z.infolist()[0]
+                            self.assertEqual(i.orig_filename, bad.decode('ascii'))
+                            if bad == b'a\x00b': self.assertEqual(i.filename, 'a')
+                            elif sep == '\\': self.assertEqual(i.filename, 'a/b')
+                        with self.assertRaisesRegex(ValueError, 'unsafe path'):
+                            archive(data)
 
 
 @unittest.skipUnless(os.getenv('MHAC_TTS_INTAKE_DONOR'),'optional exact historical artifact')

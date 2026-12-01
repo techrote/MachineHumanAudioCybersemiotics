@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from final_21_admission import verify_payload, verify_provenance, verify_cold_archive
 from final_21_inventory import sha
@@ -43,6 +44,27 @@ class AdmissionTests(unittest.TestCase):
                 with self.assertRaises(ValueError): verify_cold_archive(path,expected,manifest,root)
             build({'../bad':b'x','SHA256SUMS':manifest})
             with self.assertRaises(ValueError): verify_cold_archive(path,{'../bad':sha(b'x')},manifest,root)
+
+
+    def test_cold_archive_normalized_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); path=root/'candidate.zip'
+            expected={'sub/b.bin':sha(b'b')}
+            manifest=f"{expected['sub/b.bin']}  sub/b.bin\n".encode()
+            with zipfile.ZipFile(path,'w') as z:
+                z.writestr('MHAC-VST3/sub/b.bin',b'b')
+                z.writestr('MHAC-VST3/SHA256SUMS',manifest)
+            self.assertEqual(verify_cold_archive(path,expected,manifest,root)['members'],2)
+            data=path.read_bytes(); good=b'MHAC-VST3/sub/b.bin'; bad=b'MHAC-VST3/sub\\b.bin'
+            self.assertEqual(data.count(good),2)
+            path.write_bytes(data.replace(good,bad))
+            with mock.patch.object(zipfile.os,'sep','\\'):
+                with zipfile.ZipFile(path) as z:
+                    i=z.infolist()[0]
+                    self.assertEqual(i.orig_filename,bad.decode('ascii'))
+                    self.assertEqual(i.filename,good.decode('ascii'))
+                with self.assertRaisesRegex(ValueError,'cold archive unsafe path'):
+                    verify_cold_archive(path,expected,manifest,root)
 
 
 if __name__ == '__main__': unittest.main()
