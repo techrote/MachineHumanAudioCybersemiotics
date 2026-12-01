@@ -51,10 +51,13 @@ def verify_preflight(log, process):
 
 def debugger_command(gdb, executable, case, report, helper, inferior_commands=()):
     helper = str(helper)
+    trace = str(HERE / 'runloop_trace.py')
     return [str(gdb), '--nx', '--nh', '--batch',
             '-iex', 'set auto-load off', '-iex', 'set debuginfod enabled off',
             '-ex', 'set startup-with-shell off', '-ex', 'set disable-randomization off',
-            '-ex', 'handle SIGSEGV stop print nopass', *inferior_commands, '-ex', 'run',
+            '-ex', 'handle SIGSEGV stop print nopass', *inferior_commands,
+            '-ex', f'python exec(compile(open({trace!r}, "rb").read(), {trace!r}, "exec"), {{"__name__": "__main__"}})',
+            '-ex', 'run',
             '-ex', f'python exec(compile(open({helper!r}, "rb").read(), {helper!r}, "exec"))',
             '-ex', 'thread apply all backtrace 12', '--args', str(executable),
             '--mhac-case', str(case), '--mhac-output', str(report), '--mhac-phase', 'save']
@@ -96,7 +99,8 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     result = {'schema_version': 1, 'status': 'UNCONFIRMED', 'scope': 'debugger-only',
-              'native_qualification': 'NOT-RUN', 'historical_native_failure': 'retained',
+              'native_qualification': 'NOT-RUN', 'runloop_trace_status': 'UNCONFIRMED',
+              'historical_native_failure': 'retained',
               'historical_artifact_id': 15328317411, 'promotion_authorized': False}
     try:
         require(sys.platform == 'linux' and os.environ.get('DISPLAY'), 'Linux graphical session required')
@@ -136,11 +140,21 @@ def main():
             result['adapter_report_sha256'] = sha256(report_path)
         result['observation'] = observe(log, result['process'], acquisition['module_binary'])
         result['status'] = 'MATCHED_NULL_DEREFERENCE'
+        from runloop_trace import verify_trace
+        with log.open('rb') as f:
+            raw = f.read(8 * 1024 * 1024 + 1)
+        require(len(raw) <= 8 * 1024 * 1024, 'trace log too large')
+        trace = verify_trace(raw.decode('utf-8', errors='replace'))
+        require(trace[0].get('base') == result['observation']['pc'] - result['observation']['elf_vaddr'],
+                'probe base does not match native fault mapping')
+        result['runloop_trace'] = trace
+        result['runloop_trace_status'] = 'MATCHED_PRE_INIT_EMPTY_FACTORY_SLOT'
     except Exception as exc:
         result['reason'] = str(exc)
     write_json(output / 'debugger-receipt.json', result)
     print(json.dumps({'status': result['status'], 'reason': result.get('reason'), 'native_qualification': 'NOT-RUN'}))
-    return 0 if result['status'] == 'MATCHED_NULL_DEREFERENCE' else 1
+    return 0 if (result['status'] == 'MATCHED_NULL_DEREFERENCE' and
+                 result['runloop_trace_status'] == 'MATCHED_PRE_INIT_EMPTY_FACTORY_SLOT') else 1
 
 
 if __name__ == '__main__':
