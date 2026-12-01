@@ -20,6 +20,7 @@ from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bou
                     validate_setup_midi_sequence, validate_state_setup_midi_policy,
                     verify_payload, write_json)
 from diagnostics import collect_bespoke_crash_text
+from element_trace_policy import trace_requested, verify_element_trace
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
                                verify_runtime_libraries)
 
@@ -504,6 +505,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
               "physical_owner_audition": {"status": "BLOCKED", "reason": "No human listening acceptance"},
               "promotion_authorized": False, "disposition": manifest["disposition"], "phases": {}}
     try:
+        trace_enabled = trace_requested(host, os.environ.get("MHAC_ELEMENT_MIDI_TRACE", ""))
+        result["element_midi_trace_requested"] = trace_enabled
         current_platform = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
         require(manifest["platform"] == current_platform and platform.machine().lower() in {"amd64", "x86_64"}, "distribution does not match current platform")
         executable = verify_host_receipt(host_receipt, host)
@@ -522,6 +525,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             # restore. User preferences/plugin caches cannot supply its state.
             environment = isolated_environment(phase_dir / "isolated", host_receipt.get("environment"))
             apply_runtime_environment(environment, host_receipt)
+            if trace_enabled:
+                environment["MHAC_ELEMENT_MIDI_TRACE"] = "1"
             if host == "bespoke":
                 environment["BESPOKE_DATA_DIR"] = str(phase_dir / "isolated" / "bespoke")
             case_path, report_path = phase_dir / "case.json", phase_dir / "adapter.json"
@@ -541,6 +546,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             verified, samples = validate_report(report, runtime_case, host, phase, phase_dir)
             result["phases"][phase].update(adapter_report_status=verified["status"], checks=verified["checks"])
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
+            if trace_enabled and verified["status"] == "PASS":
+                verified["element_midi_trace"] = verify_element_trace(report, runtime_case)
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
                 verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
             verified["process"] = process

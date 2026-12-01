@@ -72,6 +72,7 @@ jobs:
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Sequence 11 Linux cases passed at faed0a27; this Draft/HOLD retry is Windows only.
-      # Restore full default campaign scope explicitly before any future general integration.
+      # Narrow diagnostic only. Do not repeat or supersede the frozen M5 matrix.
       windows_only: true
+      element_trace_only: true
+      case_id: m5-logos-windows-x64-core-48k-256
