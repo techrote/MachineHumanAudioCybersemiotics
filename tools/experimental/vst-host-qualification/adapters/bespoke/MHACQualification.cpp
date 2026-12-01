@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <cstring>
 #include <mutex>
+#include <limits>
 #include <stdexcept>
 #if defined(_WIN32)
 #ifndef NOMINMAX
@@ -33,6 +34,16 @@ void Put(var& o, const char* k, const var& v) { o.getDynamicObject()->setPropert
 var Get(const var& o, const char* k) { return o.getProperty(k, {}); }
 std::string Str(const var& o, const char* k) { return Get(o,k).toString().toStdString(); }
 void Require(bool c, const std::string& m) { if (!c) throw std::runtime_error(m); }
+double CorrectFixtureTimestamp(double time, int offset, int block, int rate, double sampleRateMs, unsigned& steps) {
+ if(!std::isfinite(time)||time<0||offset<0||offset>=block||rate<=0||!std::isfinite(sampleRateMs)||sampleRateMs<=0) throw std::runtime_error("invalid fixture timestamp coordinate");
+ double stamp=time+offset*1000.0/rate;
+ auto raw=[&]{return (stamp-time)*sampleRateMs;};
+ unsigned local=0;
+ while(raw()<offset&&local<4){stamp=std::nextafter(stamp,std::numeric_limits<double>::infinity());++local;}
+ if(!std::isfinite(raw())||raw()<offset||raw()>=double(offset)+1.0) throw std::runtime_error("fixture timestamp cannot represent requested sample offset");
+ steps+=local;
+ return stamp;
+}
 struct Context {
  var test, report, checks;
  juce::File result, session, prefs, startupTrace;
@@ -426,6 +437,11 @@ void Render(ModularSynth& synth) {
          "unexpected native callbacks before primary rendering");
  context->module->MHACBeginInputMidiObservation();
  if(context->keyboard)context->keyboard->SetEnabled(false);
+ const auto timestampMode=juce::SystemStats::getEnvironmentVariable("MHAC_BESPOKE_FIXTURE_TIMESTAMP",{});
+ Require(timestampMode.isEmpty()||timestampMode=="1","invalid fixture timestamp diagnostic flag");
+ const bool correctTimestamp=timestampMode=="1";
+ Require(!correctTimestamp||Str(context->test,"case_id")=="m5-logos-windows-x64-core-48k-256","timestamp correction limited to the pinned LOGOS diagnostic");
+ unsigned timestampSteps=0;
  int dispatchedNotes=0,dispatchedCC=0;gTime=0;synth.SetAudioPaused(false);
  for(int frame=0;frame<frames;frame+=block) {
   input.clear();output.clear();
@@ -443,7 +459,8 @@ void Render(ModularSynth& synth) {
     var witness=Object();Put(witness,"frame",f);Put(witness,"id",Get(event,"id"));Put(witness,"value",Parameter(Instance(),Get(event,"id").toString())->getValue());automation.add(witness);
    } else if(type=="note_on"||type=="note_off") {
     int velocity=type=="note_off"?0:juce::roundToInt(127*(double)Get(event,"velocity"));
-    NoteMessage note(gTime+(f-frame)*1000.0/rate,(int)Get(event,"note"),velocity);
+    const double timestamp=correctTimestamp?CorrectFixtureTimestamp(gTime,f-frame,block,rate,gSampleRateMs,timestampSteps):gTime+(f-frame)*1000.0/rate;
+    NoteMessage note(timestamp,(int)Get(event,"note"),velocity);
     if(context->keyboard)context->keyboard->PlayNoteOutput(note,true);else context->module->PlayNote(note);++dispatchedNotes;
    } else if(type=="cc"){
     if(context->keyboard)context->keyboard->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);else context->module->SendCC((int)Get(event,"controller"),(int)Get(event,"value"),(int)Get(event,"channel")-1);++dispatchedCC;
@@ -467,7 +484,10 @@ void Render(ModularSynth& synth) {
  double rms=std::sqrt(energy/(frames*2.0));var audio=Object();Put(audio,"frames",frames);Put(audio,"channels",2);Put(audio,"sample_rate",rate);
  Put(audio,"process_calls",(juce::int64)processCalls);Put(audio,"native_process_calls",(juce::int64)processCalls);Put(audio,"native_processed_frames",(juce::int64)processedFrames);Put(audio,"noise_algorithm","xorshift32:13,17,5;zero-seed=1");Put(audio,"finite",finite);Put(audio,"rms",rms);Put(audio,"peak",peak);Put(audio,"wav_path",wavPath.getFullPathName());
  Put(audio,"native_input_midi_events_before",(juce::int64)midiBefore);Put(audio,"native_input_midi_events_after",(juce::int64)midiAfter);
- PutInputMidiObservation(audio,true);Put(context->report,"audio",audio);Persist();
+ PutInputMidiObservation(audio,true);
+ Put(audio,"fixture_timestamp_correction",correctTimestamp);
+ Put(audio,"fixture_timestamp_ulp_steps",(int)timestampSteps);
+ Put(context->report,"audio",audio);Persist();
  RequireCompleteInputMidiObservation(midiAfter-midiBefore);
  auto expected=Get(context->test,"expected");Require(finite,"audio contains non-finite values");Require(peak<=(double)Get(expected,"peak_max"),"audio peak exceeds case-specific bound");
  if(!Get(expected,"rms_min").isVoid())Require(rms>=(double)Get(expected,"rms_min"),"audio RMS below case-specific lower bound");

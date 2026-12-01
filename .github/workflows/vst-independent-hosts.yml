@@ -22,6 +22,11 @@ on:
         required: false
         default: false
         type: boolean
+      bespoke_timestamp_only:
+        description: Paired Windows Bespoke fixture timestamp diagnostic
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       infrastructure_sha:
@@ -44,6 +49,10 @@ on:
         default: false
         required: false
         type: boolean
+      bespoke_timestamp_only:
+        default: false
+        required: false
+        type: boolean
 
 permissions:
   contents: read
@@ -59,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: ${{ fromJSON(inputs.element_trace_only && '["element"]' || '["element","bespoke"]') }}
+        host: ${{ fromJSON(inputs.bespoke_timestamp_only && '["bespoke"]' || inputs.element_trace_only && '["element"]' || '["element","bespoke"]') }}
         platform: ${{ fromJSON(inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
@@ -176,12 +185,22 @@ jobs:
           else
             python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
           fi
+      - name: Original timestamp baseline on the same instrumented application
+        if: inputs.bespoke_timestamp_only && steps.host_build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MHAC_BESPOKE_FIXTURE_TIMESTAMP: '0'
+        run: |
+          test "$HOST_NAME" = bespoke && test "$HOST_PLATFORM" = windows-x64 && test "$TARGET_CASE" = m5-logos-windows-x64-core-48k-256
+          python tools/experimental/vst-host-qualification/orchestration/campaign.py --request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" --host-receipt host-evidence/host-build.json --output host-evidence/baseline --case "$TARGET_CASE"
       - name: Actual extracted-module hosting and fresh-process restoration
         if: always() && steps.infrastructure.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: '1'
           MHAC_ELEMENT_MIDI_TRACE: ${{ inputs.element_trace_only && '1' || '0' }}
+          MHAC_BESPOKE_FIXTURE_TIMESTAMP: ${{ inputs.bespoke_timestamp_only && '1' || '0' }}
         run: |
           arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
             --host-receipt host-evidence/host-build.json --output host-evidence/campaign)
