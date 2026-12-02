@@ -63,7 +63,7 @@ def build(base, captures, out):
     def safe(obj): return json.dumps(obj,separators=(',',':')).replace('<','\\u003c')
     html=html.replace('/*ENGINE*/',(root/'packet-score.js').read_text(encoding='utf-8')).replace('/*BANK*/',safe(bank)).replace('/*PRESETS*/',safe(scores))
     html=html.replace('</html>',(root/'clip-editor.html').read_text(encoding='utf-8')+'</html>')
-    out.mkdir(parents=True,exist_ok=True)
+    out.mkdir(parents=True,exist_ok=False)
     for name,obj in [('bank.json',bank),('scores.json',scores)]: (out/name).write_text(safe(obj),encoding='utf-8')
     (out/'capture-score.html').write_text(html,encoding='utf-8')
 
