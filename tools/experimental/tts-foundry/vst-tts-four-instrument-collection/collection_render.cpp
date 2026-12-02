@@ -2,7 +2,6 @@
 // Schedule and raw capture routines derived from #837 M3 sdk_probe.cpp, exact blob:
 // c974b67a217a3d93638bc900b1addf2b03a22895
 #include "state.hpp"
-#include "../vst-tts-foundry-003/score_velocity.hpp"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "public.sdk/source/vst/hosting/module.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
@@ -28,6 +27,7 @@
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 using namespace mhac::tts;
+float collection_historical_score_velocity(unsigned velocity) noexcept;
 namespace {
 using Bytes=std::vector<std::uint8_t>;
 void require(bool b,const char* where){if(!b)throw std::runtime_error(where);}
@@ -121,7 +121,7 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
             Event e{};e.sampleOffset=static_cast<int32>(x.frame-frame);e.busIndex=0;
             if(x.on) {
                 e.type=Event::kNoteOnEvent;e.noteOn.channel=static_cast<int16>(x.channel);
-                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=historicalReciprocal ? mhac::tts::foundry3::historical_score_velocity(x.velocity) : static_cast<float>(x.velocity)/127.f;
+                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=historicalReciprocal ? collection_historical_score_velocity(x.velocity) : static_cast<float>(x.velocity)/127.f;
                 e.noteOn.noteId=static_cast<int32>(x.id);e.noteOn.tuning=0;
             } else {
                 e.type=Event::kNoteOffEvent;e.noteOff.channel=static_cast<int16>(x.channel);

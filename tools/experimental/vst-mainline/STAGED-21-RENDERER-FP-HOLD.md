@@ -1,0 +1,7 @@
+# Revision 14 — collection renderer precise-FP boundary (Draft/HOLD)
+
+Refs #607 #626 #867 #866. Frozen revision 13 parent 26354dc44740b6eba6809bffcb8cafa3ec510536; Windows combined job 143523412909 and M5 render job 143523806424 fail MSVC C2607 at exact Foundry score_velocity.hpp static assertions 11/12. Source-suite and Linux M5 render PASS; no new Windows PCM evidence. Foundry handoff #867 comment 7348290867 assigns collection repair to Mergedown.
+
+Keep exact producer header and all four donor subtrees unchanged. Move only the historical score velocity call into a separate translation unit, with per-source /fp:precise (MSVC) or -fno-fast-math -ffp-contract=off (GNU/Clang). Keep existing legacy division and renderer compile flags intact. Collection tree c04a182a0627270a67607e5c44f8c5415c78bb65. All eight historical Windows stems, fresh producer matching, imported state, expressive controls, full native distribution and clean extraction remain mandatory. No admission of #868.
+
+Local native helper: actual pinned header blob 5f4df7cd403e96e076b0d9416cd30e1211fad6fa; helper blob 625481ac8dd608c51fbc1ea160a430741e3d3742. GCC and Clang O0/O3 separately compiled precise helper linked to fast-math caller, all 128 MIDI velocities matched independently rounded binary32 oracle in each build; 72=3f112244, 127=3f800000. clang-cl /fp:fast /fp:precise compiled helper to x64 COFF, not actual MSVC execution. Full native SDK renderer and cumulative package still require exact-head CI. No physical, release or promotion acceptance.
