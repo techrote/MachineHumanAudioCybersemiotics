@@ -17,13 +17,18 @@ on:
         required: false
         default: false
         type: boolean
+      linux_only:
+        description: Qualify only Linux when Windows evidence is already pinned
+        required: false
+        default: false
+        type: boolean
       element_trace_only:
         description: Opt-in Element actual MIDI trace diagnostic, no Bespoke lane
         required: false
         default: false
         type: boolean
       bespoke_timestamp_only:
-        description: Paired Windows Bespoke fixture timestamp diagnostic
+        description: Paired Bespoke fixture timestamp diagnostic
         required: false
         default: false
         type: boolean
@@ -42,6 +47,10 @@ on:
         required: false
         type: string
       windows_only:
+        default: false
+        required: false
+        type: boolean
+      linux_only:
         default: false
         required: false
         type: boolean
@@ -69,7 +78,7 @@ jobs:
       fail-fast: false
       matrix:
         host: ${{ fromJSON(inputs.bespoke_timestamp_only && '["bespoke"]' || inputs.element_trace_only && '["element"]' || '["element","bespoke"]') }}
-        platform: ${{ fromJSON(inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
+        platform: ${{ fromJSON(inputs.linux_only && '["linux-x86_64"]' || inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     defaults:
@@ -91,6 +100,10 @@ jobs:
         env:
           REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [[ '${{ inputs.windows_only }}' == true && '${{ inputs.linux_only }}' == true ]]; then
+            echo 'Conflicting platform-only inputs.' >&2
+            exit 1
+          fi
           if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo 'An immutable 40-hex infrastructure SHA is required.' >&2
             exit 1
@@ -192,11 +205,18 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MHAC_BESPOKE_FIXTURE_TIMESTAMP: '0'
         run: |
-          test "$HOST_NAME" = bespoke && test "$HOST_PLATFORM" = windows-x64 || exit 1
+          test "$HOST_NAME" = bespoke || exit 1
           arguments=(--request "$CAMPAIGN_REQUEST" --host "$HOST_NAME" --platform "$HOST_PLATFORM" \
             --host-receipt host-evidence/host-build.json --output host-evidence/baseline)
           if [ -n "$TARGET_CASE" ]; then arguments+=(--case "$TARGET_CASE"); fi
-          python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s '-screen 0 1440x900x24 +extension GLX' \
+              python tools/experimental/vst-host-qualification/orchestration/linux_graphical_session.py \
+                --output host-evidence/baseline-display --timeout 3600 -- \
+              python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
+          else
+            python tools/experimental/vst-host-qualification/orchestration/campaign.py "${arguments[@]}"
+          fi
       - name: Actual extracted-module hosting and fresh-process restoration
         if: always() && steps.infrastructure.outcome == 'success'
         env:
