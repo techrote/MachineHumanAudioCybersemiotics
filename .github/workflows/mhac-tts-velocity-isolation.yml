@@ -1,0 +1,60 @@
+name: MHAC M5 host MIDI velocity isolation
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/velocity-isolation-001/**'
+      - '.github/workflows/mhac-tts-velocity-isolation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  velocity-isolation-windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 068fc12ac2fb70c96e59022d6c36bf5c1b4ac09c
+          path: collection-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authenticate checkout and retrieve exact existing archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          mkdir velocity-inputs
+          gh api "repos/${{ github.repository }}/actions/artifacts/15561704491/zip" > velocity-inputs/rev10.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/15598061152/zip" > velocity-inputs/production.zip
+      - name: Obtain official pinned SDK and recursive dependencies
+        run: |
+          git init sdk-fp
+          git -C sdk-fp remote add origin https://github.com/steinbergmedia/vst3sdk.git
+          git -C sdk-fp fetch --depth 1 origin 9fad9770f2ae8542ab1a548a68c1ad1ac690abe0
+          git -C sdk-fp checkout --detach FETCH_HEAD
+          git -C sdk-fp submodule update --init --recursive --depth 1
+      - name: Paired same-binary same-host actual renders under precise arithmetic
+        run: |
+          python tools/experimental/tts-foundry/velocity-isolation-001/velocity_isolation.py collection-source sdk-fp velocity-inputs velocity-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHAC-M5-VELOCITY-ISOLATION-Windows
+          path: |
+            velocity-output/reference/**
+            velocity-output/Original/**
+            velocity-output/Performance/**
+            velocity-output/*.json
+            velocity-output/*.txt
+            velocity-output/*.log
+            velocity-output/candidate-renderer.cpp
+          if-no-files-found: warn
