@@ -1,4 +1,6 @@
 #include "runtime_controls.hpp"
+#include "note_tuning.hpp"
+#include "voice_pressure.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -22,7 +24,56 @@ std::vector<double> gain_run(double rate,const std::vector<unsigned>& blocks){
     }
     return result;
 }
+void tuning_regression(){
+    require(note_tuning_semitones(0)==0,"zero tuning parity");
+    require(note_tuning_semitones(50)==.5&&note_tuning_semitones(-25)==-.25,"fractional cents");
+    require(note_tuning_semitones(100)==1&&note_tuning_semitones(-100)==-1,"semitone equivalence");
+    require(note_tuning_semitones(1e30)==12&&note_tuning_semitones(-1e30)==-12,"bounded extremes");
+    require(note_tuning_semitones(std::numeric_limits<double>::quiet_NaN())==0,"defensive nonfinite fallback");
+    TriggerNotes held;
+    const Identity a{1,0,60},b{2,0,64},other{1,1,60};
+    require(held.empty()&&held.latest_transpose()==0,"empty held stack");
+    held.press(a,50);require(held.latest_transpose()==.5,"microtonal first note");
+    held.press(b,-25);require(held.latest_transpose()==3.75,"last-note priority");
+    require(!held.release(other)&&held.latest_transpose()==3.75,"channel identity isolation");
+    require(held.release(b)&&held.latest_transpose()==.5,"restore held tuning");
+    held.press(a,-100);require(held.latest_transpose()==-1,"same note ID retune");
+    require(held.release(a)&&held.empty(),"same ID replacement not duplicated");
+    const Identity anonymous{-1,0,60};
+    held.press(anonymous,25);held.press(anonymous,75);
+    require(held.release(anonymous)&&held.latest_transpose()==.75,"anonymous FIFO release");
+    require(held.release(anonymous)&&held.empty(),"anonymous final release");
+    for(int i=0;i<33;++i)held.press({i,0,60},i);
+    require(!held.release({0,0,60})&&held.latest_transpose()==.32,"bounded oldest eviction");
+    require(held.release({32,0,60})&&held.latest_transpose()==.31,"bounded stack fallback");
+    held.clear();require(held.empty()&&held.latest_transpose()==0,"lifecycle clear");
+    std::cout<<"NOTE_TUNING_HELPER_PASS\n";
+}
+void pressure_regression(){
+    const Identity a{1,0,60},b{2,0,60},c{1,1,60},internal{1,0,60,true},anonymous{-1,0,60};
+    require(pressure_matches(a,a)&&!pressure_matches(a,b)&&!pressure_matches(a,c)&&!pressure_matches(a,internal),"explicit identity");
+    require(pressure_matches(anonymous,a)&&pressure_matches(anonymous,b)&&!pressure_matches(anonymous,c)&&!pressure_matches(anonymous,internal),"anonymous pitch broadcast");
+    require(!pressure_matches({1,0,128},a)&&!pressure_matches(internal,a),"invalid/internal request");
+    for(double rate:{8000.,44100.,48000.,96000.,192000.}){
+        VoicePressure p;p.configure(rate);const auto n=static_cast<unsigned>(std::ceil(rate*.005));
+        for(double v:{0.,.125,.5,.9,1.})require(p.tick(v)==v,"unmodulated exact parity");
+        require(p.set(1),"full pressure");
+        for(unsigned i=1;i<=n;++i){require(p.set(1),"repeat pressure");require(std::abs(p.tick(.25)-(.25+.75*double(i)/n))<1e-12,"exact ramp oracle");}
+        require(p.tick(.25)==1,"unity endpoint");
+        require(!p.set(std::numeric_limits<double>::quiet_NaN())&&!p.set(std::numeric_limits<double>::infinity())&&!p.set(-.1)&&!p.set(1.1)&&p.tick(.25)==1,"invalid pressure transactional");
+        require(p.set(0),"release pressure");
+        for(unsigned i=1;i<=n;++i)require(std::abs(p.tick(.25)-(1-.75*double(i)/n))<1e-12,"release ramp");
+        require(p.tick(.25)==.25,"exact baseline return");
+        require(p.set(.75),"retarget start");for(unsigned i=0;i<n/2;++i)p.tick(.25);
+        require(p.set(.1),"retarget mid-ramp");double prev=p.tick(.25);for(unsigned i=1;i<n;++i){double x=p.tick(.25);require(x<=prev&&x>=.325-1e-12,"monotone retarget");prev=x;}
+        require(std::abs(prev-.325)<1e-12,"retarget endpoint");
+        p.configure(rate);require(p.tick(.25)==.25,"new note clears pressure");
+    }
+    std::cout<<"VOICE_PRESSURE_PASS five sample rates; pressure rise/fall, retarget, repeated events, invalid controls, note identity and reset\n";
+}
 int main(){
+    pressure_regression();
+    tuning_regression();
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){
         MasterGainRamp g;g.configure(rate);
         const auto n=static_cast<unsigned>(std::ceil(rate*.005));

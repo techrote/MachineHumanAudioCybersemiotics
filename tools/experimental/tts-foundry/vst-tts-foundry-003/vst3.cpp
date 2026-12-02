@@ -112,26 +112,13 @@ struct EventRead {
                 if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
                    !mhac::tts::foundry3::in(n.velocity,0,1)||!std::isfinite(n.tuning))return false;
             }
+            if(e.type==VstEvent::kPolyPressureEvent) {
+                const auto& n=e.polyPressure;
+                if(n.channel<0||n.channel>15||n.pitch<0||n.pitch>127||n.noteId<-1||
+                   !mhac::tts::foundry3::in(n.pressure,0,1))return false;
+            }
         }
         return next();
-    }
-};
-struct TriggerNotes {
-    std::array<Identity,32> keys{};
-    unsigned count=0;
-    void clear() noexcept {count=0;}
-    void erase(unsigned i) noexcept {
-        for(unsigned j=i+1;j<count;++j)keys[j-1]=keys[j];
-        --count;
-    }
-    void press(Identity k) noexcept {
-        if(k.id>=0)for(unsigned i=0;i<count;++i)if(same(k,keys[i])){erase(i);break;}
-        if(count==keys.size())erase(0);
-        keys[count++]=k;
-    }
-    bool release(Identity k) noexcept {
-        for(unsigned i=0;i<count;++i)if(same(k,keys[i])){erase(i);return true;}
-        return false;
     }
 };
 template<class T> class ProcessorT final:public AudioEffect {
@@ -155,7 +142,7 @@ template<class T> class ProcessorT final:public AudioEffect {
     int64 expectedPosition_=0;
     MusicContinuity musicContinuity_{};
     MasterGainRamp masterGain_{};
-    int midiTranspose_=0;
+    double midiTranspose_=0;
     bool publish_locked(const PluginState<T>& proposed,Action action,bool restore,std::uint32_t* superseded=nullptr,unsigned auditionLane=capacity) {
         if(epoch_==std::numeric_limits<std::uint32_t>::max())return false;
         auto packet=std::make_unique<Packet<Prepared>>();
@@ -248,6 +235,13 @@ template<class T> class ProcessorT final:public AudioEffect {
         }
     }
     void note_event(const VstEvent& e) noexcept {
+        if(e.type==VstEvent::kPolyPressureEvent) {
+            if constexpr(poly) {
+                const auto& n=e.polyPressure;
+                (void)engine_.note_pressure({n.noteId,static_cast<std::uint8_t>(n.channel),static_cast<std::uint8_t>(n.pitch)},n.pressure);
+            }
+            return; // SEMANTIC VOICES has no per-voice pressure mapping.
+        }
         if(e.type!=VstEvent::kNoteOnEvent&&e.type!=VstEvent::kNoteOffEvent)return;
         const bool on=e.type==VstEvent::kNoteOnEvent&&e.noteOn.velocity>0;
         Identity key{};
@@ -257,13 +251,13 @@ template<class T> class ProcessorT final:public AudioEffect {
             if(on) {
                 const auto lanes=engine_.lane_count();if(!lanes)return;
                 const unsigned lane=key.channel?key.channel%lanes:std::min(lanes-1,static_cast<unsigned>(std::lround(runtime_[1]*(lanes-1))));
-                (void)engine_.note_on(key,lane,e.noteOn.velocity);
+                (void)engine_.note_on(key,lane,e.noteOn.velocity,0,e.noteOn.tuning);
             } else (void)engine_.note_off(key);
         } else {
-            if(on) {notes_.press(key);midiTranspose_=int(key.pitch)-60;set_expression();engine_.play();}
+            if(on) {notes_.press(key,e.noteOn.tuning);midiTranspose_=notes_.latest_transpose();set_expression();engine_.play();}
             else if(notes_.release(key)) {
-                if(!notes_.count) {if(!transport_)engine_.release();midiTranspose_=0;}
-                else midiTranspose_=int(notes_.keys[notes_.count-1].pitch)-60;
+                if(notes_.empty()&&!transport_)engine_.release();
+                midiTranspose_=notes_.latest_transpose();
                 set_expression();
             }
         }

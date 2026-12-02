@@ -4,7 +4,7 @@ import re
 HISTORICAL_SOURCE = '6e7bf403add872b51a75ddbc76f0e8d6daddd006'
 HISTORICAL_TREE = '9942b7450525c7628fe839b966eb280ea43cf84b'
 HISTORICAL_SECOND = '83a819dfc8ca2d327e703891f92868f62ac21fd8'
-FRESH_SECOND = '03d043f314837743c05da1900cf5a2d6b5faa5cd'
+FRESH_SECOND = '068ed2392e6ccbc96f0822b6e54e545901ab302c'
 FIRST = '1227465e2a609e894d30d22270a6d0f358366898'
 
 
@@ -33,3 +33,11 @@ def verify_runtime_controls(lines, first):
     selected = [line for line in lines if line.startswith(('FOUNDRY_RUNTIME_CONTROLS_PASS', 'WORKSHOP_M5_CONTINUITY_PASS'))]
     if selected != [marker, continuity] * 2:
         raise ValueError('second-wave runtime controls receipt')
+
+
+def verify_expressive_controls(lines, first):
+    tuning = f'FOUNDRY_NOTE_TUNING_PASS {first} actual cents/offset/held-note/saturation/state'
+    pressure = f'FOUNDRY_POLY_PRESSURE_PASS {first} actual offset/ramp/identity/state'
+    selected = [line for line in lines if line.startswith(('FOUNDRY_NOTE_TUNING_PASS', 'FOUNDRY_POLY_PRESSURE_PASS'))]
+    if selected != [tuning, pressure] * 2:
+        raise ValueError('second-wave expressive controls receipt')

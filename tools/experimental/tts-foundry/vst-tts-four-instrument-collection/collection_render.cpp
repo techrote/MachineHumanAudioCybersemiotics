@@ -2,6 +2,7 @@
 // Schedule and raw capture routines derived from #837 M3 sdk_probe.cpp, exact blob:
 // c974b67a217a3d93638bc900b1addf2b03a22895
 #include "state.hpp"
+#include "../vst-tts-foundry-003/score_velocity.hpp"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "public.sdk/source/vst/hosting/module.h"
 #include "public.sdk/source/vst/hosting/hostclasses.h"
@@ -96,7 +97,7 @@ void raw_u16(std::vector<std::uint8_t>& b,std::uint16_t x){b.push_back(static_ca
 void raw_u32(std::vector<std::uint8_t>& b,std::uint32_t x){raw_u16(b,static_cast<std::uint16_t>(x));raw_u16(b,static_cast<std::uint16_t>(x>>16));}
 void raw_tag(std::vector<std::uint8_t>& b,const char* s){for(unsigned i=0;i<4;++i)b.push_back(static_cast<std::uint8_t>(s[i]));}
 std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc,
-        const std::vector<ScheduledNote>& notes,std::uint32_t frames) {
+        const std::vector<ScheduledNote>& notes,std::uint32_t frames,bool historicalReciprocal) {
     constexpr int32 block=128;constexpr unsigned rate=48000;
     require(frames>0&&frames<=120u*rate,"raw render frame bound");
     std::vector<std::uint8_t> wav;wav.reserve(44u+frames*8u);
@@ -120,7 +121,7 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
             Event e{};e.sampleOffset=static_cast<int32>(x.frame-frame);e.busIndex=0;
             if(x.on) {
                 e.type=Event::kNoteOnEvent;e.noteOn.channel=static_cast<int16>(x.channel);
-                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=static_cast<float>(x.velocity)/127.f;
+                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=historicalReciprocal ? mhac::tts::foundry3::historical_score_velocity(x.velocity) : static_cast<float>(x.velocity)/127.f;
                 e.noteOn.noteId=static_cast<int32>(x.id);e.noteOn.tuning=0;
             } else {
                 e.type=Event::kNoteOffEvent;e.noteOff.channel=static_cast<int16>(x.channel);
@@ -161,7 +162,7 @@ void write_or_verify_wave(const std::filesystem::path& path,const std::vector<st
 }
 int main(int argc,char** argv){
     try{
-        require(argc==8,"usage: renderer bundle track schedule.csv preset.vstpreset output.wav state.bin create|load");
+        require(argc==8,"usage: renderer bundle track schedule.csv preset.vstpreset output.wav state.bin create|load|load-exact|load-exact-fresh|inspect");
         const std::string track=argv[2],action=argv[7];
         require(track=="logos"||track=="articulum"||track=="polyphoneme"||track=="semantic-voices","track");
         const bool lg=track=="logos",ar=track=="articulum",pp=track=="polyphoneme";
@@ -200,7 +201,7 @@ int main(int argc,char** argv){
         SpeakerArrangement stereo=SpeakerArr::kStereo;ok(proc->setBusArrangements(nullptr,0,&stereo,1),"stereo arrangement");
         ok(component->activateBus(kAudio,kOutput,0,true),"activate output");ok(component->activateBus(kEvent,kInput,0,true),"activate notes");
         std::cout<<"FACTORY_CIDS "<<processor<<" "<<controller<<"\n";
-        require(action=="create"||action=="load"||action=="load-exact"||action=="inspect","action");
+        require(action=="create"||action=="load"||action=="load-exact"||action=="load-exact-fresh"||action=="inspect","action");
         if(action=="create"){
             const auto expected=authored(track);restore(component.get(),expected);
             require(save(component.get())==expected,"actual authored component exact state");
@@ -232,7 +233,15 @@ int main(int argc,char** argv){
         }
         constexpr std::uint32_t frames=48000u*32u;
         const auto notes=load_schedule(argv[3],frames);
-        const auto wave=capture_raw_module(component.get(),proc.getInterface(),notes,frames);
+        // Fresh cumulative scores share Foundry's explicit binary32 normalization.
+        // Legacy renderer modes retain their original behavior. On Linux keep
+        // the first-wave legacy arithmetic; only the new second-wave producer
+        // has adopted explicit reciprocal multiplication there.
+        bool historicalReciprocal=action=="load-exact-fresh" && !(lg||ar);
+#ifdef _WIN32
+        historicalReciprocal=action=="load-exact-fresh";
+#endif
+        const auto wave=capture_raw_module(component.get(),proc.getInterface(),notes,frames,historicalReciprocal);
         require(save(component.get())==expected,"exact stopped-save state after render");
         write_or_verify_wave(argv[5],wave,true);write(argv[6],expected);
         ok(ctrl->terminate(),"controller terminate");ok(component->terminate(),"component terminate");

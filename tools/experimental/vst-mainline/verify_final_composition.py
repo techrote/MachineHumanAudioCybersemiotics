@@ -3,6 +3,7 @@ import hashlib
 import math
 import re
 from pathlib import Path
+from tts_source_profile import HISTORICAL_SOURCE
 
 
 def need(ok, message):
@@ -30,7 +31,8 @@ def verify(root, result, intake, bank, tracks, editions, expected, component, wa
         need(result[k] == intake[k], 'replay identity: ' + k)
     need(result['source_suite_sha256'] == intake['artifact_sha256'], 'suite digest mismatch')
     need(re.fullmatch('[0-9a-f]{64}', renderer_sha) and result['renderer_sha256'] == renderer_sha, 'renderer digest mismatch')
-    need(len(bank) == 18 and len(tracks) == 4 and len(editions) == 2 and len(expected) == 4, 'composition population')
+    pinned_tracks = set(tracks) if intake['platform'] == 'windows-x64' and intake['source'] != HISTORICAL_SOURCE else set(tracks) - {'logos', 'articulum'}
+    need(len(bank) == 18 and len(tracks) == 4 and len(editions) == 2 and set(expected) == {e+'/'+t for e in editions for t in pinned_tracks}, 'composition population')
     jobs = {'Imports/' + p: (track, p, False) for p, (track, _) in bank.items()}
     jobs.update({edition + '/' + track: (track, track + '/' + pair[1], True)
                  for edition in editions for track, pair in tracks.items()})

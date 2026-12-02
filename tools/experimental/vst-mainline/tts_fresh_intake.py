@@ -8,7 +8,7 @@ import re
 import stat
 import struct
 import zipfile
-from tts_source_profile import FIRST, FRESH_SECOND, verify_source_receipts, verify_runtime_controls
+from tts_source_profile import FIRST, FRESH_SECOND, verify_source_receipts, verify_runtime_controls, verify_expressive_controls
 
 WAVES = {
     'first': ('002', '001', FIRST, 'PAYLOAD-MANIFEST.json', 'final'),
@@ -101,7 +101,9 @@ def admit(outer, source, tree, platform, *, historical_fixture=False):
             need([l for l in lines if l.startswith('FACTORY_CIDS ')]==[f'FACTORY_CIDS {processor} {controller}']*2 and len([l for l in lines if l.startswith('VST_TTS_HOST_PASS ')])==2 and all(f'reload_pass={i} ' in host for i in (1,2)),'native host receipt')
             need(('VST_TTS_EDITOR_PASS' if w=='first' else 'VST_TTS003_EDITOR_PASS') in logs['editor'].decode(),'editor receipt')
             if w=='second': need(all(host.count(k)==n for k,n in [('WORKSHOP_VSTPRESET_PASS',4),('WORKSHOP_RAW_MODULE_PASS',4),('WORKSHOP_M5_CONTINUITY_PASS',2),('WORKSHOP_SESSION_STEM_PASS',1),('WORKSHOP_REFINED_STEM_PASS',1)]),'M5 replay receipt')
-            if w=='second' and not historical_fixture: verify_runtime_controls(lines,first)
+            if w=='second' and not historical_fixture:
+                verify_runtime_controls(lines,first)
+                verify_expressive_controls(lines,first)
             if w=='first':
                 logs['audition']=outer[f'{w}/validation/{tag}-{m}-audition.txt']; need(b'VST_TTS_AUDITION_PASS' in logs['audition'],'audition utility receipt')
             result[m]={'wave':w,'version':version,'parameter_ids':ids,'processor':processor,'controller':controller,'binary':binary,'binary_sha256':sha(b),'presets':selected,'receipt_sha256':{k:sha(v) for k,v in logs.items()},'package_sha256':sha(data)}
