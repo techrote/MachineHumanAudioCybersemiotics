@@ -72,6 +72,6 @@ jobs:
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Single new native editor case, not a repeat of the completed core matrix.
+      # Single new native editor-boundary trace; preserve original wrapper-only evidence.
       element_linux_editor_only: true
-      case_id: m5-polyphoneme-linux-x86_64-element-editor-48k-256
+      case_id: m5-polyphoneme-linux-x86_64-element-runloop-trace-48k-256
