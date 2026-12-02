@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <iostream>
 #include <fstream>
+#include <filesystem>
+#include <random>
 #include <limits>
 #include <stdexcept>
 #include <vector>
@@ -70,11 +72,43 @@ void test(){
     for(int i=0;i<48000;++i){float x=float(std::sin(2*mhac::pi*800*i/48000)); auto u=a.tick(x,0,0,1),v=b.tick(x,0,1,1);if(i>24000){e0+=u[0]*u[0];e1+=v[0]*v[0];}}
     require(e0>4*e1);require(!a.prepare(0));std::cout<<"PASS five rates, silence, bypass, bounded/finite output, channel isolation, partition parity, impulse decay, formant contrast ratio "<<e0/e1<<"\n";
 }
+// Offline CLI only. The DSP above is unchanged.
+namespace fs = std::filesystem;
+struct Staging {
+    fs::path dir;
+    ~Staging() { if(!dir.empty()) { std::error_code ec; fs::remove_all(dir,ec); } }
+    Staging(const Staging&) = delete;
+    Staging& operator=(const Staging&) = delete;
+    explicit Staging(const fs::path& parent) {
+        std::random_device random;
+        for(unsigned attempt=0;attempt<32;++attempt) {
+            auto candidate=parent/(".mhac-morph-"+std::to_string(random())+"-"+std::to_string(random()));
+            if(fs::create_directory(candidate)) { dir=std::move(candidate); return; }
+        }
+        throw std::runtime_error("cannot reserve staging directory");
+    }
+};
 int main(int argc,char** argv){
     try {test(); if(argc==1)return 0; if(argc!=3)return 2;
-        std::ifstream in(argv[1],std::ios::binary);std::ofstream out(argv[2],std::ios::binary);if(!in||!out)return 2;
-        mhac::Morph m;require(m.prepare(48000));std::array<float,2> s;std::uint64_t i=0;
-        while(in.read(reinterpret_cast<char*>(s.data()),sizeof(s))){double t=double(i++)/48000;auto y=m.tick(s[0],s[1],.5-.5*std::cos(2*mhac::pi*.4*t),.85);out.write(reinterpret_cast<const char*>(y.data()),sizeof(y));}
-        if(in.gcount()!=0||!in.eof()||!out)return 2;
+        const fs::path input=fs::absolute(argv[1]), output=fs::absolute(argv[2]);
+        using Frame=std::array<float,2>;
+        if(!fs::is_regular_file(input))throw std::runtime_error("input must be a regular file");
+        const auto size=fs::file_size(input);
+        if(size%sizeof(Frame)!=0)throw std::runtime_error("input contains a partial stereo frame");
+        if(fs::exists(fs::symlink_status(output)))throw std::runtime_error("output already exists; choose a new path");
+        std::ifstream in(input,std::ios::binary);
+        if(!in)throw std::runtime_error("cannot open input");
+        Staging staging(output.parent_path());
+        const auto temporary=staging.dir/"render.raw";
+        std::ofstream out(temporary,std::ios::binary);
+        if(!out)throw std::runtime_error("cannot open staging output");
+        mhac::Morph m;require(m.prepare(48000));Frame s;std::uint64_t i=0;
+        while(in.read(reinterpret_cast<char*>(s.data()),sizeof(s))){double t=double(i++)/48000;auto y=m.tick(s[0],s[1],.5-.5*std::cos(2*mhac::pi*.4*t),.85);out.write(reinterpret_cast<const char*>(y.data()),sizeof(y));if(!out)throw std::runtime_error("output write failed");}
+        if(in.gcount()!=0||!in.eof()||in.bad()||i!=size/sizeof(Frame))throw std::runtime_error("input read failed or size changed");
+        out.close();
+        if(!out||fs::file_size(temporary)!=size)throw std::runtime_error("output close or length check failed");
+        // Atomic no-clobber publication on filesystems supporting hard links.
+        // No rename-overwrite fallback, even if a destination appears mid-render.
+        fs::create_hard_link(temporary,output);
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
