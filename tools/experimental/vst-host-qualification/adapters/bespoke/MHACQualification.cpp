@@ -441,7 +441,7 @@ void Render(ModularSynth& synth) {
  Require(timestampMode.isEmpty()||timestampMode=="1","invalid fixture timestamp diagnostic flag");
  const bool correctTimestamp=timestampMode=="1";
  const auto timestampCase=Str(context->test,"case_id");
- Require(!correctTimestamp||(timestampCase=="m5-logos-windows-x64-core-48k-256"||timestampCase=="m5-articulum-windows-x64-core-48k-256"||timestampCase=="m5-polyphoneme-windows-x64-core-48k-256"||timestampCase=="m5-semantic-voices-windows-x64-core-48k-256"),"timestamp correction limited to the four pinned Windows M5 diagnostics");
+ Require(!correctTimestamp||(timestampCase=="m5-logos-windows-x64-core-48k-256"||timestampCase=="m5-logos-linux-x86_64-core-48k-256"||timestampCase=="m5-articulum-windows-x64-core-48k-256"||timestampCase=="m5-articulum-linux-x86_64-core-48k-256"||timestampCase=="m5-polyphoneme-windows-x64-core-48k-256"||timestampCase=="m5-polyphoneme-linux-x86_64-core-48k-256"||timestampCase=="m5-semantic-voices-windows-x64-core-48k-256"||timestampCase=="m5-semantic-voices-linux-x86_64-core-48k-256"),"timestamp correction limited to the eight pinned M5 diagnostics");
  unsigned timestampSteps=0;
  int dispatchedNotes=0,dispatchedCC=0;gTime=0;synth.SetAudioPaused(false);
  for(int frame=0;frame<frames;frame+=block) {

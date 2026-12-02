@@ -72,6 +72,6 @@ jobs:
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Paired remaining three Windows M5 cases; do not repeat frozen LOGOS or the matrix.
-      windows_only: true
+      # Paired four Linux M5 cases; preserve frozen Windows A/B evidence.
+      linux_only: true
       bespoke_timestamp_only: true
