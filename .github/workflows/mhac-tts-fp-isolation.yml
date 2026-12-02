@@ -1,0 +1,63 @@
+name: MHAC TTS historical waveform FP isolation
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/fp-isolation-001/**'
+      - '.github/workflows/mhac-tts-fp-isolation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fp-isolation-windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7f45c1580f3c65b6cf5c468fdd665c2a9ef2c3cc
+          path: historical-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authenticate checkout and obtain pinned inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          mkdir fp-inputs
+          gh api "repos/${{ github.repository }}/actions/artifacts/15561704491/zip" > fp-inputs/rev10.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/15369197038/zip" > fp-inputs/historical.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/15568719972/zip" > fp-inputs/corrected.zip
+          gh api "repos/${{ github.repository }}/actions/artifacts/15577065265/zip" > fp-inputs/expressive.zip
+      - name: Obtain official pinned SDK and recursive dependencies
+        run: |
+          git init sdk-fp
+          git -C sdk-fp remote add origin https://github.com/steinbergmedia/vst3sdk.git
+          git -C sdk-fp fetch --depth 1 origin 9fad9770f2ae8542ab1a548a68c1ad1ac690abe0
+          git -C sdk-fp checkout --detach FETCH_HEAD
+          git -C sdk-fp submodule update --init --recursive --depth 1
+      - name: Run archived control, corrected and expressive donors, historical and strict-only native rebuilds
+        run: |
+          python tools/experimental/tts-foundry/fp-isolation-001/fp_isolation.py historical-source sdk-fp fp-inputs fp-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHAC-TTS-FP-ISOLATION-Windows
+          path: |
+            fp-output/reference/**
+            fp-output/archived/**
+            fp-output/corrected/**
+            fp-output/expressive/**
+            fp-output/historical-rebuild/**
+            fp-output/strict-only/**
+            fp-output/receipt.json
+            fp-output/sdk*.log
+          if-no-files-found: warn
