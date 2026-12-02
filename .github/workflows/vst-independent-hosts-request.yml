@@ -72,6 +72,6 @@ jobs:
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Sequence 11 Linux cases passed at faed0a27; this Draft/HOLD retry is Windows only.
-      # Restore full default campaign scope explicitly before any future general integration.
-      windows_only: true
+      # Single new native editor case, not a repeat of the completed core matrix.
+      element_linux_editor_only: true
+      case_id: m5-polyphoneme-linux-x86_64-element-editor-48k-256
