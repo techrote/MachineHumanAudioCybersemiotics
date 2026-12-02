@@ -96,6 +96,9 @@ struct CompiledLane {
     double pitch=0,left=0,right=0,character=1;
     Excitation excitation=Excitation::Hybrid;
 };
+// The historical SEMANTIC VOICES dialogue uses reciprocal multiplication.
+// POLYPHONEME retains the precise division path and existing authored output.
+template<bool HistoricalSemantic=false>
 inline bool compile_lane(const Lane& lane,double sr,CompiledLane& result) noexcept {
     const auto& d=lane.phrase;
     if(!rate_ok(sr)||!d.valid()||d.truncated||d.unsupported||!lane.patch.valid()||
@@ -117,7 +120,8 @@ inline bool compile_lane(const Lane& lane,double sr,CompiledLane& result) noexce
         const auto q=d.performance[i];
         Unit u{};
         u.frames=static_cast<std::uint32_t>(std::max(1.0,std::round(q.durationMs*sr/1000/lane.patch.rate)));
-        u.ratio=std::exp2(q.pitchCents/1200.0);
+        if constexpr(HistoricalSemantic) u.ratio=std::exp2(q.pitchCents*0x1.b4e81b4e81b4fp-11);
+        else u.ratio=std::exp2(q.pitchCents/1200.0);
         u.voiced=p.voiced;
         u.hiss=p.noise;
         u.gain=std::min(1.0,double(p.gain)*(1+.005*q.stress));
@@ -451,9 +455,9 @@ inline bool compile_dialogue(const Scenario& scenario,double sr,Dialogue& result
         }
         lane.phrase.mode=PhrasePlaybackMode::OneShot;
         Utterance u{};
-        if(!compile_lane(lane,sr,u.lane)) continue;
+        if(!compile_lane<true>(lane,sr,u.lane)) continue;
         u.id=e.id;u.target=e.target;u.source=e.source;u.style=role.style;
-        u.pitchHz=hz(role.note+role.patch.pitch);
+        u.pitchHz=440*std::exp2((role.note+role.patch.pitch-69)*0x1.5555555555555p-4);
         u.frame=static_cast<std::uint32_t>(std::llround(e.atMs*sr/1000));
         u.cancelTarget=e.intent==Intent::Revision||e.intent==Intent::Interrupt;
         if(u.cancelTarget) {
@@ -486,7 +490,10 @@ class SemanticVoices {
         const auto& utterance=plan_.utterances[v.index];
         const auto& u=utterance.lane.units[v.phone];
         const auto sr=plan_.sampleRate;
-        const double progress=double(v.frame)/u.frames;
+        // Explicit historical evaluation order, proved by #863 native replay.
+        const double invFrames=1.0/u.frames;
+        const double invSr=1.0/sr;
+        const double progress=v.frame*invFrames;
         const auto style=utterance.style;
         const bool final=v.phone+1==utterance.lane.count;
         const auto next=final?v.phone:v.phone+1;
@@ -496,9 +503,9 @@ class SemanticVoices {
             return style==Style::Melodic?(phone%4)*.09:style==Style::Abstract?.3*p:.035*p;
         };
         const double trajectory=blend(contour(v.phone,progress),contour(next,0),glide);
-        const double pitch=std::min(utterance.pitchHz*blend(u.ratio,following.ratio,glide)*(1+trajectory)*transpose_,sr*.35);
-        const double rhythm=style==Style::Rhythmic?std::min(3*speed_/u.frames,.05):0;
-        v.phase=wrap(v.phase+pitch/sr);
+        const double pitch=std::min((utterance.pitchHz*blend(u.ratio,following.ratio,glide))*((1+trajectory)*transpose_),sr*.35);
+        const double rhythm=style==Style::Rhythmic?std::min((3*speed_)*invFrames,.05):0;
+        v.phase=wrap(v.phase+pitch*invSr);
         v.rhythmPhase=wrap(v.rhythmPhase+rhythm);
         // Reserve the amplitude-modulation sideband bandwidth. This is
         // not a claim of ideal bandlimiting for time-varying trajectories.
@@ -507,7 +514,7 @@ class SemanticVoices {
         constexpr std::array<double,3> weights{{.6,.27,.13}};
         for(unsigned i=0;i<3;++i) {
             const double frequency=std::min(blend(u.frequencies[i],following.frequencies[i],glide)*(1+trajectory),carrierLimit);
-            v.modalPhase[i]=wrap(v.modalPhase[i]+frequency/sr);
+            v.modalPhase[i]=wrap(v.modalPhase[i]+frequency*invSr);
             spectral+=weights[i]*std::sin(tau*v.modalPhase[i]);
         }
         double gate=.5+.5*std::cos(tau*v.phase);
@@ -565,7 +572,7 @@ public:
     }
     bool set_transpose(double semitones) noexcept {
         if(!in(semitones,-48,48))return false;
-        transpose_=std::exp2(semitones/12);return true;
+        transpose_=std::exp2(semitones*0x1.5555555555555p-4);return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
     // Hard cancel is reserved for authored-plan adoption and lifecycle reset.

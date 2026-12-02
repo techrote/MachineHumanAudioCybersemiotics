@@ -523,8 +523,42 @@ void workshop_m2_tests() {
     check(encode_scenario(undo)==encode_scenario(previous),"history retains unresolved authored events");
     std::cout<<"WORKSHOP_M2_NATIVE_PASS timeline, rate, snap, range move, metadata, history, refusal\n";
 }
+void historical_ratio_scope_tests() {
+    // Compile the same authored phrase through both policies. The explicit
+    // default and compile_score must keep the division path, dialogue the
+    // proven historical reciprocal path. No state or parameter ID changes.
+    for(double sr:{8000.,44100.,48000.,96000.,192000.}) {
+        auto s=score(false);
+        auto d=scenario();
+        d.events[0].overridePhrase=true;
+        d.roles[0].patch.pitch=-3.25;
+        d.roles[0].note=55;
+        for(int cents:{-1200,-37,0,37,1200}) {
+            auto& lane=s.lanes[0];
+            check(edit_phone(lane.phrase,0,lane.phrase.phones[0],120,20,static_cast<std::int16_t>(cents)),"historical pitch fixture");
+            d.events[0].phrase=lane.phrase;
+            auto poly=std::make_unique<CompiledScore>();
+            auto dialogue=std::make_unique<Dialogue>();
+            check(compile_score(s,sr,*poly)&&compile_dialogue(d,sr,*dialogue),"scoped ratio compilation");
+            check(dialogue->count>0&&dialogue->utterances[0].id==d.events[0].id,"first authored event");
+            const auto& u=dialogue->utterances[0];
+            check(poly->lanes[0].units[0].ratio==std::exp2(double(cents)/1200.0),"POLYPHONEME division retained");
+            check(u.lane.units[0].ratio==std::exp2(double(cents)*0x1.b4e81b4e81b4fp-11),"SEMANTIC historical cents");
+            check(u.pitchHz==440*std::exp2((d.roles[0].note+d.roles[0].patch.pitch-69)*0x1.5555555555555p-4),"SEMANTIC historical role pitch");
+        }
+        auto engine=std::make_unique<SemanticVoices>();
+        check(engine->adopt_stopped(d,sr),"corrected dialogue adoption");
+        check(engine->set_transpose(-5)&&engine->set_transpose(7),"historical transpose range");
+        check(!engine->set_transpose(std::numeric_limits<double>::quiet_NaN())&&
+              !engine->set_transpose(std::numeric_limits<double>::infinity())&&
+              !engine->set_transpose(49),"transpose finite and range guards");
+        engine->play();
+        for(unsigned i=0;i<4096;++i)safe(engine->tick());
+    }
+    std::cout<<"HISTORICAL_RATIO_SCOPE_PASS five rates; poly division, semantic reciprocal and finite guards\n";
+}
 int main(int argc,char** argv) {
-    poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
+    historical_ratio_scope_tests();poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;
