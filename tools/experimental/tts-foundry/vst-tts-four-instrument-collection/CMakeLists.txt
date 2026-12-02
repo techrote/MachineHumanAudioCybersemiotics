@@ -27,11 +27,19 @@ elseif(UNIX AND NOT APPLE)
 else()
   message(FATAL_ERROR "Windows/Linux only")
 endif()
-add_executable(mhac_collection_render collection_render.cpp "${module_source}"
+add_executable(mhac_collection_render collection_render.cpp collection_score_velocity.cpp "${module_source}"
   "${SDK_ROOT}/public.sdk/source/common/memorystream.cpp"
   "${SDK_ROOT}/public.sdk/source/vst/vstpresetfile.cpp")
 target_include_directories(mhac_collection_render PRIVATE "${SDK_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}/../vst-tts-foundry-001")
 target_link_libraries(mhac_collection_render PRIVATE sdk_hosting Threads::Threads ${CMAKE_DL_LIBS})
 if(WIN32)
   target_compile_definitions(mhac_collection_render PRIVATE NOMINMAX)
+endif()
+
+# Preserve the legacy collection host FP policy; only the historical score
+# normalization helper must use the same precise FP mode as its producer.
+if(MSVC)
+  set_source_files_properties(collection_score_velocity.cpp PROPERTIES COMPILE_OPTIONS "/fp:precise")
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set_source_files_properties(collection_score_velocity.cpp PROPERTIES COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off")
 endif()
