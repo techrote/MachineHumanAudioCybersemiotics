@@ -1,4 +1,4 @@
-name: MHAC TTS historical waveform FP isolation
+name: MHAC TTS historical waveform expression isolation
 on:
   pull_request:
     paths:
@@ -8,7 +8,7 @@ permissions:
   contents: read
   actions: read
 jobs:
-  fp-isolation-windows:
+  fp-expression-windows:
     runs-on: windows-2022
     timeout-minutes: 45
     defaults:
@@ -21,8 +21,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 7f45c1580f3c65b6cf5c468fdd665c2a9ef2c3cc
-          path: historical-source
+          ref: 1987f7f8a502f371f4dd8bf26081aa06b640b9b6
+          path: expressive-source
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -35,8 +35,6 @@ jobs:
           mkdir fp-inputs
           gh api "repos/${{ github.repository }}/actions/artifacts/15561704491/zip" > fp-inputs/rev10.zip
           gh api "repos/${{ github.repository }}/actions/artifacts/15369197038/zip" > fp-inputs/historical.zip
-          gh api "repos/${{ github.repository }}/actions/artifacts/15568719972/zip" > fp-inputs/corrected.zip
-          gh api "repos/${{ github.repository }}/actions/artifacts/15577065265/zip" > fp-inputs/expressive.zip
       - name: Obtain official pinned SDK and recursive dependencies
         run: |
           git init sdk-fp
@@ -44,20 +42,18 @@ jobs:
           git -C sdk-fp fetch --depth 1 origin 9fad9770f2ae8542ab1a548a68c1ad1ac690abe0
           git -C sdk-fp checkout --detach FETCH_HEAD
           git -C sdk-fp submodule update --init --recursive --depth 1
-      - name: Run archived control, corrected and expressive donors, historical and strict-only native rebuilds
+      - name: Run bounded expression variants under existing precise target flags
         run: |
-          python tools/experimental/tts-foundry/fp-isolation-001/fp_isolation.py historical-source sdk-fp fp-inputs fp-output
+          python tools/experimental/tts-foundry/fp-isolation-001/fp_expression.py expressive-source sdk-fp fp-inputs fp-output
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: MHAC-TTS-FP-ISOLATION-Windows
+          name: MHAC-TTS-FP-EXPRESSION-Windows
           path: |
             fp-output/reference/**
-            fp-output/archived/**
-            fp-output/corrected/**
-            fp-output/expressive/**
-            fp-output/historical-rebuild/**
-            fp-output/strict-only/**
+            fp-output/aspiration-only/**
+            fp-output/phase-only/**
+            fp-output/combined/**
             fp-output/receipt.json
             fp-output/sdk*.log
           if-no-files-found: warn
