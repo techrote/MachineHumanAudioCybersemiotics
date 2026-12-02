@@ -597,7 +597,56 @@ void temperament_tests() {
     }
     std::cout<<"TEMPERAMENT_NATIVE_PASS sparse retuning, exact state/replay, five rates and bounded release\n";
 }
+void canon_tests() {
+    std::string status;
+    PluginState<PolyTraits> state{};
+    state.author=poly_preset(8);
+    const auto original=state.author;
+    auto& s=state.author;
+    check(edit_command(s,"canon 37 120 4 1 2",status),"sparse canon");
+    check(edit_command(s,"shape 37 .25 .75 -1 1",status),"sparse expressive shape");
+    unsigned rank=0;
+    for(unsigned i=0;i<s.count;++i) {
+        const auto& l=s.lanes[i];const auto& old=original.lanes[i];
+        if(37u&(1u<<i)){
+            check(l.delayMs==125.*(1+rank*2),"canon grid delay");
+            check(l.patch.gain==.25+.25*rank&&l.patch.pan==-1.+rank,"shape interpolation");
+            ++rank;
+        } else check(l.delayMs==old.delayMs&&l.patch.gain==old.patch.gain&&l.patch.pan==old.patch.pan,"unselected lanes unchanged");
+        check(l.patch.pitch==old.patch.pitch&&l.patch.rate==old.patch.rate&&l.patch.character==old.patch.character&&l.patch.excitation==old.patch.excitation&&
+              encode_phrase_wire(l.phrase)==encode_phrase_wire(old.phrase),"canon preserves phonetics and temperament");
+    }
+    const auto bytes=encode_plugin(state);
+    for(const char* bad:{"canon 0 120 4 0 1","canon 256 120 4 0 1","canon 255 19 4 0 1","canon 255 120 0 0 1",
+                         "canon 255 120 4 0 -1","canon 255 120 4 12800 1","canon 255 120 4 1 2 extra",
+                         "shape 0 0 1 -1 1","shape 255 0 1.01 -1 1","shape 255 0 1 -2 1","shape 255 0 1 -1 nan"})
+        check(!edit_command(s,bad,status)&&encode_plugin(state)==bytes,"transactional canon/shape rejection");
+    PluginState<PolyTraits> restored{};
+    check(decode_plugin(bytes,restored)&&encode_plugin(restored)==bytes,"canon exact FV01 round trip");
+    for(double rate:{8000.,44100.,48000.,96000.,192000.}) {
+        CompiledScore compiled{};
+        check(compile_score(s,rate,compiled),"canon compilation");
+        check(compiled.lanes[0].delay==static_cast<unsigned>(std::llround(.125*rate)),"compiled grid delay");
+        auto engine=std::make_unique<Polyphoneme>(), replay=std::make_unique<Polyphoneme>();
+        check(engine->adopt_stopped(s,rate)&&replay->adopt_stopped(restored.author,rate),"canon adoption");
+        const auto key=Identity{1,0,60};
+        check(engine->note_on(key,0,.7)&&replay->note_on(key,0,.7),"delayed lane note");
+        double energy=0;
+        for(unsigned j=0;j<static_cast<unsigned>(rate*.75);++j){
+            const auto a=engine->tick(),b=replay->tick();safe(a);
+            check(a.l==b.l&&a.r==b.r,"canon exact restored audio");
+            if(j<compiled.lanes[0].delay)check(a.l==0&&a.r==0,"no premature canon audio");
+            energy+=a.l*a.l+a.r*a.r;
+        }
+        check(energy>1e-8,"nonzero delayed voice");
+        engine->all_notes_off();
+        for(unsigned j=0;j<static_cast<unsigned>(rate*.03);++j)safe(engine->tick());
+        check(engine->active()==0,"canon release");
+    }
+    std::cout<<"CANON_NATIVE_PASS authored grid, lane shape, exact restored audio and release at five rates\n";
+}
 int main(int argc,char** argv) {
+    canon_tests();
     temperament_tests();
     historical_ratio_scope_tests();poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
