@@ -2,6 +2,7 @@
 #include "project_wire.hpp"
 #include "workshop_presets.hpp"
 #include "temperament.hpp"
+#include "canon.hpp"
 #include <atomic>
 #include <charconv>
 #include <iomanip>
@@ -303,6 +304,24 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
             auto& l=s.lanes[i];l.patch.pitch+=transpose;l.patch.rate*=multiplier;l.delayMs+=delay;
             if(!l.patch.valid()||!foundry3::in(l.delayMs,0,60000)){status="Group transform outside bounds";return false;}
         }
+    } else if(op=="canon") {
+        unsigned mask=0,grid=0;double bpm=0;int start=0,stride=0;
+        std::array<double,8> delays{};
+        for(unsigned i=0;i<s.count;++i)delays[i]=s.lanes[i].delayMs;
+        if(!(in>>mask>>bpm>>grid>>start>>stride)||!done(in)||c.hasText||
+           !canon_delays(s.count,mask,bpm,grid,start,stride,delays)){
+            status="Invalid canon (mask, BPM, ticks per beat, start tick, stride)";return false;
+        }
+        for(unsigned i=0;i<s.count;++i)if(mask&(1u<<i))s.lanes[i].delayMs=delays[i];
+    } else if(op=="shape") {
+        unsigned mask=0;double gain0=0,gain1=0,pan0=0,pan1=0;
+        std::array<double,8> gains{},pans{};
+        for(unsigned i=0;i<s.count;++i){gains[i]=s.lanes[i].patch.gain;pans[i]=s.lanes[i].patch.pan;}
+        if(!(in>>mask>>gain0>>gain1>>pan0>>pan1)||!done(in)||c.hasText||
+           !lane_shape(s.count,mask,gain0,gain1,pan0,pan1,gains,pans)){
+            status="Invalid shape (mask, gain start/end, pan start/end)";return false;
+        }
+        for(unsigned i=0;i<s.count;++i)if(mask&(1u<<i)){s.lanes[i].patch.gain=gains[i];s.lanes[i].patch.pan=pans[i];}
     } else if(op=="temperament") {
         unsigned mask=0,divisions=0;double root=0;int step=0;
         if(!(in>>mask>>divisions>>root>>step)||!done(in)||c.hasText||
@@ -311,7 +330,7 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
         unsigned n=0;
         if(!(in>>n)||!done(in)||c.hasText||n>=10){status="Preset 0..9";return false;}
         s=poly_preset(n);
-    } else {status="Unknown command (lane, lanephrase, lanepatch, phone, move, slice, copy, reverse, group, temperament, preset)";return false;}
+    } else {status="Unknown command (lane, lanephrase, lanepatch, phone, move, slice, copy, reverse, group, canon, shape, temperament, preset)";return false;}
     s.generation=gen;CompiledScore prepared{};
     if(!compile_score(s,48000,prepared)){status="Score compilation rejected";return false;}
     score=s;status="Edited score generation "+std::to_string(gen);return true;
