@@ -17,6 +17,7 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include "score_velocity.hpp"
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -508,7 +509,7 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
             Event e{};e.sampleOffset=static_cast<int32>(x.frame-frame);e.busIndex=0;
             if(x.on) {
                 e.type=Event::kNoteOnEvent;e.noteOn.channel=static_cast<int16>(x.channel);
-                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=static_cast<float>(x.velocity)/127.f;
+                e.noteOn.pitch=static_cast<int16>(x.pitch);e.noteOn.velocity=mhac::tts::foundry3::historical_score_velocity(x.velocity);
                 e.noteOn.noteId=static_cast<int32>(x.id);e.noteOn.tuning=0;
             } else {
                 e.type=Event::kNoteOffEvent;e.noteOff.channel=static_cast<int16>(x.channel);

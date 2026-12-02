@@ -66,6 +66,23 @@ def verify_historical_workshop_presets(root):
     need(actual == HISTORICAL_WORKSHOP_PRESETS, "historical workshop preset SHA256 mismatch")
     print("WORKSHOP_HISTORICAL_PRESET_BYTES_PASS", len(actual), flush=True)
 
+# Historical revision-10 actual Windows collection replay, not a tolerance.
+# Original Poly: authenticated ACCEL-103 paired replay and revision-10 equality.
+# Performance Poly: #865 native witness; Semantic: #864 production replay.
+HISTORICAL_WINDOWS_STEMS = {
+    "WorkshopSession/Stems/polyphoneme.wav": "548f771fd8465370c5958fe599850738927da31332fc4bb0715a8ddffdaa7d2d",
+    "WorkshopSessionRefined/Stems/polyphoneme.wav": "fbdc47ee77b489585ae8438ff6338a02478426f9c0c3d31d41725436133b7cda",
+    "WorkshopSession/Stems/semantic-voices.wav": "3d9deef9e53e4c2102cac1b10c32cd794132db78b6374e71ce40fd97eee87d83",
+    "WorkshopSessionRefined/Stems/semantic-voices.wav": "41e7baf81321c6129d77c54edf1f70ed7365e3ef67bffb2738c53b717ef1da38",
+}
+def verify_historical_windows_stems(root):
+    if not WINDOWS:
+        return  # Linux still requires actual built/extracted replay equality.
+    actual = {name: sha(root/name) for name in HISTORICAL_WINDOWS_STEMS}
+    print("WORKSHOP_HISTORICAL_WINDOWS_STEM_HASHES", json.dumps(actual, sort_keys=True), flush=True)
+    need(actual == HISTORICAL_WINDOWS_STEMS, "historical Windows composition WAV SHA256 mismatch")
+    print("WORKSHOP_HISTORICAL_WINDOWS_STEMS_PASS", len(actual), flush=True)
+
 def main():
     need(sys.platform in ("win32","linux"),"unsupported OS")
     build=pathlib.Path(sys.argv[1]).resolve()
@@ -162,6 +179,7 @@ def main():
         shutil.copytree(build/edition,stage/edition)
         workshop_session.verify(stage/edition)
         need({p.stem for p in (stage/edition/"Stems").glob("*.wav")}=={"polyphoneme","semantic-voices"},"exact two supported actual composition stems: "+edition)
+    verify_historical_windows_stems(stage)
     (stage/"Documentation").mkdir()
     if (build/"Screenshots").is_dir():
         shutil.copytree(build/"Screenshots",stage/"Documentation"/"Screenshots")
@@ -188,6 +206,7 @@ def main():
     workshop_session.verify(final/"WorkshopSessionRefined")
     for name in BUNDLES:
         exercise(final/(name+".vst3"),"extracted")
+    verify_historical_windows_stems(final)
     need(json.loads((final/"manifest.json").read_text())==manifest(final),"extracted payload changed")
     (out/"package-sha256.txt").write_text(f"{sha(package)}  {package.name}\n")
     print("PACKAGE_PASS",sha(package))
