@@ -1,5 +1,6 @@
 #include "plugin_state.hpp"
 #include "workshop_timeline.hpp"
+#include "canon_specimens.hpp"
 #include <thread>
 #include <chrono>
 #include <cstdlib>
@@ -597,6 +598,35 @@ void temperament_tests() {
     }
     std::cout<<"TEMPERAMENT_NATIVE_PASS sparse retuning, exact state/replay, five rates and bounded release\n";
 }
+void canon_specimen_tests() {
+    for(const auto& recipe:canonSpecimens) {
+        PluginState<PolyTraits> state{};
+        std::string status;
+        check(edit_command(state.author,"preset "+std::to_string(recipe.preset),status),"canon recipe base");
+        check(edit_command(state.author,recipe.canon,status),"canon recipe timing");
+        check(edit_command(state.author,recipe.shape,status),"canon recipe shaping");
+        auto bytes=encode_plugin(state);
+        PluginState<PolyTraits> restored{};
+        check(decode_plugin(bytes,restored)&&encode_plugin(restored)==bytes,"canon recipe exact state");
+        std::array<bool,25> held{};
+        unsigned active=0,ons=0,offs=0;
+        std::uint32_t last=0;
+        for(const auto& e:canon_specimen_notes(recipe)) {
+            check(e.frame>=last&&e.frame<canonSpecimenFrames&&e.channel<8&&e.pitch<128&&e.velocity<128&&e.id>0&&e.id<held.size(),"canon score bounds/order");
+            last=e.frame;
+            if(e.on) {
+                check(!held[e.id]&&e.velocity>0&&state.author.lanes[e.channel].delayMs<3000,"canon score onset");
+                held[e.id]=true; ++active; ++ons;
+                check(active<=8,"canon score polyphony");
+            } else {
+                check(held[e.id]&&e.velocity==0&&active>0,"canon score balanced release");
+                held[e.id]=false; --active; ++offs;
+            }
+        }
+        check(active==0&&ons==24&&offs==24,"canon score balanced completion");
+    }
+    std::cout<<"CANON_SPECIMEN_NATIVE_PASS two authored performance recipes and balanced schedules\n";
+}
 void canon_tests() {
     std::string status;
     PluginState<PolyTraits> state{};
@@ -646,6 +676,7 @@ void canon_tests() {
     std::cout<<"CANON_NATIVE_PASS authored grid, lane shape, exact restored audio and release at five rates\n";
 }
 int main(int argc,char** argv) {
+    canon_specimen_tests();
     canon_tests();
     temperament_tests();
     historical_ratio_scope_tests();poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
