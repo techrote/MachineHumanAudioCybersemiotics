@@ -31,6 +31,13 @@ class SourceProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_source_receipts(altered,{**altered,'mode':'vst3','status':'PASS'},source,tree,historical_fixture=old)
 
+    def test_reject_revision_11_second_tree(self):
+        source, tree = 'a'*40, 'b'*40
+        stale = expected_source(source, tree)
+        stale['waves']['second']['tree'] = '8e8ef0aad8d0c0c1e89568c789c8e8dddbce0d9b'
+        with self.assertRaises(ValueError):
+            verify_source_receipts(stale, {**copy.deepcopy(stale), 'mode':'vst3', 'status':'PASS'}, source, tree)
+
     def test_runtime_receipts(self):
         for first in (2300,2400):
             a=f'FOUNDRY_RUNTIME_CONTROLS_PASS {first} actual gain/flush/seek/invalid tuning'
