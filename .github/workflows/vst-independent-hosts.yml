@@ -17,6 +17,11 @@ on:
         required: false
         default: false
         type: boolean
+      element_linux_editor_only:
+        description: Run only the narrow Linux Element editor diagnostic
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       infrastructure_sha:
@@ -36,6 +41,11 @@ on:
         required: false
         type: boolean
 
+      element_linux_editor_only:
+        default: false
+        required: false
+        type: boolean
+
 permissions:
   contents: read
   actions: read
@@ -50,8 +60,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [element, bespoke]
-        platform: ${{ fromJSON(inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
+        host: ${{ fromJSON(inputs.element_linux_editor_only && '["element"]' || '["element","bespoke"]') }}
+        platform: ${{ fromJSON(inputs.element_linux_editor_only && '["linux-x86_64"]' || inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     defaults:
@@ -73,6 +83,10 @@ jobs:
         env:
           REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [[ '${{ inputs.element_linux_editor_only }}' == true && '${{ inputs.windows_only }}' == true ]]; then
+            echo 'Conflicting lane selectors.' >&2
+            exit 1
+          fi
           if [[ ! "$REQUESTED_INFRASTRUCTURE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo 'An immutable 40-hex infrastructure SHA is required.' >&2
             exit 1
@@ -113,7 +127,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential pkg-config ninja-build libboost-dev \
             libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
-            libxext-dev libxi-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
+            libxext-dev libxi-dev libxtst6 libxrender-dev libgl1-mesa-dev libglu1-mesa-dev \
             libcurl4-openssl-dev libusb-1.0-0-dev xvfb xauth openbox x11-utils \
             libxcb-util1 libxcb-cursor0 libxcb-xkb1 libxkbcommon-x11-0 libpangocairo-1.0-0
       - name: Pinned build tools
@@ -124,6 +138,15 @@ jobs:
           python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
       - name: Graphical-session boundary tests
         run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
+      - name: Real X11 input helper regression (isolated display)
+        if: runner.os == 'Linux' && matrix.host == 'element' && inputs.element_linux_editor_only
+        run: |
+          adapter="$PWD/tools/experimental/vst-host-qualification/adapters/element"
+          mkdir -p host-evidence/x11-fixture
+          cd host-evidence/x11-fixture
+          g++ -std=c++17 -Wall -Wextra -pedantic -I"$adapter" "$adapter/tests/native_x11_fixture.cpp" "$adapter/native_x11.cpp" -lX11 -ldl -o fixture
+          xvfb-run -a -s '-screen 0 1280x900x24' ./fixture 2>&1 | tee fixture.log
+          rm -f fixture
       - name: Complete host and toolchain cache identity
         id: identity
         run: |
