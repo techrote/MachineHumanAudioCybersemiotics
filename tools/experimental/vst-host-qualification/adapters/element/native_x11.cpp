@@ -93,15 +93,16 @@ bool capture(const Target& t,const std::string& path) {
     return varied && bool(out);
 }
 bool click(const Target& t,int x,int y,const std::function<void(int)>& pump) {
-    auto d=open();if(!d||!stable(d.get(),t)||x<0||y<0||x>=t.width||y>=t.height)return false;
-    std::unique_ptr<void,decltype(&dlclose)> lib(dlopen("libXtst.so.6",RTLD_NOW|RTLD_LOCAL),dlclose);
+    // Keep libXtst loaded until after XCloseDisplay (extension close hooks).
+    static void* const lib=dlopen("libXtst.so.6",RTLD_NOW|RTLD_LOCAL);
     if(!lib)return false;
+    auto d=open();if(!d||!stable(d.get(),t)||x<0||y<0||x>=t.width||y>=t.height)return false;
     using Query=Bool(*)(Display*,int*,int*,int*,int*);
     using Motion=Bool(*)(Display*,int,int,int,unsigned long);
     using Button=Bool(*)(Display*,unsigned int,Bool,unsigned long);
-    const auto query=reinterpret_cast<Query>(dlsym(lib.get(),"XTestQueryExtension"));
-    const auto motion=reinterpret_cast<Motion>(dlsym(lib.get(),"XTestFakeMotionEvent"));
-    const auto button=reinterpret_cast<Button>(dlsym(lib.get(),"XTestFakeButtonEvent"));
+    const auto query=reinterpret_cast<Query>(dlsym(lib,"XTestQueryExtension"));
+    const auto motion=reinterpret_cast<Motion>(dlsym(lib,"XTestFakeMotionEvent"));
+    const auto button=reinterpret_cast<Button>(dlsym(lib,"XTestFakeButtonEvent"));
     int e=0,er=0,major=0,minor=0;
     if(!query||!motion||!button||!query(d.get(),&e,&er,&major,&minor))return false;
     if(!motion(d.get(),DefaultScreen(d.get()),t.x+x,t.y+y,CurrentTime))return false;
