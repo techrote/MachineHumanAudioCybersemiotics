@@ -1,0 +1,45 @@
+name: MHAC TTS paired historical preset replay
+on:
+  pull_request:
+    paths:
+      - 'tools/experimental/tts-foundry/m5-paired-replay-001/**'
+      - '.github/workflows/mhac-tts-m5-paired-replay.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Authenticate exact checkout and retrieve immutable donors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          mkdir 'paired inputs'
+          gh api "repos/${{ github.repository }}/actions/artifacts/15369197038/zip" > "paired inputs/historical.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/15536230134/zip" > "paired inputs/strict.zip"
+          gh api "repos/${{ github.repository }}/actions/artifacts/15568719972/zip" > "paired inputs/corrected.zip"
+      - name: Execute existing SDK 3.8.0 renderer against both exact donors and both preset variants
+        run: |
+          python tools/experimental/tts-foundry/m5-paired-replay-001/paired_replay.py 'paired inputs' 'paired output'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHAC-M5-PAIRED-REPLAY-Windows
+          path: |
+            paired output/Original/**
+            paired output/Performance/**
+            paired output/receipt.json
+          if-no-files-found: warn
