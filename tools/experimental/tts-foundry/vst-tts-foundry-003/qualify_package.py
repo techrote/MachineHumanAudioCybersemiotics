@@ -144,6 +144,8 @@ def main():
         need(result.count("WORKSHOP_VSTPRESET_PASS")==4,"four real standard preset round trips")
         need(result.count("WORKSHOP_RAW_MODULE_PASS")==4,"four actual stereo module renders or exact extracted replay")
         need(result.count("TEMPERAMENT_VSTPRESET_PASS")== (2 if first==2300 else 0),"separate temperament preset bank actual import/replay")
+        need(result.count("CANON_VSTPRESET_PASS")== (2 if first==2300 else 0),"separate canon preset bank actual import/replay")
+        need(result.count("CANON_RAW_PROFILE")== (2 if first==2300 else 0),"two actual canon module render profiles")
         need(result.count("WORKSHOP_SESSION_STEM_PASS")==1,"actual composition stem or exact extracted replay")
         need(result.count("WORKSHOP_REFINED_STEM_PASS")==1,"refined composition stem or exact extracted replay")
         need(result.count("WORKSHOP_M5_CONTINUITY_PASS")==2,"actual sample-offset continuity and restore witness")
@@ -178,6 +180,9 @@ def main():
     for folder,ext in (("TemperamentPresets",".vstpreset"),("TemperamentRaw",".wav")):
         need({p.name for p in (stage/"ModuleSpecimens"/folder).glob("*")}==
              {name+ext for name in ("nineteen-lanterns","thirty-one-glass")},"exact separate temperament bank population")
+    for folder,ext in (("CanonPresets",".vstpreset"),("CanonRaw",".wav")):
+        need({p.name for p in (stage/"ModuleSpecimens"/folder).glob("*")}==
+             {name+ext for name in ("tidal-staircase","glass-reversal")},"exact separate canon bank population")
     need(len(list((stage/"ModuleSpecimens"/"WorkshopRaw").glob("*.wav")))==8,"eight actual raw stereo module renders")
     for edition in ("WorkshopSession","WorkshopSessionRefined"):
         shutil.copytree(build/edition,stage/edition)
@@ -189,6 +194,8 @@ def main():
         shutil.copytree(build/"Screenshots",stage/"Documentation"/"Screenshots")
     shutil.copy2(SOURCE/"README.md",stage/"Documentation"/"README.md")
     shutil.copy2(SOURCE/"TEMPERAMENT-001.md",stage/"Documentation"/"TEMPERAMENT-001.md")
+    shutil.copy2(SOURCE/"CANON-001.md",stage/"Documentation"/"CANON-001.md")
+    shutil.copy2(SOURCE/"CANON-SPECIMENS-001.md",stage/"Documentation"/"CANON-SPECIMENS-001.md")
     shutil.copy2(SOURCE/"WORKSHOP-004.md",stage/"Documentation"/"WORKSHOP-004.md")
     shutil.copy2(SOURCE/"WORKSHOP-M2.md",stage/"Documentation"/"WORKSHOP-M2.md")
     shutil.copy2(SOURCE/"WORKSHOP-M3.md",stage/"Documentation"/"WORKSHOP-M3.md")
