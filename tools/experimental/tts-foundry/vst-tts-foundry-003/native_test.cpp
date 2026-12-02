@@ -1,4 +1,4 @@
-#include "authoring.hpp"
+#include "plugin_state.hpp"
 #include "workshop_timeline.hpp"
 #include <thread>
 #include <chrono>
@@ -557,7 +557,48 @@ void historical_ratio_scope_tests() {
     }
     std::cout<<"HISTORICAL_RATIO_SCOPE_PASS five rates; poly division, semantic reciprocal and finite guards\n";
 }
+void temperament_tests() {
+    std::string status;
+    auto s=poly_preset(4);
+    const auto original=s;
+    check(edit_command(s,"temperament 37 19 -2 1",status),"sparse temperament command");
+    unsigned rank=0;
+    for(unsigned i=0;i<s.count;++i) {
+        check(s.lanes[i].patch.pitch==((37u&(1u<<i))?-2.+12.*rank++/19.:original.lanes[i].patch.pitch),"selected pitch order");
+        check(encode_phrase_wire(s.lanes[i].phrase)==encode_phrase_wire(original.lanes[i].phrase),"unchanged phonetic tuple");
+    }
+    const auto encoded=encode_score(s);
+    for(const char* bad:{"temperament 0 19 0 1","temperament 256 19 0 1","temperament 255 4 0 1",
+                         "temperament 255 19 24 1","temperament 255 19 nan 1","temperament 255 19 0 1 extra","preset 10"})
+        check(!edit_command(s,bad,status)&&encode_score(s)==encoded,"transactional temperament rejection");
+    for(unsigned preset:{8u,9u}) {
+        PluginState<PolyTraits> state{};
+        check(edit_command(state.author,"preset "+std::to_string(preset),status),"new temperament preset");
+        const auto bytes=encode_plugin(state);PluginState<PolyTraits> restored{};
+        check(!bytes.empty()&&decode_plugin(bytes,restored)&&encode_plugin(restored)==bytes,"exact FV01 temperament round trip");
+        for(double rate:{8000.,44100.,48000.,96000.,192000.}) {
+            auto engine=std::make_unique<Polyphoneme>(), replay=std::make_unique<Polyphoneme>();
+            check(engine->adopt_stopped(state.author,rate)&&replay->adopt_stopped(restored.author,rate),"temperament compiled");
+            for(unsigned i=0;i<8;++i) {
+                const auto key=Identity{int(i+1),static_cast<std::uint8_t>(i),60};
+                check(engine->note_on(key,i,.7)&&replay->note_on(key,i,.7),"eight lane voices");
+            }
+            double energy=0;
+            for(unsigned j=0;j<static_cast<unsigned>(rate*.6);++j) {
+                auto a=engine->tick(),b=replay->tick();safe(a);
+                check(a.l==b.l&&a.r==b.r,"exact restored render");energy+=a.l*a.l+a.r*a.r;
+            }
+            check(energy>1e-8&&engine->steals()==0,"nontrivial eight-voice sound");
+            engine->all_notes_off();
+            for(unsigned j=0;j<static_cast<unsigned>(rate*.03);++j)safe(engine->tick());
+            const auto silent=engine->tick();
+            check(engine->active()==0&&silent.l==0&&silent.r==0,"release to silence");
+        }
+    }
+    std::cout<<"TEMPERAMENT_NATIVE_PASS sparse retuning, exact state/replay, five rates and bounded release\n";
+}
 int main(int argc,char** argv) {
+    temperament_tests();
     historical_ratio_scope_tests();poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
