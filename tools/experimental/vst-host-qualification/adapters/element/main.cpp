@@ -598,10 +598,48 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     // fails before the later success assertions.
     put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
     if (phase == "restore") put (report, "topology", topology (graph));
-    verifyParameters (*instance, spec, phase == "restore", report); pump();
+    const bool authoredPresetCase = text (spec, "case_id") == "m5-polyphoneme-linux-element-hinge-hocket-preset";
+    if (authoredPresetCase)
+    {
+#if JUCE_LINUX
+        auto witness = object(); put (report, "preset_import", witness);
+        put (witness, "attempted", phase == "save");
+        put (witness, "pre_callback_count", (int64) observedProcessCalls.load());
+        require (observedProcessCalls.load() == 0 && observedProcessFrames.load() == 0,
+                 "Unexpected processing before standard preset observation");
+        if (phase == "save")
+        {
+            const File input (text (spec, "authored_preset_path"));
+            MemoryBlock raw;
+            require (File::isAbsolutePath (input.getFullPathName()) && input.existsAsFile()
+                     && input.getSize() == 7333 && input.loadFileAsData (raw)
+                     && raw.getSize() == 7333, "Exact authored preset missing or wrong length");
+            authoredComponent (*instance, outputDir.getChildFile ("preset-default.vstpreset"));
+            put (witness, "parameters_before", parameters (*instance));
+            auto* client = instance->getVST3Client();
+            require (client != nullptr, "No native VST3 client for preset import");
+            const bool accepted = client->setPreset (raw);
+            put (witness, "api_success", accepted);
+            authoredComponent (*instance, outputDir.getChildFile ("preset-imported.vstpreset"));
+            put (witness, "parameters_after", parameters (*instance));
+            require (accepted, "Actual VST3Client::setPreset rejected authored preset");
+        }
+        else
+        {
+            require (text (spec, "authored_preset_path").isEmpty(), "Fresh restore received source preset");
+            authoredComponent (*instance, outputDir.getChildFile ("preset-restored.vstpreset"));
+        }
+        put (witness, "post_callback_count", (int64) observedProcessCalls.load());
+        require (observedProcessCalls.load() == 0 && observedProcessFrames.load() == 0,
+                 "Unexpected processing during standard preset observation");
+#else
+        require (false, "Authored preset fixture is Linux Element only");
+#endif
+    }
+    verifyParameters (*instance, spec, phase == "restore" || authoredPresetCase, report); pump();
     put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
     put (report, "parameter_observation_phase", "before_render");
-    pass (report, "parameters", phase == "restore" ? "Stable parameter IDs/names and values restored without applying case settings" : "Stable parameter IDs/names and normalized configuration verified");
+    pass (report, "parameters", authoredPresetCase ? "Observed authored preset parameter values without reapplying fixture settings" : phase == "restore" ? "Stable parameter IDs/names and values restored without applying case settings" : "Stable parameter IDs/names and normalized configuration verified");
     recordSetupStage (phase == "save" ? "initial_parameters_verified" : "restored_parameters_verified");
     if (phase == "save")
     {
@@ -668,6 +706,10 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         // Original cases save before any callback. Explicit active-state cases
         // save after their separately witnessed silent block. Fresh restore
         // must reproduce the native parameters without receiving them again.
+#if JUCE_LINUX
+        if (authoredPresetCase)
+            authoredComponent (*instance, outputDir.getChildFile ("preset-before-session.vstpreset"));
+#endif
         manager.savePluginStates(); require (sessionFile.getParentDirectory().createDirectory().wasOk(), "Cannot create session directory");
         require (context.session()->writeToFile (sessionFile), "Element native session save failed");
         require (context.session()->createXml()->writeTo (outputDir.getChildFile ("session-inspect.xml")), "Native state inspection output failed");
