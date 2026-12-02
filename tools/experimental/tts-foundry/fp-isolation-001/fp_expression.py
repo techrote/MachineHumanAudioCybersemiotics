@@ -1,5 +1,5 @@
 """Expression-level historical replay. Disposable #861 source only; no diagnostic binaries shipped."""
-import json, pathlib, re, sys
+import hashlib, json, pathlib, re, sys
 import fp_isolation as f
 import paired_replay as p
 
@@ -32,6 +32,32 @@ def variant(original, aspiration, phase):
         semantic=replace_once(semantic,"v.modalPhase[i]+frequency/sr","v.modalPhase[i]+frequency*invSr")
     return prefix+sep+semantic
 
+# ACCEL-106: prior #863 exact-head native experiment (46839183202) showed
+# phase-only restores Original and reduces Performance to seven frames;
+# aspiration-only was byte-identical to strict baseline, combined to phase-only.
+# Do not rerun those variants. Historical PE 0x18008b1c0 multiplies by
+# 0x1.5555555555555p-4 before calling exp2 via IAT 0x1802ee920.
+def transpose_variant(original, render_order=False):
+    phase = variant(original, False, True)
+    raw = phase.encode("utf8")
+    blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+    p.need(blob == "9029df5bfa7f08ee582f1c7161392156c2bc3c58",
+           "exact prior phase-only candidate")
+    prefix, sep, semantic = phase.partition("class SemanticVoices {")
+    p.need(sep, "semantic-only scope")
+    semantic = replace_once(semantic, "transpose_=std::exp2(semitones/12);",
+        "transpose_=std::exp2(semitones*0x1.5555555555555p-4);")
+    if render_order:
+        # Archived render 0x18008866b/679 groups sr*speed before .004.
+        # Keep the shared POLYPHONEME transition helper unchanged.
+        semantic = replace_once(semantic, "const double glide=final?0:transition(v.frame,u.frames,sr,speed_);",
+            "const double span=std::min(u.frames*.2,(sr*speed_)*declickSeconds);\n"
+            "        const double t=std::clamp(1-(u.frames-v.frame)/span,0.0,1.0);\n"
+            "        const double glide=final?0:t*t*(3-2*t);")
+        semantic = replace_once(semantic, "double gate=.5+.5*std::cos(tau*v.phase);",
+            "double gate=(1+std::cos(tau*v.phase))*.5;")
+    return prefix+sep+semantic
+
 def main(root,sdk,inputs,out):
     p.need(sys.platform=="win32","native Windows only")
     p.need(f.git(root,"rev-parse","HEAD")==BASE and not f.git(root,"status","--porcelain"),"immutable expressive checkout")
@@ -59,9 +85,12 @@ def main(root,sdk,inputs,out):
     receipt={"scope":"expression diagnostic; not production admission","base":BASE,"base_header":HEADER,
              "renderer_sha256":f.digest(renderer),"preset_sha256":f.digest(preset_path),"variants":{}}
     build=work/"build"
+    receipt["prior_negative_artifact"]={"id":15582099835,"sha256":"d96da3795945f569377a5f58e2ecc1e00cf5003d26d7168553e8e4e9bffe7cde",
+        "phase_only_frames":{"Original":0,"Performance":7}}
     winner=None
-    for name,asp,phase in [("aspiration-only",True,False),("phase-only",False,True),("combined",True,True)]:
-        header.write_text(variant(original,asp,phase),encoding="utf8",newline="\n")
+    (out/"phase-only").mkdir()
+    for name,render_order in [("phase-only/transpose",False),("phase-only/transpose-render-order",True)]:
+        header.write_text(transpose_variant(original,render_order),encoding="utf8",newline="\n")
         p.need(f.git(root,"diff","--name-only")== (f.REL/"foundry.hpp").as_posix(),"unexpected tracked edit")
         mod=f.build_variant(src,sdk,build,out,name,False)
         dst=out/name
