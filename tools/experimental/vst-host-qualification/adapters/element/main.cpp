@@ -19,6 +19,9 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#if JUCE_LINUX
+#include "native_x11.hpp"
+#endif
 
 using namespace juce;
 using namespace element;
@@ -209,6 +212,107 @@ var exerciseParameterEditor (AudioProcessorEditor& editor, AudioPluginInstance& 
     }
     return {};
 }
+#if JUCE_LINUX
+// Read only the actual VST3 preset component chunk. Do not call author commands
+// or setState: the only mutation is real native input to the advertised view.
+std::vector<unsigned char> authoredComponent (AudioPluginInstance& instance, const File& path)
+{
+    auto* client = instance.getVST3Client();
+    require (client != nullptr, "Native input witness requires actual VST3 client");
+    const auto preset = client->getPreset();
+    require (preset.getSize() >= 56 && preset.getSize() <= 8*1024*1024, "Unexpected VST3 preset length");
+    require (path.replaceWithData (preset.getData(), preset.getSize()), "Cannot retain native state specimen");
+    const auto* b = static_cast<const unsigned char*> (preset.getData());
+    const auto n = preset.getSize();
+    auto read = [&] (size_t off, unsigned bytes) {
+        require (off <= n && bytes <= n-off, "Truncated VST3 preset index");
+        uint64_t v=0;for(unsigned i=0;i<bytes;++i)v|=uint64_t(b[off+i])<<(8*i);return v;
+    };
+    require (std::memcmp(b,"VST3",4)==0, "Native preset magic");
+    const auto list=read(40,8);
+    require (list<=n-8 && std::memcmp(b+list,"List",4)==0, "Native preset chunk index");
+    const auto count=read(list+4,4);
+    require (count>0 && count<=64 && count<=(n-list-8)/20, "Native preset chunk count");
+    std::vector<unsigned char> result;
+    for(uint64_t i=0;i<count;++i) {
+        const auto at=list+8+20*i;
+        const auto offset=read(at+4,8), length=read(at+12,8);
+        require(offset>=48 && offset<=list && length<=list-offset,"Invalid native preset chunk extent");
+        if(std::memcmp(b+at,"Comp",4)==0) {
+            require(result.empty() && length>=49,"Missing/duplicate native component");
+            result.assign(b+offset,b+offset+length);
+        }
+    }
+    require(result.size()>=49 && std::memcmp(result.data(),"FV01",4)==0 &&
+            std::memcmp(result.data()+40,"PP01",4)==0,"Unexpected POLYPHONEME component wire");
+    uint32_t size=0;for(unsigned i=0;i<4;++i)size|=uint32_t(result[4+i])<<(8*i);
+    require(size==result.size()-8,"Malformed component length");
+    return result;
+}
+uint32_t generation(const std::vector<unsigned char>& s)
+{
+    uint32_t g=0;for(unsigned i=0;i<4;++i)g|=uint32_t(s[44+i])<<(8*i);return g;
+}
+bool sameScore(const std::vector<unsigned char>& a,const std::vector<unsigned char>& b)
+{
+    return a.size()==b.size() && std::memcmp(a.data(),b.data(),44)==0 &&
+           std::memcmp(a.data()+48,b.data()+48,a.size()-48)==0;
+}
+var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,const File& dir)
+{
+    auto witness=object();
+    put(witness,"method","isolated X11 XTEST pointer click; actual VST3 component preset; root pixel capture");
+    put(witness,"status","BLOCKED");
+    try {
+        require(window.getPeer()!=nullptr,"No native host peer");
+        const auto peer=reinterpret_cast<std::uintptr_t>(window.getPeer()->getNativeHandle());
+        mhac_x11::Target target;
+        // Allow real dispatch of the 300ms timer, then condition-based bounded discovery.
+        for(int elapsed=0;elapsed<2000;elapsed+=50) {
+            pump(50);
+            if(elapsed<350)continue;
+            target=mhac_x11::discover(peer,1040,745);
+            if(target.window && mhac_x11::capture(target,dir.getChildFile("native-before.ppm").getFullPathName().toStdString()))break;
+            target={};
+        }
+        require(target.window!=0,"No unique mapped exact-size nonuniform native child");
+        put(witness,"native_child",(int64)target.window);
+        put(witness,"native_peer",(int64)peer);
+        put(witness,"root_x",target.x);put(witness,"root_y",target.y);
+        const auto callbacks=observedProcessCalls.load();
+        const auto before=authoredComponent(instance,dir.getChildFile("native-before.vstpreset"));
+        const auto waitEdit=[&](const std::vector<unsigned char>& previous,const char* file) {
+            std::vector<unsigned char> current;
+            for(int elapsed=0;elapsed<2000;elapsed+=50) {
+                pump(50);
+                current=authoredComponent(instance,dir.getChildFile(file));
+                if(generation(current)!=generation(previous))break;
+            }
+            require(generation(previous)<UINT32_MAX && generation(current)==generation(previous)+1,
+                    "No exact next authored generation from native control");
+            return current;
+        };
+        require(mhac_x11::click(target,392,709,pump),"Hinge Hocket native click refused");
+        const auto edited=waitEdit(before,"native-edited.vstpreset");
+        put(witness,"before_generation",(int64)generation(before));
+        put(witness,"edited_generation",(int64)generation(edited));
+        require(!sameScore(before,edited) && std::memcmp(before.data()+8,edited.data()+8,32)==0,
+                "Native edit did not change score or changed unrelated parameters");
+        require(mhac_x11::capture(target,dir.getChildFile("native-edited.ppm").getFullPathName().toStdString()),"Edited root capture missing");
+        // Receipt and repaint may lag the component update; allow actual message dispatch.
+        pump(400);
+        require(mhac_x11::click(target,477,129,pump),"Undo native click refused");
+        const auto undone=waitEdit(edited,"native-undone.vstpreset");
+        put(witness,"undone_generation",(int64)generation(undone));
+        require(sameScore(before,undone),"Undo did not restore exact score/parameter bytes excluding generation");
+        require(mhac_x11::capture(target,dir.getChildFile("native-undone.ppm").getFullPathName().toStdString()),"Undo root capture missing");
+        require(observedProcessCalls.load()==callbacks,"Unexpected audio processing during stopped editor input");
+        put(witness,"status","OBSERVED");put(witness,"detail","Actual native edit and undo changed/restored component score; independent native dispatch and teardown audit required");
+    } catch(const std::exception& e) { put(witness,"detail",String(e.what())); }
+    return witness;
+}
+#endif
+
 void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& spec, var& report, const File& outDir)
 {
     auto checks = field (report, "checks");
@@ -235,7 +339,16 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     // Exercise wrapper sizing, focus, repaint and removal. Native VST3 attachment
     // and plugin-owned control editing need their own observed witnesses.
     editor->grabKeyboardFocus(); editor->repaint(); pump (60);
-    const auto interaction = custom ? var() : exerciseParameterEditor (*editor, instance);
+    auto interaction = custom ? var() : exerciseParameterEditor (*editor, instance);
+#if JUCE_LINUX
+    if (custom && text(spec,"case_id")=="m5-polyphoneme-linux-x86_64-element-native-input-48k-256")
+    {
+        auto native = nativeAuthoredInput(window,instance,outDir);
+        put(report,"native_authored_input",native);
+        // Keep aggregate editor BLOCKED until actual dispatch, attachment and teardown
+        // are adjudicated from the new native campaign. No wrapper-only PASS.
+    }
+#endif
     const auto shot = editor->createComponentSnapshot (editor->getLocalBounds());
     auto png = outDir.getChildFile ("editor.png").createOutputStream();
     require (png != nullptr && PNGImageFormat().writeImageToStream (shot, *png), "Editor screenshot write failed");

@@ -63,6 +63,14 @@
         [
           "return impl->unregisterTimer (handler);",
           "std::fprintf (stderr, \"[mhac-vst3-editor] unregisterTimer.before this=%p handler=%p\\n\", static_cast<void*> (this), static_cast<void*> (handler)); std::fflush (stderr);\n        const auto mhacResult = impl->unregisterTimer (handler);\n        std::fprintf (stderr, \"[mhac-vst3-editor] unregisterTimer.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        return mhacResult;"
+        ],
+        [
+          "void timerCallback() override  { handler->onTimer(); }",
+          "void timerCallback() override  { std::fprintf(stderr,\"[mhac-vst3-dispatch] timer.before handler=%p\\n\",static_cast<void*>(handler)); std::fflush(stderr); handler->onTimer(); std::fprintf(stderr,\"[mhac-vst3-dispatch] timer.after handler=%p\\n\",static_cast<void*>(handler)); std::fflush(stderr); }"
+        ],
+        [
+          "for (auto* h : eventHandlerMap[descriptor])\n                        h->onFDIsSet (descriptor);",
+          "for (auto* h : eventHandlerMap[descriptor])\n                    {\n                        std::fprintf(stderr,\"[mhac-vst3-dispatch] event.before handler=%p fd=%d\\n\",static_cast<void*>(h),descriptor); std::fflush(stderr);\n                        h->onFDIsSet (descriptor);\n                        std::fprintf(stderr,\"[mhac-vst3-dispatch] event.after handler=%p fd=%d\\n\",static_cast<void*>(h),descriptor); std::fflush(stderr);\n                    }"
         ]
       ]
     }

@@ -1,0 +1,327 @@
+{
+  "artifact": {
+    "id": 15367853489,
+    "name": "MHAC-TTS-FOUR-M5-linux-x86_64",
+    "run_id": 46398346821,
+    "sha256": "fe90f7ea9bb000df050aa2bba0f67fdea21531a4bd55a844b830a55f3ad9afac",
+    "inner_archive": {
+      "path": "MHAC-TTS-FOUR-M5-linux-x86_64.zip",
+      "sha256": "605abb850c9a66114f8c4539abccdce65caed9e40d59d36b984a861095b48662"
+    }
+  },
+  "block_size": 256,
+  "bundle_path": "MHACPolyphoneme.vst3",
+  "case_id": "m5-polyphoneme-linux-x86_64-element-native-input-48k-256",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "authored_score_editing": false,
+    "custom_editor_native_attachment": false,
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "standard_preset_import": false,
+    "stock_application": false,
+    "stopped_host_edit_fidelity": false,
+    "transient_dsp_continuation": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Required actual editor lifecycle; wrapper-only custom view, crash, missing attachment or unsupported interaction remain BLOCKED/FAIL. Preserve raw evidence.",
+  "exercise_editor": true,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.000001
+  },
+  "frame_count": 96000,
+  "hold_reason": "Exact M5 Linux Element native child XTEST input, actual component state change and undo witness. Retain all historical controls; no stock app or promotion acceptance.",
+  "identity_basis": {
+    "package": "#843 exact final M5 archive; authenticated admission at 3a348f2c17e955699b458123c69738c57f03ad26",
+    "parameter_source_sha": "7c7b538bc00dc23beabbd32ef0bfb3313fbb7ae0",
+    "parameters_source": "tools/experimental/tts-foundry/vst-tts-foundry-003/vst3.cpp",
+    "parameters_source_blob": "8aabe5cc6b99b74ae5e6ef775860c72fce20b9fb",
+    "default_state": "MIDI-triggered source-default score; transport restart off.",
+    "parameter_identity_scope": "Source-derived expectations; actual native instance must verify. Platform-specific payload pins.",
+    "signal_bound_basis": "Positive MIDI stimulus at conservative gain; thresholds are requirements, not measured M5 results."
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "module_binary": "Contents/x86_64-linux/MHACPolyphoneme.so",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "Exact MHAC POLYPHONEME M5 linux-x86_64: missing-module must refuse at discovery; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "Exact MHAC POLYPHONEME M5 linux-x86_64: wrong-class must refuse at identity; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Exact MHAC POLYPHONEME M5 linux-x86_64: malformed-state must refuse at state; no substitution or default recovery."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "MIDI-triggered MHAC POLYPHONEME must exceed the RMS floor; removing driving notes and automation must fail."
+    }
+  ],
+  "optional_checks": [],
+  "parameters": [
+    {
+      "id": "2300",
+      "value": 0.6
+    },
+    {
+      "id": "2301",
+      "value": 0
+    },
+    {
+      "id": "2302",
+      "value": 0
+    },
+    {
+      "id": "2303",
+      "value": 0
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "d6115b263faa1cdf8c7372d70889c833dde1cec95252e7ee93e4f7d599ec96ca",
+    "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+    "Contents/Resources/polyphoneme.uidesc": "4340f45236d0d0013daf16338116f7979f4acf60dd7cedaf16efcdef98e40f91",
+    "Contents/Resources/moduleinfo.json": "7f2899800824bad308e0bb38e9837c79efe9036eb6e6f7720c41909dcd69fed8",
+    "Contents/x86_64-linux/MHACPolyphoneme.so": "fdab3cd68a5a7719ee4fff28e7989adda36fcb5d970406ed191b8364b005e919"
+  },
+  "platform": "linux-x86_64",
+  "plugin": {
+    "class_id": "83E0A7C1F9B54D62A149EC7D40A3D8B6",
+    "controller_id": "2D6BE914715C48AD91FEA2B7C08356E2",
+    "name": "MHAC POLYPHONEME",
+    "parameters": [
+      {
+        "id": "2300",
+        "name": "Master gain"
+      },
+      {
+        "id": "2301",
+        "name": "MIDI channel 1 lane"
+      },
+      {
+        "id": "2302",
+        "name": "Tempo sync"
+      },
+      {
+        "id": "2303",
+        "name": "Transport restart"
+      }
+    ],
+    "type": "instrument"
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology",
+    "editor"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "778439ddcfbf705eace8576f409e25dadacf6c41",
+    "tree": "b4766f333aaff29142416993b5bd894c4e8a8554"
+  },
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "Observe initial and fresh-restored parameters before any callback. One declared silent-input processing block adopts parameters; verify ordered actual initial MIDI (Element empty, Bespoke 17 source-derived pressure messages). No reapplication, hidden warmup, stopped-edit or transient continuation credit. MIDI-triggered source-default score; transport restart off.",
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2300",
+      "type": "parameter",
+      "value": 0.4
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    }
+  ],
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}

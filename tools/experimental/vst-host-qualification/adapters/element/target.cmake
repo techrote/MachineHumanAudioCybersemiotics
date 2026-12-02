@@ -65,3 +65,9 @@ target_include_directories(mhac_element PRIVATE
   "${JUCE_MODULES_DIR}/juce_audio_processors_headless/format_types/VST3_SDK")
 target_compile_definitions(mhac_element PRIVATE
   MHAC_ELEMENT_SOURCE_SHA="b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac")
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  find_package(X11 REQUIRED)
+  target_sources(mhac_element PRIVATE "${CMAKE_CURRENT_LIST_DIR}/native_x11.cpp")
+  target_link_libraries(mhac_element PRIVATE X11::X11 ${CMAKE_DL_LIBS})
+endif()
