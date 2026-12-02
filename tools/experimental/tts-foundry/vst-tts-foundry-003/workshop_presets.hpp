@@ -1,5 +1,6 @@
 #pragma once
 #include "foundry.hpp"
+#include "workshop_pan.hpp"
 
 // Workshop 004: authored musical scores, independent of runtime and wire format.
 namespace mhac::tts::foundry3 {
@@ -21,7 +22,7 @@ inline Score workshop_poly(unsigned n) {
     for(unsigned i=0;i<s.count;++i) {
         auto& l=s.lanes[i];
         l.phrase=make_phrase_document(phrases[n][i],1,n>=2?PhrasePlaybackMode::Loop:PhrasePlaybackMode::OneShot);
-        l.patch.pan=-.9+1.8*double(i)/7.;
+        l.patch.pan=workshopPolyPan[i];
         l.patch.gain=n==3?.55:.72;
         l.patch.character=.65+.15*double(i);
         l.patch.excitation=n==3?Excitation::Breath:Excitation::Hybrid;
@@ -45,7 +46,7 @@ inline Scenario workshop_semantic(unsigned n) {
     n=std::min(n,3u);
     for(unsigned i=0;i<s.roleCount;++i) {
         auto& r=s.roles[i];
-        r.patch.pan=-.8+1.6*double(i)/3.;
+        r.patch.pan=workshopSemanticPan[i];
         r.patch.character=.7+.28*i;
         r.patch.rate=.85+.12*i;
         r.patch.gain=.7;
