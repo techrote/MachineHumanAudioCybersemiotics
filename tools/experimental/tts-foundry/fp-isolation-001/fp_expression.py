@@ -58,6 +58,34 @@ def transpose_variant(original, render_order=False):
             "double gate=(1+std::cos(tau*v.phase))*.5;")
     return prefix+sep+semantic
 
+# ACCEL-107: Mergedown independently authenticated artifact 15586754430:
+# transpose-only Original exact, Performance two frames / three samples;
+# transpose+render-order was identical. Keep the transpose-only source pin.
+# Near-zero residual at frame 1307334 suggests cancellation; historical PE
+# 0x180088acd..0x180088ae6 explicitly folds noise scale before addition.
+# This was tested before the transpose fix, but never in combination with it.
+# A separate off-thread compilation variant reproduces exp2 argument ordering
+# observed at 0x18007b6f8 and 0x18007bbd0. Shared header edits in that variant
+# are disposable; only SEMANTIC VOICES is built, no change to POLYPHONEME.
+def residual_variant(original, aspiration, compiled_ratios):
+    corrected = transpose_variant(original, False)
+    raw = corrected.encode("utf8")
+    blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+    p.need(blob == "e7dc6bbe8b11312a3c60f9aba5a25819ae1cdc84",
+           "exact prior transpose-only candidate")
+    prefix, sep, semantic = corrected.partition("class SemanticVoices {")
+    p.need(sep, "semantic-only render scope")
+    if aspiration:
+        semantic = replace_once(semantic, "const double aspiration=noise(v.seed);",
+            "(void)noise(v.seed);\n        const double aspiration=double(v.seed)*0x1.66666667cccccp-33-.35;")
+        semantic = replace_once(semantic, "+.35*aspiration*std::max(", "+aspiration*std::max(")
+    if compiled_ratios:
+        prefix = replace_once(prefix, "u.pitchHz=hz(role.note+role.patch.pitch);",
+            "u.pitchHz=440*std::exp2((role.note+role.patch.pitch-69)*0x1.5555555555555p-4);")
+        prefix = replace_once(prefix, "u.ratio=std::exp2(q.pitchCents/1200.0);",
+            "u.ratio=std::exp2(q.pitchCents*0x1.b4e81b4e81b4fp-11);")
+    return prefix+sep+semantic
+
 def main(root,sdk,inputs,out):
     p.need(sys.platform=="win32","native Windows only")
     p.need(f.git(root,"rev-parse","HEAD")==BASE and not f.git(root,"status","--porcelain"),"immutable expressive checkout")
@@ -87,10 +115,15 @@ def main(root,sdk,inputs,out):
     build=work/"build"
     receipt["prior_negative_artifact"]={"id":15582099835,"sha256":"d96da3795945f569377a5f58e2ecc1e00cf5003d26d7168553e8e4e9bffe7cde",
         "phase_only_frames":{"Original":0,"Performance":7}}
+    receipt["prior_residual_artifact"]={"id":15586754430,"sha256":"8a407c1f2c454b9a737e3be30dd8860517a6324c955b516a41dc151a6176da59",
+        "transpose_only_frames":{"Original":0,"Performance":2},"performance_frames":[1307334,1309530]}
     winner=None
     (out/"phase-only").mkdir()
-    for name,render_order in [("phase-only/transpose",False),("phase-only/transpose-render-order",True)]:
-        header.write_text(transpose_variant(original,render_order),encoding="utf8",newline="\n")
+    for name,aspiration,compiled_ratios in [
+        ("phase-only/transpose-aspiration",True,False),
+        ("phase-only/transpose-compiled-ratios",False,True),
+        ("phase-only/transpose-aspiration-compiled-ratios",True,True)]:
+        header.write_text(residual_variant(original,aspiration,compiled_ratios),encoding="utf8",newline="\n")
         p.need(f.git(root,"diff","--name-only")== (f.REL/"foundry.hpp").as_posix(),"unexpected tracked edit")
         mod=f.build_variant(src,sdk,build,out,name,False)
         dst=out/name
