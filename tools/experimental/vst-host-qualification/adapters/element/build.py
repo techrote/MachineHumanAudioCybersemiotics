@@ -10,6 +10,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+from editor_trace import prepare as prepare_editor_trace
 
 SOURCE_SHA = "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac"
 SOURCE_TREE = "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
@@ -99,11 +100,19 @@ def main() -> int:
         for name, (url, sha) in DEPS.items():
             dependencies[name] = checkout(dep_root / name, url, sha, log)
         adapter = Path(__file__).resolve().parent
+        juce_source = dep_root / "juce"
+        trace_receipt = None
+        # This branch is a single Linux Element observational campaign.
+        if sys.platform.startswith("linux"):
+            diagnostic_copy = build / "mhac-editor-trace-juce"
+            trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy)
+            juce_source = diagnostic_copy
+            receipt["editor_trace_source"] = trace_receipt
         options = ["-DCMAKE_BUILD_TYPE=Release", "-DELEMENT_BUILD_TESTS=OFF", "-DELEMENT_BUILD_PLUGINS=OFF",
                    "-DELEMENT_ENABLE_ASIO=OFF", "-DELEMENT_ENABLE_UPDATER=OFF", "-DELEMENT_ENABLE_VST2=OFF",
                    "-DELEMENT_ENABLE_LTO=OFF", "-DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE",
                    "-DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE",
-                   f"-DFETCHCONTENT_SOURCE_DIR_JUCE={dep_root / 'juce'}",
+                   f"-DFETCHCONTENT_SOURCE_DIR_JUCE={juce_source}",
                    f"-DFETCHCONTENT_SOURCE_DIR_SOL2={dep_root / 'sol2'}",
                    f"-DCMAKE_PROJECT_element_INCLUDE={adapter / 'inject.cmake'}",
                    f"-DMHAC_ELEMENT_ADAPTER_CMAKE={adapter / 'target.cmake'}"]
@@ -123,7 +132,8 @@ def main() -> int:
                        stock_application_built=False)
         if args.build_stock_app:
             stock_build = build.parent / (build.name + "-stock")
-            stock_options = [o for o in options if not o.startswith(("-DCMAKE_PROJECT_element_INCLUDE=", "-DMHAC_ELEMENT_ADAPTER_CMAKE="))]
+            stock_options = [o for o in options if not o.startswith(("-DCMAKE_PROJECT_element_INCLUDE=", "-DMHAC_ELEMENT_ADAPTER_CMAKE=", "-DFETCHCONTENT_SOURCE_DIR_JUCE="))]
+            stock_options.append(f"-DFETCHCONTENT_SOURCE_DIR_JUCE={dep_root / 'juce'}")
             run([args.cmake, "-S", source, "-B", stock_build, "-G", "Ninja", *stock_options], log)
             run([args.cmake, "--build", stock_build, "--config", "Release", "--target", "element_app", "--parallel", str(args.jobs)], log, 3600)
             app_name = "element.exe" if os.name == "nt" else "element"

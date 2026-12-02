@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "juce_commit": "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2",
+  "files": [
+    {
+      "path": "modules/juce_audio_processors/format_types/juce_VST3PluginFormat.cpp",
+      "git_blob": "2b8ef4fdf953f27e1ca0b406c3332b2ecc36fbe6",
+      "edits": [
+        [
+          "#include <juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h>",
+          "#include <cstdio>\n#include <juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h>"
+        ],
+        [
+          "warnOnFailure (view->setFrame (this));",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] setFrame.before this=%p\\n\", static_cast<void*> (this)); std::fflush (stderr);\n        const auto mhacResult = view->setFrame (this);\n        std::fprintf (stderr, \"[mhac-vst3-editor] setFrame.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        warnOnFailure (mhacResult);"
+        ],
+        [
+          "if (attachedCalled)\n            warnOnFailure (view->removed());",
+          "if (attachedCalled)\n        {\n            std::fprintf (stderr, \"[mhac-vst3-editor] removed.before this=%p\\n\", static_cast<void*> (this)); std::fflush (stderr);\n            const auto mhacResult = view->removed();\n            std::fprintf (stderr, \"[mhac-vst3-editor] removed.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n            warnOnFailure (mhacResult);\n        }\n        else\n        {\n            std::fprintf (stderr, \"[mhac-vst3-editor] removed.skipped this=%p\\n\", static_cast<void*> (this)); std::fflush (stderr);\n        }"
+        ],
+        [
+          "warnOnFailure (view->setFrame (nullptr));",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] clearFrame.before this=%p\\n\", static_cast<void*> (this)); std::fflush (stderr);\n        const auto mhacResult = view->setFrame (nullptr);\n        std::fprintf (stderr, \"[mhac-vst3-editor] clearFrame.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        warnOnFailure (mhacResult);"
+        ],
+        [
+          "return testForMultiple (*this,\n                                queryIid,\n                               #if JUCE_LINUX || JUCE_BSD\n                                UniqueBase<Linux::IRunLoop>{},\n                               #endif\n                                UniqueBase<IPlugFrame>{}).extract (obj);",
+          "char mhacIid[33] {};\n        if (queryIid != nullptr)\n            for (int i = 0; i < 16; ++i)\n            {\n                const auto byte = static_cast<unsigned char> (queryIid[i]);\n                mhacIid[2*i] = \"0123456789abcdef\"[byte >> 4];\n                mhacIid[2*i+1] = \"0123456789abcdef\"[byte & 15];\n            }\n        std::fprintf (stderr, \"[mhac-vst3-editor] query.before this=%p iid=%s\\n\", static_cast<void*> (this), mhacIid); std::fflush (stderr);\n        const auto mhacResult = testForMultiple (*this,\n                                queryIid,\n                               #if JUCE_LINUX || JUCE_BSD\n                                UniqueBase<Linux::IRunLoop>{},\n                               #endif\n                                UniqueBase<IPlugFrame>{}).extract (obj);\n        const bool mhacOutputObserved = mhacResult == kResultOk && obj != nullptr;\n        std::fprintf (stderr, \"[mhac-vst3-editor] query.after this=%p iid=%s result=%lld output_observed=%d out=%p\\n\", static_cast<void*> (this), mhacIid, static_cast<long long> (mhacResult), static_cast<int> (mhacOutputObserved), mhacOutputObserved ? *obj : nullptr); std::fflush (stderr);\n        return mhacResult;"
+        ],
+        [
+          "void attachPluginWindow()\n    {\n        if (pluginHandle == HandleFormat{})",
+          "void attachPluginWindow()\n    {\n        std::fprintf (stderr, \"[mhac-vst3-editor] attach.enter this=%p cached_parent=%p\\n\", static_cast<void*> (this), (void*) pluginHandle); std::fflush (stderr);\n        if (pluginHandle == HandleFormat{})"
+        ],
+        [
+          "if (pluginHandle == HandleFormat{})\n            {\n                jassertfalse;",
+          "if (pluginHandle == HandleFormat{})\n            {\n                std::fprintf (stderr, \"[mhac-vst3-editor] attach.skipped_null_parent this=%p\\n\", static_cast<void*> (this)); std::fflush (stderr);\n                jassertfalse;"
+        ],
+        [
+          "[[maybe_unused]] const auto attachedResult = view->attached ((void*) pluginHandle, defaultVST3WindowType);",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] attached.before this=%p parent=%p\\n\", static_cast<void*> (this), (void*) pluginHandle); std::fflush (stderr);\n            [[maybe_unused]] const auto attachedResult = view->attached ((void*) pluginHandle, defaultVST3WindowType);\n            std::fprintf (stderr, \"[mhac-vst3-editor] attached.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (attachedResult)); std::fflush (stderr);"
+        ]
+      ]
+    },
+    {
+      "path": "modules/juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h",
+      "git_blob": "feeb930012d3b3eb116712567e3f5c909629b143",
+      "edits": [
+        [
+          "#pragma once",
+          "#pragma once\n#include <cstdio>"
+        ],
+        [
+          "return impl->registerEventHandler (handler, fd);",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] registerEventHandler.before this=%p handler=%p fd=%lld\\n\", static_cast<void*> (this), static_cast<void*> (handler), static_cast<long long> (fd)); std::fflush (stderr);\n        const auto mhacResult = impl->registerEventHandler (handler, fd);\n        std::fprintf (stderr, \"[mhac-vst3-editor] registerEventHandler.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        return mhacResult;"
+        ],
+        [
+          "return impl->unregisterEventHandler (handler);",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] unregisterEventHandler.before this=%p handler=%p\\n\", static_cast<void*> (this), static_cast<void*> (handler)); std::fflush (stderr);\n        const auto mhacResult = impl->unregisterEventHandler (handler);\n        std::fprintf (stderr, \"[mhac-vst3-editor] unregisterEventHandler.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        return mhacResult;"
+        ],
+        [
+          "return impl->registerTimer (handler, milliseconds);",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] registerTimer.before this=%p handler=%p milliseconds=%llu\\n\", static_cast<void*> (this), static_cast<void*> (handler), static_cast<unsigned long long> (milliseconds)); std::fflush (stderr);\n        const auto mhacResult = impl->registerTimer (handler, milliseconds);\n        std::fprintf (stderr, \"[mhac-vst3-editor] registerTimer.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        return mhacResult;"
+        ],
+        [
+          "return impl->unregisterTimer (handler);",
+          "std::fprintf (stderr, \"[mhac-vst3-editor] unregisterTimer.before this=%p handler=%p\\n\", static_cast<void*> (this), static_cast<void*> (handler)); std::fflush (stderr);\n        const auto mhacResult = impl->unregisterTimer (handler);\n        std::fprintf (stderr, \"[mhac-vst3-editor] unregisterTimer.after this=%p result=%lld\\n\", static_cast<void*> (this), static_cast<long long> (mhacResult)); std::fflush (stderr);\n        return mhacResult;"
+        ]
+      ]
+    }
+  ]
+}
