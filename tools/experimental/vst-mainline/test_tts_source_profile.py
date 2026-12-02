@@ -1,7 +1,7 @@
 import copy
 import unittest
 from tts_source_profile import (expected_source, verify_source_receipts, verify_runtime_controls,
-                                HISTORICAL_SOURCE, HISTORICAL_TREE, HISTORICAL_SECOND, FRESH_SECOND)
+                                HISTORICAL_SOURCE, HISTORICAL_TREE, HISTORICAL_SECOND, FRESH_SECOND, verify_expressive_controls)
 
 
 class SourceProfileTests(unittest.TestCase):
@@ -37,6 +37,22 @@ class SourceProfileTests(unittest.TestCase):
         stale['waves']['second']['tree'] = '8e8ef0aad8d0c0c1e89568c789c8e8dddbce0d9b'
         with self.assertRaises(ValueError):
             verify_source_receipts(stale, {**copy.deepcopy(stale), 'mode':'vst3', 'status':'PASS'}, source, tree)
+
+    def test_reject_revision_12_second_tree(self):
+        source, tree = 'a'*40, 'b'*40
+        stale = expected_source(source, tree)
+        stale['waves']['second']['tree'] = '03d043f314837743c05da1900cf5a2d6b5faa5cd'
+        with self.assertRaises(ValueError):
+            verify_source_receipts(stale, {**copy.deepcopy(stale), 'mode':'vst3', 'status':'PASS'}, source, tree)
+
+    def test_expressive_receipts(self):
+        for first in (2300,2400):
+            a=f'FOUNDRY_NOTE_TUNING_PASS {first} actual cents/offset/held-note/saturation/state'
+            b=f'FOUNDRY_POLY_PRESSURE_PASS {first} actual offset/ramp/identity/state'
+            verify_expressive_controls([a,b,'other',a,b],first)
+            for lines in ([a,b,a],[b,a,b,a],[a,b,a,b+' extra'],[a,b,a.replace(str(first),'9999'),b]):
+                with self.subTest(first=first,lines=lines), self.assertRaises(ValueError):
+                    verify_expressive_controls(lines,first)
 
     def test_runtime_receipts(self):
         for first in (2300,2400):

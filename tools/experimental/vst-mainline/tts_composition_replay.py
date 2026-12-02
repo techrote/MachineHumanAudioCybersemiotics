@@ -8,6 +8,7 @@ import subprocess
 import array
 import sys
 from tts_fresh_intake import MODULES, archive, need, parse, sha, admit
+from tts_source_profile import HISTORICAL_SOURCE
 
 DONORS = {'windows-x64': 'b87a85178aa97d73147aac1839239dd529721679ad407b41027e895277847097',
           'linux-x86_64': 'e3e2e50bb0493cbe45ab0c4ab8b5f26f4f9f2915493d17b560fda8fc2862bb95'}
@@ -17,6 +18,19 @@ TRACKS = {'logos': ('MHACLogos', 'logos-folded-light.vstpreset'),
           'polyphoneme': ('MHACPolyphoneme', 'paper-canon.vstpreset'),
           'semantic-voices': ('MHACSemanticVoices', 'glass-door.vstpreset')}
 EDITIONS = {'Original': 'WorkshopSession', 'Performance': 'WorkshopSessionRefined'}
+# Independently authenticated revision-10 Windows collection artifact 15561704491,
+# inner SHA256 b4eaf790cdf1a35ae8afa7ca325dbcfa552324e1e30ec7abadf8103ff037a512.
+# Keep the original eight stems exact as well as matching the fresh producer.
+HISTORICAL_WINDOWS_STEMS = {
+    'Original/articulum': '6d758bcfdfebe779fee7edb33cd413dbf42e12dcbbdbfcae7c87679407383718',
+    'Original/logos': '356ace3f5e41e0066b880834111ddf01f5202fcc12fbbe284180b506434f97b5',
+    'Original/polyphoneme': '548f771fd8465370c5958fe599850738927da31332fc4bb0715a8ddffdaa7d2d',
+    'Original/semantic-voices': '3d9deef9e53e4c2102cac1b10c32cd794132db78b6374e71ce40fd97eee87d83',
+    'Performance/articulum': '6d758bcfdfebe779fee7edb33cd413dbf42e12dcbbdbfcae7c87679407383718',
+    'Performance/logos': '356ace3f5e41e0066b880834111ddf01f5202fcc12fbbe284180b506434f97b5',
+    'Performance/polyphoneme': 'fbdc47ee77b489585ae8438ff6338a02478426f9c0c3d31d41725436133b7cda',
+    'Performance/semantic-voices': '41e7baf81321c6129d77c54edf1f70ed7365e3ef67bffb2738c53b717ef1da38',
+}
 FRAMES = 1536000
 GAINS = {'logos':.35,'articulum':.20,'polyphoneme':1.2,'semantic-voices':.70}
 
@@ -45,6 +59,9 @@ def plan(receipt, waves, donor_raw):
                 b = waves['second'][root+'/'+n]; need(b == d[edition+'/'+n], 'composition schedule drift'); scores[edition+'/'+n] = b
             if wave == 'second': expected[edition+'/'+track] = sha(waves['second'][root+'/Stems/'+track+'.wav'])
     need(len(bank) == 18 and len(scores) == 14 and len(expected) == 4, 'composition population')
+    if receipt['platform'] == 'windows-x64' and receipt['source'] != HISTORICAL_SOURCE:
+        need(all(HISTORICAL_WINDOWS_STEMS[k] == v for k,v in expected.items()), 'historical Windows producer stem drift')
+        expected = dict(HISTORICAL_WINDOWS_STEMS)
     return bank, scores, expected
 
 def wave_check(data):
@@ -103,7 +120,7 @@ def replay(receipt, waves, bank, scores, expected, bundles, inputs, renderer, re
         records[key]=rec
     for p,(track,_) in sorted(bank.items()): run('Imports/'+p,track,p,'Original','inspect')
     for edition in EDITIONS:
-        for track,(_,name) in TRACKS.items(): run(edition+'/'+track,track,track+'/'+name,edition,'load-exact')
+        for track,(_,name) in TRACKS.items(): run(edition+'/'+track,track,track+'/'+name,edition,'load-exact' if receipt['source'] == HISTORICAL_SOURCE else 'load-exact-fresh')
     for track in ('logos','articulum'): need(records['Original/'+track]['stem_sha256']==records['Performance/'+track]['stem_sha256'],'identical first-wave schedule replay')
     for module,row in receipt['modules'].items(): need(sha((bundles/row['binary']).read_bytes())==row['binary_sha256'],'module mutated')
     mixes={}

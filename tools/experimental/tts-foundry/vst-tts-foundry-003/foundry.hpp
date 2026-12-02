@@ -1,6 +1,8 @@
 #pragma once
 // Native experimental foundation. Host/editor and wire transport are separate gates.
 #include "../vst-tts-foundry-001/phrase_authoring.hpp"
+#include "note_tuning.hpp"
+#include "voice_pressure.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -55,15 +57,6 @@ inline double transition(double frame,double duration,double sr,double speed) no
 inline double harmonic_weight(double frequency,double sr) noexcept {
     return std::clamp((sr*.45-frequency)/(sr*.05),0.0,1.0);
 }
-struct Identity {
-    std::int32_t id=-1;
-    std::uint8_t channel=0,pitch=60;
-    bool internal=false; // audition/transport identities never alias host MIDI IDs
-    bool valid() const noexcept { return id>=-1&&channel<16&&pitch<128; }
-};
-inline bool same(Identity a,Identity b) noexcept {
-    return a.internal==b.internal && a.channel==b.channel && (a.id>=0 ? b.id==a.id : b.id==-1&&a.pitch==b.pitch);
-}
 enum class Excitation : std::uint8_t { Harmonic, Breath, Hybrid };
 struct Patch {
     double pitch=0,pan=0,gain=.65,character=1,rate=1;
@@ -103,6 +96,9 @@ struct CompiledLane {
     double pitch=0,left=0,right=0,character=1;
     Excitation excitation=Excitation::Hybrid;
 };
+// The historical SEMANTIC VOICES dialogue uses reciprocal multiplication.
+// POLYPHONEME retains the precise division path and existing authored output.
+template<bool HistoricalSemantic=false>
 inline bool compile_lane(const Lane& lane,double sr,CompiledLane& result) noexcept {
     const auto& d=lane.phrase;
     if(!rate_ok(sr)||!d.valid()||d.truncated||d.unsupported||!lane.patch.valid()||
@@ -124,7 +120,8 @@ inline bool compile_lane(const Lane& lane,double sr,CompiledLane& result) noexce
         const auto q=d.performance[i];
         Unit u{};
         u.frames=static_cast<std::uint32_t>(std::max(1.0,std::round(q.durationMs*sr/1000/lane.patch.rate)));
-        u.ratio=std::exp2(q.pitchCents/1200.0);
+        if constexpr(HistoricalSemantic) u.ratio=std::exp2(q.pitchCents*0x1.b4e81b4e81b4fp-11);
+        else u.ratio=std::exp2(q.pitchCents/1200.0);
         u.voiced=p.voiced;
         u.hiss=p.noise;
         u.gain=std::min(1.0,double(p.gain)*(1+.005*q.stress));
@@ -186,6 +183,7 @@ struct Voice {
     std::uint32_t release=0,seed=1;
     std::uint64_t serial=0;
     double phase=0,baseHz=0,velocity=0,age=0;
+    VoicePressure pressure{};
     std::array<ComplexMode,3> modes{};
 };
 class Polyphoneme {
@@ -212,6 +210,7 @@ class Polyphoneme {
             releaseGain=double(v.release)/tail_;
             --v.release;
         }
+        const double velocity=v.pressure.tick(v.velocity);
         if(v.delay>0) {
             v.delay-=speed_;
             if(v.delay<0){v.frame=-v.delay;v.delay=0;}
@@ -247,7 +246,7 @@ class Polyphoneme {
         const double attack=std::min(1.0,v.age/(sr_*.004+1));
         const bool final=v.phone+1==l.count&&(!l.loop||v.releasing);
         const double end=final?std::min(1.0,(u.frames-v.frame)/(speed_*(sr_*.006+1))):1;
-        const double y=(.24*e+.76*resonance)*blend(u.gain,following.gain,glide)*attack*end*v.velocity*releaseGain;
+        const double y=(.24*e+.76*resonance)*blend(u.gain,following.gain,glide)*attack*end*velocity*releaseGain;
         v.age+=1;v.frame+=speed_;
         if(v.frame>=u.frames) {
             v.frame-=u.frames;
@@ -295,8 +294,8 @@ public:
         if(!selected) return false;
         selected->releasing=true; selected->release=tail_; return true;
     }
-    bool note_on(Identity key,unsigned lane,double velocity,double elapsed=0) noexcept {
-        if(!key.valid()||lane>=score_.count||!in(velocity,0,1)) return false;
+    bool note_on(Identity key,unsigned lane,double velocity,double elapsed=0,double tuningCents=0) noexcept {
+        if(!key.valid()||lane>=score_.count||!in(velocity,0,1)||!std::isfinite(tuningCents)) return false;
         if(velocity==0) return note_off(key);
         if(serial_==std::numeric_limits<std::uint64_t>::max()) return false;
         Voice v{};
@@ -312,8 +311,17 @@ public:
         v.seed=static_cast<std::uint32_t>(v.serial)*2654435761u;
         if(!v.seed) v.seed=1;
         v.velocity=velocity;
-        v.baseHz=hz(key.pitch+score_.lanes[lane].pitch);
+        v.pressure.configure(sr_);
+        v.baseHz=hz(key.pitch+score_.lanes[lane].pitch+note_tuning_semitones(tuningCents));
         voices_[slot]=v;return true;
+    }
+    unsigned note_pressure(Identity key,double pressure) noexcept {
+        if(!key.valid()||key.internal||!in(pressure,0,1))return 0;
+        unsigned count=0;
+        for(auto& v:voices_)if(v.active&&!v.releasing&&pressure_matches(key,v.identity)) {
+            if(v.pressure.set(pressure))++count;
+        }
+        return count;
     }
     void all_notes_off() noexcept {
         for(auto& v:voices_) if(v.active&&!v.releasing) {v.releasing=true;v.release=tail_;}
@@ -447,9 +455,9 @@ inline bool compile_dialogue(const Scenario& scenario,double sr,Dialogue& result
         }
         lane.phrase.mode=PhrasePlaybackMode::OneShot;
         Utterance u{};
-        if(!compile_lane(lane,sr,u.lane)) continue;
+        if(!compile_lane<true>(lane,sr,u.lane)) continue;
         u.id=e.id;u.target=e.target;u.source=e.source;u.style=role.style;
-        u.pitchHz=hz(role.note+role.patch.pitch);
+        u.pitchHz=440*std::exp2((role.note+role.patch.pitch-69)*0x1.5555555555555p-4);
         u.frame=static_cast<std::uint32_t>(std::llround(e.atMs*sr/1000));
         u.cancelTarget=e.intent==Intent::Revision||e.intent==Intent::Interrupt;
         if(u.cancelTarget) {
@@ -482,7 +490,10 @@ class SemanticVoices {
         const auto& utterance=plan_.utterances[v.index];
         const auto& u=utterance.lane.units[v.phone];
         const auto sr=plan_.sampleRate;
-        const double progress=double(v.frame)/u.frames;
+        // Explicit historical evaluation order, proved by #863 native replay.
+        const double invFrames=1.0/u.frames;
+        const double invSr=1.0/sr;
+        const double progress=v.frame*invFrames;
         const auto style=utterance.style;
         const bool final=v.phone+1==utterance.lane.count;
         const auto next=final?v.phone:v.phone+1;
@@ -492,9 +503,9 @@ class SemanticVoices {
             return style==Style::Melodic?(phone%4)*.09:style==Style::Abstract?.3*p:.035*p;
         };
         const double trajectory=blend(contour(v.phone,progress),contour(next,0),glide);
-        const double pitch=std::min(utterance.pitchHz*blend(u.ratio,following.ratio,glide)*(1+trajectory)*transpose_,sr*.35);
-        const double rhythm=style==Style::Rhythmic?std::min(3*speed_/u.frames,.05):0;
-        v.phase=wrap(v.phase+pitch/sr);
+        const double pitch=std::min((utterance.pitchHz*blend(u.ratio,following.ratio,glide))*((1+trajectory)*transpose_),sr*.35);
+        const double rhythm=style==Style::Rhythmic?std::min((3*speed_)*invFrames,.05):0;
+        v.phase=wrap(v.phase+pitch*invSr);
         v.rhythmPhase=wrap(v.rhythmPhase+rhythm);
         // Reserve the amplitude-modulation sideband bandwidth. This is
         // not a claim of ideal bandlimiting for time-varying trajectories.
@@ -503,7 +514,7 @@ class SemanticVoices {
         constexpr std::array<double,3> weights{{.6,.27,.13}};
         for(unsigned i=0;i<3;++i) {
             const double frequency=std::min(blend(u.frequencies[i],following.frequencies[i],glide)*(1+trajectory),carrierLimit);
-            v.modalPhase[i]=wrap(v.modalPhase[i]+frequency/sr);
+            v.modalPhase[i]=wrap(v.modalPhase[i]+frequency*invSr);
             spectral+=weights[i]*std::sin(tau*v.modalPhase[i]);
         }
         double gate=.5+.5*std::cos(tau*v.phase);
@@ -561,7 +572,7 @@ public:
     }
     bool set_transpose(double semitones) noexcept {
         if(!in(semitones,-48,48))return false;
-        transpose_=std::exp2(semitones/12);return true;
+        transpose_=std::exp2(semitones*0x1.5555555555555p-4);return true;
     }
     const Dialogue& compiled() const noexcept { return plan_; }
     // Hard cancel is reserved for authored-plan adoption and lifecycle reset.

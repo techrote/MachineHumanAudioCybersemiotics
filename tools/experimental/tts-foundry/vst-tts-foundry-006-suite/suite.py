@@ -15,7 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 WAVES = (
     ("first", "vst-tts-foundry-001", "1227465e2a609e894d30d22270a6d0f358366898"),
-    ("second", "vst-tts-foundry-003", "03d043f314837743c05da1900cf5a2d6b5faa5cd"),
+    ("second", "vst-tts-foundry-003", "068ed2392e6ccbc96f0822b6e54e545901ab302c"),
 )
 TARGETS = {
     "first": ("MHACLogos", "MHACArticulum", "validator", "mhac_tts_sdk_probe",

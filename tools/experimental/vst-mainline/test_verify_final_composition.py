@@ -35,7 +35,7 @@ class FinalCompositionTests(unittest.TestCase):
                 rec=dict(preset_sha256=sha(data),component_sha256=sha(state),binary_sha256=intake['modules'][t]['binary_sha256'],log_sha256=sha(log))
                 if render:
                     stem=b'WAV'+t.encode(); put(key+'.wav',stem); rec['stem_sha256']=sha(stem)
-                    if t not in ('logos','articulum'): expected[key]=sha(stem)
+                    expected[key]=sha(stem)
                 result['records'][key]=rec
             for e in editions:
                 data,peak=mix({t:(root/(e+'/'+t+'.wav')).read_bytes() for t in tracks}); put(e+'/mix.wav',data)
@@ -43,6 +43,9 @@ class FinalCompositionTests(unittest.TestCase):
             put('composition-replay.json',json.dumps(result).encode())
             def check(r=result): return verify(root,r,intake,bank,tracks,editions,expected,component,wave_check,mix,gains,'d'*64)
             self.assertEqual(check()['files'],63)
+            pin = expected.pop('Original/logos')
+            with self.assertRaisesRegex(ValueError, 'composition population'): check()
+            expected['Original/logos'] = pin
             for key,value in [('source','f'*40),('tree','f'*40),('source_suite_sha256','f'*64),('renderer_sha256','f'*64)]:
                 with self.subTest(key=key):
                     bad=copy.deepcopy(result); bad[key]=value

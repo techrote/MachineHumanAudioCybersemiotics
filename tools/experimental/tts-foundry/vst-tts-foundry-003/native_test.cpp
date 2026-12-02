@@ -100,6 +100,35 @@ void poly_tests() {
     for(unsigned i=0;i<16384;++i){auto x=a->tick(),y=b->tick();check(x.l==y.l&&x.r==y.r,"same-instance deterministic replay");}
     a->reset();check(b->active()==1,"instance isolation");
 }
+void pressure_voice_tests() {
+    auto a=std::make_unique<Polyphoneme>(),b=std::make_unique<Polyphoneme>();
+    auto s=score();const Identity note{77,0,60};
+    check(a->adopt_stopped(s,48000)&&b->adopt_stopped(s,48000),"pressure score adopt");
+    check(a->note_on(note,0,.5)&&b->note_on(note,0,.5),"pressure comparison note");
+    for(unsigned i=0;i<512;++i){auto x=a->tick(),y=b->tick();check(x.l==y.l&&x.r==y.r,"unmodulated parity");}
+    check(b->note_pressure({78,0,60},1)==0&&b->note_pressure({77,1,60},1)==0,"pressure ownership isolation");
+    check(b->note_pressure(note,1)==1,"explicit pressure applied");
+    double energy=0;
+    for(unsigned i=1;i<=480;++i){
+        const double gain=1+std::min(1.,double(i)/240.);
+        const auto x=a->tick(),y=b->tick();safe(y);
+        check(std::abs(y.l-x.l*gain)<1e-12&&std::abs(y.r-x.r*gain)<1e-12,"voice pressure acoustic ramp");
+        energy+=x.l*x.l+x.r*x.r;
+    }
+    check(energy>1e-8,"nontrivial pressure specimen");
+    check(b->note_pressure({-1,0,60},0)==1,"anonymous pressure release");
+    for(unsigned i=1;i<=480;++i){
+        const double gain=2-std::min(1.,double(i)/240.);
+        const auto x=a->tick(),y=b->tick();safe(y);
+        check(std::abs(y.l-x.l*gain)<1e-12&&std::abs(y.r-x.r*gain)<1e-12,"voice pressure acoustic return");
+    }
+    check(b->note_off(note)&&b->note_pressure(note,1)==0,"released voice cannot be retargeted");
+    b->reset();
+    check(b->note_on({77,0,60,true},0,.5)&&b->note_on(note,1,.5),"internal/host coexist");
+    check(b->note_pressure(note,1)==1&&b->note_pressure({-1,0,60},0)==1,"internal audition pressure isolation");
+    check(b->note_on({78,0,60},0,.5)&&b->note_pressure({-1,0,60},1)==2,"anonymous pressure broadcast");
+    std::cout<<"POLYPHONEME_PRESSURE_NATIVE_PASS\n";
+}
 void dialogue_tests() {
     auto s=scenario();
     auto a=std::make_unique<SemanticVoices>(),b=std::make_unique<SemanticVoices>();
@@ -494,8 +523,42 @@ void workshop_m2_tests() {
     check(encode_scenario(undo)==encode_scenario(previous),"history retains unresolved authored events");
     std::cout<<"WORKSHOP_M2_NATIVE_PASS timeline, rate, snap, range move, metadata, history, refusal\n";
 }
+void historical_ratio_scope_tests() {
+    // Compile the same authored phrase through both policies. The explicit
+    // default and compile_score must keep the division path, dialogue the
+    // proven historical reciprocal path. No state or parameter ID changes.
+    for(double sr:{8000.,44100.,48000.,96000.,192000.}) {
+        auto s=score(false);
+        auto d=scenario();
+        d.events[0].overridePhrase=true;
+        d.roles[0].patch.pitch=-3.25;
+        d.roles[0].note=55;
+        for(int cents:{-1200,-37,0,37,1200}) {
+            auto& lane=s.lanes[0];
+            check(edit_phone(lane.phrase,0,lane.phrase.phones[0],120,20,static_cast<std::int16_t>(cents)),"historical pitch fixture");
+            d.events[0].phrase=lane.phrase;
+            auto poly=std::make_unique<CompiledScore>();
+            auto dialogue=std::make_unique<Dialogue>();
+            check(compile_score(s,sr,*poly)&&compile_dialogue(d,sr,*dialogue),"scoped ratio compilation");
+            check(dialogue->count>0&&dialogue->utterances[0].id==d.events[0].id,"first authored event");
+            const auto& u=dialogue->utterances[0];
+            check(poly->lanes[0].units[0].ratio==std::exp2(double(cents)/1200.0),"POLYPHONEME division retained");
+            check(u.lane.units[0].ratio==std::exp2(double(cents)*0x1.b4e81b4e81b4fp-11),"SEMANTIC historical cents");
+            check(u.pitchHz==440*std::exp2((d.roles[0].note+d.roles[0].patch.pitch-69)*0x1.5555555555555p-4),"SEMANTIC historical role pitch");
+        }
+        auto engine=std::make_unique<SemanticVoices>();
+        check(engine->adopt_stopped(d,sr),"corrected dialogue adoption");
+        check(engine->set_transpose(-5)&&engine->set_transpose(7),"historical transpose range");
+        check(!engine->set_transpose(std::numeric_limits<double>::quiet_NaN())&&
+              !engine->set_transpose(std::numeric_limits<double>::infinity())&&
+              !engine->set_transpose(49),"transpose finite and range guards");
+        engine->play();
+        for(unsigned i=0;i<4096;++i)safe(engine->tick());
+    }
+    std::cout<<"HISTORICAL_RATIO_SCOPE_PASS five rates; poly division, semantic reciprocal and finite guards\n";
+}
 int main(int argc,char** argv) {
-    poly_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
+    historical_ratio_scope_tests();poly_tests();pressure_voice_tests();dialogue_tests();performance_tests();wire_tests();publication_tests();workshop_tests();workshop_m2_tests();
     std::cout<<"PASS: polyphony, ownership, stealing, lifecycle, determinism, dialogue provenance, authored-state round trips and refusal\n";
     if(argc==2) {const fs::path dir=argv[1];specimens(dir);workshop_specimens(dir);profile(dir);}
     return 0;
