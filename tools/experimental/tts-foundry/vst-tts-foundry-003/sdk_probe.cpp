@@ -483,7 +483,7 @@ void raw_u16(std::vector<std::uint8_t>& b,std::uint16_t x){b.push_back(static_ca
 void raw_u32(std::vector<std::uint8_t>& b,std::uint32_t x){raw_u16(b,static_cast<std::uint16_t>(x));raw_u16(b,static_cast<std::uint16_t>(x>>16));}
 void raw_tag(std::vector<std::uint8_t>& b,const char* s){for(unsigned i=0;i<4;++i)b.push_back(static_cast<std::uint8_t>(s[i]));}
 std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc,
-        const std::vector<ScheduledNote>& notes,std::uint32_t frames) {
+        const std::vector<ScheduledNote>& notes,std::uint32_t frames,bool historicalProfile=true) {
     constexpr int32 block=128;constexpr unsigned rate=48000;
     require(frames>0&&frames<=120u*rate,"raw render frame bound");
     std::vector<std::uint8_t> wav;wav.reserve(44u+frames*8u);
@@ -535,7 +535,7 @@ std::vector<std::uint8_t> capture_raw_module(IComponent* c,IAudioProcessor* proc
     ok(proc->setProcessing(false),"raw module stop");ok(c->setActive(false),"raw module deactivate");
     std::cout<<"RAW_STEREO frames="<<frames<<" peak="<<peak<<" rms="<<std::sqrt(energy/(2.*frames))<<"\n";
     std::sort(durations.begin(),durations.end());
-    std::cout<<"WORKSHOP_M5_RAW_PROFILE frames="<<frames<<" blocks="<<durations.size()
+    std::cout<<(historicalProfile?"WORKSHOP_M5_RAW_PROFILE frames=":"TEMPERAMENT_RAW_PROFILE frames=")<<frames<<" blocks="<<durations.size()
              <<" p50_us="<<durations[durations.size()/2]<<" p99_us="<<durations[durations.size()*99/100]
              <<" max_us="<<durations.back()<<" max_budget_ratio="<<maxBudgetRatio<<" misses="<<misses<<"\n";
     return wav;
@@ -642,6 +642,52 @@ void workshop_preset_bank(IComponent* component,IAudioProcessor* proc,IEditContr
     }
     restore(component,original);
 }
+// Separate new bank; the eight historical workshop preset files and replay
+// gates remain untouched. Exact actual module replay is required after extraction.
+void temperament_preset_bank(IComponent* component,IAudioProcessor* proc,IEditController* ctrl,
+                             const std::filesystem::path& dir,bool create) {
+    using namespace mhac::tts::foundry3;
+    const FUID cid(0x83E0A7C1,0xF9B54D62,0xA149EC7D,0x40A3D8B6);
+    auto original=save(component);
+    if(create)std::filesystem::create_directories(dir);
+    for(unsigned i=0;i<temperamentNames.size();++i) {
+        PluginState<PolyTraits> state{};
+        std::string status;
+        require(edit_command(state.author,"preset "+std::to_string(i+8),status),"temperament preset command");
+        state.params[0]=.8;auto expected=encode_plugin(state);
+        const std::string name=temperamentNames[i];
+        const auto path=dir/(name+".vstpreset");
+        if(create) {
+            restore(component,expected);
+            require(save(component)==expected,"temperament module state");
+            MemoryStream cs(expected.data(),TSize(expected.size()));
+            ok(ctrl->setComponentState(&cs),"temperament controller state");
+            MemoryStream stream;
+            require(PresetFile::savePreset(&stream,cid,component),"temperament SDK save");
+            require(stream.getSize()>48&&stream.getSize()<131072,"temperament preset bound");
+            std::ofstream out(path,std::ios::binary);
+            out.write(reinterpret_cast<const char*>(stream.getData()),static_cast<std::streamsize>(stream.getSize()));
+            require(bool(out),"temperament preset write");
+        }
+        require(std::filesystem::file_size(path)>48&&std::filesystem::file_size(path)<131072,"temperament preset file bound");
+        std::ifstream input(path,std::ios::binary);
+        Bytes bytes{std::istreambuf_iterator<char>(input),std::istreambuf_iterator<char>()};
+        restore(component,original);
+        MemoryStream positive(bytes.data(),TSize(bytes.size()));
+        require(PresetFile::loadPreset(&positive,cid,component,ctrl)&&save(component)==expected,"temperament exact SDK import");
+        require(std::abs(ctrl->getParamNormalized(2300)-.8)<1e-12,"temperament controller gain");
+        std::vector<ScheduledNote> notes;
+        for(unsigned lane=0;lane<8;++lane)notes.push_back({0,1,lane,60,96,lane+1});
+        for(unsigned lane=0;lane<8;++lane)notes.push_back({48000*4,0,lane,60,0,lane+1});
+        const auto wave=capture_raw_module(component,proc,notes,48000*5,false);
+        write_or_verify_wave(dir.parent_path()/"TemperamentRaw"/(name+".wav"),wave,create);
+        require(save(component)==expected,"temperament stopped state exact");
+        std::cout<<"TEMPERAMENT_VSTPRESET_PASS "<<name<<" exact component and raw audio"<<(create?" written":" extracted replay")<<"\n";
+    }
+    restore(component,original);
+    MemoryStream cs(original.data(),TSize(original.size()));
+    ok(ctrl->setComponentState(&cs),"restore controller after temperament bank");
+}
 void exercise_module(const char* path,ParamID first,unsigned pass,const std::filesystem::path* specimenDir,
                      const std::filesystem::path* verifyPresetDir){
     auto host=owned(new HostApplication);std::string err;auto module=VST3::Hosting::Module::create(path,err);if(!module)throw std::runtime_error(err);const auto& factory=module->getFactory();factory.setHostContext(host.get());bool found=false;
@@ -672,6 +718,7 @@ void exercise_module(const char* path,ParamID first,unsigned pass,const std::fil
                 require(bool(ctrl),"preset controller instantiate");ok(ctrl->initialize(host.get()),"preset controller init");
                 const auto bank=specimenDir?*specimenDir/"Presets":*verifyPresetDir;
                 workshop_preset_bank(c.get(),proc.getInterface(),ctrl.get(),first,bank,specimenDir!=nullptr);
+                if(first==2300)temperament_preset_bank(c.get(),proc.getInterface(),ctrl.get(),bank.parent_path()/"TemperamentPresets",specimenDir!=nullptr);
                 ok(ctrl->terminate(),"preset controller terminate");
             }
         }

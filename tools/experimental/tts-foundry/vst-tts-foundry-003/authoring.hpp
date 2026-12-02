@@ -1,6 +1,7 @@
 #pragma once
 #include "project_wire.hpp"
 #include "workshop_presets.hpp"
+#include "temperament.hpp"
 #include <atomic>
 #include <charconv>
 #include <iomanip>
@@ -77,7 +78,26 @@ public:
         }
     }
 };
+inline bool retune_lanes(Score& s,unsigned mask,unsigned divisions,double root,int step) noexcept {
+    std::array<double,8> offsets{};
+    for(unsigned i=0;i<capacity;++i) offsets[i]=s.lanes[i].patch.pitch;
+    if(!temperament_offsets(s.count,mask,divisions,root,step,offsets))return false;
+    for(unsigned i=0;i<s.count;++i) if(mask&(1u<<i))s.lanes[i].patch.pitch=offsets[i];
+    return true;
+}
+inline constexpr std::array<const char*,2> temperamentNames{{"nineteen-lanterns","thirty-one-glass"}};
 inline Score poly_preset(unsigned preset) {
+    if(preset==8||preset==9) {
+        auto s=workshop_poly(preset==8?2u:3u);
+        (void)retune_lanes(s,255,preset==8?19u:31u,preset==8?-2.: -4.,preset==8?1:3);
+        for(unsigned i=0;i<s.count;++i) {
+            auto& l=s.lanes[i];
+            l.patch.excitation=preset==8?Excitation::Hybrid:(i==7?Excitation::Breath:Excitation::Harmonic);
+            l.patch.gain=.6;
+            for(unsigned j=0;j<l.phrase.count;++j)l.phrase.performance[j].pitchCents=0;
+        }
+        return s;
+    }
     if(preset>=4)return workshop_poly(preset-4);
     Score s{};s.count=8;
     constexpr std::array<const char*,8> texts{{"signal calls","echo returns","a word in the air","another word arrives",
@@ -283,11 +303,15 @@ inline bool edit_command(Score& score,std::string_view text,std::string& status)
             auto& l=s.lanes[i];l.patch.pitch+=transpose;l.patch.rate*=multiplier;l.delayMs+=delay;
             if(!l.patch.valid()||!foundry3::in(l.delayMs,0,60000)){status="Group transform outside bounds";return false;}
         }
+    } else if(op=="temperament") {
+        unsigned mask=0,divisions=0;double root=0;int step=0;
+        if(!(in>>mask>>divisions>>root>>step)||!done(in)||c.hasText||
+           !retune_lanes(s,mask,divisions,root,step)){status="Invalid temperament (mask, 5..96 divisions, root semitones, step)";return false;}
     } else if(op=="preset") {
         unsigned n=0;
-        if(!(in>>n)||!done(in)||c.hasText||n>=8){status="Preset 0..7";return false;}
+        if(!(in>>n)||!done(in)||c.hasText||n>=10){status="Preset 0..9";return false;}
         s=poly_preset(n);
-    } else {status="Unknown command (lane, lanephrase, lanepatch, phone, move, slice, copy, reverse, group, preset)";return false;}
+    } else {status="Unknown command (lane, lanephrase, lanepatch, phone, move, slice, copy, reverse, group, temperament, preset)";return false;}
     s.generation=gen;CompiledScore prepared{};
     if(!compile_score(s,48000,prepared)){status="Score compilation rejected";return false;}
     score=s;status="Edited score generation "+std::to_string(gen);return true;
