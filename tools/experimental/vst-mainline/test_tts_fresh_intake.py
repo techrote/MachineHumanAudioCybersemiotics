@@ -59,7 +59,7 @@ class Donor(unittest.TestCase):
         cls.tree='9942b7450525c7628fe839b966eb280ea43cf84b'
 
     def check(self,outer=None,source=None,platform='windows-x64'):
-        return admit(self.outer if outer is None else outer,source or self.source,self.tree,platform)
+        return admit(self.outer if outer is None else outer,source or self.source,self.tree,platform,historical_fixture=True)
 
     def test_positive(self):
         receipt,_=self.check(); self.assertEqual(len(receipt['modules']),4)

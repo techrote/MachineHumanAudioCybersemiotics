@@ -13,7 +13,7 @@ class Donors(unittest.TestCase):
     def setUpClass(cls):
         raw=pathlib.Path(os.environ['MHAC_TTS_INTAKE_DONOR']).read_bytes()
         if sha(raw)!='20fe46b5e6f9400f020bde05b98ebd80ee62a5411e3a4cab1f83e2bc21fe9d28': raise ValueError('wrong historical source-suite artifact')
-        cls.receipt,cls.waves=admit(archive(raw),'6e7bf403add872b51a75ddbc76f0e8d6daddd006','9942b7450525c7628fe839b966eb280ea43cf84b','windows-x64')
+        cls.receipt,cls.waves=admit(archive(raw),'6e7bf403add872b51a75ddbc76f0e8d6daddd006','9942b7450525c7628fe839b966eb280ea43cf84b','windows-x64',historical_fixture=True)
         cls.donor=pathlib.Path(os.environ['MHAC_TTS_COMPOSITION_DONOR']).read_bytes()
     def test_actual_inputs(self):
         bank,scores,expected=c.plan(self.receipt,self.waves,self.donor)

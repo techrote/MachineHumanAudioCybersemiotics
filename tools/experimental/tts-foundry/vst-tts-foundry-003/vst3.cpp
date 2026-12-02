@@ -1,4 +1,5 @@
 #include "plugin_state.hpp"
+#include "runtime_controls.hpp"
 #include "workshop_timeline.hpp"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
@@ -152,6 +153,8 @@ template<class T> class ProcessorT final:public AudioEffect {
     TriggerNotes notes_{};
     bool transport_=false,positionValid_=false,transportSuppressed_=false;
     int64 expectedPosition_=0;
+    MusicContinuity musicContinuity_{};
+    MasterGainRamp masterGain_{};
     int midiTranspose_=0;
     bool publish_locked(const PluginState<T>& proposed,Action action,bool restore,std::uint32_t* superseded=nullptr,unsigned auditionLane=capacity) {
         if(epoch_==std::numeric_limits<std::uint32_t>::max())return false;
@@ -176,6 +179,7 @@ template<class T> class ProcessorT final:public AudioEffect {
     void reset_runtime() noexcept {
         if constexpr(poly)engine_.reset();else engine_.cancel();
         notes_.clear();midiTranspose_=0;transport_=false;positionValid_=false;transportSuppressed_=false;
+        musicContinuity_.reset();
     }
     void stop_notes() noexcept {
         if constexpr(poly)engine_.all_notes_off();else engine_.release();
@@ -208,13 +212,18 @@ template<class T> class ProcessorT final:public AudioEffect {
     }
     void transport_context(const ProcessData& d) noexcept {
         auto* c=d.processContext;
-        tempo_=c&&(c->state&ProcessContext::kTempoValid)&&mhac::tts::foundry3::in(c->tempo,30,480)?c->tempo:120;
+        const bool tempoValid=c&&(c->state&ProcessContext::kTempoValid)&&mhac::tts::foundry3::in(c->tempo,30,480);
+        tempo_=tempoValid?c->tempo:120;
         set_expression();
         const bool play=c&&runtime_[3]>=.5&&(c->state&ProcessContext::kPlaying);
         if(play) {
-            if(transportSuppressed_)return;
+            if(transportSuppressed_){musicContinuity_.reset();return;}
+            const auto sr=sampleRate_.load(std::memory_order_relaxed);
+            const bool musicValid=runtime_[2]>=.5&&tempoValid&&(c->state&ProcessContext::kProjectTimeMusicValid);
+            const double music=musicValid?c->projectTimeMusic:0;
+            const bool musicJump=musicContinuity_.jump(musicValid,music,tempo_,sr);
             const bool jump=positionValid_&&expectedPosition_!=c->projectTimeSamples;
-            if(!transport_||jump) {
+            if(!transport_||jump||musicJump) {
                 // Authored time has an explicit project-zero origin.
                 // Tempo-synchronised material uses 120-BPM reference beats;
                 // without valid musical position do not invent a tempo map.
@@ -230,9 +239,12 @@ template<class T> class ProcessorT final:public AudioEffect {
             transport_=true;
             positionValid_=c->projectTimeSamples<=std::numeric_limits<int64>::max()-d.numSamples;
             if(positionValid_)expectedPosition_=c->projectTimeSamples+d.numSamples;
+            // start_score resets runtime, so anchor only after any restart.
+            musicContinuity_.observe(musicValid,music,tempo_,sr,d.numSamples);
         } else {
             if(transport_)stop_notes();
             transport_=false;positionValid_=false;transportSuppressed_=false;
+            musicContinuity_.reset();
         }
     }
     void note_event(const VstEvent& e) noexcept {
@@ -283,7 +295,7 @@ template<class T> class ProcessorT final:public AudioEffect {
             while(events.pending&&events.event.sampleOffset<=frame) {
                 note_event(events.event);if(!events.next())return kResultFalse;
             }
-            auto x=engine_.tick();x.l*=runtime_[0];x.r*=runtime_[0];
+            auto x=engine_.tick();const auto gain=masterGain_.tick(runtime_[0]);x.l*=gain;x.r*=gain;
             if(buffers)for(int32 ch=0;ch<channels;++ch)if(buffers[ch]) {
                 const auto y=enabled?static_cast<Sample>(channels==1?(x.l+x.r)*.5:ch==0?x.l:x.r):Sample(0);
                 buffers[ch][frame]=y;if(y!=0)silence&=~(uint64(1)<<ch);
@@ -322,13 +334,14 @@ public:
         const auto old=sampleRate_.exchange(setup.sampleRate,std::memory_order_acq_rel);
         auto s=snapshot_locked();
         if(!publish_locked(s,Action::Apply,true)){sampleRate_.store(old);return kResultFalse;}
+        masterGain_.configure(setup.sampleRate);
         return kResultOk;
     }
     tresult PLUGIN_API setActive(TBool active) override {
-        const auto r=AudioEffect::setActive(active);if(r==kResultOk)reset_runtime();return r;
+        const auto r=AudioEffect::setActive(active);if(r==kResultOk){reset_runtime();masterGain_.reset();}return r;
     }
     tresult PLUGIN_API setProcessing(TBool active) override {
-        if(!active)reset_runtime();
+        if(!active){reset_runtime();masterGain_.reset();}
         return kResultOk;
     }
     uint32 PLUGIN_API getLatencySamples() override{return 0;}
