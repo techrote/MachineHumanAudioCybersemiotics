@@ -21,6 +21,7 @@ from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bou
                     verify_payload, write_json)
 from diagnostics import collect_bespoke_crash_text
 from native_editor import CASE as NATIVE_EDITOR_CASE, verify_native_editor
+import preset_import
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
                                verify_runtime_libraries)
 
@@ -430,6 +431,8 @@ def negative_controls(case, host, receipt, output, timeout):
             negative["stimuli"] = []
             negative["input_signal"] = {"type": "silence", "amplitude": 0}
             blocked_check, prior_checks = "processing", ("discovery", "identity")
+        if phase == "restore":
+            negative.pop("authored_preset_path", None)
         case_path, report_path = directory / "case.json", directory / "adapter.json"
         write_json(case_path, negative)
         process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", phase],
@@ -509,11 +512,16 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
         require(manifest["platform"] == current_platform and platform.machine().lower() in {"amd64", "x86_64"}, "distribution does not match current platform")
         executable = verify_host_receipt(host_receipt, host)
         result["host_provenance"] = host_receipt
+        authored = preset_import.requested(manifest, host)
         acquisition = acquire(manifest, output / "input", archive=archive, metadata_file=metadata)
         result["acquisition"] = acquisition
         runtime_case = copy.deepcopy(manifest)
         runtime_case["module_path"] = acquisition["module_path"]
         runtime_case["native_session_path"] = str(output / ("audition.els" if host == "element" else "audition.bsk"))
+        if authored:
+            preset_path = confined(output / "input" / "distribution", preset_import.PIN["path"])
+            preset_import.source_component(preset_path)
+            runtime_case["authored_preset_path"] = str(preset_path)
         reports, samples_by_phase = {}, {}
         for phase in ("save", "restore"):
             runtime_case["invocation_id"] = str(uuid.uuid4())
@@ -526,7 +534,10 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             if host == "bespoke":
                 environment["BESPOKE_DATA_DIR"] = str(phase_dir / "isolated" / "bespoke")
             case_path, report_path = phase_dir / "case.json", phase_dir / "adapter.json"
-            write_json(case_path, runtime_case)
+            phase_case = copy.deepcopy(runtime_case)
+            if phase == "restore":
+                phase_case.pop("authored_preset_path", None)
+            write_json(case_path, phase_case)
             process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", phase],
                                       cwd=host_receipt.get("working_directory", str(executable.parent)),
                                       log_path=phase_dir / "process.log", timeout=timeout, env=environment)
@@ -551,6 +562,10 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             verified, samples = validate_report(report, runtime_case, host, phase, phase_dir)
             result["phases"][phase].update(adapter_report_status=verified["status"], checks=verified["checks"])
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
+            if authored and verified["status"] == "PASS":
+                preset_evidence = preset_import.verify_phase(runtime_case, phase, phase_dir, preset_path, report)
+                write_json(phase_dir / "preset-import-verification.json", preset_evidence)
+                verified["authored_preset"] = preset_evidence
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
                 verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
             verified["process"] = process
