@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare an observational Linux-only host-source copy. Never edit a pinned checkout."""
+"""Prepare an observational host-source copy. Never edit a pinned checkout."""
 from __future__ import annotations
 import hashlib
 import json

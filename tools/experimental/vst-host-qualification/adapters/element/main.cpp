@@ -21,6 +21,10 @@
 #include <vector>
 #if JUCE_LINUX
 #include "native_x11.hpp"
+namespace mhac_native = mhac_x11;
+#elif JUCE_WINDOWS
+#include "native_win32.hpp"
+namespace mhac_native = mhac_win32;
 #endif
 
 using namespace juce;
@@ -212,7 +216,7 @@ var exerciseParameterEditor (AudioProcessorEditor& editor, AudioPluginInstance& 
     }
     return {};
 }
-#if JUCE_LINUX
+#if JUCE_LINUX || JUCE_WINDOWS
 // Read only the actual VST3 preset component chunk. Do not call author commands
 // or setState: the only mutation is real native input to the advertised view.
 std::vector<unsigned char> authoredComponent (AudioPluginInstance& instance, const File& path)
@@ -261,18 +265,22 @@ bool sameScore(const std::vector<unsigned char>& a,const std::vector<unsigned ch
 var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,const File& dir)
 {
     auto witness=object();
+#if JUCE_WINDOWS
+    put(witness,"method","same-process Win32 native window messages; actual VST3 component preset; displayed desktop pixel capture");
+#else
     put(witness,"method","isolated X11 XTEST pointer click; actual VST3 component preset; root pixel capture");
+#endif
     put(witness,"status","BLOCKED");
     try {
         require(window.getPeer()!=nullptr,"No native host peer");
         const auto peer=reinterpret_cast<std::uintptr_t>(window.getPeer()->getNativeHandle());
-        mhac_x11::Target target;
+        mhac_native::Target target;
         // Allow real dispatch of the 300ms timer, then condition-based bounded discovery.
         for(int elapsed=0;elapsed<2000;elapsed+=50) {
             pump(50);
             if(elapsed<350)continue;
-            target=mhac_x11::discover(peer,1040,745);
-            if(target.window && mhac_x11::capture(target,dir.getChildFile("native-before.ppm").getFullPathName().toStdString()))break;
+            target=mhac_native::discover(peer,1040,745);
+            if(target.window && mhac_native::capture(target,dir.getChildFile("native-before.ppm").getFullPathName().toStdString()))break;
             target={};
         }
         require(target.window!=0,"No unique mapped exact-size nonuniform native child");
@@ -292,20 +300,20 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
                     "No exact next authored generation from native control");
             return current;
         };
-        require(mhac_x11::click(target,392,709,pump),"Hinge Hocket native click refused");
+        require(mhac_native::click(target,392,709,pump),"Hinge Hocket native click refused");
         const auto edited=waitEdit(before,"native-edited.vstpreset");
         put(witness,"before_generation",(int64)generation(before));
         put(witness,"edited_generation",(int64)generation(edited));
         require(!sameScore(before,edited) && std::memcmp(before.data()+8,edited.data()+8,32)==0,
                 "Native edit did not change score or changed unrelated parameters");
-        require(mhac_x11::capture(target,dir.getChildFile("native-edited.ppm").getFullPathName().toStdString()),"Edited root capture missing");
+        require(mhac_native::capture(target,dir.getChildFile("native-edited.ppm").getFullPathName().toStdString()),"Edited root capture missing");
         // Receipt and repaint may lag the component update; allow actual message dispatch.
         pump(400);
-        require(mhac_x11::click(target,477,129,pump),"Undo native click refused");
+        require(mhac_native::click(target,477,129,pump),"Undo native click refused");
         const auto undone=waitEdit(edited,"native-undone.vstpreset");
         put(witness,"undone_generation",(int64)generation(undone));
         require(sameScore(before,undone),"Undo did not restore exact score/parameter bytes excluding generation");
-        require(mhac_x11::capture(target,dir.getChildFile("native-undone.ppm").getFullPathName().toStdString()),"Undo root capture missing");
+        require(mhac_native::capture(target,dir.getChildFile("native-undone.ppm").getFullPathName().toStdString()),"Undo root capture missing");
         require(observedProcessCalls.load()==callbacks,"Unexpected audio processing during stopped editor input");
         put(witness,"status","OBSERVED");put(witness,"detail","Actual native edit and undo changed/restored component score; independent native dispatch and teardown audit required");
     } catch(const std::exception& e) { put(witness,"detail",String(e.what())); }
@@ -340,8 +348,12 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     // and plugin-owned control editing need their own observed witnesses.
     editor->grabKeyboardFocus(); editor->repaint(); pump (60);
     auto interaction = custom ? var() : exerciseParameterEditor (*editor, instance);
-#if JUCE_LINUX
+#if JUCE_LINUX || JUCE_WINDOWS
+#if JUCE_WINDOWS
+    if (custom && text(spec,"case_id")=="r14-polyphoneme-windows-x64-element-native-input-48k-256")
+#else
     if (custom && text(spec,"case_id")=="m5-polyphoneme-linux-x86_64-element-native-input-48k-256")
+#endif
     {
         auto native = nativeAuthoredInput(window,instance,outDir);
         put(report,"native_authored_input",native);
