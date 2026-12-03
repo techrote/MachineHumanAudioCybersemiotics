@@ -22,6 +22,7 @@ from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bou
 from diagnostics import collect_bespoke_crash_text
 from native_editor import CASE as NATIVE_EDITOR_CASE, verify_native_editor
 from native_editor_windows import CASE as WINDOWS_EDITOR_CASE, verify_native_editor as verify_windows_editor
+from post_edit_persistence import verify_persistence
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
                                verify_runtime_libraries)
 
@@ -463,7 +464,9 @@ def negative_controls(case, host, receipt, output, timeout):
 
 
 def write_junit(path, result):
-    cases = result.get("phases", {})
+    cases = dict(result.get("phases", {}))
+    if "post_edit_persistence" in result:
+        cases["edited-restore"] = result["post_edit_persistence"]
     count = max(1, len(cases))
     suite = ET.Element("testsuite", name=f"MHAC.{result.get('host', 'unknown')}.{result.get('case_id', 'unknown')}", tests=str(count))
     failures, skipped = 0, 0
@@ -489,6 +492,63 @@ def write_junit(path, result):
     ET.ElementTree(suite).write(path, encoding="utf-8", xml_declaration=True)
 
 
+def run_edited_restore(runtime_case, host_receipt, executable, acquisition, output, timeout, result, reports):
+    """Extra fresh process; original save/restore and negative gates have already passed."""
+    receipt = {"status": "FAIL"}
+    result["post_edit_persistence"] = receipt
+    edited_session = output / "edited.els"
+    capture = reports["save"].get("post_edit_capture", {})
+    require(capture.get("status") == "OBSERVED" and Path(capture.get("native_session_path", "")).resolve() == edited_session.resolve(),
+            "actual edited native save receipt/path absent")
+    require(edited_session.is_file() and not edited_session.is_symlink() and edited_session.stat().st_size > 0,
+            "edited native session absent or linked")
+    edited_sha = sha256(edited_session)
+    original_sha = result["phases"]["save"]["native_session_sha256"]
+    require(edited_sha != original_sha and sha256(output / "audition.els") == original_sha,
+            "edited session did not differ or original session changed")
+    case = copy.deepcopy(runtime_case)
+    case["invocation_id"] = str(uuid.uuid4())
+    case["native_session_path"] = str(edited_session)
+    case["post_edit_persistence_mode"] = "restore"
+    # This extra process must inspect the persisted edit before any new UI action.
+    # The original two processes still require the full native editor gate.
+    case["exercise_editor"] = False
+    case["required_checks"] = [name for name in case["required_checks"] if name != "editor"]
+    final = {p["id"]: p["value"] for p in case["parameters"]}
+    final.update({event["id"]: event["value"] for event in case["stimuli"] if event["type"] == "parameter"})
+    case["parameters"] = [{"id": key, "value": value} for key, value in final.items()]
+    directory = output / "edited-restore"
+    directory.mkdir()
+    environment = isolated_environment(directory / "isolated", host_receipt.get("environment"))
+    apply_runtime_environment(environment, host_receipt)
+    case_path, report_path = directory / "case.json", directory / "adapter.json"
+    write_json(case_path, case)
+    process = bounded_process([str(executable), "--mhac-case", str(case_path), "--mhac-output", str(report_path), "--mhac-phase", "restore"],
+                              cwd=host_receipt.get("working_directory", str(executable.parent)),
+                              log_path=directory / "process.log", timeout=timeout, env=environment)
+    receipt.update(process=process, isolation_root=environment["MHAC_QUALIFICATION_ROOT"])
+    verify_runtime_libraries(host_receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"]["element"])
+    require(not process["timed_out"] and report_path.is_file(), "edited restore timed out or emitted no report")
+    report = load_json(report_path)
+    require_adapter_exit("element", report["status"], process["returncode"], "edited restore")
+    verified, samples = validate_report(report, case, "element", "restore", directory)
+    receipt["core"] = verified
+    require(verified["status"] == "PASS", "edited native restore: " + str(report.get("error", "core did not pass")))
+    receipt["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
+    require(report["topology"] == reports["save"]["topology"], "edited native restore changed graph topology")
+    require(process["pid"] not in [result["phases"][p]["process"]["pid"] for p in ("save", "restore")],
+            "edited restore process identity reused")
+    require(environment["MHAC_QUALIFICATION_ROOT"] not in [result["phases"][p]["isolation_root"] for p in ("save", "restore")],
+            "edited restore isolation reused")
+    require(verified["native_session_sha256"] == edited_sha and sha256(output / "audition.els") == original_sha,
+            "edited or original session changed during fresh restore")
+    verify_payload(acquisition["module_path"], runtime_case["payload"])
+    receipt.update(verify_persistence(output / "save", directory, capture, report.get("post_edit_restore"),
+                                      edited_sha, sha256(edited_session)))
+    receipt["invocation_id"] = case["invocation_id"]
+    write_json(directory / "post-edit-persistence-verification.json", receipt)
+
+
 def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=None, timeout=120):
     validate_manifest(manifest)
     output = Path(output).resolve()
@@ -506,6 +566,13 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
               "physical_owner_audition": {"status": "BLOCKED", "reason": "No human listening acceptance"},
               "promotion_authorized": False, "disposition": manifest["disposition"], "phases": {}}
     try:
+        persistence = manifest.get("post_edit_persistence") is True
+        if "post_edit_persistence" in manifest:
+            require(persistence and host == "element" and manifest["platform"] == "windows-x64"
+                    and manifest["case_id"] == WINDOWS_EDITOR_CASE and manifest["artifact"]["id"] == 15622295342
+                    and manifest["source"]["sha"] == "eb24e235858d27f6bf26e32f8932a4c60b808000",
+                    "post-edit persistence request outside exact C30 fixture")
+            result["post_edit_persistence"] = {"status": "BLOCKED", "reason": "Original native gates not yet complete"}
         current_platform = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
         require(manifest["platform"] == current_platform and platform.machine().lower() in {"amd64", "x86_64"}, "distribution does not match current platform")
         executable = verify_host_receipt(host_receipt, host)
@@ -517,6 +584,9 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
         runtime_case["native_session_path"] = str(output / ("audition.els" if host == "element" else "audition.bsk"))
         reports, samples_by_phase = {}, {}
         for phase in ("save", "restore"):
+            runtime_case.pop("post_edit_persistence_mode", None)
+            if persistence and phase == "save":
+                runtime_case["post_edit_persistence_mode"] = "capture"
             runtime_case["invocation_id"] = str(uuid.uuid4())
             phase_dir = output / phase
             phase_dir.mkdir()
@@ -587,6 +657,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             verify_payload(acquisition["module_path"], manifest["payload"])
             result["optional_checks"] = {phase: {name: status for name, status in result["phases"][phase]["checks"].items()
                                                  if name not in manifest["required_checks"]} for phase in ("save", "restore")}
+            if persistence:
+                run_edited_restore(runtime_case, host_receipt, executable, acquisition, output, timeout, result, reports)
             result["status"] = "PASS"
     except (QualificationError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         result["status"] = "FAIL"
