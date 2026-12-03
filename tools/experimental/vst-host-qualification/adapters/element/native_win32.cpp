@@ -144,14 +144,25 @@ void pointerContext(HWND h,const char* phase) {
              <<" actual_left_down="<<((GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0)
              <<" capture_owned="<<(GetCapture()==h)<<" focus_owned="<<(GetFocus()==h)<<"\n";
 }
-bool message(HWND h,UINT code,WPARAM w,LPARAM l) {
+struct MessageReceipt {
+    UINT code; ULONGLONG begin, end; bool sent, captureOwned, focusOwned;
+};
+// Capture return-time facts in memory; defer output until the paired release.
+MessageReceipt sendMessage(HWND h,UINT code,WPARAM w,LPARAM l) {
     DWORD_PTR ignored=0;
     const auto start=GetTickCount64();
     const bool sent=SendMessageTimeoutW(h,code,w,l,SMTO_ABORTIFHUNG|SMTO_BLOCK,500,&ignored)!=0;
-    std::cerr<<"[mhac-win32-diag] message="<<code<<" child="<<ident(h)
-             <<" begin_ms="<<start<<" end_ms="<<GetTickCount64()<<" sent="<<sent
-             <<" capture_owned="<<(GetCapture()==h)<<" focus_owned="<<(GetFocus()==h)<<"\n";
-    return sent;
+    return {code,start,GetTickCount64(),sent,GetCapture()==h,GetFocus()==h};
+}
+void reportMessage(HWND h,const MessageReceipt& m) {
+    std::cerr<<"[mhac-win32-diag] message="<<m.code<<" child="<<ident(h)
+             <<" begin_ms="<<m.begin<<" end_ms="<<m.end<<" sent="<<m.sent
+             <<" capture_owned="<<m.captureOwned<<" focus_owned="<<m.focusOwned<<"\n";
+}
+bool message(HWND h,UINT code,WPARAM w,LPARAM l) {
+    const auto receipt=sendMessage(h,code,w,l);
+    reportMessage(h,receipt);
+    return receipt.sent;
 }
 }
 Target discover(std::uintptr_t peer,int width,int height,bool detail) {
@@ -257,7 +268,7 @@ bool hover(const Target& t,int x,int y,const std::function<void(int)>& pump) {
     pump(400);
     return stable(t) && exposed(t,x,y) && GetCapture()!=h;
 }
-bool click(const Target& t,int x,int y,const std::function<void(int)>& pump,const std::string& tracePrefix) {
+bool click(const Target& t,int x,int y,const std::function<void(int)>& pump) {
     if(!stable(t)||x<0||y<0||x>=t.width||y>=t.height||!exposed(t,x,y))return false;
     const HWND h=hwnd(t.window);
     const LPARAM pos=MAKELPARAM(x,y);
@@ -272,22 +283,22 @@ bool click(const Target& t,int x,int y,const std::function<void(int)>& pump,cons
     pump(40);
     if(!stable(t)||!exposed(t,x,y))return false;
     pointerContext(h,"before_down");
-    if(!message(h,WM_LBUTTONDOWN,MK_LBUTTON,pos))return false;
-    pointerContext(h,"after_down");
-    // Diagnostic capture must not suppress the existing release.
-    const auto specimen=[&](const char* phase) {
-        bool ok=false;
-        try { ok=capture(t,tracePrefix+phase+".ppm"); } catch(...) { ok=false; }
-        std::cerr<<"[mhac-win32-press] specimen="<<phase<<" ok="<<ok<<" ms="<<GetTickCount64()<<"\n";
-    };
-    specimen("-down");
-    pump(40);
-    pointerContext(h,"before_up");
-    specimen("-pre-up");
-    const bool released=owned(h)&&IsChild(hwnd(t.peer),h)&&message(h,WM_LBUTTONUP,0,pos);
+    // C29 observed an outside-button WM_MOUSEMOVE dequeued during the
+    // explicit mid-press pump. Keep the pair contiguous: no explicit pump,
+    // screenshot, stream output, queue filtering or cursor movement here.
+    const auto down=sendMessage(h,WM_LBUTTONDOWN,MK_LBUTTON,pos);
+    const bool canRelease=(down.sent || down.captureOwned) && owned(h) &&
+        IsChild(hwnd(t.peer),h) && GetWindowThreadProcessId(h,nullptr)==GetCurrentThreadId();
+    MessageReceipt up{};
+    if(canRelease)up=sendMessage(h,WM_LBUTTONUP,0,pos);
+    const bool released=canRelease && up.sent;
+    reportMessage(h,down);
+    if(canRelease)reportMessage(h,up);
+    std::cerr<<"[mhac-win32-press] paired_no_explicit_pump=1 release_attempted="<<canRelease
+             <<" down_sent="<<down.sent<<"\n";
     pointerContext(h,"after_up");
     pump(40);
     std::cerr<<"[mhac-native-input] WINMSG button child="<<t.window<<" local="<<x<<","<<y<<" released="<<released<<"\n";
-    return released && stable(t) && GetCapture()!=h;
+    return down.sent && released && stable(t) && GetCapture()!=h;
 }
 }

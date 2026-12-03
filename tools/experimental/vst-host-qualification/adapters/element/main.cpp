@@ -366,7 +366,7 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
 #if JUCE_WINDOWS
         preparePointer(392,709,before,"edit_hover_start","native-edit-ready.vstpreset","native-edit-ready.ppm");
         observe("edit_click_start");
-        const bool hingeReleased=mhac_native::click(target,392,709,pump,dir.getChildFile("native-edit-press").getFullPathName().toStdString());
+        const bool hingeReleased=mhac_native::click(target,392,709,pump);
         observe("edit_click_end");
         put(witness,"windows_postclick_capture",captureFile("native-postclick.ppm"));
         require(hingeReleased,"Hinge Hocket native click refused");
@@ -387,7 +387,7 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
 #if JUCE_WINDOWS
         preparePointer(477,129,edited,"undo_hover_start","native-undo-ready.vstpreset","native-undo-ready.ppm");
         observe("undo_click_start");
-        require(mhac_native::click(target,477,129,pump,dir.getChildFile("native-undo-press").getFullPathName().toStdString()),"Undo native click refused");
+        require(mhac_native::click(target,477,129,pump),"Undo native click refused");
         observe("undo_click_end");
 #else
         require(mhac_native::click(target,477,129,pump),"Undo native click refused");
