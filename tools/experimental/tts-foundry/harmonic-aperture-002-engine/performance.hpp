@@ -1,6 +1,8 @@
 #pragma once
 #include "aperture_polyphoneme.hpp"
 #include <cstdint>
+#include <functional>
+#include <type_traits>
 
 namespace mhac::tts::aperture_engine {
 // Audio-owned targets. Separate lanes are merged at the same sample offset,
@@ -71,7 +73,38 @@ public:
     // Syntactically valid but unfulfilled events are counted, not rolled back.
     bool render(foundry3::Stereo* out,unsigned frames,Queue colour={},Queue opening={},
                 EventQueue notes={},EventReport* report=nullptr) noexcept {
-        if(!engine_.generation()||frames>8192||(frames&&!out)||!valid(colour,frames)||!valid(opening,frames)||!valid_events(notes,frames))return false;
+        if(frames&&!out)return false;
+        return render_to(frames,colour,opening,notes,report,[out](unsigned f,foundry3::Stereo s) noexcept {out[f]=s;});
+    }
+    // Host-neutral planar stereo boundary. Valid caller-owned spans must hold
+    // frames samples each; queues/report/flags must not alias either span.
+    // Silence bits describe the converted samples, not voice activity or tails.
+    // Zero-frame flush accepts null spans and reports both channels empty.
+    template<class T>
+    bool render_planar(T* left,T* right,unsigned frames,Queue colour={},Queue opening={},
+                       EventQueue notes={},EventReport* report=nullptr,
+                       std::uint64_t* silence=nullptr) noexcept {
+        static_assert(std::is_same_v<T,float>||std::is_same_v<T,double>);
+        if(frames>8192)return false;
+        if(frames){
+            if(!left||!right)return false;
+            std::less<const T*> less;
+            if(less(left,right+frames)&&less(right,left+frames))return false;
+        }
+        std::uint64_t flags=3;
+        const bool ok=render_to(frames,colour,opening,notes,report,[&](unsigned f,foundry3::Stereo s) noexcept {
+            left[f]=static_cast<T>(s.l);right[f]=static_cast<T>(s.r);
+            if(left[f]!=T(0))flags&=~std::uint64_t(1);
+            if(right[f]!=T(0))flags&=~std::uint64_t(2);
+        });
+        if(ok&&silence)*silence=flags;
+        return ok;
+    }
+private:
+    template<class Write>
+    bool render_to(unsigned frames,Queue colour,Queue opening,EventQueue notes,
+                   EventReport* report,Write write) noexcept {
+        if(!engine_.generation()||frames>8192||!valid(colour,frames)||!valid(opening,frames)||!valid_events(notes,frames))return false;
         unsigned c=0,o=0,n=0;
         EventReport result{};
         for(unsigned f=0;f<(frames?frames:1);++f){
@@ -90,7 +123,7 @@ public:
                 }
                 if(accepted)++result.accepted;else ++result.refused;
             }
-            if(frames)out[f]=engine_.tick();
+            if(frames)write(f,engine_.tick());
         }
         if(report)*report=result;
         return true;
