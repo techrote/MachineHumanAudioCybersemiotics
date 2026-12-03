@@ -121,6 +121,12 @@ jobs:
             test "$(git config --type=bool --get core.longpaths)" = true || exit 1
           fi
           python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+      - name: Preflight actual Windows editor desktop before expensive build
+        id: desktop
+        if: runner.os == 'Windows' && matrix.host == 'element' && inputs.element_windows_editor_only
+        run: |
+          python tools/experimental/vst-host-qualification/orchestration/windows_editor_desktop.py --self-test
+          python tools/experimental/vst-host-qualification/orchestration/windows_editor_desktop.py --output host-evidence/windows-editor-desktop.json
       - name: MSVC x64 environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, resolved 2026-11-29
@@ -202,7 +208,7 @@ jobs:
             python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
           fi
       - name: Actual extracted-module hosting and fresh-process restoration
-        if: always() && steps.infrastructure.outcome == 'success'
+        if: always() && steps.infrastructure.outcome == 'success' && (!inputs.element_windows_editor_only || steps.desktop.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: '1'
