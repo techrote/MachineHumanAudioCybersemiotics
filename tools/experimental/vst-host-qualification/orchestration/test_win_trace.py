@@ -1,5 +1,7 @@
 import unittest
 from win_trace import verify_trace
+from campaign import case_output_name
+from native_editor_windows import CASE
 WITNESS=dict(native_peer=100,native_child=300,root_x=4,root_y=5)
 LOG="""[mhac-vst3-editor] setFrame.before this=000000000000AA00
 [mhac-vst3-editor] setFrame.after this=000000000000AA00 result=0
@@ -15,6 +17,13 @@ LOG="""[mhac-vst3-editor] setFrame.before this=000000000000AA00
 [mhac-vst3-editor] clearFrame.after this=000000000000AA00 result=0
 """
 class NativeWindowsTraceTests(unittest.TestCase):
+    def test_short_case_output_name(self):
+        manifest = {'case_id': CASE, 'platform': 'windows-x64'}
+        self.assertEqual(case_output_name(manifest, 'element'), 'r14-pp-win-ed')
+        self.assertEqual(manifest['case_id'], CASE)
+        self.assertEqual(case_output_name(manifest, 'bespoke'), CASE)
+        self.assertEqual(case_output_name(dict(manifest, platform='linux-x86_64'), 'element'), CASE)
+        self.assertEqual(case_output_name(dict(manifest, case_id='other'), 'element'), 'other')
     def test_valid(self):
         self.assertEqual(verify_trace(LOG,WITNESS),['setFrame','attached','removed','clearFrame'])
     def test_queries(self):

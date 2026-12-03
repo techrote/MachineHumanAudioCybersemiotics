@@ -7,6 +7,17 @@ import sys
 
 from common import QualificationError, confined, load_json, require, write_json
 from run import ROOT, run_case, write_junit
+from native_editor_windows import CASE as WINDOWS_EDITOR_CASE
+
+
+def case_output_name(manifest, host):
+    # Campaign 22 scanned the correct module but could not instantiate it.
+    # Keep the case identity and all payload pins, vary only the filesystem
+    # prefix for this diagnostic; the previous passing core path was shorter.
+    if (host == "element" and manifest["platform"] == "windows-x64"
+            and manifest["case_id"] == WINDOWS_EDITOR_CASE):
+        return "r14-pp-win-ed"
+    return manifest["case_id"]
 
 
 def main():
@@ -40,11 +51,13 @@ def main():
             if args.case:
                 manifests = [m for m in manifests if m["case_id"] == args.case]
                 require(len(manifests) == 1, "target case absent/duplicated in reviewed campaign")
-            for manifest in manifests:
+            names = [case_output_name(m, args.host) for m in manifests]
+            require(len(set(names)) == len(names), "campaign output directory collision")
+            for manifest, name in zip(manifests, names):
                 require(manifest["platform"] == args.platform, "campaign platform/substitution mismatch")
-                result = run_case(manifest, args.host, host, args.output / manifest["case_id"])
+                result = run_case(manifest, args.host, host, args.output / name)
                 summary["cases"].append({"case_id": result["case_id"], "status": result["status"],
-                                         "reason": result.get("reason"), "result": f"{result['case_id']}/result.json"})
+                                         "reason": result.get("reason"), "result": f"{name}/result.json"})
             statuses = {case["status"] for case in summary["cases"]}
             summary["status"] = "FAIL" if "FAIL" in statuses else "BLOCKED" if statuses & {"BLOCKED", "SKIP"} else "PASS"
         write_json(args.output / "campaign.json", summary)

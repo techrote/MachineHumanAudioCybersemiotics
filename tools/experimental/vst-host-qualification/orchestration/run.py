@@ -539,7 +539,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require(not process["timed_out"], f"{phase} host exceeded timeout")
             require(report_path.is_file(), f"{phase} host produced no report (exit {process['returncode']})")
             report = load_json(report_path)
-            if host == "element" and runtime_case["case_id"] in (NATIVE_EDITOR_CASE, WINDOWS_EDITOR_CASE):
+            if (host == "element" and runtime_case["case_id"] in (NATIVE_EDITOR_CASE, WINDOWS_EDITOR_CASE)
+                    and (runtime_case["case_id"] != WINDOWS_EDITOR_CASE or report["status"] == "PASS")):
                 # Preserve the raw adapter report; admit the exact editor subgate only
                 # after the real process and independent phase-local evidence agree.
                 require_adapter_exit(host, report["status"], process["returncode"], phase)
@@ -563,6 +564,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             if verified["status"] != "PASS":
                 result["status"] = verified["status"]
                 result["reason"] = f"{phase} application integration is {verified['status']}"
+                if runtime_case["case_id"] == WINDOWS_EDITOR_CASE and isinstance(report.get("error"), str):
+                    result["reason"] += ": " + report["error"]
                 break
         else:
             require(result["phases"]["save"]["native_session_sha256"] == result["phases"]["restore"]["native_session_sha256"], "native project bytes changed during restore")
