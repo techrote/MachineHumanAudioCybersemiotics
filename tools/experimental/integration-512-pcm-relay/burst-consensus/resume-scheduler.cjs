@@ -7,11 +7,11 @@ const donor='6741e1ed0e76b245951e51885e35362a97bc7dd0',schema='mhac-requester-re
 const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 function prepare(root,dest){const b=fs.readFileSync(path.join(__dirname,'requester-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex'),donor);return m.prepare(root,dest);}
 function validate(c){assert(c&&cases.includes(c.name)&&['base','fine'].includes(c.mode)&&[1,2].includes(c.source),'invalid scenario/mode/source');}
-function start(dest,pins,c,checkpoint=null){validate(c);const config={name:c.name,mode:c.mode,source:c.source},s=m.session(dest,c.name,c.mode,c.source),steps=[],views=[];
+function start(dest,pins,c,checkpoint=null,sessionFactory=m.session){validate(c);const config={name:c.name,mode:c.mode,source:c.source},s=sessionFactory(dest,c.name,c.mode,c.source),steps=[],views=[];
   function step(p){assert(s.view()&&choices.includes(p),'invalid or finished step');const v=s.view();s.step(p);views.push(v);steps.push(p);return s.view();}
   function snapshot(){assert(s.view(),'completed sessions are not checkpoints');return {schema,donor,pins:structuredClone(pins),config:{...config},steps:[...steps],observationDigest:digest([...views,s.view()])};}
   if(checkpoint!==null){assert.equal(checkpoint.schema,schema);assert.equal(checkpoint.donor,donor);assert.deepEqual(checkpoint.pins,pins);assert.deepEqual(checkpoint.config,config);assert(Array.isArray(checkpoint.steps)&&checkpoint.steps.length<10&&checkpoint.steps.every(p=>choices.includes(p)),'invalid checkpoint prefix');for(const p of checkpoint.steps)step(p);assert.deepEqual(checkpoint,snapshot(),'checkpoint replay mismatch');}
-  return {view:()=>s.view(),step,snapshot,finish:()=>s.finish()};
+  return {view:()=>s.view(),step,snapshot,finish:()=>s.finish(),...(s.slotCount?{slotCount:()=>s.slotCount(),slotWav:i=>s.slotWav(i)}:{})};
 }
 function load(file){const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NONBLOCK||0));try{assert(fs.fstatSync(fd).isFile(),'checkpoint must be a regular file');const b=Buffer.alloc(8193);let n=0;while(n<b.length){const k=fs.readSync(fd,b,n,b.length-n,null);if(!k)break;n+=k;}assert(n<=8192,'checkpoint exceeds 8 KiB');return JSON.parse(b.subarray(0,n).toString('utf8'));}finally{fs.closeSync(fd);}}
 function persist(file,s){fs.writeFileSync(file,JSON.stringify(s.snapshot(),null,2)+'\n',{flag:'wx'});}
