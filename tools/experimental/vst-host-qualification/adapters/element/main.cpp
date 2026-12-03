@@ -296,64 +296,67 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
         const auto callbacks=observedProcessCalls.load();
         const auto before=authoredComponent(instance,dir.getChildFile("native-before.vstpreset"));
 #if JUCE_WINDOWS
-        // An adverse input diagnostic, not an alternative acceptance path. The
-        // lane-detail label is outside the clicked controls and is selected from
-        // the exact r14 UI definition (origin 20,530; size 1000x23).
+        // Adverse-only: C26 demonstrated reversible UI-only lane selection.
+        // A second identical authored-button click can expose a pending receipt.
         const auto captureFile=[&](const char* name) {
             return mhac_native::capture(target,dir.getChildFile(name).getFullPathName().toStdString());
         };
-        const auto detailDifference=[&](const char* first,const char* second) {
+        const auto statusDifference=[&](const char* first,const char* second) {
             MemoryBlock a,b;
             const char header[]="P6\n1040 745\n255\n";
             constexpr size_t offset=sizeof(header)-1, expected=offset+1040*745*3;
             require(dir.getChildFile(first).loadFileAsData(a) && dir.getChildFile(second).loadFileAsData(b)
                     && a.getSize()==expected && b.getSize()==expected
                     && std::memcmp(a.getData(),header,offset)==0 && std::memcmp(b.getData(),header,offset)==0,
-                    "Invalid lane diagnostic PPM");
+                    "Invalid pending-receipt diagnostic PPM");
             const auto* ap=static_cast<const unsigned char*>(a.getData());
             const auto* bp=static_cast<const unsigned char*>(b.getData());
             int changed=0;
-            for(int y=532;y<551;++y)for(int x=22;x<1018;++x) {
+            // Interior of producer status strip (20,248)-(1020,270).
+            for(int y=250;y<269;++y)for(int x=22;x<1018;++x) {
                 const size_t at=offset+3*(y*1040+x);
                 if(std::memcmp(ap+at,bp+at,3)!=0)++changed;
             }
             return changed;
         };
         const auto diagnoseUnchangedEdit=[&]() {
-            // Only reached after the required Hinge Hocket edit has already
-            // failed without changing any component bytes. Still fail that gate.
+            // No retry acceptance: waitEdit still checks its original snapshot.
             auto diagnostic=object();
             put(diagnostic,"status","INCONCLUSIVE");
             try {
-                require(captureFile("native-lane-initial.ppm"),"Lane diagnostic baseline capture failed");
-                // Source-locked rows 2 and 1: UI-only selection, no author command.
-                const bool selected=mhac_native::click(target,61,325,pump);
+                require(captureFile("native-receipt-before.ppm"),"Receipt diagnostic baseline capture failed");
+                const auto baseline=authoredComponent(instance,dir.getChildFile("native-receipt-before.vstpreset"));
+                put(diagnostic,"baseline_generation",(int64)generation(baseline));
+                require(baseline==before && observedProcessCalls.load()==callbacks,
+                        "Original edit or callbacks changed before second click; no retry performed");
+                const bool released=mhac_native::click(target,392,709,pump);
+                put(diagnostic,"second_click_released",released);
                 pump(400);
-                const bool selectedImage=captureFile("native-lane-selected.ppm");
-                const auto selectedState=authoredComponent(instance,dir.getChildFile("native-lane-selected.vstpreset"));
-                const bool restored=mhac_native::click(target,61,294,pump);
-                pump(400);
-                const bool restoredImage=captureFile("native-lane-restored.ppm");
-                const auto restoredState=authoredComponent(instance,dir.getChildFile("native-lane-restored.vstpreset"));
-                put(diagnostic,"selection_released",selected);
-                put(diagnostic,"restoration_released",restored);
-                put(diagnostic,"selection_pixels",selectedImage);
-                put(diagnostic,"restoration_pixels",restoredImage);
-                const bool unchanged=selectedState==before && restoredState==before
+                const bool earlyImage=captureFile("native-receipt-early.ppm");
+                const auto early=authoredComponent(instance,dir.getChildFile("native-receipt-early.vstpreset"));
+                pump(1600);
+                const bool finalImage=captureFile("native-receipt-settled.ppm");
+                const auto settled=authoredComponent(instance,dir.getChildFile("native-receipt-settled.vstpreset"));
+                put(diagnostic,"early_pixels",earlyImage);
+                put(diagnostic,"settled_pixels",finalImage);
+                put(diagnostic,"early_generation",(int64)generation(early));
+                put(diagnostic,"settled_generation",(int64)generation(settled));
+                const bool unchanged=early==before && settled==before
                                      && observedProcessCalls.load()==callbacks;
                 put(diagnostic,"component_and_callbacks_unchanged",unchanged);
-                if(selectedImage && restoredImage) {
-                    const int changed=detailDifference("native-lane-initial.ppm","native-lane-selected.ppm");
-                    const int residual=detailDifference("native-lane-initial.ppm","native-lane-restored.ppm");
-                    put(diagnostic,"selected_detail_pixels_changed",changed);
-                    put(diagnostic,"restored_detail_pixels_changed",residual);
-                    if(selected && restored && unchanged && changed>0 && residual==0)
-                        put(diagnostic,"status","REVERSIBLE_VISUAL_CHANGE_OBSERVED");
-                    else if(selected && restored && unchanged && changed==0 && residual==0)
-                        put(diagnostic,"status","NO_DETAIL_PIXEL_CHANGE_OBSERVED");
+                if(earlyImage && finalImage) {
+                    const int earlyChanged=statusDifference("native-receipt-before.ppm","native-receipt-early.ppm");
+                    const int settledChanged=statusDifference("native-receipt-before.ppm","native-receipt-settled.ppm");
+                    put(diagnostic,"early_status_pixels_changed",earlyChanged);
+                    put(diagnostic,"settled_status_pixels_changed",settledChanged);
+                    // A pixel difference does not identify the status text.
+                    if(released && unchanged && (earlyChanged>0 || settledChanged>0))
+                        put(diagnostic,"status","STATUS_VISUAL_CHANGE_OBSERVED");
+                    else if(released && unchanged && earlyChanged==0 && settledChanged==0)
+                        put(diagnostic,"status","NO_STATUS_VISUAL_CHANGE_OBSERVED");
                 }
             } catch(const std::exception& e) { put(diagnostic,"detail",String(e.what())); }
-            put(witness,"windows_adverse_lane_diagnostic",diagnostic);
+            put(witness,"windows_adverse_receipt_diagnostic",diagnostic);
         };
         put(witness,"before_generation",(int64)generation(before));
 #endif
