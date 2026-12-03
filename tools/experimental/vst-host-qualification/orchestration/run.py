@@ -22,6 +22,7 @@ from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bou
 from diagnostics import collect_bespoke_crash_text
 from native_editor import CASE as NATIVE_EDITOR_CASE, verify_native_editor
 import preset_import
+import preset_cache_trace
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
                                verify_runtime_libraries)
 
@@ -564,6 +565,7 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
             if authored and verified["status"] == "PASS":
                 preset_evidence = preset_import.verify_phase(runtime_case, phase, phase_dir, preset_path, report)
+                preset_evidence["cache_trace"] = preset_cache_trace.verify_file(phase_dir / "process.log", phase)
                 write_json(phase_dir / "preset-import-verification.json", preset_evidence)
                 verified["authored_preset"] = preset_evidence
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
