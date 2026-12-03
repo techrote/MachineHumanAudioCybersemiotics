@@ -58,7 +58,8 @@ public:
     tresult PLUGIN_API process(ProcessData& d) override {
         if(!active_||d.numSamples<0||d.numSamples>processSetup.maxSamplesPerBlock||d.numInputs!=0||d.numOutputs<0||d.numOutputs>1||
            (d.numOutputs&&!d.outputs)||(d.numSamples&&d.numOutputs!=1)||canProcessSampleSize(d.symbolicSampleSize)!=kResultTrue)return kResultFalse;
-        if(d.numOutputs&&d.outputs[0].numChannels!=2)return kResultFalse;
+        if(d.numOutputs&&d.outputs[0].numChannels!=2&&
+           !(d.numSamples==0&&d.outputs[0].numChannels==0))return kResultFalse;
         ap::Queue c{},o{};bool seenC=false,seenO=false;
         if(auto* changes=d.inputParameterChanges){
             int32 n=changes->getParameterCount();if(n<0||n>int32(ap::hostLimit))return kResultFalse;
@@ -91,7 +92,7 @@ public:
             if(d.symbolicSampleSize==kSample32){auto** b=bus.channelBuffers32;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
             else {auto** b=bus.channelBuffers64;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
         }
-        if(ok&&d.numOutputs)d.outputs[0].silenceFlags=flags;
+        if(ok&&d.numOutputs)d.outputs[0].silenceFlags=d.outputs[0].numChannels==0?0:flags;
         return ok?kResultOk:kResultFalse;
     }
 };
