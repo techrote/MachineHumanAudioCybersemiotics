@@ -7,6 +7,16 @@ namespace mhac::tts::aperture_engine {
 // last point wins within each lane, then one coherent donor update is issued.
 struct Point { unsigned offset; double value; };
 struct Queue { const Point* points=nullptr; unsigned count=0; };
+enum class EventKind : std::uint8_t { On, Off, Pressure, AllOff };
+struct Event {
+    unsigned offset=0;
+    EventKind kind=EventKind::Off;
+    foundry3::Identity key{};
+    unsigned lane=0;
+    double value=0,elapsed=0,cents=0;
+};
+struct EventQueue { const Event* events=nullptr; unsigned count=0; };
+struct EventReport { unsigned accepted=0,refused=0,pressure_voices=0; };
 class Performance {
     foundry3::AperturePolyphoneme engine_{};
     double colour_=0,opening_=.5;
@@ -16,6 +26,26 @@ class Performance {
             const auto& p=q.points[i];
             if(p.offset>=(frames?frames:1)||!foundry3::in(p.value,0,1)||
                (i&&p.offset<q.points[i-1].offset))return false;
+        }
+        return true;
+    }
+    bool valid_events(EventQueue q,unsigned frames) const noexcept {
+        if(q.count>8192||(q.count&&(!q.events||!frames)))return false;
+        for(unsigned i=0;i<q.count;++i){
+            const auto& e=q.events[i];
+            if(e.offset>=frames||(i&&e.offset<q.events[i-1].offset))return false;
+            switch(e.kind){
+            case EventKind::On:
+                if(!e.key.valid()||e.lane>=engine_.lane_count()||!foundry3::in(e.value,0,1)||
+                   !std::isfinite(e.elapsed)||e.elapsed<0||!std::isfinite(e.cents))return false;
+                break;
+            case EventKind::Off: if(!e.key.valid())return false;break;
+            case EventKind::Pressure:
+                if(!e.key.valid()||e.key.internal||!foundry3::in(e.value,0,1))return false;
+                break;
+            case EventKind::AllOff:break;
+            default:return false;
+            }
         }
         return true;
     }
@@ -37,17 +67,32 @@ public:
     unsigned active()const noexcept{return engine_.active();}
     // No mutation (including output) on malformed input. A zero-frame call
     // flushes targets but advances neither ramps nor oscillator time.
-    // Queue memory and output must be disjoint and externally serialized.
-    bool render(foundry3::Stereo* out,unsigned frames,Queue colour={},Queue opening={}) noexcept {
-        if(!engine_.generation()||frames>8192||(frames&&!out)||!valid(colour,frames)||!valid(opening,frames))return false;
-        unsigned c=0,o=0;
+    // All queues, report and output must be disjoint and externally serialized.
+    // Syntactically valid but unfulfilled events are counted, not rolled back.
+    bool render(foundry3::Stereo* out,unsigned frames,Queue colour={},Queue opening={},
+                EventQueue notes={},EventReport* report=nullptr) noexcept {
+        if(!engine_.generation()||frames>8192||(frames&&!out)||!valid(colour,frames)||!valid(opening,frames)||!valid_events(notes,frames))return false;
+        unsigned c=0,o=0,n=0;
+        EventReport result{};
         for(unsigned f=0;f<(frames?frames:1);++f){
             bool changed=false;
             while(c<colour.count&&colour.points[c].offset==f){colour_=colour.points[c++].value;changed=true;}
             while(o<opening.count&&opening.points[o].offset==f){opening_=opening.points[o++].value;changed=true;}
             if(changed)engine_.set_aperture(colour_,opening_);
+            // Controls first, then events in caller order, then the sample.
+            while(n<notes.count&&notes.events[n].offset==f){
+                const auto& e=notes.events[n++];bool accepted=false;
+                switch(e.kind){
+                case EventKind::On:accepted=note_on(e.key,e.lane,e.value,e.elapsed,e.cents);break;
+                case EventKind::Off:accepted=note_off(e.key);break;
+                case EventKind::Pressure:{const unsigned voices=note_pressure(e.key,e.value);result.pressure_voices+=voices;accepted=voices!=0;break;}
+                case EventKind::AllOff:all_notes_off();accepted=true;break;
+                }
+                if(accepted)++result.accepted;else ++result.refused;
+            }
             if(frames)out[f]=engine_.tick();
         }
+        if(report)*report=result;
         return true;
     }
 };
