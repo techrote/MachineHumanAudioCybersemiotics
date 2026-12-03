@@ -20,6 +20,7 @@ class Processor final:public AudioEffect {
     ap::HostBridge bridge_{};
     std::array<ap::Point,ap::hostLimit> colour_{},opening_{};
     std::array<ap::Event,ap::hostLimit> notes_{};
+    std::array<Sample32,8192> discardL_{},discardR_{};
     bool configured_=false,active_=false;
 public:
     Processor(){setControllerClass(controllerID);}
@@ -88,7 +89,13 @@ public:
         ap::EventQueue q{notes_.data(),count};std::uint64_t flags=0;bool ok=false;
         if(!d.numSamples)ok=bridge_.process<Sample32>(nullptr,nullptr,0,c,o,q,nullptr,&flags);
         else {
-            auto& bus=d.outputs[0];auto* info=getAudioOutput(0);if(!info||!info->isActive())return kResultFalse;
+            auto& bus=d.outputs[0];auto* info=getAudioOutput(0);if(!info)return kResultFalse;
+            if(!info->isActive()){
+                if(d.symbolicSampleSize==kSample32?!bus.channelBuffers32:!bus.channelBuffers64)return kResultFalse;
+                ok=bridge_.process(discardL_.data(),discardR_.data(),unsigned(d.numSamples),c,o,q);
+                flags=0; // no host samples written; no silence assertion
+            }
+            else
             if(d.symbolicSampleSize==kSample32){auto** b=bus.channelBuffers32;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
             else {auto** b=bus.channelBuffers64;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
         }
