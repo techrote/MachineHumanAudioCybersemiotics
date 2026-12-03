@@ -1,0 +1,359 @@
+{
+  "artifact": {
+    "id": 15622295342,
+    "name": "MHAC-VST3-Windows-x64",
+    "run_id": 46908722758,
+    "sha256": "741eabdfebc44c391cf2a3cd4316c34419b31dff198e9fa20ff13aece6a5d2bf",
+    "inner_archive": {
+      "path": "MHAC-VST3-Windows-x64.zip",
+      "sha256": "4b0b47904aeede25b623f092ee4f6917cf01e0ecf9b199ea53497275ea69bffc"
+    }
+  },
+  "block_size": 256,
+  "bundle_path": "MHACLogos.vst3",
+  "case_id": "r14-logos-windows-x64-core-48k-256",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "instrumented_application": true,
+    "authored_score_editing": false,
+    "standard_preset_import": false,
+    "stopped_host_edit_fidelity": false,
+    "transient_dsp_continuation": false,
+    "full_note_ownership": false,
+    "custom_editor_native_attachment": false,
+    "multi_plugin_chain": false,
+    "stock_application": false,
+    "physical_owner_audition": false,
+    "source_default_phrase": true,
+    "manual_tract": false,
+    "automatic_articulation": false,
+    "controller_preset_bank_mutation": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "SKIP: core-only save/restore; separate editor case/process required.",
+  "exercise_editor": false,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.000001
+  },
+  "frame_count": 96000,
+  "hold_reason": "Exact #869 cumulative revision 14 distribution, for instrumented native core only. No promotion, release, stock-app, physical, authored-preset, stopped-save or editor acceptance.",
+  "identity_basis": {
+    "package": "Exact #869 archive 15622295342; local complete bundle identity audit",
+    "parameter_source_sha": "eb24e235858d27f6bf26e32f8932a4c60b808000",
+    "parameters_source": "tools/experimental/tts-foundry/vst-tts-foundry-001/logos_vst3.cpp",
+    "parameters_source_blob": "79020a26477712ea84f36da080e5920cec05894f",
+    "default_state": "Program 0 source-default phrase 'machine voice' in OneShot mode. Explicit parameter delivery may advance the phrase generation without changing its content. The LGC2 controller preset bank remains unedited; its four invalid/default slots must be inspected separately from LG02 component state.",
+    "parameter_identity_scope": "Source-derived expectations; actual native instance must verify. Platform-specific payload pins.",
+    "signal_bound_basis": "Existing frozen M5 core fixture thresholds retained as requirements, not observed r14 results."
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "module_binary": "Contents/x86_64-win/MHACLogos.vst3",
+  "negative_controls": [
+    {
+      "kind": "missing-module",
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "rationale": "Exact MHAC LOGOS r14 windows-x64: missing-module must refuse at discovery; no substitution or default recovery."
+    },
+    {
+      "kind": "wrong-class",
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "rationale": "Exact MHAC LOGOS r14 windows-x64: wrong-class must refuse at identity; no substitution or default recovery."
+    },
+    {
+      "kind": "malformed-state",
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "rationale": "Exact MHAC LOGOS r14 windows-x64: malformed-state must refuse at state; no substitution or default recovery."
+    },
+    {
+      "kind": "no-signal",
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "rationale": "MIDI-triggered MHAC LOGOS must exceed the RMS floor; removing driving notes and automation must fail."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "2100",
+      "value": 0.5
+    },
+    {
+      "id": "2101",
+      "value": 0.25
+    },
+    {
+      "id": "2102",
+      "value": 0
+    },
+    {
+      "id": "2103",
+      "value": 0.5
+    },
+    {
+      "id": "2104",
+      "value": 0.65
+    },
+    {
+      "id": "2105",
+      "value": 0
+    },
+    {
+      "id": "2106",
+      "value": 0.5
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+    "Contents/Resources/logos.uidesc": "71110118b551c71b6ccba0c20d258d88d24ad3961240f99e8cfa7c9292efeecc",
+    "Contents/Resources/moduleinfo.json": "b0d6d01e1e9eb612d59329bac443481f4d83f216eb843cdc05502a81f2ef840f",
+    "Contents/x86_64-win/MHACLogos.vst3": "83e680b32575f134b0e78cb6c18cbfefafd156e3697a82e6ec13625e9456ebc3",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "class_id": "E3B14C6F32DA44F1A221D9836F4AC587",
+    "controller_id": "8D4750C2B91E4F36A3F7C0125EDE2B9A",
+    "name": "MHAC LOGOS",
+    "parameters": [
+      {
+        "id": "2100",
+        "name": "Pitch (-24..24 st)"
+      },
+      {
+        "id": "2101",
+        "name": "Speech rate"
+      },
+      {
+        "id": "2102",
+        "name": "Whisper"
+      },
+      {
+        "id": "2103",
+        "name": "Formant shift"
+      },
+      {
+        "id": "2104",
+        "name": "Articulation"
+      },
+      {
+        "id": "2105",
+        "name": "Phrase program"
+      },
+      {
+        "id": "2106",
+        "name": "Gain"
+      }
+    ],
+    "type": "instrument"
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "eb24e235858d27f6bf26e32f8932a4c60b808000",
+    "tree": "2b1ac9bada062fd06e093434de13f8bb7efaa308"
+  },
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "Observe initial and fresh-restored parameters before any callback. One declared silent-input processing block adopts parameters; verify ordered actual initial MIDI (Element empty, Bespoke 17 source-derived pressure messages). No reapplication, hidden warmup, stopped-edit or transient continuation credit. Program 0 source-default phrase 'machine voice' in OneShot mode. Explicit parameter delivery may advance the phrase generation without changing its content. The LGC2 controller preset bank remains unedited; its four invalid/default slots must be inspected separately from LG02 component state.",
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 1,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 1,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2106",
+      "type": "parameter",
+      "value": 0.4
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 1,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    }
+  ],
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}

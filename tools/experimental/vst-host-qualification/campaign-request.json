@@ -1,29 +1,24 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-001-m5-core-exact-final-collection",
-  "sequence": 11,
+  "campaign_id": "independent-hosts-001-r14-remaining-windows-core",
+  "sequence": 20,
   "disposition": "Draft/HOLD; instrumented application qualification only; no promotion",
   "platforms": {
     "linux-x86_64": {
-      "cases": [
-        "reporting/m5-final-intake/cases/m5-logos-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-articulum-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-polyphoneme-linux-x86_64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-semantic-voices-linux-x86_64-core-48k-256.json"
-      ]
+      "status": "BLOCKED",
+      "reason": "Outside this changed-binary Windows-only core witness; retain existing Linux evidence and #877 corrective campaign."
     },
     "windows-x64": {
       "cases": [
-        "reporting/m5-final-intake/cases/m5-logos-windows-x64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-articulum-windows-x64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-polyphoneme-windows-x64-core-48k-256.json",
-        "reporting/m5-final-intake/cases/m5-semantic-voices-windows-x64-core-48k-256.json"
+        "reporting/r14-host-intake/cases/r14-logos-windows-x64-core-48k-256.json",
+        "reporting/r14-host-intake/cases/r14-articulum-windows-x64-core-48k-256.json",
+        "reporting/r14-host-intake/cases/r14-semantic-voices-windows-x64-core-48k-256.json"
       ]
     }
   },
   "deferred": {
-    "editor": "Separate native process and exact-artifact editor lifecycle cases; no historical debugger failure transfer.",
-    "authored_presets": "Separate host import gate; not implied by default-phrase/native-project restoration.",
+    "editor": "No editor attempt; #858 independent single-fixture result retained; #846 corrective owner retained.",
+    "authored_presets": "Separate #877 corrective campaign; no preset import credit.",
     "stopped_save": "Historical #832/#842 evidence and correction retained, no reclassification.",
     "stock_application": "Separate stock host and owner listening witnesses; HOLD."
   }
