@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <cstring>
 #include <iostream>
+#include <functional>
 #include <stdexcept>
 #include <vector>
 #if JUCE_LINUX
@@ -216,6 +217,7 @@ var exerciseParameterEditor (AudioProcessorEditor& editor, AudioPluginInstance& 
     }
     return {};
 }
+using AfterNativeEdit = std::function<void(const std::vector<unsigned char>&)>;
 #if JUCE_LINUX || JUCE_WINDOWS
 // Read only the actual VST3 preset component chunk. Do not call author commands
 // or setState: the only mutation is real native input to the advertised view.
@@ -262,7 +264,7 @@ bool sameScore(const std::vector<unsigned char>& a,const std::vector<unsigned ch
     return a.size()==b.size() && std::memcmp(a.data(),b.data(),44)==0 &&
            std::memcmp(a.data()+48,b.data()+48,a.size()-48)==0;
 }
-var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,const File& dir)
+var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,const File& dir, const AfterNativeEdit& afterEdit)
 {
     auto witness=object();
 #if JUCE_WINDOWS
@@ -384,6 +386,8 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
         require(mhac_native::capture(target,dir.getChildFile("native-edited.ppm").getFullPathName().toStdString()),"Edited root capture missing");
         // Receipt and repaint may lag the component update; allow actual message dispatch.
         pump(400);
+        // Optional successor witness: persist the actual authored edit through the native host before undo.
+        if (afterEdit) afterEdit(edited);
 #if JUCE_WINDOWS
         preparePointer(477,129,edited,"undo_hover_start","native-undo-ready.vstpreset","native-undo-ready.ppm");
         observe("undo_click_start");
@@ -406,7 +410,7 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
 }
 #endif
 
-void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& spec, var& report, const File& outDir)
+void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& spec, var& report, const File& outDir, const AfterNativeEdit& afterEdit)
 {
     auto checks = field (report, "checks");
     if (! (bool) field (spec, "exercise_editor"))
@@ -440,7 +444,7 @@ void editorSmoke (const Node& node, AudioPluginInstance& instance, const var& sp
     if (custom && text(spec,"case_id")=="m5-polyphoneme-linux-x86_64-element-native-input-48k-256")
 #endif
     {
-        auto native = nativeAuthoredInput(window,instance,outDir);
+        auto native = nativeAuthoredInput(window,instance,outDir,afterEdit);
         put(report,"native_authored_input",native);
         // Keep aggregate editor BLOCKED until actual dispatch, attachment and teardown
         // are adjudicated from the new native campaign. No wrapper-only PASS.
@@ -587,6 +591,21 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     const auto outputDir = output.getParentDirectory(); require (outputDir.createDirectory().wasOk(), "Cannot create output directory");
     const auto sessionFile = File (text (spec, "native_session_path"));
     require (sessionFile.hasFileExtension ("els"), "Element native session must use .els extension");
+    const auto persistenceMode = text (spec, "post_edit_persistence_mode");
+    const bool captureEdited = persistenceMode == "capture", restoreEdited = persistenceMode == "restore";
+    require (persistenceMode.isEmpty() || captureEdited || restoreEdited, "Unknown post-edit persistence mode");
+    if (persistenceMode.isNotEmpty())
+    {
+#if JUCE_WINDOWS
+        require (text(spec,"case_id") == "r14-polyphoneme-windows-x64-element-native-input-48k-256"
+                 && ((captureEdited && phase == "save" && (bool) field(spec,"exercise_editor") && sessionFile.getFileName() == "audition.els")
+                     || (restoreEdited && phase == "restore" && !(bool) field(spec,"exercise_editor") && sessionFile.getFileName() == "edited.els")),
+                 "Post-edit persistence outside declared Windows Element phase");
+#else
+        require (false, "Post-edit persistence is Windows Element only");
+#endif
+    }
+    auto restorationWitness = object();
     const double sampleRate = field (spec, "sample_rate"); const int blockSize = field (spec, "block_size");
     require (sampleRate >= 8000 && sampleRate <= 192000 && blockSize > 0 && blockSize <= 8192, "Unsupported play configuration");
     const auto setupMode = text (spec, "state_setup");
@@ -695,6 +714,16 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     // fails before the later success assertions.
     put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
     if (phase == "restore") put (report, "topology", topology (graph));
+#if JUCE_WINDOWS
+    if (restoreEdited)
+    {
+        put(restorationWitness,"callbacks_before",(int64)observedProcessCalls.load());
+        put(report,"post_edit_restore",restorationWitness);
+        require(observedProcessCalls.load()==0 && observedProcessFrames.load()==0,
+                "Unexpected processing before edited-state observation");
+        authoredComponent(*instance,outputDir.getChildFile("restored-before.vstpreset"));
+    }
+#endif
     verifyParameters (*instance, spec, phase == "restore", report); pump();
     put (pluginReport, "parameters", parameters (*instance)); put (report, "plugin", pluginReport);
     put (report, "parameter_observation_phase", "before_render");
@@ -717,6 +746,15 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     require (graph.getNumNodes() == 5 && graph.getNumConnections() == expectedArcs, "Native graph topology mismatch");
     for (int i = 0; i < model.getNumNodes(); ++i) require (! model.getNode (i).isMissing(), "Session contains a placeholder");
     put (report, "topology", topology (graph)); pass (report, "topology", "Actual Element model/engine node and routing counts verified");
+#if JUCE_WINDOWS
+    if (restoreEdited)
+    {
+        put(restorationWitness,"callbacks_ready",(int64)observedProcessCalls.load());
+        require(observedProcessCalls.load()==0 && observedProcessFrames.load()==0,
+                "Unexpected processing during edited graph reconstruction");
+        authoredComponent(*instance,outputDir.getChildFile("restored-ready.vstpreset"));
+    }
+#endif
     if (activeStateSetup)
     {
         put (setupEvidence, "parameters_before", parameters (*instance));
@@ -760,6 +798,16 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         require (observedProcessCalls.load() == 0 && observedProcessFrames.load() == 0,
                  "Stopped-state scenario performed undeclared native graph processing before saving or primary rendering");
     }
+#if JUCE_WINDOWS
+    if (restoreEdited)
+    {
+        put(restorationWitness,"callbacks_after_setup",(int64)observedProcessCalls.load());
+        require(activeStateSetup && observedProcessCalls.load()==1 && observedProcessFrames.load()==(uint64_t)blockSize,
+                "Edited restoration must use exactly the declared silent setup callback");
+        authoredComponent(*instance,outputDir.getChildFile("restored-after-setup.vstpreset"));
+        put(restorationWitness,"status","OBSERVED");
+    }
+#endif
     if (phase == "save")
     {
         // Original cases save before any callback. Explicit active-state cases
@@ -813,7 +861,33 @@ void execute (const var& spec, const String& phase, var& report, const File& out
     put (report, "completion_state", "CORE_COMPLETE_EDITOR_PENDING");
     put (report, "error", "Incomplete host phase: core observations preserved; editor lifecycle and cleanup pending");
     require (output.replaceWithText (JSON::toString (report, true)), "Cannot preserve pre-editor failure checkpoint");
-    editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir);
+    AfterNativeEdit afterEdit;
+#if JUCE_WINDOWS
+    if (captureEdited)
+    {
+        afterEdit = [&] (const std::vector<unsigned char>& edited)
+        {
+            auto receipt = object();
+            put(report,"post_edit_capture",receipt);
+            const auto count = observedProcessCalls.load(), frames = observedProcessFrames.load();
+            put(receipt,"callbacks_before",(int64)count);
+            const auto editedFile = sessionFile.getSiblingFile("edited.els");
+            require(!editedFile.exists(),"Edited session destination already exists");
+            MemoryBlock original, after;
+            require(sessionFile.loadFileAsData(original),"Cannot read original native project");
+            manager.savePluginStates();
+            require(context.session()->writeToFile(editedFile),"Native post-edit session save failed");
+            require(sessionFile.loadFileAsData(after) && original == after,"Original native project changed during edited save");
+            const auto persisted = authoredComponent(*instance,outputDir.getChildFile("post-edit-saved.vstpreset"));
+            put(receipt,"callbacks_after",(int64)observedProcessCalls.load());
+            require(persisted==edited && observedProcessCalls.load()==count && observedProcessFrames.load()==frames,
+                    "Native session save changed authored component or performed unexpected processing");
+            put(receipt,"native_session_path",editedFile.getFullPathName());
+            put(receipt,"status","OBSERVED");
+        };
+    }
+#endif
+    editorSmoke (manager.getNodeModelForId (pluginNodeId), *instance, spec, report, outputDir, afterEdit);
     graph.releaseResources(); manager.clear(); graph.clear();
     report.getDynamicObject()->removeProperty ("error");
     put (report, "completion_state", "COMPLETE");
