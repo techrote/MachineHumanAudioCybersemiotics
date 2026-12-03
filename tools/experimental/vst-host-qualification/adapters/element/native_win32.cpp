@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
+#include <array>
 namespace mhac_win32 {
 namespace {
 HWND hwnd(std::uintptr_t p) { return reinterpret_cast<HWND>(p); }
@@ -76,6 +77,72 @@ BOOL CALLBACK visit(HWND h,LPARAM arg) {
     if(geometry(h,s.width,s.height,p) && (GetWindowLongPtrW(h,GWL_STYLE)&WS_CHILD))
         s.matches.push_back(h);
     return TRUE;
+}
+// Bounded, same-GUI-thread observation, only for the exact owned child.
+struct PressEvent { ULONGLONG ms; UINT code; WPARAM w; LPARAM l; bool queued, ownSend; };
+struct PressTrace {
+    HWND target;
+    std::array<PressEvent,512> events{};
+    size_t used=0; unsigned dropped=0;
+    HHOOK callHook=nullptr, queueHook=nullptr;
+    static thread_local PressTrace* active;
+    static void record(HWND h,UINT m,WPARAM w,LPARAM l,bool queued,bool ownSend) {
+        auto* s=active;
+        if(!s || h!=s->target) return;
+        if(!((m>=WM_MOUSEFIRST && m<=WM_MOUSELAST) || m==WM_MOUSELEAVE ||
+            m==WM_MOUSEHOVER || m==WM_NCMOUSEMOVE || m==WM_NCMOUSELEAVE ||
+            m==WM_CAPTURECHANGED || m==WM_CANCELMODE || m==WM_SETFOCUS ||
+            m==WM_KILLFOCUS || m==WM_ACTIVATE || m==WM_ENABLE || m==WM_SETCURSOR))return;
+        if(s->used==s->events.size()){++s->dropped;return;}
+        s->events[s->used++]={GetTickCount64(),m,w,l,queued,ownSend};
+    }
+    static LRESULT CALLBACK call(int c,WPARAM w,LPARAM l) {
+        if(c>=0 && l) {
+            const auto& m=*reinterpret_cast<const CWPSTRUCT*>(l);
+            record(m.hwnd,m.message,m.wParam,m.lParam,false,w!=0);
+        }
+        return CallNextHookEx(nullptr,c,w,l);
+    }
+    static LRESULT CALLBACK queue(int c,WPARAM w,LPARAM l) {
+        if(c>=0 && w==PM_REMOVE && l) {
+            const auto& m=*reinterpret_cast<const MSG*>(l);
+            record(m.hwnd,m.message,m.wParam,m.lParam,true,false);
+        }
+        return CallNextHookEx(nullptr,c,w,l);
+    }
+    explicit PressTrace(HWND h):target(h) {
+        if(active || !owned(h) || GetWindowThreadProcessId(h,nullptr)!=GetCurrentThreadId())return;
+        active=this;
+        callHook=SetWindowsHookExW(WH_CALLWNDPROC,call,nullptr,GetCurrentThreadId());
+        queueHook=SetWindowsHookExW(WH_GETMESSAGE,queue,nullptr,GetCurrentThreadId());
+    }
+    bool ready() const {return callHook && queueHook;}
+    PressTrace(const PressTrace&)=delete;
+    PressTrace& operator=(const PressTrace&)=delete;
+    ~PressTrace() {
+        if(callHook)UnhookWindowsHookEx(callHook);
+        if(queueHook)UnhookWindowsHookEx(queueHook);
+        if(active==this)active=nullptr;
+        if(!ready())return;
+        std::cerr<<"[mhac-win32-press] end child="<<ident(target)<<" events="<<used<<" dropped="<<dropped<<"\n";
+        for(size_t i=0;i<used;++i) {
+            const auto& e=events[i];
+            // Dequeued is not proof of delivery; xy only client coordinates
+            // for client mouse move/button messages. Other lParams are raw.
+            std::cerr<<"[mhac-win32-press] event="<<i<<" ms="<<e.ms
+                     <<" stream="<<(e.queued?"dequeued":"callwnd")<<" own_send="<<e.ownSend
+                     <<" code="<<e.code<<" wparam="<<e.w<<" lparam="<<e.l
+                     <<" xy="<<static_cast<short>(LOWORD(e.l))<<","<<static_cast<short>(HIWORD(e.l))<<"\n";
+        }
+    }
+};
+thread_local PressTrace* PressTrace::active=nullptr;
+void pointerContext(HWND h,const char* phase) {
+    POINT pt{}; const bool valid=GetCursorPos(&pt) && ScreenToClient(h,&pt);
+    std::cerr<<"[mhac-win32-press] phase="<<phase<<" ms="<<GetTickCount64()
+             <<" cursor_local_valid="<<valid<<" cursor_local="<<pt.x<<","<<pt.y
+             <<" actual_left_down="<<((GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0)
+             <<" capture_owned="<<(GetCapture()==h)<<" focus_owned="<<(GetFocus()==h)<<"\n";
 }
 bool message(HWND h,UINT code,WPARAM w,LPARAM l) {
     DWORD_PTR ignored=0;
@@ -190,15 +257,35 @@ bool hover(const Target& t,int x,int y,const std::function<void(int)>& pump) {
     pump(400);
     return stable(t) && exposed(t,x,y) && GetCapture()!=h;
 }
-bool click(const Target& t,int x,int y,const std::function<void(int)>& pump) {
+bool click(const Target& t,int x,int y,const std::function<void(int)>& pump,const std::string& tracePrefix) {
     if(!stable(t)||x<0||y<0||x>=t.width||y>=t.height||!exposed(t,x,y))return false;
     const HWND h=hwnd(t.window);
     const LPARAM pos=MAKELPARAM(x,y);
+    PressTrace trace(h);
+    if(!trace.ready()) {
+        std::cerr<<"[mhac-win32-press] hook_install_refused child="<<t.window<<"\n";
+        return false;
+    }
+    std::cerr<<"[mhac-win32-press] begin child="<<t.window<<" requested_local="<<x<<","<<y<<"\n";
+    pointerContext(h,"before_move");
     if(!message(h,WM_MOUSEMOVE,0,pos))return false;
     pump(40);
-    if(!stable(t)||!exposed(t,x,y)||!message(h,WM_LBUTTONDOWN,MK_LBUTTON,pos))return false;
+    if(!stable(t)||!exposed(t,x,y))return false;
+    pointerContext(h,"before_down");
+    if(!message(h,WM_LBUTTONDOWN,MK_LBUTTON,pos))return false;
+    pointerContext(h,"after_down");
+    // Diagnostic capture must not suppress the existing release.
+    const auto specimen=[&](const char* phase) {
+        bool ok=false;
+        try { ok=capture(t,tracePrefix+phase+".ppm"); } catch(...) { ok=false; }
+        std::cerr<<"[mhac-win32-press] specimen="<<phase<<" ok="<<ok<<" ms="<<GetTickCount64()<<"\n";
+    };
+    specimen("-down");
     pump(40);
+    pointerContext(h,"before_up");
+    specimen("-pre-up");
     const bool released=owned(h)&&IsChild(hwnd(t.peer),h)&&message(h,WM_LBUTTONUP,0,pos);
+    pointerContext(h,"after_up");
     pump(40);
     std::cerr<<"[mhac-native-input] WINMSG button child="<<t.window<<" local="<<x<<","<<y<<" released="<<released<<"\n";
     return released && stable(t) && GetCapture()!=h;
