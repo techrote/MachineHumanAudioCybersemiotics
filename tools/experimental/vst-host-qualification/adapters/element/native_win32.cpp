@@ -79,7 +79,12 @@ BOOL CALLBACK visit(HWND h,LPARAM arg) {
 }
 bool message(HWND h,UINT code,WPARAM w,LPARAM l) {
     DWORD_PTR ignored=0;
-    return SendMessageTimeoutW(h,code,w,l,SMTO_ABORTIFHUNG|SMTO_BLOCK,500,&ignored)!=0;
+    const auto start=GetTickCount64();
+    const bool sent=SendMessageTimeoutW(h,code,w,l,SMTO_ABORTIFHUNG|SMTO_BLOCK,500,&ignored)!=0;
+    std::cerr<<"[mhac-win32-diag] message="<<code<<" child="<<ident(h)
+             <<" begin_ms="<<start<<" end_ms="<<GetTickCount64()<<" sent="<<sent
+             <<" capture_owned="<<(GetCapture()==h)<<" focus_owned="<<(GetFocus()==h)<<"\n";
+    return sent;
 }
 }
 Target discover(std::uintptr_t peer,int width,int height,bool detail) {
@@ -175,6 +180,15 @@ bool capture(const Target& t,const std::string& path) {
         std::cerr<<" geometry="<<t.x<<","<<t.y<<","<<t.width<<","<<t.height<<"\n";
     }
     return true;
+}
+bool hover(const Target& t,int x,int y,const std::function<void(int)>& pump) {
+    if(!stable(t)||x<0||y<0||x>=t.width||y>=t.height||!exposed(t,x,y))return false;
+    const HWND h=hwnd(t.window);
+    if(!message(h,WM_MOUSEMOVE,0,MAKELPARAM(x,y)))return false;
+    // Permit the native view's timer and event loop to establish hover before
+    // any button down. No focus, pointer movement or author-state injection.
+    pump(400);
+    return stable(t) && exposed(t,x,y) && GetCapture()!=h;
 }
 bool click(const Target& t,int x,int y,const std::function<void(int)>& pump) {
     if(!stable(t)||x<0||y<0||x>=t.width||y>=t.height||!exposed(t,x,y))return false;

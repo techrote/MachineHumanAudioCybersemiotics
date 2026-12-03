@@ -296,67 +296,34 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
         const auto callbacks=observedProcessCalls.load();
         const auto before=authoredComponent(instance,dir.getChildFile("native-before.vstpreset"));
 #if JUCE_WINDOWS
-        // Adverse-only: C26 demonstrated reversible UI-only lane selection.
-        // A second identical authored-button click can expose a pending receipt.
+        // C27: two activations could mutate the score, but did not identify
+        // which activation did so. Prepare the actual pointer without a button
+        // event, verify stopped state, then attempt exactly one activation.
         const auto captureFile=[&](const char* name) {
             return mhac_native::capture(target,dir.getChildFile(name).getFullPathName().toStdString());
         };
-        const auto statusDifference=[&](const char* first,const char* second) {
-            MemoryBlock a,b;
-            const char header[]="P6\n1040 745\n255\n";
-            constexpr size_t offset=sizeof(header)-1, expected=offset+1040*745*3;
-            require(dir.getChildFile(first).loadFileAsData(a) && dir.getChildFile(second).loadFileAsData(b)
-                    && a.getSize()==expected && b.getSize()==expected
-                    && std::memcmp(a.getData(),header,offset)==0 && std::memcmp(b.getData(),header,offset)==0,
-                    "Invalid pending-receipt diagnostic PPM");
-            const auto* ap=static_cast<const unsigned char*>(a.getData());
-            const auto* bp=static_cast<const unsigned char*>(b.getData());
-            int changed=0;
-            // Interior of producer status strip (20,248)-(1020,270).
-            for(int y=250;y<269;++y)for(int x=22;x<1018;++x) {
-                const size_t at=offset+3*(y*1040+x);
-                if(std::memcmp(ap+at,bp+at,3)!=0)++changed;
-            }
-            return changed;
+        const double originMs=Time::getMillisecondCounterHiRes();
+        const auto observe=[&](const char* phase) {
+            auto sample=object();
+            put(sample,"elapsed_ms",Time::getMillisecondCounterHiRes()-originMs);
+            put(sample,"callbacks",(int64)observedProcessCalls.load());
+            put(witness,phase,sample);
         };
-        const auto diagnoseUnchangedEdit=[&]() {
-            // No retry acceptance: waitEdit still checks its original snapshot.
-            auto diagnostic=object();
-            put(diagnostic,"status","INCONCLUSIVE");
-            try {
-                require(captureFile("native-receipt-before.ppm"),"Receipt diagnostic baseline capture failed");
-                const auto baseline=authoredComponent(instance,dir.getChildFile("native-receipt-before.vstpreset"));
-                put(diagnostic,"baseline_generation",(int64)generation(baseline));
-                require(baseline==before && observedProcessCalls.load()==callbacks,
-                        "Original edit or callbacks changed before second click; no retry performed");
-                const bool released=mhac_native::click(target,392,709,pump);
-                put(diagnostic,"second_click_released",released);
-                pump(400);
-                const bool earlyImage=captureFile("native-receipt-early.ppm");
-                const auto early=authoredComponent(instance,dir.getChildFile("native-receipt-early.vstpreset"));
-                pump(1600);
-                const bool finalImage=captureFile("native-receipt-settled.ppm");
-                const auto settled=authoredComponent(instance,dir.getChildFile("native-receipt-settled.vstpreset"));
-                put(diagnostic,"early_pixels",earlyImage);
-                put(diagnostic,"settled_pixels",finalImage);
-                put(diagnostic,"early_generation",(int64)generation(early));
-                put(diagnostic,"settled_generation",(int64)generation(settled));
-                const bool unchanged=early==before && settled==before
-                                     && observedProcessCalls.load()==callbacks;
-                put(diagnostic,"component_and_callbacks_unchanged",unchanged);
-                if(earlyImage && finalImage) {
-                    const int earlyChanged=statusDifference("native-receipt-before.ppm","native-receipt-early.ppm");
-                    const int settledChanged=statusDifference("native-receipt-before.ppm","native-receipt-settled.ppm");
-                    put(diagnostic,"early_status_pixels_changed",earlyChanged);
-                    put(diagnostic,"settled_status_pixels_changed",settledChanged);
-                    // A pixel difference does not identify the status text.
-                    if(released && unchanged && (earlyChanged>0 || settledChanged>0))
-                        put(diagnostic,"status","STATUS_VISUAL_CHANGE_OBSERVED");
-                    else if(released && unchanged && earlyChanged==0 && settledChanged==0)
-                        put(diagnostic,"status","NO_STATUS_VISUAL_CHANGE_OBSERVED");
-                }
-            } catch(const std::exception& e) { put(diagnostic,"detail",String(e.what())); }
-            put(witness,"windows_adverse_receipt_diagnostic",diagnostic);
+        const auto preparePointer=[&](int x,int y,const std::vector<unsigned char>& expected,
+                                      const char* phase,const char* preset,const char* pixels) {
+            observe(phase);
+            require(mhac_native::hover(target,x,y,pump),"Native pointer readiness refused");
+            require(captureFile(pixels),"Native pointer readiness capture failed");
+            const auto ready=authoredComponent(instance,dir.getChildFile(preset));
+            auto sample=object();
+            put(sample,"elapsed_ms",Time::getMillisecondCounterHiRes()-originMs);
+            put(sample,"generation",(int64)generation(ready));
+            const auto count=observedProcessCalls.load();
+            put(sample,"callbacks",(int64)count);
+            put(sample,"component_unchanged",ready==expected);
+            put(sample,"callbacks_unchanged",count==callbacks);
+            put(witness,preset,sample);
+            require(ready==expected && count==callbacks,"Pointer readiness changed stopped state");
         };
         put(witness,"before_generation",(int64)generation(before));
 #endif
@@ -373,8 +340,23 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
                 put(witness,editing?"edited_generation":"undone_generation",(int64)generation(current));
                 put(witness,"windows_timeout_capture",captureFile(editing?"native-edit-timeout.ppm":"native-undo-timeout.ppm"));
                 put(witness,"windows_timeout_callbacks_unchanged",observedProcessCalls.load()==callbacks);
-                if(editing && current==previous && observedProcessCalls.load()==callbacks)
-                    diagnoseUnchangedEdit();
+                // Keep the original timed-out snapshot and its failed gate.
+                // Observe late publication without a second authored click.
+                observe(editing?"edit_timeout":"undo_timeout");
+                if(current==previous && observedProcessCalls.load()==callbacks) {
+                    pump(2000);
+                    const bool pixels=captureFile(editing?"native-edit-late.ppm":"native-undo-late.ppm");
+                    const auto late=authoredComponent(instance,dir.getChildFile(editing?"native-edit-late.vstpreset":"native-undo-late.vstpreset"));
+                    const auto count=observedProcessCalls.load();
+                    auto sample=object();
+                    put(sample,"elapsed_ms",Time::getMillisecondCounterHiRes()-originMs);
+                    put(sample,"generation",(int64)generation(late));
+                    put(sample,"component_unchanged",late==previous);
+                    put(sample,"callbacks",(int64)count);
+                    put(sample,"callbacks_unchanged",count==callbacks);
+                    put(sample,"pixels",pixels);
+                    put(witness,editing?"windows_late_edit":"windows_late_undo",sample);
+                }
             }
 #endif
             require(generation(previous)<UINT32_MAX && generation(current)==generation(previous)+1,
@@ -382,13 +364,19 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
             return current;
         };
 #if JUCE_WINDOWS
+        preparePointer(392,709,before,"edit_hover_start","native-edit-ready.vstpreset","native-edit-ready.ppm");
+        observe("edit_click_start");
         const bool hingeReleased=mhac_native::click(target,392,709,pump);
+        observe("edit_click_end");
         put(witness,"windows_postclick_capture",captureFile("native-postclick.ppm"));
         require(hingeReleased,"Hinge Hocket native click refused");
 #else
         require(mhac_native::click(target,392,709,pump),"Hinge Hocket native click refused");
 #endif
         const auto edited=waitEdit(before,"native-edited.vstpreset");
+#if JUCE_WINDOWS
+        observe("edit_observed");
+#endif
         put(witness,"before_generation",(int64)generation(before));
         put(witness,"edited_generation",(int64)generation(edited));
         require(!sameScore(before,edited) && std::memcmp(before.data()+8,edited.data()+8,32)==0,
@@ -396,8 +384,18 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
         require(mhac_native::capture(target,dir.getChildFile("native-edited.ppm").getFullPathName().toStdString()),"Edited root capture missing");
         // Receipt and repaint may lag the component update; allow actual message dispatch.
         pump(400);
+#if JUCE_WINDOWS
+        preparePointer(477,129,edited,"undo_hover_start","native-undo-ready.vstpreset","native-undo-ready.ppm");
+        observe("undo_click_start");
+#endif
         require(mhac_native::click(target,477,129,pump),"Undo native click refused");
+#if JUCE_WINDOWS
+        observe("undo_click_end");
+#endif
         const auto undone=waitEdit(edited,"native-undone.vstpreset");
+#if JUCE_WINDOWS
+        observe("undo_observed");
+#endif
         put(witness,"undone_generation",(int64)generation(undone));
         require(sameScore(before,undone),"Undo did not restore exact score/parameter bytes excluding generation");
         require(mhac_native::capture(target,dir.getChildFile("native-undone.ppm").getFullPathName().toStdString()),"Undo root capture missing");
