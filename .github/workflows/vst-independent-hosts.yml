@@ -22,6 +22,11 @@ on:
         required: false
         default: false
         type: boolean
+      element_windows_editor_only:
+        description: Run only the narrow Windows Element editor diagnostic
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       infrastructure_sha:
@@ -45,6 +50,10 @@ on:
         default: false
         required: false
         type: boolean
+      element_windows_editor_only:
+        default: false
+        required: false
+        type: boolean
 
 permissions:
   contents: read
@@ -60,8 +69,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: ${{ fromJSON(inputs.element_linux_editor_only && '["element"]' || '["element","bespoke"]') }}
-        platform: ${{ fromJSON(inputs.element_linux_editor_only && '["linux-x86_64"]' || inputs.windows_only && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
+        host: ${{ fromJSON((inputs.element_linux_editor_only || inputs.element_windows_editor_only) && '["element"]' || '["element","bespoke"]') }}
+        platform: ${{ fromJSON(inputs.element_linux_editor_only && '["linux-x86_64"]' || (inputs.windows_only || inputs.element_windows_editor_only) && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     defaults:
@@ -83,7 +92,7 @@ jobs:
         env:
           REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [[ '${{ inputs.element_linux_editor_only }}' == true && '${{ inputs.windows_only }}' == true ]]; then
+          if [[ '${{ inputs.element_linux_editor_only }}' == true && ( '${{ inputs.windows_only }}' == true || '${{ inputs.element_windows_editor_only }}' == true ) ]] || [[ '${{ inputs.element_windows_editor_only }}' == true && '${{ inputs.windows_only }}' == true ]]; then
             echo 'Conflicting lane selectors.' >&2
             exit 1
           fi
@@ -112,6 +121,12 @@ jobs:
             test "$(git config --type=bool --get core.longpaths)" = true || exit 1
           fi
           python tools/experimental/vst-host-qualification/orchestration/infrastructure_receipt.py --output host-evidence/infrastructure.json
+      - name: Preflight actual Windows editor desktop before expensive build
+        id: desktop
+        if: runner.os == 'Windows' && matrix.host == 'element' && inputs.element_windows_editor_only
+        run: |
+          python tools/experimental/vst-host-qualification/orchestration/windows_editor_desktop.py --self-test
+          python tools/experimental/vst-host-qualification/orchestration/windows_editor_desktop.py --output host-evidence/windows-editor-desktop.json
       - name: MSVC x64 environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, resolved 2026-11-29
@@ -138,6 +153,9 @@ jobs:
           python -m unittest discover -s tools/experimental/vst-host-qualification/adapters/bespoke/tests -v
       - name: Graphical-session boundary tests
         run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration/graphical_tests -v
+      - name: Windows native editor trace verifier regressions
+        if: runner.os == 'Windows' && matrix.host == 'element' && inputs.element_windows_editor_only
+        run: python -m unittest discover -s tools/experimental/vst-host-qualification/orchestration -p test_win_trace.py -v
       - name: Real X11 input helper regression (isolated display)
         if: runner.os == 'Linux' && matrix.host == 'element' && inputs.element_linux_editor_only
         run: |
@@ -190,7 +208,7 @@ jobs:
             python tools/experimental/vst-host-qualification/orchestration/startup_probe.py "${arguments[@]}"
           fi
       - name: Actual extracted-module hosting and fresh-process restoration
-        if: always() && steps.infrastructure.outcome == 'success'
+        if: always() && steps.infrastructure.outcome == 'success' && (!inputs.element_windows_editor_only || steps.desktop.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: '1'

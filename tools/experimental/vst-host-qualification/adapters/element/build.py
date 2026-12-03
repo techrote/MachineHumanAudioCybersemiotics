@@ -102,8 +102,8 @@ def main() -> int:
         adapter = Path(__file__).resolve().parent
         juce_source = dep_root / "juce"
         trace_receipt = None
-        # This branch is a single Linux Element observational campaign.
-        if sys.platform.startswith("linux"):
+        # Observational copies only; stock builds still use pristine JUCE.
+        if sys.platform.startswith("linux") or os.name == "nt":
             diagnostic_copy = build / "mhac-editor-trace-juce"
             trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy)
             juce_source = diagnostic_copy

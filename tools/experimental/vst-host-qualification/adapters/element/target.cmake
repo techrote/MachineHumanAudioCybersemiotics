@@ -71,3 +71,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(mhac_element PRIVATE "${CMAKE_CURRENT_LIST_DIR}/native_x11.cpp")
   target_link_libraries(mhac_element PRIVATE X11::X11 ${CMAKE_DL_LIBS})
 endif()
+
+if(WIN32)
+  target_sources(mhac_element PRIVATE "${CMAKE_CURRENT_LIST_DIR}/native_win32.cpp")
+  target_link_libraries(mhac_element PRIVATE user32 gdi32)
+endif()

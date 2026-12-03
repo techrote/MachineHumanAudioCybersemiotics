@@ -21,6 +21,7 @@ from common import (NATIVE_INITIAL_MIDI_SETUP, QualificationError, STATUSES, bou
                     verify_payload, write_json)
 from diagnostics import collect_bespoke_crash_text
 from native_editor import CASE as NATIVE_EDITOR_CASE, verify_native_editor
+from native_editor_windows import CASE as WINDOWS_EDITOR_CASE, verify_native_editor as verify_windows_editor
 from runtime_libraries import (apply_runtime_environment, verify_loaded_runtime_libraries,
                                verify_runtime_libraries)
 
@@ -538,11 +539,13 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require(not process["timed_out"], f"{phase} host exceeded timeout")
             require(report_path.is_file(), f"{phase} host produced no report (exit {process['returncode']})")
             report = load_json(report_path)
-            if host == "element" and runtime_case["case_id"] == NATIVE_EDITOR_CASE:
+            if (host == "element" and runtime_case["case_id"] in (NATIVE_EDITOR_CASE, WINDOWS_EDITOR_CASE)
+                    and (runtime_case["case_id"] != WINDOWS_EDITOR_CASE or report["status"] == "PASS")):
                 # Preserve the raw adapter report; admit the exact editor subgate only
                 # after the real process and independent phase-local evidence agree.
                 require_adapter_exit(host, report["status"], process["returncode"], phase)
-                evidence = verify_native_editor(report, runtime_case, phase, phase_dir)
+                verifier = verify_windows_editor if runtime_case["case_id"] == WINDOWS_EDITOR_CASE else verify_native_editor
+                evidence = verifier(report, runtime_case, phase, phase_dir)
                 write_json(phase_dir / "native-editor-verification.json", evidence)
                 report = copy.deepcopy(report)
                 for name in ("editor", "custom_plugin_editor", "editor_control_interaction"):
@@ -561,6 +564,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             if verified["status"] != "PASS":
                 result["status"] = verified["status"]
                 result["reason"] = f"{phase} application integration is {verified['status']}"
+                if runtime_case["case_id"] == WINDOWS_EDITOR_CASE and isinstance(report.get("error"), str):
+                    result["reason"] += ": " + report["error"]
                 break
         else:
             require(result["phases"]["save"]["native_session_sha256"] == result["phases"]["restore"]["native_session_sha256"], "native project bytes changed during restore")

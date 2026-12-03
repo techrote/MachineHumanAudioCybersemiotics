@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-001-m5-polyphoneme-linux-element-native-editor-phase-admission",
-  "sequence": 16,
+  "campaign_id": "independent-hosts-001-r14-polyphoneme-windows-element-native-editor",
+  "sequence": 30,
   "disposition": "Draft/HOLD; instrumented application qualification only; no promotion",
   "platforms": {
     "linux-x86_64": {
-      "cases": [
-        "reporting/m5-editor-witness/cases/m5-polyphoneme-linux-x86_64-element-native-input-48k-256.json"
-      ]
+      "status": "BLOCKED",
+      "reason": "Outside the new Windows editor scope; independently accepted Linux #858 retained."
     },
     "windows-x64": {
-      "status": "BLOCKED",
-      "reason": "Outside this single Linux Element editor diagnostic; prior Windows core evidence retained."
+      "cases": [
+        "reporting/r14-host-intake/cases/r14-polyphoneme-windows-x64-element-native-input-48k-256.json"
+      ]
     }
   },
   "deferred": {
-    "editor": "Execute integrated fail-closed phase-local native editor verifier introduced at 31139197e50263034788d9406652a1c46c550e0e, including actual save and fresh restore XTEST interactions, component edit/undo, pixels, callbacks and teardown. Retain raw adapter reports, previous adverse evidence, unchanged core checks, audio comparison and deliberate negative controls. No overall PASS inferred from prior subgate replay.",
+    "editor": "New isolated Windows Element IPlugView trace, same-process native window messages and component/pixel witnesses in both phases; #846 Linux Bespoke corrective ownership retained. No stock or physical input acceptance.",
     "authored_presets": "Separate host import gate; not implied by default-phrase/native-project restoration.",
     "stopped_save": "Historical #832/#842 evidence and correction retained, no reclassification.",
     "stock_application": "Separate stock host and owner listening witnesses; HOLD."
