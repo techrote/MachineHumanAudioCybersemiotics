@@ -25,15 +25,53 @@ bool stable(const Target& t) {
     return owned(hwnd(t.peer)) && IsChild(hwnd(t.peer),hwnd(t.window)) &&
         geometry(hwnd(t.window),t.width,t.height,p) && p.x==t.x && p.y==t.y;
 }
-bool exposed(const Target& t,int x,int y) {
+bool exposed(const Target& t,int x,int y,HWND* observed=nullptr) {
     POINT pt{t.x+x,t.y+y};
     // Refuse an obscured target. No global input or desktop changes.
-    return WindowFromPoint(pt)==hwnd(t.window);
+    const auto hit=WindowFromPoint(pt);
+    if(observed)*observed=hit;
+    return hit==hwnd(t.window);
 }
-struct Search { int width,height; unsigned count=0; bool overflow=false; std::vector<HWND> matches; };
+// Observational only: no window activation, resize, DPI change or extra input.
+// Do not log foreign window text, titles or class names.
+void describe(HWND h) {
+    RECT rc{},wr{}; POINT p{0,0};
+    const bool own=owned(h);
+    const bool client=GetClientRect(h,&rc)!=0;
+    const bool origin=ClientToScreen(h,&p)!=0;
+    const bool outer=GetWindowRect(h,&wr)!=0;
+    const auto user32=GetModuleHandleW(L"user32.dll");
+    using DpiFn=UINT(WINAPI*)(HWND);
+    using WindowContextFn=HANDLE(WINAPI*)(HWND);
+    using ThreadContextFn=HANDLE(WINAPI*)();
+    using AwarenessFn=int(WINAPI*)(HANDLE);
+    const auto dpi=user32?reinterpret_cast<DpiFn>(GetProcAddress(user32,"GetDpiForWindow")):nullptr;
+    const auto windowContext=user32?reinterpret_cast<WindowContextFn>(GetProcAddress(user32,"GetWindowDpiAwarenessContext")):nullptr;
+    const auto threadContext=user32?reinterpret_cast<ThreadContextFn>(GetProcAddress(user32,"GetThreadDpiAwarenessContext")):nullptr;
+    const auto awareness=user32?reinterpret_cast<AwarenessFn>(GetProcAddress(user32,"GetAwarenessFromDpiAwarenessContext")):nullptr;
+    std::cerr<<"[mhac-win32-diag] window="<<ident(h)<<" parent="<<ident(GetParent(h))
+             <<" owned="<<own<<" visible="<<(IsWindowVisible(h)!=0)
+             <<" child_style="<<((GetWindowLongPtrW(h,GWL_STYLE)&WS_CHILD)!=0)
+             <<" client_ok="<<client<<" client="<<rc.left<<","<<rc.top<<","<<rc.right<<","<<rc.bottom
+             <<" origin_ok="<<origin<<" origin="<<p.x<<","<<p.y
+             <<" outer_ok="<<outer<<" outer="<<wr.left<<","<<wr.top<<","<<wr.right<<","<<wr.bottom
+             <<" dpi="<<(dpi?dpi(h):0)
+             <<" window_awareness="<<(awareness&&windowContext?awareness(windowContext(h)):-1)
+             <<" thread_awareness="<<(awareness&&threadContext?awareness(threadContext()):-1)<<"\n";
+}
+Target refuseDiscovery(const char* reason) {
+    std::cerr<<"[mhac-win32-diag] discovery_refused="<<reason<<"\n";
+    return {};
+}
+bool refuseCapture(const char* reason) {
+    std::cerr<<"[mhac-win32-diag] capture_refused="<<reason<<"\n";
+    return false;
+}
+struct Search { int width,height; unsigned count=0; bool overflow=false; bool detail=false; std::vector<HWND> matches; };
 BOOL CALLBACK visit(HWND h,LPARAM arg) {
     auto& s=*reinterpret_cast<Search*>(arg);
     if(++s.count>256) {s.overflow=true;return FALSE;}
+    if(s.detail)describe(h);
     POINT p{};
     if(geometry(h,s.width,s.height,p) && (GetWindowLongPtrW(h,GWL_STYLE)&WS_CHILD))
         s.matches.push_back(h);
@@ -44,44 +82,63 @@ bool message(HWND h,UINT code,WPARAM w,LPARAM l) {
     return SendMessageTimeoutW(h,code,w,l,SMTO_ABORTIFHUNG|SMTO_BLOCK,500,&ignored)!=0;
 }
 }
-Target discover(std::uintptr_t peer,int width,int height) {
-    if(!owned(hwnd(peer)) || width!=1040 || height!=745)return {};
-    Search s{width,height,0,false,{}};s.matches.reserve(256);
+Target discover(std::uintptr_t peer,int width,int height,bool detail) {
+    if(!owned(hwnd(peer)) || width!=1040 || height!=745)return refuseDiscovery("peer_or_expected_size");
+    if(detail) {
+        std::cerr<<"[mhac-win32-diag] begin peer="<<peer<<" expected="<<width<<","<<height
+                 <<" virtual_screen="<<GetSystemMetrics(SM_XVIRTUALSCREEN)<<","<<GetSystemMetrics(SM_YVIRTUALSCREEN)
+                 <<","<<GetSystemMetrics(SM_CXVIRTUALSCREEN)<<","<<GetSystemMetrics(SM_CYVIRTUALSCREEN)<<"\n";
+        describe(hwnd(peer));
+    }
+    Search s{width,height,0,false,detail,{}};s.matches.reserve(256);
     EnumChildWindows(hwnd(peer),visit,reinterpret_cast<LPARAM>(&s));
-    if(s.overflow)return {};
+    std::cerr<<"[mhac-win32-diag] enumerated="<<s.count<<" exact_matches="<<s.matches.size()<<" overflow="<<s.overflow<<"\n";
+    if(s.overflow)return refuseDiscovery("child_enumeration_limit");
     HWND candidate=nullptr;
     for(auto h:s.matches) {
         bool deeper=false;
         for(auto other:s.matches)if(other!=h && IsChild(h,other)){deeper=true;break;}
-        if(!deeper){if(candidate)return {};candidate=h;}
+        if(!deeper){if(candidate)return refuseDiscovery("multiple_deepest_matches");candidate=h;}
     }
     POINT pt{};
-    if(!candidate || !geometry(candidate,width,height,pt))return {};
+    if(!candidate)return refuseDiscovery("no_exact_match");
+    if(!geometry(candidate,width,height,pt))return refuseDiscovery("candidate_geometry_changed");
     const int left=GetSystemMetrics(SM_XVIRTUALSCREEN),top=GetSystemMetrics(SM_YVIRTUALSCREEN);
     if(pt.x<left || pt.y<top || pt.x+width>left+GetSystemMetrics(SM_CXVIRTUALSCREEN) ||
-       pt.y+height>top+GetSystemMetrics(SM_CYVIRTUALSCREEN))return {};
+       pt.y+height>top+GetSystemMetrics(SM_CYVIRTUALSCREEN)) {
+        if(detail)describe(candidate);
+        return refuseDiscovery("outside_virtual_screen");
+    }
     std::vector<std::uintptr_t> parents;
     for(HWND h=candidate;h && parents.size()<32;h=GetParent(h)) {
-        if(!owned(h))return {};
+        if(!owned(h))return refuseDiscovery("foreign_ancestor");
         parents.push_back(ident(h));
         if(h==hwnd(peer))break;
     }
-    if(parents.empty() || parents.back()!=peer)return {};
+    if(parents.empty() || parents.back()!=peer)return refuseDiscovery("peer_ancestry");
     Target t{ident(candidate),peer,pt.x,pt.y,width,height};
-    // The existing discovery loop retries on failed captures. Only log the
-    // geometry when capture succeeds, in nativeAuthoredInput, not here.
+    std::cerr<<"[mhac-win32-diag] candidate="<<t.window<<" ancestry=";
+    for(size_t i=0;i<parents.size();++i)std::cerr<<(i?",":"")<<parents[i];
+    std::cerr<<" geometry="<<t.x<<","<<t.y<<","<<t.width<<","<<t.height<<"\n";
     return t;
 }
 bool capture(const Target& t,const std::string& path) {
-    if(!stable(t))return false;
-    for(int y:{1,t.height/2,t.height-2})for(int x:{1,t.width/2,t.width-2})
-        if(!exposed(t,x,y))return false;
+    if(!stable(t))return refuseCapture("unstable_before_capture");
+    for(int y:{1,t.height/2,t.height-2})for(int x:{1,t.width/2,t.width-2}) {
+        HWND hit=nullptr;
+        if(!exposed(t,x,y,&hit)) {
+            std::cerr<<"[mhac-win32-diag] exposure local="<<x<<","<<y<<" hit="<<ident(hit)
+                     <<" target="<<t.window<<" hit_owned="<<owned(hit)
+                     <<" hit_descendant="<<(IsChild(hwnd(t.window),hit)!=0)<<"\n";
+            return refuseCapture("occluded_or_different_hit");
+        }
+    }
     std::vector<unsigned char> pixels(static_cast<size_t>(t.width)*t.height*4);
     HDC screen=GetDC(nullptr);
-    if(!screen)return false;
+    if(!screen)return refuseCapture("screen_dc");
     HDC dc=CreateCompatibleDC(screen);
     HBITMAP bmp=dc?CreateCompatibleBitmap(screen,t.width,t.height):nullptr;
-    if(!dc||!bmp){if(bmp)DeleteObject(bmp);if(dc)DeleteDC(dc);ReleaseDC(nullptr,screen);return false;}
+    if(!dc||!bmp){if(bmp)DeleteObject(bmp);if(dc)DeleteDC(dc);ReleaseDC(nullptr,screen);return refuseCapture("compatible_dc_or_bitmap");}
     HGDIOBJ old=SelectObject(dc,bmp);
     const bool copied=old && old!=HGDI_ERROR && BitBlt(dc,0,0,t.width,t.height,screen,t.x,t.y,SRCCOPY|CAPTUREBLT);
     if(old&&old!=HGDI_ERROR)SelectObject(dc,old);
@@ -90,7 +147,9 @@ bool capture(const Target& t,const std::string& path) {
     info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;info.bmiHeader.biCompression=BI_RGB;
     const bool read=copied && GetDIBits(screen,bmp,0,t.height,pixels.data(),&info,DIB_RGB_COLORS)==t.height;
     DeleteObject(bmp);DeleteDC(dc);ReleaseDC(nullptr,screen);
-    if(!read || !stable(t))return false;
+    if(!copied)return refuseCapture("select_or_bitblt");
+    if(!read)return refuseCapture("dib_readback");
+    if(!stable(t))return refuseCapture("unstable_after_capture");
     std::ofstream out(std::filesystem::u8path(path),std::ios::binary);
     out<<"P6\n"<<t.width<<" "<<t.height<<"\n255\n";
     bool varied=false;
@@ -100,16 +159,17 @@ bool capture(const Target& t,const std::string& path) {
         out.write(reinterpret_cast<const char*>(rgb),3);
     }
     out.close();
-    if(!varied || !out)return false;
+    if(!out)return refuseCapture("ppm_write");
+    if(!varied)return refuseCapture("uniform_pixels");
     // Emit exactly once, for the successful initial capture.
     if(std::filesystem::u8path(path).filename()=="native-before.ppm") {
         std::vector<std::uintptr_t> parents;
         for(HWND h=hwnd(t.window);h&&parents.size()<32;h=GetParent(h)) {
-            if(!owned(h))return false;
+            if(!owned(h))return refuseCapture("foreign_ancestor_after_capture");
             parents.push_back(ident(h));
             if(ident(h)==t.peer)break;
         }
-        if(parents.empty()||parents.back()!=t.peer)return false;
+        if(parents.empty()||parents.back()!=t.peer)return refuseCapture("peer_ancestry_after_capture");
         std::cerr<<"[mhac-native-input] peer="<<t.peer<<" child="<<t.window<<" ancestors=";
         for(size_t i=0;i<parents.size();++i)std::cerr<<(i?",":"")<<parents[i];
         std::cerr<<" geometry="<<t.x<<","<<t.y<<","<<t.width<<","<<t.height<<"\n";

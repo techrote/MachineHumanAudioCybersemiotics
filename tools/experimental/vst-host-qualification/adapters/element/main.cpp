@@ -279,7 +279,13 @@ var nativeAuthoredInput (DocumentWindow& window, AudioPluginInstance& instance,c
         for(int elapsed=0;elapsed<2000;elapsed+=50) {
             pump(50);
             if(elapsed<350)continue;
+#if JUCE_WINDOWS
+            // Full bounded topology snapshots on first and last discovery attempt.
+            // Intermediate attempts retain the exact refusal stage.
+            target=mhac_native::discover(peer,1040,745,elapsed==350 || elapsed==1950);
+#else
             target=mhac_native::discover(peer,1040,745);
+#endif
             if(target.window && mhac_native::capture(target,dir.getChildFile("native-before.ppm").getFullPathName().toStdString()))break;
             target={};
         }
