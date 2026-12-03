@@ -102,10 +102,10 @@ def main() -> int:
         adapter = Path(__file__).resolve().parent
         juce_source = dep_root / "juce"
         trace_receipt = None
-        # This branch is a single Linux Element observational campaign.
+        # This branch is a single Linux Element preset-cache corrective campaign.
         if sys.platform.startswith("linux"):
-            diagnostic_copy = build / "mhac-editor-trace-juce"
-            trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy)
+            diagnostic_copy = build / "mhac-preset-cache-trace-juce"
+            trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy, adapter / "preset_cache_trace_spec.json")
             juce_source = diagnostic_copy
             receipt["editor_trace_source"] = trace_receipt
         options = ["-DCMAKE_BUILD_TYPE=Release", "-DELEMENT_BUILD_TESTS=OFF", "-DELEMENT_BUILD_PLUGINS=OFF",
