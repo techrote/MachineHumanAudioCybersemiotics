@@ -169,7 +169,7 @@ jobs:
         id: identity
         run: |
           python tools/experimental/vst-host-qualification/orchestration/build_host.py \
-            --host "$HOST_NAME" --fingerprint-only --output host-evidence/host-fingerprint.json
+            --host "$HOST_NAME" --case-id "$TARGET_CASE" --fingerprint-only --output host-evidence/host-fingerprint.json
       - name: Restore exact host cache
         id: host_cache
         if: matrix.host == 'element' # Bespoke runtime-font redistribution grant remains unidentified.
@@ -182,7 +182,7 @@ jobs:
         id: host_build
         run: |
           python tools/experimental/vst-host-qualification/orchestration/build_host.py \
-            --host "$HOST_NAME" --root ".mhac-hosts/$HOST_NAME" \
+            --host "$HOST_NAME" --case-id "$TARGET_CASE" --root ".mhac-hosts/$HOST_NAME" \
             --output host-evidence/host-build.json --jobs 3
       - name: Preserve verified host build and corresponding source before plugin qualification
         if: matrix.host == 'element' && steps.host_build.outcome == 'success' && steps.host_cache.outputs.cache-hit != 'true'

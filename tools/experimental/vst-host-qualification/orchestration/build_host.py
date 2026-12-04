@@ -12,6 +12,7 @@ import sys
 from common import QualificationError, bounded_process, canonical_hash, load_json, require, sha256, write_json
 from run import ROOT, hash_adapter, verify_host_receipt
 from runtime_libraries import software_opengl_lock
+from trace_profile import SPECS, profile_for, require_profile
 
 
 def capture(args, *, cwd=None, required=True, strip=True):
@@ -41,7 +42,16 @@ def toolchain_identity():
                 "VCToolsVersion", "WindowsSDKVersion")}}
 
 
-def fingerprint(host):
+def diagnostic_profile(host, case_id):
+    current = "windows-x64" if sys.platform == "win32" else "linux-x86_64" if sys.platform.startswith("linux") else "unsupported"
+    return profile_for(host, case_id, current)
+
+
+def profile_spec_hash(profile):
+    return sha256(ROOT / "adapters" / "element" / SPECS[profile]) if profile in SPECS else None
+
+
+def fingerprint(host, case_id=""):
     if host == "element" and os.name == "nt" and not os.environ.get("MHAC_BOOST_SOURCE_RECEIPT"):
         from windows_boost import prepare
         os.environ.update(prepare(ROOT.parents[2] / ".mhac-build-deps/boost-1.87.0",
@@ -55,6 +65,8 @@ def fingerprint(host):
     identity = {"schema_version": 1, "host": host, "host_lock": lock,
                 "adapter_source_sha256": hash_adapter(host), "toolchain": toolchain_identity(),
                 "build_helpers": build_helpers, "build_helpers_sha256": canonical_hash(build_helpers)}
+    identity["element_trace_profile"] = diagnostic_profile(host, case_id)
+    identity["trace_spec_sha256"] = profile_spec_hash(identity["element_trace_profile"])
     identity["cache_key"] = canonical_hash(identity)
     return identity
 
@@ -162,16 +174,17 @@ def normalize_dependencies(actual, expected):
     return expected
 
 
-def build(host, root, output, jobs=3):
+def build(host, root, output, jobs=3, case_id=""):
     root, output = Path(root).resolve(), Path(output).resolve()
     root.mkdir(parents=True, exist_ok=True)
-    identity = fingerprint(host)
+    identity = fingerprint(host, case_id)
     write_json(output.parent / "host-fingerprint.json", identity)
     receipt_path = root / "host-build.json"
     if receipt_path.exists():
         cached = load_json(receipt_path)
         if cached.get("cache_key") == identity["cache_key"]:
             verify_host_receipt(cached, host)
+            require_profile(cached, identity["element_trace_profile"], identity["trace_spec_sha256"])
             cached["source_checkout_verification"] = verify_source_state(root, host, identity["host_lock"])
             cached["cache_reused"] = True
             cached["corresponding_source"] = preserve_corresponding_source(root, host, identity)
@@ -183,6 +196,8 @@ def build(host, root, output, jobs=3):
     raw_path = root / "adapter-build.json"
     command = [sys.executable, str(ROOT / lock["build_script"]), "--source", str(source), "--build", str(build_dir),
                "--output", str(raw_path), "--jobs", str(jobs)]
+    if host == "element":
+        command.extend(("--trace-profile", identity["element_trace_profile"]))
     if host == "bespoke" and os.name == "nt":
         command.append("--windows-software-opengl")
     result = bounded_process(command, cwd=ROOT, log_path=output.parent / "host-build.log", timeout=7200)
@@ -198,6 +213,9 @@ def build(host, root, output, jobs=3):
                    "process": result, "raw_adapter_receipt": raw, "cache_key": identity["cache_key"], "toolchain": identity["toolchain"]}
         write_json(output, failure)
         return failure
+    if host == "bespoke":
+        raw["element_trace_profile"] = "none"
+    require_profile(raw, identity["element_trace_profile"], identity["trace_spec_sha256"])
     require(raw.get("source_sha") == lock["sha"] and raw.get("source_tree") == lock["tree"], "adapter build source receipt mismatch")
     for name, pin in lock["dependencies"].items():
         if (source / name).is_dir():
@@ -228,10 +246,11 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--fingerprint-only", action="store_true")
+    parser.add_argument("--case-id", default="")
     args = parser.parse_args()
     try:
         if args.fingerprint_only:
-            identity = fingerprint(args.host)
+            identity = fingerprint(args.host, args.case_id)
             write_json(args.output, identity)
             if os.environ.get("GITHUB_OUTPUT"):
                 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
@@ -239,7 +258,7 @@ def main():
             print(identity["cache_key"])
             return 0
         require(args.root is not None, "--root is required to build")
-        result = build(args.host, args.root, args.output, args.jobs)
+        result = build(args.host, args.root, args.output, args.jobs, args.case_id)
         return 0 if result["status"] == "PASS" else 1
     except (QualificationError, OSError, ValueError, subprocess.SubprocessError) as exc:
         write_json(args.output, {"status": "FAIL", "host": args.host, "reason": str(exc)})

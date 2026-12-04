@@ -346,7 +346,9 @@ class GateTests(unittest.TestCase):
              mock.patch.object(host_run, "acquire", return_value={"module_path": template["loaded_module_path"]}), \
              mock.patch.object(host_run, "verify_payload"), \
              mock.patch.object(host_run, "bounded_process", side_effect=simulated_process):
-            result = host_run.run_case(manifest, "element", {}, output)
+            receipt = {"element_trace_profile": "editor",
+                       "editor_trace_source": {"spec_sha256": sha256(ROOT / "adapters" / "element" / "editor_trace_spec.json")}}
+            result = host_run.run_case(manifest, "element", receipt, output)
         self.assertEqual(len(seen_roots), 2)
         self.assertNotEqual(seen_roots[0], seen_roots[1])
         self.assertEqual(result["status"], "FAIL")
@@ -391,7 +393,7 @@ class GateTests(unittest.TestCase):
                  mock.patch.object(host_run, "acquire", return_value={"module_path": template["loaded_module_path"]}), \
                  mock.patch.object(host_run, "verify_payload"), \
                  mock.patch.object(host_run, "bounded_process", side_effect=simulated_process):
-                result = host_run.run_case(manifest, "bespoke", {}, output)
+                result = host_run.run_case(manifest, "bespoke", {"element_trace_profile": "none"}, output)
             expected = "BLOCKED" if returncode == 2 else "FAIL"
             self.assertEqual(result["status"], expected)
             self.assertEqual(result["phases"]["save"]["status"], expected)
