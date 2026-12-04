@@ -1,0 +1,19 @@
+# Harmonic Aperture standalone keyboard (Draft/HOLD)
+
+Refs #823 #885. AI-assisted author work; optional owner audition only, not a VST3 module or catalogue dependency. Exact parent 92b073390a6fca900aac6de396d11f20171d77e3, unchanged host_bridge.hpp, performance.hpp, spectral_state.hpp, aperture_runtime.hpp, stage.py, aperture_vst3.cpp and SDK lock. The existing accepted source-scope evidence remains pinned to that parent. No modified synthesis law, IDs, VST state, frozen donor, shared CI or catalogue. Creative musical instrument, not human evidence.
+
+The standalone Tk keyboard sends bounded note-on/off/pressure/all-off commands to the real native eight-voice engine through a C ABI. SDL2 push audio is interleaved float32 stereo, 48 kHz, 512-frame blocks; queue target two blocks, hard application bound three. Single UI/audio-producer thread; SDL owns playback. Keyboard/mouse events are assigned to the next produced block (not sample-accurate wall-clock input). Held notes preserve their original lane and pitch if controls change. Escape, focus loss, or queue overflow release all notes. Colour/aperture sliders use the native smoothing; the separate audition output has fixed 2x preview gain, hard +/-0.35 guard, and nonfinite output replacement. Start at low system volume. No MIDI-device access, DAW, capture, network, or physical audition performed.
+
+## Build and play
+
+With Python 3 and Tk, SDL2 runtime installed, and CMake 3.25+ / C++17 compiler. No pip dependencies. SDL2 is not bundled; use the ordinary installed library or an authorized official SDL2 DLL, not SDL3. In a clean repository checkout, stage the pinned donor using the parent stage.py:
+
+    python ../stage.py generated --checkout /path/to/MachineHumanAudioCybersemiotics
+    cmake -S . -B build -DAPERTURE_GENERATED=/absolute/path/to/generated -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --config Release
+
+Run on Linux: `python audition.py --native build/libmhac_audition.so`. On Windows, use the actual compiled DLL path, e.g. `python audition.py --native build/Release/mhac_audition.dll --sdl C:/path/to/SDL2.dll` (unexecuted Windows recipe). The owner ZIP has a compiled Linux x64 library and verified donor prefixes; see its top-level instructions. Hold the chromatic keys A W S E D F T G Y H U J K O L P ;, or mouse-press a displayed key. Select lane 1–8, octave, excitation colour and aperture. Release keys to decay, Escape releases all. Focus loss releases all; OS-specific autorepeat remains to be checked. Do not run tests against a real audio device.
+
+## Evidence and limitations
+
+Linux x64 GCC 14.2 Release and UBSan builds executed through actual Tk 8.6 GUI events on virtual X and installed SDL2 2.32.4 dummy device. Native arbitrary block splits exact, six malformed command shapes refused without mutation, all-off silence, eight-voice modulation stress bounded; GUI synthetic key press/release, repeat press, lane change, controls, mouse and focus transfer, Escape and final silence passed. Initial GUI test exposed KeyRelease char omission; fixed using keysym, negative receipt retained. Queue polling may observe emptiness (one in a successful earlier run); no hard realtime, underrun-free playback or wall-clock latency claim. Dummy sink does not establish actual device audio or listening. The rendered test WAV is queued PCM converted to PCM16; GUI timing is scheduling-dependent, not a bit-exact cross-run fixture. Test via `SDL_AUDIODRIVER=dummy xvfb-run -a python test_audition.py /path/to/libmhac_audition.so /path/to/test.wav` on Linux. SDK checkout unavailable (ordinary Git DNS resolution failed); no SDK version substitution or repeated producer scan. Exact SDK build, validator, DAW, Windows, independent qualification and callback deadlines remain HOLD. No merge or promotion.
