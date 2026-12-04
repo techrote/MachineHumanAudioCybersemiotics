@@ -16,7 +16,31 @@ for(const [name,mode,source,cut] of [['revision','fine',2,2],['delayed','fine',2
   assert.equal(r.rows.filter(x=>x.localSuggestion).length,1);
   if(name==='revision')assert.deepEqual(r.rows.map(x=>[x.metrics.retries,x.metrics.genuineFreshAtAck]),[[1,2],[0,3],[0,3]]);
   if(name==='delayed')assert.deepEqual(r.rows.map(x=>[x.metrics.genuineConfirmations,x.metrics.expiredAck]),[[1,1],[2,0],[1,1]]);
-  assert.throws(()=>review('pinned',dest,file));const bad=JSON.parse(original);bad.observationDigest='0'.repeat(64);const bf=path.join(dir,'bad.json');fs.writeFileSync(bf,JSON.stringify(bad));assert.throws(()=>review('pinned',path.join(dir,'bad-review'),bf),/checkpoint replay mismatch/);assert(!fs.existsSync(path.join(dir,'bad-review','review.json')));
+  assert.throws(()=>review('pinned',dest,file));const bad=JSON.parse(original);bad.observationDigest='0'.repeat(64);const bf=path.join(dir,'bad.json');fs.writeFileSync(bf,JSON.stringify(bad));assert.throws(()=>review('pinned',path.join(dir,'bad-review'),bf),/checkpoint replay mismatch/);assert(!fs.existsSync(path.join(dir,'bad-review')));assert(!fs.readdirSync(dir).some(n=>n.startsWith('.mhac-fork-')));
   console.log(name,'prefix',cut,'PASS',JSON.stringify(r.rows.map(x=>[x.choice,x.metrics.genuineConfirmations,x.metrics.invalid,x.metrics.retries,x.metrics.unconfirmed])));
 }
 console.log('PASS',comparisons,'exact direct-replay files; fork slot PCM, common prefix, checkpoint immutability and negative controls');
+
+// Target the changed publication boundary, including a failure after one
+// completed branch has been moved, and a competing destination reservation.
+const reference=path.join(out,'delayed','review'),fixture=path.join(out,'delayed','checkpoint.json'),original=fs.readFileSync(fixture);
+const badRetry=path.join(out,'delayed','bad-review');assert.equal(review('pinned',badRetry,fixture).rows.length,3);assert.deepEqual(fs.readFileSync(path.join(badRetry,'review.json')),fs.readFileSync(path.join(reference,'review.json')));
+const dest=path.join(out,'publication-retry'),rename=fs.renameSync;
+let moved=0;try{
+  fs.renameSync=function(a,b){if(path.dirname(b)===path.resolve(dest)&&++moved===2)throw Error('injected publication failure');return rename.apply(fs,arguments);};
+  assert.throws(()=>review('pinned',dest,fixture),/injected publication failure/);
+}finally{fs.renameSync=rename;}
+assert.equal(moved,2);assert(!fs.existsSync(dest));assert(!fs.readdirSync(out).some(n=>n.startsWith('.mhac-fork-')));
+const corrected=review('pinned',dest,fixture);assert.equal(corrected.rows.length,3);assert.deepEqual(fs.readFileSync(fixture),original);
+for(const choice of ['data-first','ack-first','reserve'])for(const f of ['session.wav','fork-slot.wav','requester.json','evaluator.json'])
+  assert.deepEqual(fs.readFileSync(path.join(dest,choice,f)),fs.readFileSync(path.join(reference,choice,f)));
+for(const f of ['index.html','review.json'])assert.deepEqual(fs.readFileSync(path.join(dest,f)),fs.readFileSync(path.join(reference,f)));
+const race=path.resolve(out,'competing-output'),mkdir=fs.mkdirSync;
+try{
+  fs.mkdirSync=function(p,...args){if(p===race){mkdir.call(fs,p);fs.writeFileSync(path.join(p,'sentinel'),'other owner');}return mkdir.call(fs,p,...args);};
+  assert.throws(()=>review('pinned',race,fixture),{code:'EEXIST'});
+}finally{fs.mkdirSync=mkdir;}
+assert.deepEqual(fs.readdirSync(race),['sentinel']);assert.equal(fs.readFileSync(path.join(race,'sentinel'),'utf8'),'other owner');
+assert.throws(()=>review('pinned',race,fixture),/output already exists/);
+assert(!fs.readdirSync(out).some(n=>n.startsWith('.mhac-fork-')));
+console.log('PASS: publication rollback, same-path retry, 14 exact historical outputs, competing destination preserved, no residual staging');

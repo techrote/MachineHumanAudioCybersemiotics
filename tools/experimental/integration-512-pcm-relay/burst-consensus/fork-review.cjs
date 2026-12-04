@@ -5,10 +5,10 @@ const resume=require('./resume-scheduler.cjs'),m=require('./requester-scheduler.
 const policies=['data-first','ack-first','reserve'];
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const blob=b=>crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
-function review(root,out,file){
+function buildReview(root,out,cp){
   for(const [f,pin] of [['resume-scheduler.cjs','63eceb2528c3adbc586865b54eb2211f65308479'],['audition-session.cjs','f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e']])assert.equal(blob(fs.readFileSync(path.join(__dirname,f))),pin);
-  const cp=resume.load(file),prefix=cp.steps.length,config=cp.config;
-  fs.mkdirSync(out);let common=null,local=null;const rows=[];
+  const prefix=cp.steps.length,config=cp.config;
+  let common=null,local=null;const rows=[];
   for(const choice of policies){
     const dir=path.join(out,choice);fs.mkdirSync(dir);const staged=path.join(dir,'staged'),pins=resume.prepare(root,staged),s=resume.start(staged,pins,config,cp,audition.session);
     const witness={view:s.view(),pcm:Array.from({length:prefix},(_,i)=>hash(s.slotWav(i)))};
@@ -25,6 +25,26 @@ function review(root,out,file){
   const cards=rows.map(r=>`<section><h2>${r.choice}${r.localSuggestion?' (local suggestion)':''}</h2><p>Decisions: ${esc(r.decisions.join(' / '))}</p><h3>Requester final observation</h3><pre>${esc(JSON.stringify(r.final,null,2))}</pre><h3>Separate evaluator ground truth</h3><pre>${esc(JSON.stringify(r.metrics,null,2))}</pre><p>Fork slot ${prefix+1}: </p><audio controls preload="none" src="${r.choice}/fork-slot.wav"></audio><p>Complete channel:</p><audio controls preload="none" src="${r.choice}/session.wav"></audio><p><a href="${r.choice}/requester.json">Requester log</a> · <a href="${r.choice}/evaluator.json">Evaluator log</a></p></section>`).join('');
   fs.writeFileSync(path.join(out,'index.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MHAC retrospective fork review</title><style>body{font:16px system-ui;margin:2rem;max-width:1200px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}section{border:1px solid #888;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}audio{width:100%}</style><h1>Retrospective acoustic fork review</h1><p>${esc(config.name)} / ${esc(config.mode)} / source ${config.source}. Common prefix: ${prefix} completed slots. Change only the next decision, then follow the local suggestion. Ground truth below is not available to the live requester; no universal ranking. Start audio manually at low volume.</p><a href="review.json">Complete review receipt</a><main>${cards}</main></html>`,{flag:'wx'});
   return receipt;
+}
+// The caller owns a new output directory exclusively. Stage privately in the
+// same parent, reserve the final name without replacement, and publish the
+// completion receipt last. Ordinary exceptions roll back this invocation only;
+// process/power loss is not a crash-durability guarantee.
+function review(root,out,file){
+  const dest=path.resolve(out),parent=path.dirname(dest);
+  if(fs.existsSync(dest))throw Error('output already exists: '+dest);
+  const cp=resume.load(file),work=fs.mkdtempSync(path.join(parent,'.mhac-fork-'));
+  let reserved=false;
+  try{
+    const receipt=buildReview(root,work,cp);
+    fs.mkdirSync(dest);reserved=true; // exclusive, even if another review won the race
+    for(const name of [...policies,'index.html','review.json'])
+      fs.renameSync(path.join(work,name),path.join(dest,name));
+    return receipt;
+  }catch(error){
+    if(reserved)fs.rmSync(dest,{recursive:true,force:true});
+    throw error;
+  }finally{fs.rmSync(work,{recursive:true,force:true});}
 }
 module.exports={review};
 if(require.main===module){const [root,out,file]=process.argv.slice(2);assert(root&&out&&file&&process.argv.length===5,'node fork-review.cjs PINNED NEW_OUTPUT CHECKPOINT.json');const r=review(root,out,file);console.log(JSON.stringify(r.rows.map(({choice,metrics,wavSha256})=>({choice,metrics,wavSha256})),null,2));}
