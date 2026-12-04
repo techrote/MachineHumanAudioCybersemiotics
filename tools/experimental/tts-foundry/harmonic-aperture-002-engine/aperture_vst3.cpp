@@ -87,17 +87,17 @@ public:
             }
         }
         ap::EventQueue q{notes_.data(),count};std::uint64_t flags=0;bool ok=false;
-        if(!d.numSamples)ok=bridge_.process<Sample32>(nullptr,nullptr,0,c,o,q,nullptr,&flags);
+        if(!d.numSamples)ok=bridge_.process<Sample32>(nullptr,nullptr,0,c,o,q,nullptr,&flags,ap::AutomationMode::Linear);
         else {
             auto& bus=d.outputs[0];auto* info=getAudioOutput(0);if(!info)return kResultFalse;
             if(!info->isActive()){
                 if(d.symbolicSampleSize==kSample32?!bus.channelBuffers32:!bus.channelBuffers64)return kResultFalse;
-                ok=bridge_.process(discardL_.data(),discardR_.data(),unsigned(d.numSamples),c,o,q);
+                ok=bridge_.process(discardL_.data(),discardR_.data(),unsigned(d.numSamples),c,o,q,nullptr,nullptr,ap::AutomationMode::Linear);
                 flags=0; // no host samples written; no silence assertion
             }
             else
-            if(d.symbolicSampleSize==kSample32){auto** b=bus.channelBuffers32;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
-            else {auto** b=bus.channelBuffers64;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags);}
+            if(d.symbolicSampleSize==kSample32){auto** b=bus.channelBuffers32;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags,ap::AutomationMode::Linear);}
+            else {auto** b=bus.channelBuffers64;if(!b)return kResultFalse;ok=bridge_.process(b[0],b[1],unsigned(d.numSamples),c,o,q,nullptr,&flags,ap::AutomationMode::Linear);}
         }
         if(ok&&d.numOutputs)d.outputs[0].silenceFlags=d.outputs[0].numChannels==0?0:flags;
         return ok?kResultOk:kResultFalse;

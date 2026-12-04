@@ -1,5 +1,6 @@
 #pragma once
 #include "aperture_polyphoneme.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <type_traits>
@@ -9,6 +10,34 @@ namespace mhac::tts::aperture_engine {
 // last point wins within each lane, then one coherent donor update is issued.
 struct Point { unsigned offset; double value; };
 struct Queue { const Point* points=nullptr; unsigned count=0; };
+// The direct native API retains sample-offset step commands. A VST3 host
+// transmits linear curve segments, with the previous target at offset -1.
+enum class AutomationMode : std::uint8_t { Step, Linear };
+class CurveCursor {
+    Queue q_; unsigned next_=0; int previousAt_=-1;
+    double previous_,target_=0; unsigned targetAt_=0;
+    bool available_=false;
+    void load() noexcept {
+        available_=next_<q_.count;
+        if(!available_)return;
+        targetAt_=q_.points[next_].offset;
+        do {target_=q_.points[next_++].value;}
+        while(next_<q_.count&&q_.points[next_].offset==targetAt_);
+    }
+public:
+    CurveCursor(Queue q,double previous) noexcept:q_(q),previous_(previous){load();}
+    bool sample(unsigned frame,double& out) noexcept {
+        if(!available_)return false;
+        const int at=static_cast<int>(frame),end=static_cast<int>(targetAt_);
+        if(at==end){out=previous_=target_;previousAt_=end;load();}
+        else {
+            // Queues are already validated. Evaluate from the two endpoints,
+            // not an accumulated slope; exact endpoint and duplicate semantics.
+            out=std::clamp(previous_+(target_-previous_)*double(at-previousAt_)/double(end-previousAt_),0.,1.);
+        }
+        return true;
+    }
+};
 enum class EventKind : std::uint8_t { On, Off, Pressure, AllOff };
 struct Event {
     unsigned offset=0;
@@ -83,7 +112,7 @@ public:
     template<class T>
     bool render_planar(T* left,T* right,unsigned frames,Queue colour={},Queue opening={},
                        EventQueue notes={},EventReport* report=nullptr,
-                       std::uint64_t* silence=nullptr) noexcept {
+                       std::uint64_t* silence=nullptr,AutomationMode mode=AutomationMode::Step) noexcept {
         static_assert(std::is_same_v<T,float>||std::is_same_v<T,double>);
         if(frames>8192)return false;
         if(frames){
@@ -96,21 +125,29 @@ public:
             left[f]=static_cast<T>(s.l);right[f]=static_cast<T>(s.r);
             if(left[f]!=T(0))flags&=~std::uint64_t(1);
             if(right[f]!=T(0))flags&=~std::uint64_t(2);
-        });
+        },mode);
         if(ok&&silence)*silence=flags;
         return ok;
     }
 private:
     template<class Write>
     bool render_to(unsigned frames,Queue colour,Queue opening,EventQueue notes,
-                   EventReport* report,Write write) noexcept {
+                   EventReport* report,Write write,AutomationMode mode=AutomationMode::Step) noexcept {
         if(!engine_.generation()||frames>8192||!valid(colour,frames)||!valid(opening,frames)||!valid_events(notes,frames))return false;
         unsigned c=0,o=0,n=0;
         EventReport result{};
+        CurveCursor colourCurve(mode==AutomationMode::Linear?colour:Queue{},colour_);
+        CurveCursor openingCurve(mode==AutomationMode::Linear?opening:Queue{},opening_);
         for(unsigned f=0;f<(frames?frames:1);++f){
             bool changed=false;
-            while(c<colour.count&&colour.points[c].offset==f){colour_=colour.points[c++].value;changed=true;}
-            while(o<opening.count&&opening.points[o].offset==f){opening_=opening.points[o++].value;changed=true;}
+            if(mode==AutomationMode::Linear){
+                const bool colourChanged=colourCurve.sample(f,colour_);
+                const bool openingChanged=openingCurve.sample(f,opening_);
+                changed=colourChanged||openingChanged;
+            }else{
+                while(c<colour.count&&colour.points[c].offset==f){colour_=colour.points[c++].value;changed=true;}
+                while(o<opening.count&&opening.points[o].offset==f){opening_=opening.points[o++].value;changed=true;}
+            }
             if(changed)engine_.set_aperture(colour_,opening_);
             // Controls first, then events in caller order, then the sample.
             while(n<notes.count&&notes.events[n].offset==f){

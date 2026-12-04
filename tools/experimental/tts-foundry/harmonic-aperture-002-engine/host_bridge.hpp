@@ -79,11 +79,11 @@ public:
     bool save_state(SpectralState& bytes) const noexcept {
         StampedTargets s;if(!latest(s))return false;return encode_spectral(s.targets,bytes);
     }
-    template<class T> bool process(T* l,T* r,unsigned n,Queue c={},Queue o={},EventQueue notes={},EventReport* report=nullptr,std::uint64_t* silence=nullptr) noexcept {
+    template<class T> bool process(T* l,T* r,unsigned n,Queue c={},Queue o={},EventQueue notes={},EventReport* report=nullptr,std::uint64_t* silence=nullptr,AutomationMode mode=AutomationMode::Step) noexcept {
         if(!maxFrames_||n>maxFrames_||!valid_host(c)||!valid_host(o)||notes.count>hostLimit)return false;
         StampedTargets s;const bool recall=pending_.read(s)&&s.ticket>applied_;
         if(recall){c=prepend(c,c_,s.targets.colour);o=prepend(o,o_,s.targets.opening);}
-        if(!engine_.render_planar(l,r,n,c,o,notes,report,silence))return false;
+        if(!engine_.render_planar(l,r,n,c,o,notes,report,silence,mode))return false;
         if(recall)applied_=s.ticket;
         observed_.publish({{engine_.colour(),engine_.opening()},applied_});return true;
     }

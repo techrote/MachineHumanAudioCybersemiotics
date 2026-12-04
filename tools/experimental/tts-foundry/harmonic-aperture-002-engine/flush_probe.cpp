@@ -113,7 +113,7 @@ template<class T> unsigned inactive_trial(double sr,int shape,unsigned n){
     check(bus.silenceFlags==0,"inactive silence assertion");
     check(std::all_of(l.begin(),l.end(),[](T v){return v==T(.125);})&&std::all_of(r.begin(),r.end(),[](T v){return v==T(-.125);}),"inactive host memory changed");
     saved(f,.3,.4);
-    check(ref.process(rl.data(),rr.data(),n,{}, {q.points.data(),unsigned(q.points.size())},{notes,2}),"inactive reference");
+    check(ref.process(rl.data(),rr.data(),n,{}, {q.points.data(),unsigned(q.points.size())},{notes,2},nullptr,nullptr,ap::AutomationMode::Linear),"inactive reference");
     f.info.enabled=true;d=a.data();
     check(f.process(d)==kResultOk&&ref.process(b.l.data(),b.r.data(),128)&&a.exact(b),"inactive time/event continuity");
     // Once reactivated, null sample addresses are invalid and cannot change flags.
@@ -124,4 +124,14 @@ template<class T> unsigned inactive_trial(double sr,int shape,unsigned n){
     check(std::any_of(a.l.begin(),a.l.end(),[](T v){return v!=T(0);}),"reactivated voice absent");
     return 256;
 }
-int main(){try{unsigned frames=0,cases=0;for(double sr:{8000.,16000.,44100.,48000.,96000.,192000.})for(int shape=0;shape<3;++shape){frames+=trial<float>(sr,shape);frames+=trial<double>(sr,shape);cases+=2;}std::cout<<"PASS flush cases="<<cases<<" exact_stereo_frames="<<frames<<" invalid_attempts="<<cases*5<<"\n";frames=0;cases=0;for(double sr:{8000.,16000.,44100.,48000.,96000.,192000.})for(int shape=0;shape<3;++shape)for(unsigned n:{1u,127u,8192u}){frames+=inactive_trial<float>(sr,shape,n);frames+=inactive_trial<double>(sr,shape,n);cases+=2;}std::cout<<"PASS inactive cases="<<cases<<" exact_stereo_frames="<<frames<<" invalid_attempts="<<cases*4<<"\n";}catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<'\n';return 1;}}
+template<class T> void sparse_trial(double sr){
+    Fixture f;ap::HostBridge ref;check(f.bridge_.prepare(sr,128)&&ref.prepare(sr,128),"curve prepare");
+    Buffers<T> a,b;auto d=a.data();EventList events;events.events.emplace_back();d.inputEvents=&events;
+    ap::Event note{};check(ap::translate_note(note,0,ap::EventKind::On,0,0,60,.7),"curve note");
+    check(f.process(d)==kResultOk&&ref.process(b.l.data(),b.r.data(),128,{},{},{&note,1})&&a.exact(b),"curve warmup");
+    d.inputEvents=nullptr;ParameterQueue c{colourID,{{127,.5}}},o{openingID,{{127,1.}}};ParameterChanges changes{{&c,&o}};d.inputParameterChanges=&changes;
+    std::array<ap::Point,128> dc{},doo{};for(unsigned i=0;i<128;++i){dc[i]={i,double(i+1)/256.};doo[i]={i,.5+double(i+1)/256.};}
+    check(f.process(d)==kResultOk&&ref.process(b.l.data(),b.r.data(),128,{dc.data(),128},{doo.data(),128})&&a.exact(b),"adapter sparse curve differs from explicit dense oracle");
+    saved(f,.5,1.);
+}
+int main(){try{for(double sr:{8000.,16000.,44100.,48000.,96000.,192000.}){sparse_trial<float>(sr);sparse_trial<double>(sr);}std::cout<<"PASS adapter sparse curve cases=12 exact_stereo_frames=1536\n";unsigned frames=0,cases=0;for(double sr:{8000.,16000.,44100.,48000.,96000.,192000.})for(int shape=0;shape<3;++shape){frames+=trial<float>(sr,shape);frames+=trial<double>(sr,shape);cases+=2;}std::cout<<"PASS flush cases="<<cases<<" exact_stereo_frames="<<frames<<" invalid_attempts="<<cases*5<<"\n";frames=0;cases=0;for(double sr:{8000.,16000.,44100.,48000.,96000.,192000.})for(int shape=0;shape<3;++shape)for(unsigned n:{1u,127u,8192u}){frames+=inactive_trial<float>(sr,shape,n);frames+=inactive_trial<double>(sr,shape,n);cases+=2;}std::cout<<"PASS inactive cases="<<cases<<" exact_stereo_frames="<<frames<<" invalid_attempts="<<cases*4<<"\n";}catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<'\n';return 1;}}
