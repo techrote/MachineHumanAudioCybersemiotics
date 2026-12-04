@@ -104,7 +104,7 @@ class Audio:
 class Keyboard:
     def __init__(self, root, engine, audio, observe=None):
         self.root, self.engine, self.audio, self.observe = root,engine,audio,observe
-        self.pending=[]; self.held={}; self.release_jobs={}; self.closed=False
+        self.pending=[]; self.held={}; self.owners={}; self.release_jobs={}; self.closed=False
         self.blocks=0; self.empty_polls=0; self.max_queued=0; self.error=None
         self.job=None
         root.title("MHAC | Harmonic Aperture — standalone audition")
@@ -132,8 +132,8 @@ class Keyboard:
             w=tk.Label(keys,text=k.upper(),relief="ridge",width=3,pady=9,bg="#ededed",fg="#222222")
             w.pack(side="left",expand=True,fill="x",padx=1)
             self.labels[k]=w
-            w.bind("<ButtonPress-1>",lambda _,key=k:self.press(key))
-            w.bind("<ButtonRelease-1>",lambda _,key=k:self.release(key))
+            w.bind("<ButtonPress-1>",lambda _,key=k:self.press(key,"mouse"))
+            w.bind("<ButtonRelease-1>",lambda _,key=k:self.release(key,"mouse"))
         self.status=tk.StringVar(value="Starting audio…")
         ttk.Label(box,textvariable=self.status).pack(anchor="w")
         root.bind_all("<KeyPress>",self.key_down,add="+")
@@ -150,32 +150,44 @@ class Keyboard:
         key=e.keysym.lower()
         if key=="semicolon":key=";"
         if len(key)==1 and key in KEYS:
-            self.press(key);return "break"
+            self.press(key,"keyboard");return "break"
         if e.keysym=="Escape":self.panic();return "break"
     def key_up(self,e):
         key=e.keysym.lower()
         if key=="semicolon":key=";"
         if len(key)==1 and key in KEYS:
             if key not in self.release_jobs:
-                self.release_jobs[key]=self.root.after_idle(lambda:self.release(key))
+                self.release_jobs[key]=self.root.after_idle(lambda:self.release(key,"keyboard"))
             return "break"
-    def press(self,k):
+    def press(self,k,source="keyboard"):
         if self.closed:return
-        if k in self.release_jobs:self.root.after_cancel(self.release_jobs.pop(k))
-        if k in self.held:return
+        if source=="keyboard" and k in self.release_jobs:
+            self.root.after_cancel(self.release_jobs.pop(k))
+        if k in self.held:
+            self.owners[k].add(source);return
         channel=self.lane.get()-1; pitch=12*(self.octave.get()+1)+KEYS.index(k)
-        if not self.enqueue((1,channel,pitch,100,0)):return
-        self.held[k]=(channel,pitch);self.labels[k].configure(bg="#9ccab7")
-    def release(self,k):
-        self.release_jobs.pop(k,None)
-        pair=self.held.pop(k,None)
-        if pair is not None:
-            self.enqueue((0,*pair,0,0));self.labels[k].configure(bg="#ededed")
+        pair=(channel,pitch)
+        # Multiple physical controls can address one native MIDI identity.
+        # Coalesce them into one note until the final owner releases it.
+        if pair not in self.held.values() and not self.enqueue((1,*pair,100,0)):return
+        self.held[k]=pair;self.owners[k]={source};self.labels[k].configure(bg="#9ccab7")
+    def release(self,k,source="keyboard"):
+        if source=="keyboard":
+            job=self.release_jobs.pop(k,None)
+            if job is not None:self.root.after_cancel(job)
+        owners=self.owners.get(k)
+        if owners is None or source not in owners:return
+        owners.remove(source)
+        if owners:return
+        del self.owners[k]
+        pair=self.held.pop(k)
+        if pair not in self.held.values():self.enqueue((0,*pair,0,0))
+        self.labels[k].configure(bg="#ededed")
     def panic(self):
         for job in self.release_jobs.values():self.root.after_cancel(job)
         self.release_jobs.clear()
         for k in self.held:self.labels[k].configure(bg="#ededed")
-        self.held.clear();self.pending=[(3,0,0,0,0)]
+        self.held.clear();self.owners.clear();self.pending=[(3,0,0,0,0)]
     def focus_check(self):
         if not self.closed:
             w=self.root.focus_get()
