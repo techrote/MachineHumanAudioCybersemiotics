@@ -70,6 +70,8 @@ public:
     }
     void deactivate() noexcept { engine_.reset();maxFrames_=0; }
     void release_all() noexcept {engine_.all_notes_off();}
+    // Called between process calls; preserve pending/observed spectral state.
+    void stop_processing() noexcept {engine_.stop_processing();}
     bool request_state(const std::uint8_t* bytes,std::size_t length) noexcept {
         SpectralTargets s;if(!decode_spectral(bytes,length,s)||control_.test_and_set())return false;
         bool ok=issued_!=UINT64_MAX;

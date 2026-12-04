@@ -46,7 +46,7 @@ public:
         else if(active)bridge_.deactivate();
         return r;
     }
-    tresult PLUGIN_API setProcessing(TBool active) override {if(!active)bridge_.release_all();return kResultOk;}
+    tresult PLUGIN_API setProcessing(TBool active) override {if(!active)bridge_.stop_processing();return kResultOk;}
     uint32 PLUGIN_API getLatencySamples() override{return 0;}
     uint32 PLUGIN_API getTailSamples() override{return static_cast<uint32>(std::ceil((configured_?processSetup.sampleRate:48000.)*.024));}
     tresult PLUGIN_API getState(IBStream* s) override {

@@ -94,6 +94,8 @@ public:
     bool note_off(foundry3::Identity k) noexcept{return engine_.note_off(k);}
     unsigned note_pressure(foundry3::Identity k,double value) noexcept{return engine_.note_pressure(k,value);}
     void all_notes_off() noexcept{engine_.all_notes_off();}
+    // Processing-epoch stop: discard notes and steal residues, retain spectral ramp.
+    void stop_processing() noexcept{engine_.clear_notes();}
     bool set_tempo(double bpm,bool sync) noexcept{return engine_.set_tempo(bpm,sync);}
     unsigned active()const noexcept{return engine_.active();}
     // No mutation (including output) on malformed input. A zero-frame call

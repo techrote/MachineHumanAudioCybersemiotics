@@ -52,7 +52,7 @@ def main():
             harmonic=colour==1?rich:(1-colour)*harmonic+colour*rich;
         }''')
     cls=once(cls,'        reset();score_=prepared;sr_=prepared.sampleRate;','        reset();score_=prepared;sr_=prepared.sampleRate;aperture_.reset(sr_);')
-    cls=once(cls,'    void reset() noexcept { voices_={};residues_={};serial_=0;steals_=0; }','    void reset() noexcept { voices_={};residues_={};serial_=0;steals_=0;aperture_.reset(sr_); }\n    bool set_aperture(double colour,double opening) noexcept {return score_.generation!=0&&aperture_.set(colour,opening);}')
+    cls=once(cls,'    void reset() noexcept { voices_={};residues_={};serial_=0;steals_=0; }','    void clear_notes() noexcept { voices_={};residues_={};serial_=0;steals_=0; }\n    void reset() noexcept { clear_notes();aperture_.reset(sr_); }\n    bool set_aperture(double colour,double opening) noexcept {return score_.generation!=0&&aperture_.set(colour,opening);}')
     cls=once(cls,'    Stereo tick() noexcept {\n        Stereo out{};','    Stereo tick() noexcept {\n        aperture_.advance();\n        Stereo out{};')
     (a.output/'vst-tts-foundry-003/aperture_polyphoneme.hpp').write_text('#pragma once\n#include "foundry.hpp"\n#include "aperture_runtime.hpp"\nnamespace mhac::tts::foundry3 {\n'+cls+'} // namespace mhac::tts::foundry3\n')
     shutil.copyfile(pathlib.Path(__file__).with_name('aperture_runtime.hpp'),a.output/'vst-tts-foundry-003/aperture_runtime.hpp')
