@@ -1,7 +1,7 @@
 """Cumulative source pin gate. Historical 59-placement gate remains unchanged."""
 import hashlib,json,re
 from pathlib import Path
-MANIFEST_SHA256='b1b7409af864b75e84337d5fd79a0dbecad1f66fb15e47456d38721552a00377'
+MANIFEST_SHA256='4ca164edf7f375dba39925ddd0897f381549f19d04cee9ec2c98f42a6e3f56be'
 def verify_sources(manifest,integration,interaction):
     raw=Path(manifest).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=MANIFEST_SHA256: raise ValueError('manifest mismatch')
@@ -14,5 +14,5 @@ def verify_sources(manifest,integration,interaction):
         actual=hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
         if actual!=expected: raise ValueError('pin mismatch '+name)
         counts[kind]+=1;result[name]={'git_blob':actual,'sha256':hashlib.sha256(b).hexdigest()}
-    if counts!={'integration':52,'interaction':10}: raise ValueError('incomplete source placements')
+    if counts!={'integration':53,'interaction':10}: raise ValueError('incomplete source placements')
     return {'manifest_sha256':MANIFEST_SHA256,'counts':counts,'files':result}

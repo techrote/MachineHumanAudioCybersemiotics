@@ -11,12 +11,12 @@ function use(f,fn){if(!fs.statSync(f).isFile())throw Error('not a regular file')
  return fn(db);
 }finally{db.close();}}
 function init(f,b){validate(b);fs.closeSync(fs.openSync(f,'wx'));use(f,db=>{db.exec('BEGIN IMMEDIATE');try{db.exec('CREATE TABLE record (id INTEGER PRIMARY KEY CHECK(id=1), payload BLOB NOT NULL CHECK(length(payload) BETWEEN 1 AND 16384))');db.prepare('INSERT INTO record VALUES(1,?)').run(b);db.exec('COMMIT');}catch(e){try{db.exec('ROLLBACK');}catch{}throw e;}});}
-function read(f){return use(f,db=>{const r=db.prepare('SELECT payload FROM record WHERE id=1').get();if(!r)throw Error('missing record');return validate(Buffer.from(r.payload));});}
+function read(f){return use(f,db=>{const r=db.prepare("SELECT typeof(payload) AS kind, length(payload) AS size, CASE WHEN typeof(payload)='blob' AND length(payload) BETWEEN 1 AND 16384 THEN payload END AS payload FROM record WHERE id=1").get();if(!r)throw Error('missing record');if(r.kind!=='blob')throw Error('payload type');if(!Number.isInteger(r.size)||r.size<1||r.size>LIMIT)throw Error('size');if(!(r.payload instanceof Uint8Array)||r.payload.length!==r.size)throw Error('payload type');return validate(Buffer.from(r.payload));});}
 function put(f,b){validate(b);use(f,db=>{db.exec('BEGIN IMMEDIATE');try{if(db.prepare('UPDATE record SET payload=? WHERE id=1').run(b).changes!==1)throw Error('missing record');db.exec('COMMIT');}catch(e){try{db.exec('ROLLBACK');}catch{}throw e;}});}
 // Only the journal caller may replace current/candidate, after verifying the other
 // record against the independent witness. Never use this for witness or reporter.
 // Retain damaged containers and sidecars for inspection; do not mask I/O errors.
-function repairable(e){return e.code==='ENOENT'||(e.code==='ERR_SQLITE_ERROR'&&([11,26].includes(e.errcode&255)||(e.errcode===1&&e.message==='no such table: record')))||e.message==='missing record'||e.message==='size';}
+function repairable(e){return e.code==='ENOENT'||(e.code==='ERR_SQLITE_ERROR'&&([11,26].includes(e.errcode&255)||(e.errcode===1&&e.message==='no such table: record')))||e.message==='missing record'||e.message==='size'||e.message==='payload type';}
 function replaceFromVerifiedPeer(f,b,cut=()=>{}){
  validate(b);let failed=false;
  try{read(f);}catch(e){if(!repairable(e))throw e;failed=true;}

@@ -8,9 +8,9 @@ function main(){
  const [kind,mode,requested]=process.argv.slice(2);
  if(!['integration','interaction'].includes(kind)||!((mode==='--new'&&process.argv.length===4)||(mode==='--resume'&&process.argv.length===5&&requested)))throw Error('Usage: node launch.cjs integration|interaction --new OR --resume EXISTING_SESSION');
  const manifest=fs.readFileSync(path.join(__dirname,'pins.json'));
- if(sha(manifest)!=='b1b7409af864b75e84337d5fd79a0dbecad1f66fb15e47456d38721552a00377')throw Error('Source pin manifest mismatch');
+ if(sha(manifest)!=='4ca164edf7f375dba39925ddd0897f381549f19d04cee9ec2c98f42a6e3f56be')throw Error('Source pin manifest mismatch');
  const pins=JSON.parse(manifest),files={};
- if(Object.keys(pins).length!==62)throw Error('Source pin count');
+ if(Object.keys(pins).length!==63)throw Error('Source pin count');
  for(const [n,h] of Object.entries(pins)){const b=fs.readFileSync(path.join(__dirname,n));if(blob(b)!==h)throw Error('Source mismatch: '+n);if(n.startsWith('source/'+kind+'/'))files[path.basename(n)]=b;}
  let root;
  if(mode==='--resume'){
