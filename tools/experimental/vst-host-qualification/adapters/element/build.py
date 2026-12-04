@@ -10,6 +10,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+from stopped_save_juce import prepare as prepare_stopped_save_juce
 
 SOURCE_SHA = "b6d9373ddbadc5f1da3ccb3479c4b20ff23707ac"
 SOURCE_TREE = "43549483a09e5cd925e7aeeaeb6d2ad134c92164"
@@ -69,6 +70,7 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 2))
     parser.add_argument("--dependency-root", type=Path)
     parser.add_argument("--build-stock-app", action="store_true", help="Also build pristine Element standalone for a separately labelled stock smoke")
+    parser.add_argument("--stopped-save-diagnostic", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.jobs <= 32:
         parser.error("--jobs must be between 1 and 32")
@@ -76,6 +78,8 @@ def main() -> int:
     # Bound that build as well as the main target's explicit --parallel setting.
     os.environ["CMAKE_BUILD_PARALLEL_LEVEL"] = str(args.jobs)
     source, build = args.source.resolve(), args.build.resolve()
+    if args.stopped_save_diagnostic and (os.name != "nt" or build.exists() or args.build_stock_app):
+        parser.error("Stopped-save diagnostic requires Windows, a fresh build root, and no stock build")
     build.mkdir(parents=True, exist_ok=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     log = build / "mhac-element-build.log"
@@ -99,15 +103,26 @@ def main() -> int:
         for name, (url, sha) in DEPS.items():
             dependencies[name] = checkout(dep_root / name, url, sha, log)
         adapter = Path(__file__).resolve().parent
+        juce_source = dep_root / "juce"
+        if args.stopped_save_diagnostic:
+            diagnostic_copy = build / "mhac-stopped-save-juce"
+            receipt["stopped_save_juce"] = prepare_stopped_save_juce(juce_source, diagnostic_copy)
+            juce_source = diagnostic_copy
         options = ["-DCMAKE_BUILD_TYPE=Release", "-DELEMENT_BUILD_TESTS=OFF", "-DELEMENT_BUILD_PLUGINS=OFF",
                    "-DELEMENT_ENABLE_ASIO=OFF", "-DELEMENT_ENABLE_UPDATER=OFF", "-DELEMENT_ENABLE_VST2=OFF",
                    "-DELEMENT_ENABLE_LTO=OFF", "-DCMAKE_DISABLE_FIND_PACKAGE_JUCE=TRUE",
                    "-DCMAKE_DISABLE_FIND_PACKAGE_sol2=TRUE",
-                   f"-DFETCHCONTENT_SOURCE_DIR_JUCE={dep_root / 'juce'}",
+                   f"-DFETCHCONTENT_SOURCE_DIR_JUCE={juce_source}",
                    f"-DFETCHCONTENT_SOURCE_DIR_SOL2={dep_root / 'sol2'}",
                    f"-DCMAKE_PROJECT_element_INCLUDE={adapter / 'inject.cmake'}",
                    f"-DMHAC_ELEMENT_ADAPTER_CMAKE={adapter / 'target.cmake'}"]
         run([args.cmake, "-S", source, "-B", build, "-G", "Ninja", *options], log)
+        if args.stopped_save_diagnostic:
+            cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
+            candidates = [line.split("=", 1)[1] for line in cache.splitlines()
+                          if line.startswith("FETCHCONTENT_SOURCE_DIR_JUCE:")]
+            if len(candidates) != 1 or Path(candidates[0]).resolve() != juce_source.resolve():
+                raise RuntimeError("Diagnostic JUCE source not selected by CMake")
         targets = ["mhac_element"]
         run([args.cmake, "--build", build, "--config", "Release", "--target", *targets, "--parallel", str(args.jobs)], log, 3600)
         filename = "mhac_element.exe" if os.name == "nt" else "mhac_element"

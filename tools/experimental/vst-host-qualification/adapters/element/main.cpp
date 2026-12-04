@@ -19,6 +19,13 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#include <cstdlib>
+#if JUCE_WINDOWS
+ #ifndef NOMINMAX
+  #define NOMINMAX
+ #endif
+ #include <windows.h>
+#endif
 
 using namespace juce;
 using namespace element;
@@ -555,7 +562,42 @@ void execute (const var& spec, const String& phase, var& report, const File& out
         // Original cases save before any callback. Explicit active-state cases
         // save after their separately witnessed silent block. Fresh restore
         // must reproduce the native parameters without receiving them again.
-        manager.savePluginStates(); require (sessionFile.getParentDirectory().createDirectory().wasOk(), "Cannot create session directory");
+        const auto stoppedRequest = SystemStats::getEnvironmentVariable ("MHAC_STOPPED_SAVE_REQUEST", {});
+        require (stoppedRequest.isEmpty() || stoppedRequest == "1", "Invalid stopped-save request");
+        if (stoppedRequest == "1")
+        {
+#if JUCE_WINDOWS
+            require (! activeStateSetup && (text (spec, "case_id") == "golden-receipt-windows-48k-256-841-stopped"
+                                         || text (spec, "case_id") == "freeze-socket-windows-48k-256-841-stopped"),
+                     "Stopped-save request outside declared fixture");
+            require (SystemStats::getEnvironmentVariable ("MHAC_STOPPED_SAVE_FLUSH", {}).isEmpty(),
+                     "Unexpected preexisting flush flag");
+            {
+                require (::SetEnvironmentVariableW (L"MHAC_STOPPED_SAVE_FLUSH", L"1") != 0,
+                         "Cannot activate scoped stopped-save diagnostic");
+                struct ResetStoppedFlush
+                {
+                    ~ResetStoppedFlush()
+                    {
+                        if (::SetEnvironmentVariableW (L"MHAC_STOPPED_SAVE_FLUSH", nullptr) == 0)
+                            std::abort();
+                    }
+                } resetStoppedFlush;
+                std::cerr << "MHAC_STOPPED_SAVE_SCOPE_BEGIN" << std::endl;
+                manager.savePluginStates();
+                std::cerr << "MHAC_STOPPED_SAVE_SCOPE_END" << std::endl;
+            }
+            require (SystemStats::getEnvironmentVariable ("MHAC_STOPPED_SAVE_FLUSH", {}).isEmpty(),
+                     "Stopped-save diagnostic flag survived scope");
+#else
+            require (false, "Stopped-save diagnostic is Windows-only");
+#endif
+        }
+        else
+        {
+            manager.savePluginStates();
+        }
+        require (sessionFile.getParentDirectory().createDirectory().wasOk(), "Cannot create session directory");
         require (context.session()->writeToFile (sessionFile), "Element native session save failed");
         require (context.session()->createXml()->writeTo (outputDir.getChildFile ("session-inspect.xml")), "Native state inspection output failed");
         recordSetupStage ("native_session_saved");

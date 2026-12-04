@@ -162,10 +162,16 @@ def normalize_dependencies(actual, expected):
     return expected
 
 
-def build(host, root, output, jobs=3):
+def build(host, root, output, jobs=3, stopped_save_diagnostic=False):
     root, output = Path(root).resolve(), Path(output).resolve()
+    if stopped_save_diagnostic:
+        require(host == "element" and os.name == "nt" and not root.exists(),
+                "stopped-save diagnostic requires a fresh Windows Element root")
     root.mkdir(parents=True, exist_ok=True)
     identity = fingerprint(host)
+    if stopped_save_diagnostic:
+        identity["stopped_save_diagnostic"] = True
+        identity["cache_key"] = canonical_hash({k: v for k, v in identity.items() if k != "cache_key"})
     write_json(output.parent / "host-fingerprint.json", identity)
     receipt_path = root / "host-build.json"
     if receipt_path.exists():
@@ -183,6 +189,8 @@ def build(host, root, output, jobs=3):
     raw_path = root / "adapter-build.json"
     command = [sys.executable, str(ROOT / lock["build_script"]), "--source", str(source), "--build", str(build_dir),
                "--output", str(raw_path), "--jobs", str(jobs)]
+    if stopped_save_diagnostic:
+        command.append("--stopped-save-diagnostic")
     if host == "bespoke" and os.name == "nt":
         command.append("--windows-software-opengl")
     result = bounded_process(command, cwd=ROOT, log_path=output.parent / "host-build.log", timeout=7200)
@@ -216,7 +224,10 @@ def build(host, root, output, jobs=3):
                "actions_cache_policy": lock["actions_cache_policy"],
                "corresponding_source": preserve_corresponding_source(root, host, identity)}
     verify_host_receipt(receipt, host)
-    write_json(receipt_path, receipt)
+    if stopped_save_diagnostic:
+        require(bool(raw.get("stopped_save_juce")), "missing diagnostic build evidence")
+    else:
+        write_json(receipt_path, receipt)
     write_json(output, receipt)
     return receipt
 
@@ -228,9 +239,11 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--fingerprint-only", action="store_true")
+    parser.add_argument("--stopped-save-diagnostic", action="store_true")
     args = parser.parse_args()
     try:
         if args.fingerprint_only:
+            require(not args.stopped_save_diagnostic, "diagnostic build does not use the ordinary host cache")
             identity = fingerprint(args.host)
             write_json(args.output, identity)
             if os.environ.get("GITHUB_OUTPUT"):
@@ -239,7 +252,7 @@ def main():
             print(identity["cache_key"])
             return 0
         require(args.root is not None, "--root is required to build")
-        result = build(args.host, args.root, args.output, args.jobs)
+        result = build(args.host, args.root, args.output, args.jobs, args.stopped_save_diagnostic)
         return 0 if result["status"] == "PASS" else 1
     except (QualificationError, OSError, ValueError, subprocess.SubprocessError) as exc:
         write_json(args.output, {"status": "FAIL", "host": args.host, "reason": str(exc)})

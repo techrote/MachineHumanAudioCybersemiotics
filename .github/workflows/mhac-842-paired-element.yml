@@ -1,0 +1,98 @@
+name: MHAC 842 paired Windows Element diagnostic
+on:
+  push:
+    branches: [mhac-831/stopped-save-842-paired-dot-001]
+    paths: ['.github/workflows/mhac-842-paired-element.yml', 'tools/experimental/vst-host-qualification/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mhac-842-paired-element
+  cancel-in-progress: false
+jobs:
+  paired:
+    if: github.repository == 'techrote/MachineHumanAudioCybersemiotics'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+      CMAKE_EXPORT_COMPILE_COMMANDS: 'ON'
+      H: tools/experimental/vst-host-qualification
+    steps:
+      - name: Check out the exact corrective commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set up pinned Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Record corrective source identity
+        env:
+          EXPECTED_INFRASTRUCTURE_SHA: ${{ github.sha }}
+        run: |
+          test "$(git show -s --format=%P HEAD)" = '1e3c40454a625a04794538bd4b41db0f2c14a3ef'
+          test "$(git config --type=bool --get core.longpaths)" = true
+          python "$H/orchestration/infrastructure_receipt.py" --output host-evidence/infrastructure.json
+      - name: Set up MSVC x64
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: x64
+      - name: Provision the existing pinned build dependencies
+        run: |
+          python "$H/orchestration/windows_boost.py"
+          python -m pip install --disable-pip-version-check cmake==3.31.6 ninja==1.11.1.3
+      - name: Run the existing orchestration and graphical boundary tests
+        run: |
+          python -m unittest discover -s "$H/tests" -v
+          python -m unittest discover -s "$H/orchestration/graphical_tests" -v
+      - name: Build Element once with diagnostic instrumentation and no cache
+        run: |
+          python "$H/orchestration/build_host.py" --host element --stopped-save-diagnostic \
+            --root .mhac-hosts/element-diagnostic --output host-evidence/host-build.json --jobs 3
+          cp .mhac-hosts/element-diagnostic/build/compile_commands.json host-evidence/compile-commands.json
+          python "$H/orchestration/check_stopped_save_pair.py" --build-only
+      - name: Verify actual application startup before plugin acquisition
+        run: |
+          python "$H/orchestration/startup_probe.py" --host element \
+            --host-receipt host-evidence/host-build.json --output host-evidence/startup --timeout 90
+      - name: Execute both arms on the same pinned application
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -z "${MHAC_STOPPED_SAVE_FLUSH:-}"
+          for arm in control-off intervention-on; do
+            case "$arm" in control-off) flag=0 ;; intervention-on) flag=1 ;; esac
+            mkdir -p "host-evidence/$arm"
+            set +e
+            MHAC_STOPPED_SAVE_REQUEST="$flag" python "$H/orchestration/campaign.py" \
+              --host element --platform windows-x64 --request stopped-save-841-request.json \
+              --host-receipt host-evidence/host-build.json --output "host-evidence/$arm/campaign" \
+              >"host-evidence/$arm/campaign-console.log" 2>&1
+            rc=$?
+            set -e
+            printf '%s\n' "$rc" > "host-evidence/$arm/exit-code.txt"
+          done
+      - name: Compare actual component bytes, restore and trace for both arms
+        run: python "$H/orchestration/check_stopped_save_pair.py"
+      - name: Preserve both arm receipts and adverse evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-842-paired-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            host-evidence/
+            !host-evidence/**/input/actions-artifact.zip
+            !host-evidence/**/input/outer/**
+            !host-evidence/**/input/distribution/**
+            !host-evidence/**/isolated/**
+          if-no-files-found: error
+          retention-days: 30

@@ -11,6 +11,7 @@ import platform
 import struct
 import subprocess
 import sys
+from stopped_save_trace import verify_trace
 import uuid
 import xml.etree.ElementTree as ET
 
@@ -327,6 +328,25 @@ def isolated_environment(root, extra=None):
     return environment
 
 
+def configure_stopped_save_request(environment, manifest, host, phase, request):
+    require(request in (None, "0", "1"), "invalid stopped-save diagnostic request")
+    require("MHAC_STOPPED_SAVE_FLUSH" not in environment and
+            "MHAC_STOPPED_SAVE_REQUEST" not in environment, "unapproved inherited stopped-save flag")
+    if request != "1" or phase == "restore":
+        return
+    require(phase == "save" and host == "element" and manifest["platform"] == "windows-x64" and
+            manifest["case_id"] in {"golden-receipt-windows-48k-256-841-stopped",
+                                    "freeze-socket-windows-48k-256-841-stopped"} and
+            not manifest.get("state_setup") and
+            manifest["source"]["repository"] == "techrote/MachineHumanAudioCybersemiotics" and
+            manifest["source"]["sha"] == "54a9b9cda0d8b866704f4e735f2d8e8be061c27f" and
+            manifest["source"]["tree"] == "d9345fb5b7ba2293852c8c0303e1a08b4612328a" and
+            manifest["artifact"]["id"] == 15341395096 and manifest["artifact"]["run_id"] == 46338168411 and
+            manifest["artifact"]["sha256"] == "1c95a800d880a1e95e4ed07d144a10894fecbb495b9f7abc846aa43daa85af4a",
+            "stopped-save intervention requested outside exact #841 Element fixture")
+    environment["MHAC_STOPPED_SAVE_REQUEST"] = "1"
+
+
 def verify_host_receipt(receipt, host):
     require(isinstance(receipt, dict) and receipt.get("status") == "PASS", "successful host build receipt required")
     lock = load_json(ROOT / "HOST-LOCK.json")["hosts"][host]
@@ -522,6 +542,10 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             # restore. User preferences/plugin caches cannot supply its state.
             environment = isolated_environment(phase_dir / "isolated", host_receipt.get("environment"))
             apply_runtime_environment(environment, host_receipt)
+            configure_stopped_save_request(environment, manifest, host, phase,
+                                           os.environ.get("MHAC_STOPPED_SAVE_REQUEST"))
+            if "MHAC_STOPPED_SAVE_REQUEST" in environment:
+                require(bool(host_receipt.get("stopped_save_juce")), "diagnostic source receipt missing")
             if host == "bespoke":
                 environment["BESPOKE_DATA_DIR"] = str(phase_dir / "isolated" / "bespoke")
             case_path, report_path = phase_dir / "case.json", phase_dir / "adapter.json"
@@ -535,6 +559,12 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
                                         "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
             verify_runtime_libraries(host_receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"][host])
             require(not process["timed_out"], f"{phase} host exceeded timeout")
+            trace = None
+            if host_receipt.get("stopped_save_juce"):
+                trace = verify_trace((phase_dir / "process.log").read_text(encoding="utf-8", errors="replace"),
+                                     environment.get("MHAC_STOPPED_SAVE_REQUEST") == "1")
+            if trace is not None:
+                result["phases"][phase]["stopped_save_trace"] = trace
             require(report_path.is_file(), f"{phase} host produced no report (exit {process['returncode']})")
             report = load_json(report_path)
             # A fresh nonce is insufficient if restore can reuse save's WAV.
@@ -543,6 +573,8 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
                 verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
+            if trace is not None:
+                verified["stopped_save_trace"] = trace
             verified["process"] = process
             verified["isolation_root"] = environment["MHAC_QUALIFICATION_ROOT"]
             result["phases"][phase] = verified
