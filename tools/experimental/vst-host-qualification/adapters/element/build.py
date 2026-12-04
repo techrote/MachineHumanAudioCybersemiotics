@@ -70,7 +70,10 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 2))
     parser.add_argument("--dependency-root", type=Path)
     parser.add_argument("--build-stock-app", action="store_true", help="Also build pristine Element standalone for a separately labelled stock smoke")
+    parser.add_argument("--trace-profile", choices=("editor", "preset-cache"), default="editor")
     args = parser.parse_args()
+    if args.trace_profile == "preset-cache" and not sys.platform.startswith("linux"):
+        parser.error("preset-cache profile is Linux-only")
     if not 1 <= args.jobs <= 32:
         parser.error("--jobs must be between 1 and 32")
     # JUCE bootstraps juceaide during configure with a nested cmake --build.
@@ -104,8 +107,10 @@ def main() -> int:
         trace_receipt = None
         # Observational copies only; stock builds still use pristine JUCE.
         if sys.platform.startswith("linux") or os.name == "nt":
-            diagnostic_copy = build / "mhac-editor-trace-juce"
-            trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy)
+            spec_name = "preset_cache_trace_spec.json" if args.trace_profile == "preset-cache" else "editor_trace_spec.json"
+            diagnostic_copy = build / ("mhac-" + args.trace_profile + "-trace-juce")
+            trace_receipt = prepare_editor_trace(juce_source, diagnostic_copy, adapter / spec_name)
+            receipt["element_trace_profile"] = args.trace_profile
             juce_source = diagnostic_copy
             receipt["editor_trace_source"] = trace_receipt
         options = ["-DCMAKE_BUILD_TYPE=Release", "-DELEMENT_BUILD_TESTS=OFF", "-DELEMENT_BUILD_PLUGINS=OFF",

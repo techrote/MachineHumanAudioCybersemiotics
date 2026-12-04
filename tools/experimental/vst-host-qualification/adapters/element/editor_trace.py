@@ -32,8 +32,8 @@ def patch(raw, record):
     return normalized.replace("\n", newline).encode("utf-8")
 
 
-def prepare(source, destination):
-    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+def prepare(source, destination, spec_path=SPEC):
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
     if destination.exists():
         raise RuntimeError("Editor trace copy already exists; use a fresh diagnostic build root")
     prepared = []
@@ -53,5 +53,5 @@ def prepare(source, destination):
         receipts.append({"path": str(path), "git_blob": record["git_blob"],
                          "original_sha256": digest(raw), "instrumented_sha256": digest(changed)})
     return {"scope": "diagnostic host source copy only; no plugin or stock app repair",
-            "juce_commit": spec["juce_commit"], "spec_sha256": digest(SPEC.read_bytes()),
+            "juce_commit": spec["juce_commit"], "spec_sha256": digest(spec_path.read_bytes()),
             "files": receipts}

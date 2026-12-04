@@ -63,7 +63,7 @@ jobs:
           path: host-request-admission.json
           if-no-files-found: error
           retention-days: 30
-  qualification:
+  qualification_windows:
     needs: admission
     if: needs.admission.outputs.run == 'true'
     # GitHub resolves this reusable workflow from the caller's same commit.
@@ -75,3 +75,13 @@ jobs:
       # Single new native editor-boundary trace; preserve original wrapper-only evidence.
       element_windows_editor_only: true
       case_id: r14-polyphoneme-windows-x64-element-native-input-48k-256
+
+  qualification_linux:
+    needs: admission
+    if: needs.admission.outputs.run == 'true'
+    uses: ./.github/workflows/vst-independent-hosts.yml
+    with:
+      infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
+      request: campaign-request.json
+      element_linux_editor_only: true
+      case_id: m5-polyphoneme-linux-element-hinge-hocket-preset
