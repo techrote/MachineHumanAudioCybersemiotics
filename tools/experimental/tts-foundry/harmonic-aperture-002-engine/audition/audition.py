@@ -4,16 +4,56 @@ import argparse
 import ctypes as C
 import ctypes.util
 import os
+import math
+import struct
+import tempfile
+import zlib
 from pathlib import Path
 import sys
 import time
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, filedialog
 
 RATE, BLOCK, LIMIT = 48000, 512, 128
 BYTES = BLOCK * 2 * C.sizeof(C.c_float)
 KEYS = "awsedftgyhujkolp;"
 NATIVE_FORMAT = 0x8120 if sys.byteorder == "little" else 0x9120
+
+# The existing native APST v1 component-state wire, not a .vstpreset.
+def encode_patch(colour, opening):
+    if not all(math.isfinite(v) and 0 <= v <= 1 for v in (colour, opening)):
+        raise ValueError("Spectral targets must be finite and normalized")
+    body = struct.pack("<4sHHdd", b"APST", 1, 28, colour, opening)
+    return body + struct.pack("<I", zlib.crc32(body))
+
+def decode_patch(data):
+    if len(data) != 28:
+        raise ValueError("APST must contain exactly 28 bytes")
+    magic, version, size, colour, opening, crc = struct.unpack("<4sHHddI", data)
+    if (magic, version, size) != (b"APST", 1, 28) or crc != zlib.crc32(data[:24]):
+        raise ValueError("Invalid APST header or checksum")
+    encode_patch(colour, opening)  # same finite-range contract as the native codec
+    return colour, opening
+
+def read_patch(path):
+    with open(path, "rb") as f:
+        return decode_patch(f.read(29))
+
+def write_patch(path, colour, opening):
+    data = encode_patch(colour, opening)
+    dest = Path(path)
+    # Same-directory staging preserves an existing file on ordinary write failure.
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=".apst-", delete=False) as f:
+            tmp = Path(f.name)
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, dest)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 class Engine:
     def __init__(self, path):
@@ -108,8 +148,8 @@ class Keyboard:
         self.blocks=0; self.empty_polls=0; self.max_queued=0; self.error=None
         self.job=None
         root.title("MHAC | Harmonic Aperture — standalone audition")
-        root.geometry("760x320")
-        root.minsize(640,300)
+        root.geometry("760x360")
+        root.minsize(640,340)
         root.protocol("WM_DELETE_WINDOW", self.close)
         box=ttk.Frame(root,padding=14); box.pack(fill="both",expand=True)
         ttk.Label(box,text="Harmonic Aperture",font=("TkDefaultFont",18,"bold")).pack(anchor="w")
@@ -126,6 +166,13 @@ class Keyboard:
             ttk.Label(controls,text=name).grid(row=i,column=0,sticky="w",pady=5)
             ttk.Scale(controls,from_=0,to=1,variable=var).grid(row=i,column=1,columnspan=4,sticky="ew",pady=5)
         controls.columnconfigure(4,weight=1)
+        patches=ttk.Frame(box); patches.pack(fill="x",pady=(4,0))
+        self.save_button=ttk.Button(patches,text="Save spectral patch…",command=self.save_patch)
+        self.save_button.pack(side="left")
+        self.load_button=ttk.Button(patches,text="Load spectral patch…",command=self.load_patch)
+        self.load_button.pack(side="left",padx=5)
+        self.patch_status=tk.StringVar(value="APST v1 · colour and aperture only")
+        ttk.Label(patches,textvariable=self.patch_status,wraplength=330).pack(side="left",padx=5)
         keys=ttk.Frame(box);keys.pack(fill="x",pady=12)
         self.labels={}
         for k in KEYS:
@@ -142,6 +189,24 @@ class Keyboard:
         root.bind("<Unmap>",lambda _:self.panic(),add="+")
         self.pump()
         if not self.closed: audio.start()
+    def save_patch(self):
+        path=filedialog.asksaveasfilename(parent=self.root, defaultextension=".apst",
+            filetypes=[("Aperture spectral patch", "*.apst")], confirmoverwrite=True)
+        if not path:return
+        try:
+            write_patch(path,self.colour.get(),self.opening.get())
+            self.patch_status.set("Saved: " + Path(path).name)
+        except (OSError,ValueError) as e:
+            self.patch_status.set("Save refused: " + str(e))
+    def load_patch(self):
+        path=filedialog.askopenfilename(parent=self.root,filetypes=[("Aperture spectral patch", "*.apst")])
+        if not path:return
+        try:
+            colour,opening=read_patch(path)  # validate both before changing either
+            self.colour.set(colour);self.opening.set(opening)
+            self.patch_status.set("Loaded: " + Path(path).name)
+        except (OSError,ValueError) as e:
+            self.patch_status.set("Load refused: " + str(e))
     def enqueue(self, event):
         if len(self.pending)>=LIMIT:
             self.panic();return False
