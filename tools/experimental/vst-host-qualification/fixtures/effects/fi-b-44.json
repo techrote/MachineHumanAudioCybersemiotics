@@ -1,0 +1,304 @@
+{
+  "artifact": {
+    "id": 15919386198,
+    "run_id": 47487653590,
+    "name": "MHACFormantInsert-Windows-x64-HOLD",
+    "sha256": "b687d9a919da65f227296f4cb0eecc234038bb32873b6dffb66b65930b21510e",
+    "inner_archive": {
+      "path": "MHACFormantInsert-Windows-x64-HOLD.zip",
+      "sha256": "94331cbfa49cceb1914fb7d78acd29782a1bf1d703162c86748875a280b16b67"
+    }
+  },
+  "block_size": 128,
+  "bundle_path": "MHACFormantInsert.vst3",
+  "case_id": "fi-b-44",
+  "channels": {
+    "input": 2,
+    "output": 2
+  },
+  "coverage": {
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "stock_application": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Generic host editor optional; no custom plugin editor claimed.",
+  "exercise_editor": false,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.0001
+  },
+  "frame_count": 88192,
+  "hold_reason": "Authenticated successful standalone Windows producer; independent application-host evidence only. No promotion or stock-host acceptance.",
+  "identity_basis": {
+    "producer_run": 47487653590,
+    "producer_execution_sha": "566e1f603acd1a038c50f5791a20264a6c53ce0b",
+    "parameter_basis": "Actual built validator transcript in exact authenticated package, complete bundle hash map."
+  },
+  "input_signal": {
+    "amplitude": 0.1,
+    "frequency": 220,
+    "seed": 831,
+    "type": "sine"
+  },
+  "module_binary": "Contents/x86_64-win/MHACFormantInsert.vst3",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "The literal extracted bundle must exist; another installed plugin cannot substitute."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "The actual instantiated component CID must match the reviewed processor CID."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Invalid native host state must be refused; a default graph must not substitute."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "This explicit tone/MIDI case requires nonzero audio; suppressing its driving stimulus must fail its positive RMS requirement."
+    }
+  ],
+  "optional_checks": [
+    "editor"
+  ],
+  "parameters": [
+    {
+      "id": "3100",
+      "value": 0
+    },
+    {
+      "id": "3101",
+      "value": 0.35
+    },
+    {
+      "id": "3102",
+      "value": 0.75
+    },
+    {
+      "id": "3103",
+      "value": 0.15
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "Contents/Resources/moduleinfo.json": "d665451ebd86d06e62067b538bb3fb272a07f180181eee7442243d8711289b97",
+    "Contents/Resources/SDK-LOCK.txt": "b2bc8f2becfd68d0097d74da98c061b24d8d5ee11bbbc51ed717f6eb16363bcc",
+    "Contents/x86_64-win/MHACFormantInsert.vst3": "cfa3b73ca266f1b0bd3fc36f34de7ca9e4a3b8f2f566bb67e5856e3d7042e6f3"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "name": "MHAC FORMANT INSERT",
+    "type": "effect",
+    "class_id": "5C1F12A864DC4A13A298AC47E3CFBC25",
+    "controller_id": "37BEEA434A7C42F0B97DC180AB6F5E51",
+    "parameters": [
+      {
+        "id": "3100",
+        "name": "Bypass"
+      },
+      {
+        "id": "3101",
+        "name": "Formant morph A to I"
+      },
+      {
+        "id": "3102",
+        "name": "Wet mix"
+      },
+      {
+        "id": "3103",
+        "name": "Wet gain (1 to 4x)"
+      },
+      {
+        "id": "3104",
+        "name": "Output peak (0 to 1)"
+      },
+      {
+        "id": "3105",
+        "name": "Output rail fraction"
+      }
+    ]
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology"
+  ],
+  "sample_rate": 44100,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "566e1f603acd1a038c50f5791a20264a6c53ce0b",
+    "tree": "1b23f2c893dfc0410a815bbd5d7534e6495a87d1"
+  },
+  "stimuli": [
+    {
+      "frame": 22528,
+      "id": "3101",
+      "type": "parameter",
+      "value": 0.7
+    },
+    {
+      "frame": 44160,
+      "id": "3100",
+      "type": "parameter",
+      "value": 1
+    },
+    {
+      "frame": 59264,
+      "id": "3100",
+      "type": "parameter",
+      "value": 0
+    },
+    {
+      "frame": 67712,
+      "id": "3102",
+      "type": "parameter",
+      "value": 0.45
+    }
+  ],
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "Distinct 44.1 kHz / 128-frame native application gate. One silent setup block with the previously observed ordered native initialization MIDI sequence required exactly; any rate-specific mismatch is retained as failure, not waived. Fresh restoration and original negative controls retained.",
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}

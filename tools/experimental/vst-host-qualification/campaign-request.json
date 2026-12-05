@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-formant-aperture-bespoke-002",
-  "sequence": 34,
-  "disposition": "Draft/HOLD; exact standalone producers; failed/preflight-limited Bespoke Windows slices only; earlier successful Element and original negative evidence retained",
+  "campaign_id": "independent-hosts-formant-aperture-bespoke-rate-003",
+  "sequence": 35,
+  "disposition": "Draft/HOLD; distinct 44.1 kHz / 128-frame Bespoke Windows native host gate; preserve all C33/C34 evidence",
   "platforms": {
     "linux-x86_64": {
       "status": "BLOCKED",
@@ -10,14 +10,13 @@
     },
     "windows-x64": {
       "cases": [
-        "fixtures/effects/fi-b-a.json",
-        "fixtures/instruments/ha-b-s.json",
-        "fixtures/instruments/ha-b-a.json"
+        "fixtures/effects/fi-b-44.json",
+        "fixtures/instruments/ha-b-44.json"
       ]
     }
   },
   "deferred": {
-    "scope": "Bespoke Windows channel-1-only Aperture and exact observed native initialization MIDI for Formant active-save; retain previous Element active-save PASS and both stopped-save FAIL plus Bespoke Formant stopped-save FAIL. No stock, editor, physical, multi-channel Bespoke or 44.1 kHz claim. No rerun of previous green or unchanged stopped Formant case.",
-    "dependencies": "No #842/#846 causal repair or C32 adoption claim; retain original negative evidence."
+    "scope": "Exact same producer bundles, new host rate and block geometry only; no repeat of 48 kHz / 256 active-save fixtures; no stopped-save repair, stock, custom editor, multichannel Bespoke or physical claim.",
+    "dependencies": "Retain original stopped component FAIL and exact C33/C34 bounded PASS; #842 sole corrective ownership remains with Dot; separate eligible review required."
   }
 }
