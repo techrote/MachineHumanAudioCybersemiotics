@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
@@ -53,7 +53,7 @@ jobs:
           prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
           git=lambda *args:S.check_output(['git',*args])
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert git('rev-parse','HEAD^').decode().strip()==base
+          assert git('rev-parse','HEAD^^').decode().strip()==base
           assert git('diff','--name-only',base,'HEAD').decode().splitlines()==['.github/workflows/mhac-requester-runtime-windows.yml']
           tree=git('rev-parse',base+':'+prefix).decode().strip()
           assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
@@ -232,35 +232,7 @@ jobs:
               record('cached review POST successful',cached.value.status==200 and cached.value.json().get('url')=='/review/3/index.html')
               expect(link).to_have_attribute('href','/review/3/index.html',timeout=120000)
               expect(link).to_be_visible(timeout=120000)
-              link.click();expect(page).to_have_url(re.compile(r'/review/3/index.html
-          with sync_playwright() as pw:
-              browser=pw.chromium.launch(headless=True)
-              try:
-                  receipt['browser']=browser.version
-                  cp,raw=session(browser,['--new','delayed','fine','2'],first)
-                  session(browser,['--resume',str(cp)],lambda p,d:second(p,d,cp,raw))
-                  record('both sessions cleanly stopped',len(receipt['sessions'])==2 and all(x['clean_stop'] for x in receipt['sessions']))
-                  receipt['overall']='PASS'
-                  (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
-              finally: browser.close()
-          '@ | python -
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Preserve exact package qualification and negative evidence
-        if: always() && env.MHAC_OWNER_ROOT != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: mhac-cumulative-owner-package-evidence
-          path: ${{ env.MHAC_OWNER_ROOT }}/evidence
-          retention-days: 14
-      - name: Publish exact owner ZIP only after all package gates
-        if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: mhac-cumulative-three-labs-windows-HOLD
-          path: ${{ env.MHAC_OWNER_ROOT }}/MHAC-Cumulative-Three-Labs-HOLD.zip
-          if-no-files-found: error
-          retention-days: 14
-),timeout=30000)
+              link.click();expect(page).to_have_url(re.compile(r'/review/3/index.html$'),timeout=30000)
               expect(page.locator('main section')).to_have_count(3)
               review=json.loads((directory/'review-3/review.json').read_bytes())
               record('three review choices',review['checkpoint']['steps']==plan[:3] and {r['choice'] for r in review['rows']}=={'data-first','ack-first','reserve'} and len(review['rows'])==3)
