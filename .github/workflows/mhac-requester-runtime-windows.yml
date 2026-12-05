@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
@@ -53,7 +53,7 @@ jobs:
           prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
           git=lambda *args:S.check_output(['git',*args])
           sha=lambda b:hashlib.sha256(b).hexdigest()
-          assert git('rev-parse','HEAD^^').decode().strip()==base
+          assert git('rev-parse','HEAD~3').decode().strip()==base
           assert git('diff','--name-only',base,'HEAD').decode().splitlines()==['.github/workflows/mhac-requester-runtime-windows.yml']
           tree=git('rev-parse',base+':'+prefix).decode().strip()
           assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
@@ -209,12 +209,14 @@ jobs:
               record('complete manual decision sequence',json.loads((directory/'requester.json').read_bytes())['decisions']==plan)
               link=page.locator('#review-link')
               expect(link).to_be_hidden();record('unpublished review link hidden',link.get_attribute('href') is None)
-              page.locator('#review-slot').select_option('3')
+              page.locator('#review-slot').select_option(index=3)
+              expect(page.locator('#review-slot')).to_have_value('3')
               try:
                   with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/review'),timeout=120000) as pending:
                       page.locator('#review-button').click()
                   response=pending.value
-                  receipt['review_response']={'status':response.status,'body':response.text()}
+                  receipt['review_response']={'status':response.status,'body':response.text(),'request':response.request.post_data_json}
+                  record('review requested exact slot',response.request.post_data_json=={'slot':3})
                   record('review POST successful',response.status==200 and response.json().get('url')=='/review/3/index.html')
                   expect(link).to_have_attribute('href','/review/3/index.html',timeout=120000)
                   expect(link).to_be_visible(timeout=120000)
@@ -224,11 +226,15 @@ jobs:
                   receipt['review_ui']={'href':link.get_attribute('href'),'hidden':link.evaluate('(a)=>a.hidden'),'notice':page.locator('#review-notice').inner_text()}
                   (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
               # Changing the selected slot must hide and clear the previous published URL.
-              page.locator('#review-slot').select_option('4')
+              page.locator('#review-slot').select_option(index=4)
+              expect(page.locator('#review-slot')).to_have_value('4')
               expect(link).to_be_hidden();record('stale review link cleared',link.get_attribute('href') is None)
-              page.locator('#review-slot').select_option('3')
+              page.locator('#review-slot').select_option(index=3)
+              expect(page.locator('#review-slot')).to_have_value('3')
               with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/review'),timeout=120000) as cached:
                   page.locator('#review-button').click()
+              receipt['cached_review_response']={'status':cached.value.status,'body':cached.value.text(),'request':cached.value.request.post_data_json}
+              record('cached review requested exact slot',cached.value.request.post_data_json=={'slot':3})
               record('cached review POST successful',cached.value.status==200 and cached.value.json().get('url')=='/review/3/index.html')
               expect(link).to_have_attribute('href','/review/3/index.html',timeout=120000)
               expect(link).to_be_visible(timeout=120000)
