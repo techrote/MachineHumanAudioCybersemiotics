@@ -66,9 +66,9 @@ jobs:
   qualification_windows:
     needs: admission
     if: needs.admission.outputs.run == 'true'
-    # Preserve all completed cases; only the new Element channel comparator.
+    # Preserve completed Element editor evidence; only the new Bespoke editor gate.
     uses: ./.github/workflows/vst-independent-hosts.yml
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      element_windows_only: true
+      bespoke_windows_only: true
