@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-aperture-element-channel-004",
-  "sequence": 36,
-  "disposition": "Draft/HOLD; distinct Element Windows channel-routing comparator at 44.1 kHz / 128 frames; preserve C33-C35",
+  "campaign_id": "independent-hosts-aperture-element-overlap-005",
+  "sequence": 37,
+  "disposition": "Draft/HOLD; distinct simultaneous same-pitch channel-specific release comparator; preserve C33-C36",
   "platforms": {
     "linux-x86_64": {
       "status": "BLOCKED",
@@ -10,14 +10,13 @@
     },
     "windows-x64": {
       "cases": [
-        "fixtures/instruments/ha-e-c1.json",
-        "fixtures/instruments/ha-e-c8.json",
-        "fixtures/instruments/ha-e-c9.json"
+        "fixtures/instruments/ha-e-r1.json",
+        "fixtures/instruments/ha-e-r8.json"
       ]
     }
   },
   "deferred": {
-    "scope": "Exact Aperture binary; channels 1, 8, 9 with otherwise identical score. Require channel 1/9 lane alias and channel 8 distinct stereo render in subsequent evidence adjudication; no stock, custom editor, stopped-save, Bespoke multichannel, or physical claim.",
-    "dependencies": "Preserve six bounded active-save passes and stopped component failures; Dot owns #842; distinct eligible reviewer required."
+    "scope": "Exact Aperture binary, same pitch overlapping channels 1 and 8, same onset and automation, swapped note-off channel order. Require native identity, decoded component, fresh restore, four adverse controls per case, identical pre-release WAV samples and distinguishable residual stereo balance consistent with held channel before second release. No stock, editor, stopped-save or Bespoke multichannel claim.",
+    "dependencies": "Preserve six bounded active-save passes, C36 isolated channel-routing PASS and stopped component failures; Dot owns #842; distinct eligible reviewer required."
   }
 }
