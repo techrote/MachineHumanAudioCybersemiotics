@@ -1,25 +1,24 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-001-persistence-preset-cache-union",
-  "sequence": 32,
-  "disposition": "Draft/HOLD; instrumented application qualification only; no promotion",
+  "campaign_id": "independent-hosts-formant-aperture-windows-001",
+  "sequence": 33,
+  "disposition": "Draft/HOLD; exact standalone producers, instrumented Windows Element/Bespoke only",
   "platforms": {
     "linux-x86_64": {
-      "cases": [
-        "reporting/m5-preset-import/cases/m5-polyphoneme-linux-element-hinge-hocket-preset.json"
-      ]
+      "status": "BLOCKED",
+      "reason": "No corresponding Linux standalone distribution selected; not executed."
     },
     "windows-x64": {
       "cases": [
-        "reporting/r14-host-intake/cases/r14-polyphoneme-windows-x64-element-native-input-48k-256.json"
+        "fixtures/effects/fi-w-s.json",
+        "fixtures/effects/fi-w-a.json",
+        "fixtures/instruments/ha-w-s.json",
+        "fixtures/instruments/ha-w-a.json"
       ]
     }
   },
   "deferred": {
-    "editor": "Preserve complete native C30 edit/undo and baseline fresh restore; additional real host edited-session save and third isolated restore requested. #846 Bespoke ownership unchanged.",
-    "authored_presets": "Single exact Linux Hinge Hocket case only; source profile must match fixture. Historical #877 scope retained.",
-    "stopped_save": "Historical #832/#842 evidence and correction retained, no reclassification.",
-    "stock_application": "Separate stock host and owner listening witnesses; HOLD.",
-    "post_edit_session": "Require native edited .els from actual edit before undo, exact component before callbacks and after declared setup in a fresh process; no transient DSP, stock, or physical credit."
+    "scope": "48 kHz/256 only, generic core host instantiation, stopped/active state, automation, fresh restore, audio and existing four adverse controls. Generic editor, 44.1 kHz, stock and physical/audition separate.",
+    "dependencies": "No #842/#846 causal repair or C32 adoption claim; retain original negative evidence."
   }
 }
