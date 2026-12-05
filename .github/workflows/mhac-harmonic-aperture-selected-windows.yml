@@ -18,14 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 894a74499ba75b62f92c10b6b9e282f9ecd0cc7b
+          ref: d3c729944bf016f7a7885c0d3cf460743f7a68e0
           persist-credentials: false
       - name: Authenticate exact source and stage existing engine
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path evidence | Out-Null
           $actual = git rev-parse HEAD
-          if ($LASTEXITCODE -or $actual -ne '894a74499ba75b62f92c10b6b9e282f9ecd0cc7b') { throw 'Source mismatch' }
+          if ($LASTEXITCODE -or $actual -ne 'd3c729944bf016f7a7885c0d3cf460743f7a68e0') { throw 'Source mismatch' }
           "source=$actual" | Out-File evidence/source.txt
           "workflow=$env:GITHUB_SHA" | Out-File evidence/source.txt -Append
           foreach ($pin in @('c675ecaf64e76e6565e485f21aa0a45e25aa8a8e','71f86c1bf47a0eda5323afe8de3e82ebfa042259')) {
@@ -57,7 +57,7 @@ jobs:
           $build = Join-Path $env:RUNNER_TEMP 'mhac-ap-build'
           cmake -S $env:AP_SRC -B $build -G 'Visual Studio 17 2022' -A x64 "-DAPERTURE_GENERATED=$env:AP_GEN" -DMHAC_BUILD_VST3=ON "-DMHAC_VST3_SDK=$env:SDK380" -DSMTG_CREATE_BUNDLE_FOR_WINDOWS=ON 2>&1 | Tee-Object -FilePath evidence/configure.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cmake --build $build --config Release --target MHACHarmonicAperture validator aperture_host_probe aperture_curve_probe --parallel 2 2>&1 | Tee-Object -FilePath evidence/build.txt
+          cmake --build $build --config Release --target MHACHarmonicAperture validator aperture_host_probe aperture_curve_probe aperture_rate_probe --parallel 2 2>&1 | Tee-Object -FilePath evidence/build.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Diagnose the original default-stack executables before any intervention.
           # Only a confirmed stack-overflow status permits a test-only stack correction.
@@ -83,7 +83,7 @@ jobs:
               code = result.returncode & 0xffffffff
               print(f'{p.name}: exit=0x{code:08x} stack_reserve={reserve(p)} sha256={hashlib.sha256(p.read_bytes()).hexdigest()}', flush=True)
               return code
-          for name in ('aperture_host_probe.exe','aperture_curve_probe.exe'):
+          for name in ('aperture_host_probe.exe','aperture_curve_probe.exe','aperture_rate_probe.exe'):
               matches = [p for p in root.rglob(name) if p.parent.name == 'Release']
               assert len(matches)==1, matches
               p = matches[0]
