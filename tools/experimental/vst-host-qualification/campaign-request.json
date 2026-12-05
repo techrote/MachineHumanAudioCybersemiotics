@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-aperture-element-overlap-005",
-  "sequence": 37,
-  "disposition": "Draft/HOLD; distinct simultaneous same-pitch channel-specific release comparator; preserve C33-C36",
+  "campaign_id": "independent-hosts-formant-aperture-element-editor-006",
+  "sequence": 38,
+  "disposition": "Draft/HOLD; actual Element generic parameter editor interaction and teardown gate; preserve C33-C37",
   "platforms": {
     "linux-x86_64": {
       "status": "BLOCKED",
@@ -10,13 +10,13 @@
     },
     "windows-x64": {
       "cases": [
-        "fixtures/instruments/ha-e-r1.json",
-        "fixtures/instruments/ha-e-r8.json"
+        "fixtures/effects/fi-e-ui.json",
+        "fixtures/instruments/ha-e-ui.json"
       ]
     }
   },
   "deferred": {
-    "scope": "Exact Aperture binary, same pitch overlapping channels 1 and 8, same onset and automation, swapped note-off channel order. Require native identity, decoded component, fresh restore, four adverse controls per case, identical pre-release WAV samples and distinguishable residual stereo balance consistent with held channel before second release. No stock, editor, stopped-save or Bespoke multichannel claim.",
-    "dependencies": "Preserve six bounded active-save passes, C36 isolated channel-routing PASS and stopped component failures; Dot owns #842; distinct eligible reviewer required."
+    "scope": "Exact existing Formant and Aperture Windows binaries; both save and fresh restore require real generic editor creation, visible attachment, named slider notification changing observed parameter and restoring it, and teardown. Adjudicate actual interaction receipt, screenshot, component bytes, audio and four adverse controls per case. A wrapper-only or absent interaction is not editor PASS. No custom view, physical input, stock-host or stopped-save claim.",
+    "dependencies": "Preserve C33-C37 accepted scoped receipts and stopped-component failures; Dot owns #842; distinct eligible reviewer required."
   }
 }
