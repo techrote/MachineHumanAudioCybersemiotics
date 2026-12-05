@@ -59,6 +59,46 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cmake --build $build --config Release --target MHACHarmonicAperture validator aperture_host_probe aperture_curve_probe --parallel 2 2>&1 | Tee-Object -FilePath evidence/build.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Diagnose the original default-stack executables before any intervention.
+          # Only a confirmed stack-overflow status permits a test-only stack correction.
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -or -not $vs) { throw 'MSVC installation not found' }
+          $edit = @(Get-ChildItem (Join-Path $vs 'VC/Tools/MSVC') -Recurse -File -Filter editbin.exe | Where-Object { $_.FullName -match '[\\/]Hostx64[\\/]x64[\\/]' } | Sort-Object FullName -Descending)
+          if ($edit.Count -eq 0) { throw 'x64 editbin not found' }
+          @'
+          import ctypes, hashlib, pathlib, struct, subprocess, sys
+          root, editbin = pathlib.Path(sys.argv[1]), sys.argv[2]
+          ctypes.windll.kernel32.SetErrorMode(0x8003)
+          def reserve(p):
+              b = p.read_bytes()
+              off = struct.unpack_from('<I', b, 0x3c)[0]
+              assert b[off:off+4] == b'PE\x00\x00'
+              opt = off + 24
+              assert struct.unpack_from('<H', b, opt)[0] == 0x20b
+              return struct.unpack_from('<Q', b, opt+72)[0]
+          def run(p):
+              result = subprocess.run([str(p)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+              print(result.stdout.decode(errors='replace'), flush=True)
+              code = result.returncode & 0xffffffff
+              print(f'{p.name}: exit=0x{code:08x} stack_reserve={reserve(p)} sha256={hashlib.sha256(p.read_bytes()).hexdigest()}', flush=True)
+              return code
+          for name in ('aperture_host_probe.exe','aperture_curve_probe.exe'):
+              matches = [p for p in root.rglob(name) if p.parent.name == 'Release']
+              assert len(matches)==1, matches
+              p = matches[0]
+              code = run(p)
+              if code == 0xc00000fd:
+                  assert reserve(p) < 8388608
+                  subprocess.run([editbin, '/STACK:8388608', str(p)], check=True)
+                  assert reserve(p) == 8388608
+                  print('Confirmed stack overflow: corrected only test executable reserve.', flush=True)
+                  code = run(p)
+              if code != 0:
+                  raise SystemExit(f'{name} failed: 0x{code:08x}; no gate waiver')
+          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP 'aperture-probe-stack.py')
+          python (Join-Path $env:RUNNER_TEMP 'aperture-probe-stack.py') $build $edit[0].FullName 2>&1 | Tee-Object -FilePath evidence/probe-stack.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ctest --test-dir $build -C Release --output-on-failure 2>&1 | Tee-Object -FilePath evidence/ctest.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           "AP_BUILD=$build" >> $env:GITHUB_ENV
