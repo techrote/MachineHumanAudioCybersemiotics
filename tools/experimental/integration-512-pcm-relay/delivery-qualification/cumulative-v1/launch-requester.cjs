@@ -2,7 +2,7 @@
 // Refs #512 #873. Separate synthetic requester state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),rl=require('node:readline'),assert=require('node:assert/strict');
 const pins={
-  "requester-web.cjs": "5b3edf9fc622923c837a098ca673dad649f3f9a9",
+  "requester-web.cjs": "f9e5a17d01ec47251d5c08c4e357fe36dcdab458",
   "resume-scheduler.cjs": "63eceb2528c3adbc586865b54eb2211f65308479",
   "requester-scheduler.cjs": "6741e1ed0e76b245951e51885e35362a97bc7dd0",
   "audition-session.cjs": "f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e",
