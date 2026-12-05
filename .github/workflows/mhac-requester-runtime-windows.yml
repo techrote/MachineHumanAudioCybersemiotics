@@ -49,7 +49,7 @@ jobs:
           @'
           import hashlib,json,pathlib as P,shutil,subprocess as S,os,zipfile
           root=P.Path(os.environ['MHAC_OWNER_ROOT']); evidence=root/'evidence'
-          base='821545f0437aef14e4e2c00acadee10dcd69e0ab'
+          base='1597a1b09d4092aa39de188417e4e245ab48d35f'
           prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
           git=lambda *args:S.check_output(['git',*args])
           sha=lambda b:hashlib.sha256(b).hexdigest()
@@ -70,7 +70,7 @@ jobs:
           assert len([n for n in members if n.startswith('source/requester/')])==12
           prior={
               '15923990445':('bf32854ca60e1fe24404e501a2c742db22e48b253ae8020b0fffb6aa89cdb061','f4bb75841facc6369886795b30ea45c70bee2d3d'),
-              '15925632145':('c9cefe6dfb83680a4b70624a3514fff8b40f2e3d4ea00a59974dc114a897f29a',base)
+              '15925632145':('c9cefe6dfb83680a4b70624a3514fff8b40f2e3d4ea00a59974dc114a897f29a','821545f0437aef14e4e2c00acadee10dcd69e0ab')
           }
           for aid,(digest,head) in prior.items():
               f=root/(aid+'.zip'); raw=f.read_bytes(); assert sha(raw)==digest
@@ -207,11 +207,63 @@ jobs:
                   got=P.Path(d.value.path()).read_bytes(); record('download '+name,got==(directory/name).read_bytes())
                   (out/('requester-browser-'+name)).write_bytes(got)
               record('complete manual decision sequence',json.loads((directory/'requester.json').read_bytes())['decisions']==plan)
-              page.locator('#review-slot').select_option('3');page.locator('#review-button').click()
-              expect(page.locator('#review-link')).to_be_visible(timeout=120000)
-              href=page.locator('#review-link').get_attribute('href'); record('ordinary review gallery link',href=='/review/3/index.html')
-              page.locator('#review-link').click();expect(page).to_have_url(re.compile(r'/review/3/index.html$'),timeout=30000)
-              record('three review choices',json.loads((directory/'review-3/review.json').read_bytes())['checkpoint']['steps']==plan[:3])
+              link=page.locator('#review-link')
+              expect(link).to_be_hidden();record('unpublished review link hidden',link.get_attribute('href') is None)
+              page.locator('#review-slot').select_option('3')
+              try:
+                  with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/review'),timeout=120000) as pending:
+                      page.locator('#review-button').click()
+                  response=pending.value
+                  receipt['review_response']={'status':response.status,'body':response.text()}
+                  record('review POST successful',response.status==200 and response.json().get('url')=='/review/3/index.html')
+                  expect(link).to_have_attribute('href','/review/3/index.html',timeout=120000)
+                  expect(link).to_be_visible(timeout=120000)
+                  expect(page.locator('#review-notice')).to_have_text('Comparison for slot 4 ready.',timeout=120000)
+                  record('ordinary review gallery link',link.get_attribute('href')=='/review/3/index.html' and not link.evaluate('(a)=>a.hidden'))
+              finally:
+                  receipt['review_ui']={'href':link.get_attribute('href'),'hidden':link.evaluate('(a)=>a.hidden'),'notice':page.locator('#review-notice').inner_text()}
+                  (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+              # Changing the selected slot must hide and clear the previous published URL.
+              page.locator('#review-slot').select_option('4')
+              expect(link).to_be_hidden();record('stale review link cleared',link.get_attribute('href') is None)
+              page.locator('#review-slot').select_option('3')
+              with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/review'),timeout=120000) as cached:
+                  page.locator('#review-button').click()
+              record('cached review POST successful',cached.value.status==200 and cached.value.json().get('url')=='/review/3/index.html')
+              expect(link).to_have_attribute('href','/review/3/index.html',timeout=120000)
+              expect(link).to_be_visible(timeout=120000)
+              link.click();expect(page).to_have_url(re.compile(r'/review/3/index.html
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              try:
+                  receipt['browser']=browser.version
+                  cp,raw=session(browser,['--new','delayed','fine','2'],first)
+                  session(browser,['--resume',str(cp)],lambda p,d:second(p,d,cp,raw))
+                  record('both sessions cleanly stopped',len(receipt['sessions'])==2 and all(x['clean_stop'] for x in receipt['sessions']))
+                  receipt['overall']='PASS'
+                  (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+              finally: browser.close()
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve exact package qualification and negative evidence
+        if: always() && env.MHAC_OWNER_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-owner-package-evidence
+          path: ${{ env.MHAC_OWNER_ROOT }}/evidence
+          retention-days: 14
+      - name: Publish exact owner ZIP only after all package gates
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-three-labs-windows-HOLD
+          path: ${{ env.MHAC_OWNER_ROOT }}/MHAC-Cumulative-Three-Labs-HOLD.zip
+          if-no-files-found: error
+          retention-days: 14
+),timeout=30000)
+              expect(page.locator('main section')).to_have_count(3)
+              review=json.loads((directory/'review-3/review.json').read_bytes())
+              record('three review choices',review['checkpoint']['steps']==plan[:3] and {r['choice'] for r in review['rows']}=={'data-first','ack-first','reserve'} and len(review['rows'])==3)
               record('original checkpoint immutable',cp.read_bytes()==raw)
           with sync_playwright() as pw:
               browser=pw.chromium.launch(headless=True)
