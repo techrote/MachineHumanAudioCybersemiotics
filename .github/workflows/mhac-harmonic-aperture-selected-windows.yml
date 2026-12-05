@@ -1,0 +1,110 @@
+name: Harmonic Aperture selected Windows producer
+on:
+  push:
+    branches: [mhac-823/harmonic-aperture-002-producer-win]
+    paths: ['.github/workflows/mhac-harmonic-aperture-selected-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-aperture-selected-producer
+  cancel-in-progress: false
+jobs:
+  producer:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 894a74499ba75b62f92c10b6b9e282f9ecd0cc7b
+          persist-credentials: false
+      - name: Authenticate exact source and stage existing engine
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -or $actual -ne '894a74499ba75b62f92c10b6b9e282f9ecd0cc7b') { throw 'Source mismatch' }
+          "source=$actual" | Out-File evidence/source.txt
+          "workflow=$env:GITHUB_SHA" | Out-File evidence/source.txt -Append
+          foreach ($pin in @('c675ecaf64e76e6565e485f21aa0a45e25aa8a8e','71f86c1bf47a0eda5323afe8de3e82ebfa042259')) {
+            git fetch --no-tags --depth 1 origin $pin
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $src = Join-Path (Get-Location).Path 'tools/experimental/tts-foundry/harmonic-aperture-002-engine'
+          $generated = Join-Path $env:RUNNER_TEMP 'mhac-ap-gen'
+          python "$src/stage.py" $generated --checkout (Get-Location).Path
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "AP_SRC=$src" >> $env:GITHUB_ENV
+          "AP_GEN=$generated" >> $env:GITHUB_ENV
+      - name: Exact recursive official SDK 3.8.0 build 66
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'mhac-ap-sdk'
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git $sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $head = git -C $sdk rev-parse HEAD
+          if ($LASTEXITCODE -or $head -ne '9fad9770f2ae8542ab1a548a68c1ad1ac690abe0') { throw 'SDK root mismatch' }
+          git -C $sdk submodule update --init --recursive --depth 1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $sdk submodule status --recursive | Tee-Object -FilePath evidence/SDK-GITLINKS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $sdk submodule foreach --recursive 'git status --porcelain --untracked-files=all' | Out-File evidence/SDK-CLEAN.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "SDK380=$sdk" >> $env:GITHUB_ENV
+      - name: Configure and build actual plugin and official validator
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP 'mhac-ap-build'
+          cmake -S $env:AP_SRC -B $build -G 'Visual Studio 17 2022' -A x64 "-DAPERTURE_GENERATED=$env:AP_GEN" -DMHAC_BUILD_VST3=ON "-DMHAC_VST3_SDK=$env:SDK380" -DSMTG_CREATE_BUNDLE_FOR_WINDOWS=ON 2>&1 | Tee-Object -FilePath evidence/configure.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build $build --config Release --target MHACHarmonicAperture validator aperture_host_probe aperture_curve_probe --parallel 2 2>&1 | Tee-Object -FilePath evidence/build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ctest --test-dir $build -C Release --output-on-failure 2>&1 | Tee-Object -FilePath evidence/ctest.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "AP_BUILD=$build" >> $env:GITHUB_ENV
+      - name: Official validator on built and clean extracted x64 bundle
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundles = @(Get-ChildItem $env:AP_BUILD -Recurse -Directory -Filter 'MHACHarmonicAperture.vst3' | Where-Object { Test-Path (Join-Path $_.FullName 'Contents/x86_64-win/MHACHarmonicAperture.vst3') })
+          if ($bundles.Count -ne 1) { throw "Expected one x64 bundle, found $($bundles.Count)" }
+          $validators = @(Get-ChildItem $env:AP_BUILD -Recurse -File -Filter validator.exe | Where-Object { $_.FullName -match '[\\/]Release[\\/]' })
+          if ($validators.Count -ne 1) { throw "Expected one official Release validator, found $($validators.Count)" }
+          $validator = $validators[0].FullName
+          function Validate-Bundle($bundle, $log) {
+            & $validator $bundle 2>&1 | Tee-Object -FilePath $log
+            if ($LASTEXITCODE) { throw "Validator exit $LASTEXITCODE" }
+            if (-not (Select-String -Path $log -Pattern 'Result:\s+[1-9][0-9]* tests passed, 0 tests failed')) { throw 'Missing zero-failure validator summary' }
+            if (Select-String -Path $log -Pattern 'ERROR:') { throw 'Explicit validator error' }
+          }
+          Validate-Bundle $bundles[0].FullName 'evidence/validator-built.txt'
+          Get-FileHash $validator -Algorithm SHA256 | Format-List | Out-File evidence/validator-identity.txt
+          New-Item -ItemType Directory delivery | Out-Null
+          Copy-Item -Recurse $bundles[0].FullName delivery/
+          Copy-Item "$env:AP_SRC/SDK-LOCK.txt" delivery/
+          Copy-Item "$env:AP_SRC/ADAPTER.md" delivery/
+          Copy-Item "$env:SDK380/LICENSE.txt" delivery/Steinberg-SDK-LICENSE.txt
+          foreach ($part in @('base','pluginterfaces','public.sdk','cmake','doc','tutorials','vstgui4')) {
+            Get-ChildItem (Join-Path $env:SDK380 $part) -File | Where-Object { $_.Name -match '^(LICENSE|NOTICE|COPYING)([.-]|$)' } | ForEach-Object { Copy-Item $_.FullName ("delivery/SDK-" + $part + "-" + $_.Name) }
+          }
+          Copy-Item evidence/source.txt,evidence/SDK-GITLINKS.txt,evidence/validator-built.txt,evidence/validator-identity.txt delivery/
+          python -c "from pathlib import Path; import hashlib,zipfile; r=Path('delivery'); files=sorted(p for p in r.rglob('*') if p.is_file()); (r/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(r).as_posix()+chr(10) for p in files),encoding='utf-8'); z=zipfile.ZipFile('MHACHarmonicAperture-Windows-x64-HOLD.zip','w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(r)) for p in sorted(r.rglob('*')) if p.is_file()]; z.close()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $extract = Join-Path $env:RUNNER_TEMP 'mhac-ap-extracted'
+          Expand-Archive MHACHarmonicAperture-Windows-x64-HOLD.zip -DestinationPath $extract
+          python -c "import hashlib,pathlib,sys; r=pathlib.Path(sys.argv[1]); rows=[x.split('  ',1) for x in (r/'SHA256SUMS').read_text(encoding='utf-8').splitlines()]; assert len(rows)==len({n for h,n in rows}); assert {n for h,n in rows}=={p.relative_to(r).as_posix() for p in r.rglob('*') if p.is_file()}-{'SHA256SUMS'}; assert all(hashlib.sha256((r/n).read_bytes()).hexdigest()==h for h,n in rows)" $extract
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Validate-Bundle (Join-Path $extract 'MHACHarmonicAperture.vst3') 'evidence/validator-extracted.txt'
+          Get-FileHash MHACHarmonicAperture-Windows-x64-HOLD.zip -Algorithm SHA256 | Format-List | Out-File evidence/package-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHACHarmonicAperture-selected-producer-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHACHarmonicAperture-Windows-x64-HOLD
+          path: MHACHarmonicAperture-Windows-x64-HOLD.zip
+          if-no-files-found: error
+          retention-days: 7
