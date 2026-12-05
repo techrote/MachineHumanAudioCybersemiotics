@@ -9,7 +9,7 @@ function main(){
  if(kind==='requester'){require('./launch-requester.cjs').main(process.argv.slice(3));return;}
  if(!['integration','interaction'].includes(kind)||!((mode==='--new'&&process.argv.length===4)||(mode==='--resume'&&process.argv.length===5&&requested)))throw Error('Usage: node launch.cjs integration|interaction --new OR --resume EXISTING_SESSION');
  const manifest=fs.readFileSync(path.join(__dirname,'pins.json'));
- if(sha(manifest)!=='5ac7b2a402e3e07aec1366cf86dbce7be5dc8d0e2107eae4b9fe20f5940eae7a')throw Error('Source pin manifest mismatch');
+ if(sha(manifest)!=='264833f5d1dc49d3ef634ffb9ba2625f3e956789989957fad3af6d499f41f19f')throw Error('Source pin manifest mismatch');
  const pins=JSON.parse(manifest),files={};
  if(Object.keys(pins).length!==63)throw Error('Source pin count');
  for(const [n,h] of Object.entries(pins)){const b=fs.readFileSync(path.join(__dirname,n));if(blob(b)!==h)throw Error('Source mismatch: '+n);if(n.startsWith('source/'+kind+'/'))files[path.basename(n)]=b;}

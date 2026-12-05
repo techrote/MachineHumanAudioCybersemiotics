@@ -1,7 +1,7 @@
 """Cumulative source pin gate. Historical 59-placement gate remains unchanged."""
 import hashlib,json,re
 from pathlib import Path
-MANIFEST_SHA256='5ac7b2a402e3e07aec1366cf86dbce7be5dc8d0e2107eae4b9fe20f5940eae7a'
+MANIFEST_SHA256='264833f5d1dc49d3ef634ffb9ba2625f3e956789989957fad3af6d499f41f19f'
 def verify_sources(manifest,integration,interaction):
     raw=Path(manifest).read_bytes()
     if hashlib.sha256(raw).hexdigest()!=MANIFEST_SHA256: raise ValueError('manifest mismatch')
