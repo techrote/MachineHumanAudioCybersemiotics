@@ -1,0 +1,51 @@
+name: MHAC cumulative requester Windows qualification
+on:
+  push:
+    branches: [mhac-512/requester-runtime-adoption]
+    paths: ['.github/workflows/mhac-requester-runtime-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-requester-runtime-windows
+  cancel-in-progress: false
+jobs:
+  native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Exact Git bytes and native changed-path qualification
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          @'
+          import pathlib, subprocess, os
+          prefix = "tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1"
+          dest = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mhac-requester"
+          dest.mkdir()
+          names = subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD",prefix]).decode().splitlines()
+          for name in names:
+              relative = pathlib.PurePosixPath(name).relative_to(prefix)
+              target = dest.joinpath(*relative.parts)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(subprocess.check_output(["git","show","HEAD:"+name]))
+          pathlib.Path("evidence/source.txt").write_text(subprocess.check_output(["git","rev-parse","HEAD"]).decode(),encoding="utf-8")
+          '@ | python -
+          if ($LASTEXITCODE) { throw 'source staging failed' }
+          $stage = Join-Path $env:RUNNER_TEMP mhac-requester
+          node (Join-Path $stage test-requester-launch.cjs) (Join-Path $PWD evidence/requester)
+          if ($LASTEXITCODE) { throw 'requester launcher failed' }
+          node (Join-Path $stage source/integration/test-storage-type-adoption.cjs) | Tee-Object -FilePath evidence/storage-type.json
+          if ($LASTEXITCODE) { throw 'storage regression failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mhac-cumulative-requester-windows-evidence
+          path: evidence
+          retention-days: 7

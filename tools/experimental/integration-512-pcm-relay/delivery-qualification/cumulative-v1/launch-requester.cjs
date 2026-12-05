@@ -1,0 +1,43 @@
+'use strict';
+// Refs #512 #873. Separate synthetic requester state.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),rl=require('node:readline'),assert=require('node:assert/strict');
+const pins={
+  "requester-web.cjs": "5b3edf9fc622923c837a098ca673dad649f3f9a9",
+  "resume-scheduler.cjs": "63eceb2528c3adbc586865b54eb2211f65308479",
+  "requester-scheduler.cjs": "6741e1ed0e76b245951e51885e35362a97bc7dd0",
+  "audition-session.cjs": "f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e",
+  "fork-review.cjs": "04de4fa995b4d9ef4a1710124fccec450754157a",
+  "guided-scheduler.cjs": "a7b8761526aa2634d92190d9228c20da6afdbc39",
+  "compare-scheduler.cjs": "3228d3e5cfc5339628f30289ac53121c70b4b166",
+  "stage-stream.cjs": "b98aa9b6bdf065ff855ad3c73757cbfbca925d78",
+  "pinned/relay.cjs": "3ba457f85f496e4d57d9789a2dc3b7d68fe2c071",
+  "pinned/bound-v2.cjs": "2aa2905d4f4d756276814d5ca941c02c51e63f97",
+  "pinned/stream-v4.cjs": "31769f808469b4416412be25a41eb238bfc1fdde",
+  "pinned/scheduled-v2.cjs": "60983bd9369729fb7dcc8f548c5371a74d02c7aa"
+};
+const source=path.join(__dirname,'source','requester');
+function main(args){
+  assert.equal(process.version,'v22.16.0','exact Node runtime required');
+  const [mode,...rest]=args;
+  assert((mode==='--new'&&rest.length===3)||(mode==='--resume'&&rest.length===1),'Usage: node launch.cjs requester --new SCENARIO base|fine 1|2 OR --resume CHECKPOINT.json');
+  for(const [name,expected] of Object.entries(pins)){
+    const b=fs.readFileSync(path.join(source,name));
+    assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),expected,'Requester source mismatch: '+name);
+  }
+  const resume=require(path.join(source,'resume-scheduler.cjs')),create=require(path.join(source,'requester-web.cjs')).create;
+  const cp=mode==='--resume'?resume.load(rest[0]):null;
+  const config=mode==='--resume'?cp?.config:{name:rest[0],mode:rest[1],source:Number(rest[2])};
+  assert(config&&['clean','data-loss','ack-loss','persistent-loss','interference','drift','interrupt','splice','noise','delayed','expiry','revision','forged','wrong-actor','replay','burst-data','burst-ack','burst-both','burst-clock','tone-conflict'].includes(config.name)&&['base','fine'].includes(config.mode)&&[1,2].includes(config.source),'invalid scenario/mode/source');
+  const runs=path.join(__dirname,'Runs');fs.mkdirSync(runs,{recursive:true});
+  const out=path.join(fs.mkdtempSync(path.join(fs.realpathSync(runs),'requester-')),'session');
+  const server=create(path.join(source,'pinned'),out,config,cp);
+  console.log('DRAFT/HOLD — synthetic requester; public ACK is not proof of delivery.');
+  console.log('Session: '+out);
+  let input,ready=false,stopping=false;
+  function finish(){if(input)input.close();process.stdin.destroy();server.close(err=>{if(err){console.error(err.message);process.exitCode=1;}else console.log('Requester server closed.');});}
+  function stop(){if(stopping)return;stopping=true;if(ready)finish();}
+  server.once('error',e=>{console.error(e.message);process.exitCode=1;process.stdin.destroy();});
+  server.once('listening',()=>{ready=true;if(stopping){finish();return;}input=rl.createInterface({input:process.stdin,output:process.stdout,terminal:!!process.stdin.isTTY});input.on('line',s=>{if(s.trim()==='stop')stop();else console.log('Type stop then Enter to close.');});input.on('close',stop);input.on('SIGINT',stop);console.log('http://127.0.0.1:'+server.address().port+'/');console.log('Open the printed URL manually. Save incomplete sessions in the UI; type stop to close.');});
+  process.on('SIGINT',stop);process.on('SIGTERM',stop);server.listen(0,'127.0.0.1');
+}
+module.exports={main};

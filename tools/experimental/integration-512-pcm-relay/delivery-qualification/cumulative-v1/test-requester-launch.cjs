@@ -1,0 +1,48 @@
+'use strict';
+// Changed entry point: actual child processes, HTTP/PCM and save/resume.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),crypto=require('node:crypto'),{spawn,spawnSync}=require('node:child_process');
+const out=path.resolve(process.argv[2]);fs.mkdirSync(out,{recursive:true});
+const launch=path.join(__dirname,'launch.cjs'),plan=['reserve','data-first','ack-first','reserve','data-first','ack-first','reserve','ack-first','data-first','reserve'];
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(args,label,fn){
+ const child=spawn(process.execPath,[launch,'requester',...args],{cwd:out,stdio:['pipe','pipe','pipe'],windowsHide:true});
+ let stdout='',stderr='',exit=null,spawnError=null;
+ child.stdout.on('data',b=>stdout+=b);child.stderr.on('data',b=>stderr+=b);child.on('error',e=>spawnError=e);child.on('exit',(code,signal)=>exit={code,signal});
+ try{
+  for(let i=0;i<1200&&!/http:\/\/127\.0\.0\.1:\d+\//.test(stdout);i++){if(spawnError||exit)throw Error('launcher exited before ready: '+stderr);await delay(100);}
+  const u=stdout.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0],session=stdout.match(/Session: ([^\r\n]+)/)?.[1];assert(u&&session,'launcher not ready');
+  const get=async p=>{const r=await fetch(new URL(p,u),{signal:AbortSignal.timeout(120000)});assert.equal(r.status,200,p);return Buffer.from(await r.arrayBuffer());};
+  const post=async(p,obj,want=200)=>{const r=await fetch(new URL(p,u),{method:'POST',headers:{Origin:new URL(u).origin,'Content-Type':'application/json'},body:JSON.stringify(obj),signal:AbortSignal.timeout(120000)});assert.equal(r.status,want,p);return r.json();};
+  const result=await fn({get,post,session});child.stdin.end('stop\n');for(let i=0;i<300&&!exit;i++)await delay(100);assert.deepEqual(exit,{code:0,signal:null},'clean stop');return result;
+ }finally{if(!exit)child.kill();fs.writeFileSync(path.join(out,label+'.stdout.txt'),stdout);fs.writeFileSync(path.join(out,label+'.stderr.txt'),stderr);}
+}
+(async()=>{
+ const tamper=fs.mkdtempSync(path.join(os.tmpdir(),'mhac-requester-tamper-'));
+ try{
+  for(const n of ['launch.cjs','launch-requester.cjs'])fs.copyFileSync(path.join(__dirname,n),path.join(tamper,n));
+  fs.mkdirSync(path.join(tamper,'source'));fs.cpSync(path.join(__dirname,'source','requester'),path.join(tamper,'source','requester'),{recursive:true});
+  fs.appendFileSync(path.join(tamper,'source','requester','requester-web.cjs'),'\n// changed\n');
+  const r=spawnSync(process.execPath,[path.join(tamper,'launch.cjs'),'requester','--new','delayed','fine','2'],{encoding:'utf8',timeout:30000});
+  assert.equal(r.status,1);assert.match(r.stderr,/Requester source mismatch/);assert(!fs.existsSync(path.join(tamper,'Runs')));fs.writeFileSync(path.join(out,'tamper-refusal.txt'),r.stderr);
+ }finally{fs.rmSync(tamper,{recursive:true,force:true});}
+ const first=await run(['--new','delayed','fine','2'],'fresh',async({get,post,session})=>{
+  const wav=[];for(let i=0;i<5;i++){await post('/action',{slot:i,choice:plan[i]});wav.push(hash(await get('/slot/'+i+'.wav')));}
+  await post('/review',{slot:3},409);await post('/action',{slot:5,choice:'save'});
+  const cp=path.join(session,'checkpoint.json'),bytes=fs.readFileSync(cp);assert.deepEqual(JSON.parse(bytes).steps,plan.slice(0,5));return {cp,bytes,wav,session};
+ });
+ const result=await run(['--resume',first.cp],'resume',async({get,post,session})=>{
+  assert.notEqual(session,first.session);for(let i=0;i<5;i++)assert.equal(hash(await get('/slot/'+i+'.wav')),first.wav[i]);
+  for(let i=5;i<10;i++)await post('/action',{slot:i,choice:plan[i]});
+  const files=['requester.json','evaluator.json','session.wav'],original=await Promise.all(files.map(n=>get('/'+n)));
+  assert.deepEqual(JSON.parse(original[0]).decisions,plan);assert.equal(original[2].length,672044);
+  assert.equal(JSON.parse(await get('/view')).status,'complete');await post('/review',{slot:3});
+  const receipt=await get('/review/3/review.json'),review=JSON.parse(receipt);
+  assert.deepEqual(review.checkpoint.steps,plan.slice(0,3));assert.deepEqual(review.common.pcm,first.wav.slice(0,3));assert.deepEqual(review.rows.map(x=>x.choice),['data-first','ack-first','reserve']);
+  for(const row of review.rows){const wav=await get('/review/3/'+row.choice+'/session.wav');assert.equal(hash(wav),row.wavSha256);assert.deepEqual(wav.subarray(44,44+3*67200),original[2].subarray(44,44+3*67200));}
+  for(let i=0;i<files.length;i++){assert.deepEqual(await get('/'+files[i]),original[i]);fs.writeFileSync(path.join(out,files[i]),original[i]);}
+  fs.writeFileSync(path.join(out,'review.json'),receipt);return {hashes:Object.fromEntries(files.map((n,i)=>[n,hash(original[i])]))};
+ });
+ assert.deepEqual(fs.readFileSync(first.cp),first.bytes);fs.writeFileSync(path.join(out,'checkpoint.json'),first.bytes);
+ fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify({node:process.version,platform:process.platform,plan,prefix:first.wav,checkpointUnchanged:true,tamperRefusedBeforeAllocation:true,cleanStop:true,...result},null,2)+'\n');
+ console.log('PASS actual requester launcher: tamper refusal, manual save/resume, prefix PCM, retrospective review, immutable exports, clean stop');
+})().catch(e=>{console.error(e);process.exitCode=1;});

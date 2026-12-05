@@ -6,6 +6,7 @@ const blob=b=>crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).d
 function main(){
  if(process.version!=='v22.16.0')throw Error('Requires exact Node.js 22.16.0');
  const [kind,mode,requested]=process.argv.slice(2);
+ if(kind==='requester'){require('./launch-requester.cjs').main(process.argv.slice(3));return;}
  if(!['integration','interaction'].includes(kind)||!((mode==='--new'&&process.argv.length===4)||(mode==='--resume'&&process.argv.length===5&&requested)))throw Error('Usage: node launch.cjs integration|interaction --new OR --resume EXISTING_SESSION');
  const manifest=fs.readFileSync(path.join(__dirname,'pins.json'));
  if(sha(manifest)!=='4ca164edf7f375dba39925ddd0897f381549f19d04cee9ec2c98f42a6e3f56be')throw Error('Source pin manifest mismatch');

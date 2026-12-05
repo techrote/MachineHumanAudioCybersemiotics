@@ -1,0 +1,64 @@
+'use strict';
+// Refs #456 #512 #873. Single-session local UI; synthetic evidence, not authority.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const resume=require('./resume-scheduler.cjs'),m=require('./requester-scheduler.cjs'),audition=require('./audition-session.cjs'),fork=require('./fork-review.cjs');
+const page=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MHAC requester laboratory</title><style>body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:0 1rem;color:#202b32;background:#f7f9fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #b9c7cf;border-radius:8px}button{font:inherit;margin:.3rem;padding:.6rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{display:inline-block;margin:.5rem}audio{width:100%}</style><h1>Requester acoustic laboratory</h1><p>Synthetic world. Matching public ACKs are not proof of delivery. Choices set global simulator preference, not distributed authority.</p><section><h2 id="progress">Loading</h2><div id="messages"></div><pre id="evidence"></pre><div id="controls"><button data-choice="data-first">Data first</button><button data-choice="ack-first">ACK first</button><button data-choice="reserve">Reserve</button><button data-choice="local">Local suggestion</button><button data-choice="save">Save and stop</button></div><p id="notice" role="status"></p></section><section><h2>Channel audition</h2><p>Shared synthetic channel, not requester-only evidence. Completed slots only. Select a slot and press play at low volume.</p><label for="slot-select">Slot</label> <select id="slot-select" disabled></select><audio id="slot-player" controls preload="none"></audio></section><section id="results" hidden><h2>Completed session</h2><p>Full channel recording (not requester-only). Start playback at low volume.</p><audio controls preload="none" src="/session.wav"></audio><a href="/requester.json" download>Requester observations</a><a href="/evaluator.json" download>Separate evaluator ground truth</a><a href="/session.wav" download>WAV</a><h3>Retrospective comparison</h3><p>Only after completion: compare alternative decisions at a historical slot, using separate evaluator ground truth. Later decisions follow the local suggestion.</p><label for="review-slot">Decision slot</label> <select id="review-slot"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option><option value="8">9</option><option value="9">10</option></select><button id="review-button" disabled>Compare alternatives</button><p id="review-notice" role="status"></p><a id="review-link" hidden>Open comparison gallery</a></section><script>
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('#controls button')];let state,busy=false,reviewBusy=false;
+function show(s){state=s;const sel=el('slot-select');while(sel.options.length<s.slots){const option=document.createElement('option');option.value=String(sel.options.length);option.textContent='Slot '+(sel.options.length+1);sel.append(option);}sel.disabled=!s.slots;if(s.slots&&!el('slot-player').hasAttribute('src'))el('slot-player').src='/slot/'+sel.value+'.wav';el('progress').textContent=s.status==='active'?'Slot '+(s.view.slot+1)+' of 10':s.status;el('messages').replaceChildren();if(s.view){for(const row of s.view.own){const p=document.createElement('p');p.textContent='Revision '+row.packet.version+' / sequence '+row.packet.seq+': '+row.status+'; attempts '+row.attempts+(row.current?' (current)':' (historical)')+(row.ready?' — ready':'');el('messages').append(p)}}el('evidence').textContent=s.view?JSON.stringify({source:s.view.source,currentVersion:s.view.currentVersion,lastSend:s.view.lastSend,lastAcks:s.view.lastAcks},null,2):'';el('results').hidden=s.status!=='complete';el('review-button').disabled=reviewBusy||s.status!=='complete';el('review-slot').disabled=reviewBusy||s.status!=='complete';buttons.forEach(b=>b.disabled=busy||s.status!=='active');}
+async function refresh(){const r=await fetch('/view');if(!r.ok)throw Error('Cannot read session');show(await r.json());}
+async function act(choice){if(busy||state?.status!=='active')return;busy=true;show(state);try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot:state.view.slot,choice})});if(!r.ok)throw Error('Action refused: '+r.status);show(await r.json());el('notice').textContent=state.status==='saved'?'Checkpoint saved. Close server and resume using the command in the README.':'';}catch(e){el('notice').textContent=e.message;try{await refresh()}catch{}}finally{busy=false;if(state)show(state);}}
+el('review-button').onclick=async()=>{if(reviewBusy||state?.status!=='complete')return;reviewBusy=true;show(state);el('review-link').hidden=true;el('review-notice').textContent='Generating retrospective comparison…';try{const slot=Number(el('review-slot').value);const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot})});if(!r.ok)throw Error('Review refused: '+r.status);const result=await r.json();el('review-link').href=result.url;el('review-link').hidden=false;el('review-notice').textContent='Comparison for slot '+(slot+1)+' ready.';}catch(e){el('review-notice').textContent=e.message;}finally{reviewBusy=false;show(state);}};
+el('review-slot').onchange=()=>{el('review-link').hidden=true;el('review-notice').textContent='';};
+el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();player.src='/slot/'+el('slot-select').value+'.wav';};buttons.forEach(b=>b.onclick=()=>act(b.dataset.choice));refresh().catch(e=>el('notice').textContent=e.message);
+</script></html>`;
+function create(root,out,config,cp=null){
+  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'63eceb2528c3adbc586865b54eb2211f65308479');
+  fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null;const reviews=new Map();
+  function compare(slot){
+    if(reviews.has(slot))return reviews.get(slot);
+    // Reconstruct even a prefix preceding a resumed session. No alternate
+    // outcomes are computed until the original session is complete.
+    const replay=resume.start(dest,pins,config,null,audition.session);
+    let checkpoint=null;for(let i=0;i<10;i++){
+      assert.deepEqual(replay.view(),completed.requester.views[i]);
+      if(i===slot)checkpoint=replay.snapshot();
+      replay.step(completed.requester.decisions[i]);
+      assert.deepEqual(replay.slotWav(i),s.slotWav(i));
+    }
+    assert.deepEqual(replay.finish(),completed);
+    const work=fs.mkdtempSync(path.join(out,'.review-input-'));
+    try{
+      const file=path.join(work,'checkpoint.json');fs.writeFileSync(file,JSON.stringify(checkpoint),{flag:'wx'});
+      const target=path.join(out,'review-'+slot);fork.review(root,target,file);
+      reviews.set(slot,target);return target;
+    }finally{fs.rmSync(work,{recursive:true,force:true});}
+  }
+  const view=()=>({status,view:status==='active'?s.view():status==='complete'?final:null,slots:s.slotCount()});
+  const server=http.createServer(async(q,r)=>{
+    const host='127.0.0.1:'+server.address().port,origin='http://'+host;
+    r.setHeader('Cache-Control','no-store');r.setHeader('X-Content-Type-Options','nosniff');
+    function send(code,type,data){r.writeHead(code,{'Content-Type':type});r.end(data);}
+    const json=(code,obj)=>send(code,'application/json',JSON.stringify(obj));
+    if(q.headers.host!==host)return json(403,{error:'local host required'});
+    if(q.method==='GET'&&q.url==='/')return send(200,'text/html; charset=utf-8',page);
+    if(q.method==='GET'&&q.url==='/view')return json(200,view());
+    const slotMatch=/^\/slot\/([0-9])\.wav$/.exec(q.url);
+    if(q.method==='GET'&&slotMatch&&status!=='failed'){const data=s.slotWav(Number(slotMatch[1]));if(data)return send(200,'audio/wav',data);return json(404,{error:'slot not completed'});}
+    if(q.method==='GET'&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const data=fs.readFileSync(path.join(out,q.url.slice(1)));return send(200,q.url.endsWith('.wav')?'audio/wav':'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
+    const reviewMatch=/^\/review\/([0-9])\/(index\.html|review\.json|(?:data-first|ack-first|reserve)\/(?:session\.wav|fork-slot\.wav|requester\.json|evaluator\.json))$/.exec(q.url);
+    if(q.method==='GET'&&reviewMatch&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{return send(200,file.endsWith('.wav')?'audio/wav':file.endsWith('.html')?'text/html; charset=utf-8':'application/json',fs.readFileSync(path.join(reviews.get(Number(reviewMatch[1])),file)));}catch{return json(500,{error:'review unavailable'});}}
+    if(q.method!=='POST'||!['/action','/review'].includes(q.url))return json(404,{error:'not found'});
+    if(q.headers.origin!==origin||q.headers['content-type']!=='application/json')return json(403,{error:'same-origin JSON required'});
+    let a;try{let n=0,parts=[];for await(const chunk of q){n+=chunk.length;if(n>1024){q.destroy();return;}parts.push(chunk);}a=JSON.parse(Buffer.concat(parts).toString('utf8'));}catch{return json(400,{error:'invalid JSON'});}
+    if(q.url==='/review'){
+      if(status!=='complete')return json(409,{error:'complete session first'});
+      if(!a||Object.keys(a).length!==1||!Number.isInteger(a.slot)||a.slot<0||a.slot>=10)return json(400,{error:'invalid review slot'});
+      try{compare(a.slot);return json(200,{url:'/review/'+a.slot+'/index.html'});}catch{return json(500,{error:'review failed; original session retained'});}
+    }
+    if(!a||Object.keys(a).length!==2||!['data-first','ack-first','reserve','local','save'].includes(a.choice)||!Number.isInteger(a.slot))return json(400,{error:'invalid action'});
+    if(status!=='active'||a.slot!==s.view().slot)return json(409,{error:'stale or terminal action'});
+    try{if(a.choice==='save'){resume.persist(path.join(out,'checkpoint.json'),s);status='saved';}else{s.step(a.choice==='local'?m.suggest(s.view()):a.choice);if(!s.view()){const result=s.finish();m.save(out,result,pins);completed=result;final=result.requester.final;status='complete';}}return json(200,view());}catch{status='failed';return json(500,{error:'session failed; inspect output directory'});}
+  });server.requestTimeout=15000;return server;
+}
+module.exports={create};
+if(require.main===module){const [root,out,op,...args]=process.argv.slice(2);assert(root&&out&&((op==='start'&&args.length===3)||(op==='resume'&&args.length===1)),'node requester-web.cjs PINNED NEW_OUTPUT start SCENARIO base|fine 1|2 OR resume CHECKPOINT');const cp=op==='resume'?resume.load(args[0]):null;const config=cp?cp.config:{name:args[0],mode:args[1],source:Number(args[2])};const server=create(root,out,config,cp);server.listen(0,'127.0.0.1',()=>console.log('Open http://127.0.0.1:'+server.address().port+' in your browser; Ctrl+C stops server.'));}
