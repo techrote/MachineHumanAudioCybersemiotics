@@ -1,0 +1,137 @@
+name: MHAC cumulative explicit delivery target qualification
+on:
+  push:
+    branches: [mhac-512/cumulative-delivery-target-adoption]
+    paths: ['.github/workflows/mhac-cumulative-delivery-target-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-cumulative-delivery-target-windows
+  cancel-in-progress: false
+jobs:
+  interaction-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage exact source and execute changed native tests
+        run: |
+          @'
+          import hashlib, importlib.util, io, json, os, pathlib, subprocess, zipfile
+          P=pathlib.Path
+          evidence=P('mhac-target-evidence').resolve(); evidence.mkdir()
+          package=P(os.environ['RUNNER_TEMP'])/'mhac-delivery-target'; package.mkdir()
+          base='eec89d14439532c866c0be884d83afd08a5a096e'
+          prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          git=lambda *args:subprocess.check_output(['git',*args])
+          assert git('rev-parse','HEAD^').decode().strip()==base
+          assert git('diff','--name-only',base,'HEAD').decode().splitlines()==['.github/workflows/mhac-cumulative-delivery-target-windows.yml']
+          tree=git('rev-parse',base+':'+prefix).decode().strip()
+          assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
+          records={}
+          for row in git('ls-tree','-r','-z',tree).split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1); mode,kind,oid=meta.decode('ascii').split()
+              n=name.decode('utf-8'); p=P.PurePosixPath(n)
+              assert kind=='blob' and mode in ('100644','100755') and not p.is_absolute() and '..' not in p.parts
+              raw=git('cat-file','blob',oid)
+              assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==oid
+              target=package/n; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(raw)
+              records[n]=oid
+          spec=importlib.util.spec_from_file_location('gate',package/'source_pin_gate.py'); gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+          pins=gate.verify_sources(package/'pins.json',package/'source/integration',package/'source/interaction')
+          (evidence/'source.json').write_text(json.dumps(dict(source=base,tree=tree,execution=git('rev-parse','HEAD').decode().strip(),records=records,pins=pins),indent=2),encoding='utf-8')
+          native=package/'source/interaction'
+          for name,args in [('test-dialogue-072.cjs',[str(evidence/'native-sessions')]),('test-dialogue-selection-072.cjs',[])]:
+              p=subprocess.run(['node',str(native/name),*args],capture_output=True,text=True,encoding='utf-8',timeout=120)
+              (evidence/(name+'.log')).write_text(p.stdout+p.stderr,encoding='utf-8')
+              print(p.stdout,p.stderr); assert p.returncode==0,name
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install established ordinary browser environment
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Actual browser explicit-target refusal and legitimate completion
+        run: |
+          @'
+          import json, os, pathlib, queue, re, subprocess, threading
+          from playwright.sync_api import sync_playwright, expect
+          P=pathlib.Path
+          evidence=P('mhac-target-evidence').resolve()
+          package=P(os.environ['RUNNER_TEMP'])/'mhac-delivery-target'
+          p=subprocess.Popen(['node',str(package/'launch.cjs'),'interaction','--new'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8')
+          q=queue.Queue(); lines=[]; receipt={'checks':{}}
+          def drain():
+              for line in p.stdout: lines.append(line.rstrip()); q.put(line.strip())
+              q.put(None)
+          threading.Thread(target=drain,daemon=True).start()
+          def record(name,result):
+              receipt['checks'][name]=bool(result)
+              (evidence/'browser.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+              assert result,name
+          try:
+              while True:
+                  line=q.get(timeout=25)
+                  assert line is not None,lines
+                  if re.fullmatch(r'http://127\.0\.0\.1:\d+/',line): url=line;break
+              with sync_playwright() as pw:
+                  browser=pw.chromium.launch(headless=True)
+                  try:
+                      page=browser.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+                      receipt['browser']=browser.version
+                      page.goto(url);expect(page.locator('#status')).to_have_text('Session ready')
+                      def command(selector,code,result,action):
+                          with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/action')) as pending:
+                              page.locator(selector).click()
+                          response=pending.value
+                          expect(page.locator('#status')).to_have_text(result)
+                          record(action+' HTTP and request target',response.status==code and response.request.post_data_json['id']==int(page.locator('#id').input_value()))
+                          return response.json()
+                      for op, result in [('observe','observed'),('apply','applied'),('intent','applied')]:
+                          command('[data-op='+op+']',200,result,op)
+                      for op,result in [('commit','committed'),('ack','acknowledged')]:
+                          selector='[data-local='+op+']'
+                          expect(page.locator(selector)).to_contain_text('(pending 23)')
+                          page.locator('#id').fill('24'); before=page.locator('#trace').inner_text()
+                          response=command(selector,400,'Local delivery identity mismatch','wrong '+op)
+                          record('wrong '+op+' trace unchanged',page.locator('#trace').inner_text()==before and response['error']=='Local delivery identity mismatch')
+                          page.locator('#id').fill('23')
+                          command(selector,200,result,'correct '+op)
+                      expect(page.locator('[data-local=ack]')).to_contain_text('(none pending)')
+                      v=command('[data-op=release]',200,'released','release')
+                      record('one local and remote effect, correct release',v['requester']['app']['effects']==v['evaluator']['effects']==1 and v['requester']['releaseConfirmed']==23 and len(v['trace'])==6)
+                      record('no page errors',not errors)
+                  finally: browser.close()
+              p.stdin.write('stop\n');p.stdin.flush();record('clean stop',p.wait(timeout=20)==0)
+              receipt['overall']='PASS'
+              (evidence/'browser.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+          finally:
+              if p.poll() is None:p.kill();p.wait(timeout=10)
+              p.stdin.close();p.stdout.close()
+              (evidence/'browser-process.log').write_text('\n'.join(lines),encoding='utf-8')
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Retain scoped evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-delivery-target-windows-evidence
+          path: mhac-target-evidence
+          retention-days: 14
