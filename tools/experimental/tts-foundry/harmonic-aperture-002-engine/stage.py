@@ -36,6 +36,10 @@ def main():
     if blob(b)!='6b55f22e4da103874694505a9d1a612a8d5ef729':raise ValueError('aperture donor identity mismatch')
     (a.output/'vst-tts-foundry-003/excitation.hpp').write_bytes(b)
     src=(a.output/'vst-tts-foundry-003/foundry.hpp').read_text()
+    # The standalone derivative uses the actual host rate, not a clamped clock.
+    # Only the authenticated staged copy is modified; the donor remains frozen.
+    src=once(src,'r>=8000&&r<=192000','r>=1000&&r<=1250000')
+    (a.output/'vst-tts-foundry-003/foundry.hpp').write_text(src)
     cls=src.split('class Polyphoneme {')[1].split('} // namespace mhac::tts::foundry3')[0]
     cls='class AperturePolyphoneme {'+cls
     cls=once(cls,'    CompiledScore score_{};','    aperture_engine::Aperture aperture_{};\n    CompiledScore score_{};')
