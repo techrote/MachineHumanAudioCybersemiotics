@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-formant-aperture-bespoke-rate-003",
-  "sequence": 35,
-  "disposition": "Draft/HOLD; distinct 44.1 kHz / 128-frame Bespoke Windows native host gate; preserve all C33/C34 evidence",
+  "campaign_id": "independent-hosts-aperture-element-channel-004",
+  "sequence": 36,
+  "disposition": "Draft/HOLD; distinct Element Windows channel-routing comparator at 44.1 kHz / 128 frames; preserve C33-C35",
   "platforms": {
     "linux-x86_64": {
       "status": "BLOCKED",
@@ -10,13 +10,14 @@
     },
     "windows-x64": {
       "cases": [
-        "fixtures/effects/fi-b-44.json",
-        "fixtures/instruments/ha-b-44.json"
+        "fixtures/instruments/ha-e-c1.json",
+        "fixtures/instruments/ha-e-c8.json",
+        "fixtures/instruments/ha-e-c9.json"
       ]
     }
   },
   "deferred": {
-    "scope": "Exact same producer bundles, new host rate and block geometry only; no repeat of 48 kHz / 256 active-save fixtures; no stopped-save repair, stock, custom editor, multichannel Bespoke or physical claim.",
-    "dependencies": "Retain original stopped component FAIL and exact C33/C34 bounded PASS; #842 sole corrective ownership remains with Dot; separate eligible review required."
+    "scope": "Exact Aperture binary; channels 1, 8, 9 with otherwise identical score. Require channel 1/9 lane alias and channel 8 distinct stereo render in subsequent evidence adjudication; no stock, custom editor, stopped-save, Bespoke multichannel, or physical claim.",
+    "dependencies": "Preserve six bounded active-save passes and stopped component failures; Dot owns #842; distinct eligible reviewer required."
   }
 }
