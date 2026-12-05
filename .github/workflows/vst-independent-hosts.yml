@@ -17,6 +17,16 @@ on:
         required: false
         default: false
         type: boolean
+      bespoke_windows_only:
+        description: Retry only failed Windows Bespoke slices with prior Element evidence pinned
+        required: false
+        default: false
+        type: boolean
+      element_windows_only:
+        description: Run only the Windows Element non-editor lane
+        required: false
+        default: false
+        type: boolean
       element_linux_editor_only:
         description: Run only the narrow Linux Element editor diagnostic
         required: false
@@ -46,6 +56,14 @@ on:
         required: false
         type: boolean
 
+      bespoke_windows_only:
+        default: false
+        required: false
+        type: boolean
+      element_windows_only:
+        default: false
+        required: false
+        type: boolean
       element_linux_editor_only:
         default: false
         required: false
@@ -69,8 +87,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: ${{ fromJSON((inputs.element_linux_editor_only || inputs.element_windows_editor_only) && '["element"]' || '["element","bespoke"]') }}
-        platform: ${{ fromJSON(inputs.element_linux_editor_only && '["linux-x86_64"]' || (inputs.windows_only || inputs.element_windows_editor_only) && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
+        host: ${{ fromJSON(inputs.bespoke_windows_only && '["bespoke"]' || (inputs.element_linux_editor_only || inputs.element_windows_editor_only || inputs.element_windows_only) && '["element"]' || '["element","bespoke"]') }}
+        platform: ${{ fromJSON(inputs.element_linux_editor_only && '["linux-x86_64"]' || (inputs.windows_only || inputs.element_windows_editor_only || inputs.bespoke_windows_only || inputs.element_windows_only) && '["windows-x64"]' || '["linux-x86_64","windows-x64"]') }}
     runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2022' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     defaults:
@@ -92,6 +110,14 @@ jobs:
         env:
           REQUESTED_INFRASTRUCTURE_SHA: ${{ inputs.infrastructure_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [[ '${{ inputs.element_windows_only }}' == true && ( '${{ inputs.windows_only }}' == true || '${{ inputs.bespoke_windows_only }}' == true || '${{ inputs.element_linux_editor_only }}' == true || '${{ inputs.element_windows_editor_only }}' == true ) ]]; then
+            echo 'Conflicting Element Windows lane selector.' >&2
+            exit 1
+          fi
+          if [[ '${{ inputs.bespoke_windows_only }}' == true && ( '${{ inputs.windows_only }}' == true || '${{ inputs.element_linux_editor_only }}' == true || '${{ inputs.element_windows_editor_only }}' == true ) ]]; then
+            echo 'Conflicting Bespoke lane selector.' >&2
+            exit 1
+          fi
           if [[ '${{ inputs.element_linux_editor_only }}' == true && ( '${{ inputs.windows_only }}' == true || '${{ inputs.element_windows_editor_only }}' == true ) ]] || [[ '${{ inputs.element_windows_editor_only }}' == true && '${{ inputs.windows_only }}' == true ]]; then
             echo 'Conflicting lane selectors.' >&2
             exit 1

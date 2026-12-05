@@ -66,22 +66,9 @@ jobs:
   qualification_windows:
     needs: admission
     if: needs.admission.outputs.run == 'true'
-    # GitHub resolves this reusable workflow from the caller's same commit.
-    # The implementation checkout is separately fixed to the validated PR head.
+    # Preserve completed Element editor evidence; only the new Bespoke editor gate.
     uses: ./.github/workflows/vst-independent-hosts.yml
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      # Single new native editor-boundary trace; preserve original wrapper-only evidence.
-      element_windows_editor_only: true
-      case_id: r14-polyphoneme-windows-x64-element-native-input-48k-256
-
-  qualification_linux:
-    needs: admission
-    if: needs.admission.outputs.run == 'true'
-    uses: ./.github/workflows/vst-independent-hosts.yml
-    with:
-      infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
-      request: campaign-request.json
-      element_linux_editor_only: true
-      case_id: m5-polyphoneme-linux-element-hinge-hocket-preset
+      bespoke_windows_only: true

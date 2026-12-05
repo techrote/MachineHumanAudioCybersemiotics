@@ -1,0 +1,309 @@
+{
+  "artifact": {
+    "id": 15912430353,
+    "run_id": 47471591727,
+    "name": "MHACHarmonicAperture-Windows-x64-HOLD",
+    "sha256": "6ccfed8bc2d1994e6eeac4e532cd9429069902dedb08c0d91f1794c0123b1820",
+    "inner_archive": {
+      "path": "MHACHarmonicAperture-Windows-x64-HOLD.zip",
+      "sha256": "db9cad87ccc836d8cc24fb3deb949e3804ca943069e8de81b065ffbff204640e"
+    }
+  },
+  "block_size": 256,
+  "bundle_path": "MHACHarmonicAperture.vst3",
+  "case_id": "ha-e-ui",
+  "channels": {
+    "input": 0,
+    "output": 2
+  },
+  "coverage": {
+    "instrumented_application": true,
+    "multi_plugin_chain": false,
+    "physical_owner_audition": false,
+    "stock_application": false
+  },
+  "disposition": "infrastructure-witness-only",
+  "editor_expectation": "Required actual Element generic parameter editor: show, focus, real named slider notification changes observed parameter and restores it, then close/destroy; require interaction receipt in both phases. No custom view or physical mouse input credit.",
+  "exercise_editor": true,
+  "expected": {
+    "audio_abs_tolerance": 0.00001,
+    "parameter_tolerance": 0.000001,
+    "peak_max": 1,
+    "rms_min": 0.000001
+  },
+  "frame_count": 96000,
+  "hold_reason": "Distinct generic editor lifecycle and slider interaction gate using the exact existing Windows producer. Preserve active-save evidence; supporting render and controls are regressions, not a new stopped-save or custom editor claim.",
+  "identity_basis": {
+    "producer_run": 47471591727,
+    "producer_execution_sha": "55a14445c51a3ace872c5a9ead323adfebab60f6",
+    "parameter_basis": "Actual built validator transcript in exact authenticated package, complete bundle hash map."
+  },
+  "input_signal": {
+    "amplitude": 0,
+    "frequency": 220,
+    "seed": 831,
+    "type": "silence"
+  },
+  "module_binary": "Contents/x86_64-win/MHACHarmonicAperture.vst3",
+  "negative_controls": [
+    {
+      "expected_stage": "discovery",
+      "expected_status": "FAIL",
+      "kind": "missing-module",
+      "rationale": "The literal extracted bundle must exist; another installed plugin cannot substitute."
+    },
+    {
+      "expected_stage": "identity",
+      "expected_status": "FAIL",
+      "kind": "wrong-class",
+      "rationale": "The actual instantiated component CID must match the reviewed processor CID."
+    },
+    {
+      "expected_stage": "state",
+      "expected_status": "FAIL",
+      "kind": "malformed-state",
+      "rationale": "Invalid native host state must be refused; a default graph must not substitute."
+    },
+    {
+      "expected_stage": "processing",
+      "expected_status": "FAIL",
+      "kind": "no-signal",
+      "rationale": "This explicit tone/MIDI case requires nonzero audio; suppressing its driving stimulus must fail its positive RMS requirement."
+    }
+  ],
+  "optional_checks": [],
+  "parameters": [
+    {
+      "id": "2500",
+      "value": 0.35
+    },
+    {
+      "id": "2501",
+      "value": 0.65
+    }
+  ],
+  "payload": {
+    "Contents/Resources/LICENSE.txt": "bcefe3f3928dbc395deed6100b2e7dc74672a88c10e67a7803689961e30316a9",
+    "desktop.ini": "3f3d19c85c40231d4dec0c6526b77d8325031eb7d52fcf141d68feaa3a88547f",
+    "PlugIn.ico": "1dda09aceb9fa930a3894cce4ad57edd8fa48ce58157c97ba5f971d2d4e79821",
+    "Contents/Resources/moduleinfo.json": "e36734502f037c7ec4b5f1db2657096a13b385a5a1c1f0cfcb7101e44b600f25",
+    "Contents/Resources/SDK-LOCK.txt": "f3a7cd5525e466e0ea2e7878ba64c2a75c44b023d6ff79fe397f77032cb3c9a7",
+    "Contents/x86_64-win/MHACHarmonicAperture.vst3": "d7d5e4570519b2d054abdd45014b07d7d454b1dd6e4b87d9e8f3a35e35637d82"
+  },
+  "platform": "windows-x64",
+  "plugin": {
+    "name": "MHAC Harmonic Aperture",
+    "type": "instrument",
+    "class_id": "26426B767F24408BA54FA3D614D96F1B",
+    "controller_id": "91C52B1883AD4C20B94CD293B4DC213A",
+    "parameters": [
+      {
+        "id": "2500",
+        "name": "Excitation Colour"
+      },
+      {
+        "id": "2501",
+        "name": "Spectral Aperture"
+      }
+    ]
+  },
+  "processing_witness": "native-instance-callback-count",
+  "required_checks": [
+    "discovery",
+    "identity",
+    "processing",
+    "parameters",
+    "state",
+    "topology",
+    "editor"
+  ],
+  "sample_rate": 48000,
+  "schema_version": 1,
+  "source": {
+    "repository": "techrote/MachineHumanAudioCybersemiotics",
+    "sha": "55a14445c51a3ace872c5a9ead323adfebab60f6",
+    "tree": "2bf2edd3130e042f3b48ffe43e787921bc36d0e2"
+  },
+  "stimuli": [
+    {
+      "channel": 1,
+      "frame": 512,
+      "note": 60,
+      "type": "note_on",
+      "velocity": 0.75
+    },
+    {
+      "channel": 2,
+      "frame": 8192,
+      "note": 64,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "channel": 3,
+      "frame": 12288,
+      "note": 67,
+      "type": "note_on",
+      "velocity": 0.5
+    },
+    {
+      "frame": 24576,
+      "id": "2500",
+      "type": "parameter",
+      "value": 0.7
+    },
+    {
+      "channel": 1,
+      "frame": 32000,
+      "note": 60,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 2,
+      "frame": 40000,
+      "note": 64,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "channel": 3,
+      "frame": 48000,
+      "note": 67,
+      "type": "note_off",
+      "velocity": 0
+    },
+    {
+      "frame": 48128,
+      "id": "2501",
+      "type": "parameter",
+      "value": 0.4
+    }
+  ],
+  "state_setup": "one_silent_processing_block_with_native_initial_midi",
+  "state_setup_rationale": "Compare active-save after exactly one silent native input block; the pinned Bespoke initialization policy is source-derived from the existing host instrument fixture, and must be observed exactly rather than suppressed. Verify restored parameters before processing; no stock-host claim.",
+  "state_setup_midi_by_host": {
+    "element": [],
+    "bespoke": [
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      },
+      {
+        "sample_offset": 0,
+        "bytes": [
+          208,
+          63
+        ]
+      }
+    ]
+  }
+}
