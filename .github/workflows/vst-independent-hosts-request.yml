@@ -66,9 +66,9 @@ jobs:
   qualification_windows:
     needs: admission
     if: needs.admission.outputs.run == 'true'
-    # Existing reusable application-host workflow; two Windows hosts only.
+    # Preserve the completed Element receipts; only changed Bespoke cases.
     uses: ./.github/workflows/vst-independent-hosts.yml
     with:
       infrastructure_sha: ${{ needs.admission.outputs.infrastructure_sha }}
       request: campaign-request.json
-      windows_only: true
+      bespoke_windows_only: true

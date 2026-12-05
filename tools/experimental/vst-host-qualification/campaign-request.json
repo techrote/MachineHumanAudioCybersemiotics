@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "campaign_id": "independent-hosts-formant-aperture-windows-001",
-  "sequence": 33,
-  "disposition": "Draft/HOLD; exact standalone producers, instrumented Windows Element/Bespoke only",
+  "campaign_id": "independent-hosts-formant-aperture-bespoke-002",
+  "sequence": 34,
+  "disposition": "Draft/HOLD; exact standalone producers; failed/preflight-limited Bespoke Windows slices only; earlier successful Element and original negative evidence retained",
   "platforms": {
     "linux-x86_64": {
       "status": "BLOCKED",
@@ -10,15 +10,14 @@
     },
     "windows-x64": {
       "cases": [
-        "fixtures/effects/fi-w-s.json",
-        "fixtures/effects/fi-w-a.json",
-        "fixtures/instruments/ha-w-s.json",
-        "fixtures/instruments/ha-w-a.json"
+        "fixtures/effects/fi-b-a.json",
+        "fixtures/instruments/ha-b-s.json",
+        "fixtures/instruments/ha-b-a.json"
       ]
     }
   },
   "deferred": {
-    "scope": "48 kHz/256 only, generic core host instantiation, stopped/active state, automation, fresh restore, audio and existing four adverse controls. Generic editor, 44.1 kHz, stock and physical/audition separate.",
+    "scope": "Bespoke Windows channel-1-only Aperture and exact observed native initialization MIDI for Formant active-save; retain previous Element active-save PASS and both stopped-save FAIL plus Bespoke Formant stopped-save FAIL. No stock, editor, physical, multi-channel Bespoke or 44.1 kHz claim. No rerun of previous green or unchanged stopped Formant case.",
     "dependencies": "No #842/#846 causal repair or C32 adoption claim; retain original negative evidence."
   }
 }
