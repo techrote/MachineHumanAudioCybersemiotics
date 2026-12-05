@@ -1,55 +1,242 @@
-name: MHAC cumulative storage identity and retention qualification
+name: MHAC cumulative three-laboratory owner distribution
 on:
   push:
     branches: [mhac-512/requester-runtime-adoption]
     paths: ['.github/workflows/mhac-requester-runtime-windows.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: mhac-requester-runtime-windows
   cancel-in-progress: false
 jobs:
-  native-windows:
+  owner-package-windows:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
-      - name: Exact Git bytes and native storage regression
-        shell: pwsh
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Retrieve scoped accepted predecessor evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Path evidence | Out-Null
-          @'
-          import pathlib, subprocess, os
-          prefix = "tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1"
-          dest = pathlib.Path(os.environ["RUNNER_TEMP"]) / "mhac-requester"
-          dest.mkdir()
-          names = subprocess.check_output(["git","ls-tree","-r","--name-only","HEAD",prefix]).decode().splitlines()
-          for name in names:
-              relative = pathlib.PurePosixPath(name).relative_to(prefix)
-              target = dest.joinpath(*relative.parts)
-              target.parent.mkdir(parents=True, exist_ok=True)
-              target.write_bytes(subprocess.check_output(["git","show","HEAD:"+name]))
-          pathlib.Path("evidence/source.txt").write_text(subprocess.check_output(["git","rev-parse","HEAD"]).decode(),encoding="utf-8")
-          '@ | python -
-          if ($LASTEXITCODE) { throw 'source staging failed' }
-          $stage = Join-Path $env:RUNNER_TEMP mhac-requester
-          node (Join-Path $stage test-storage-identity-retention.cjs) | Tee-Object -FilePath evidence/storage-identity-retention.json
-          if ($LASTEXITCODE) { throw 'storage identity/retention regression failed' }
-          foreach ($test in @('test-storage-type-adoption','test-storage-cuts-v79','test-storage-repair-v79')) {
-            node (Join-Path $stage "source/integration/$test.cjs") | Tee-Object -FilePath "evidence/$test.json"
-            if ($LASTEXITCODE) { throw "storage regression failed: $test" }
+          $root = Join-Path $env:RUNNER_TEMP "mhac-owner-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $root | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $root 'evidence') | Out-Null
+          "MHAC_OWNER_ROOT=$root" >> $env:GITHUB_ENV
+          $api = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts"
+          foreach ($id in @('15923990445','15925632145')) {
+            curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output (Join-Path $root "$id.zip") "$api/$id/zip"
+            if ($LASTEXITCODE) { throw "Missing predecessor evidence $id" }
           }
-          python -c "import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from source_pin_gate import verify_sources; p=Path(sys.argv[1]); print(verify_sources(p/'pins.json',p/'source/integration',p/'source/interaction')['counts'])" $stage | Tee-Object -FilePath evidence/source-pins.txt
-          if ($LASTEXITCODE) { throw 'source pin check failed' }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+      - name: Freeze exact source tree, construct and verify portable ZIP
+        id: stage
+        run: |
+          @'
+          import hashlib,json,pathlib as P,shutil,subprocess as S,os,zipfile
+          root=P.Path(os.environ['MHAC_OWNER_ROOT']); evidence=root/'evidence'
+          base='821545f0437aef14e4e2c00acadee10dcd69e0ab'
+          prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          git=lambda *args:S.check_output(['git',*args])
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert git('rev-parse','HEAD^').decode().strip()==base
+          assert git('diff','--name-only',base,'HEAD').decode().splitlines()==['.github/workflows/mhac-requester-runtime-windows.yml']
+          tree=git('rev-parse',base+':'+prefix).decode().strip()
+          assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
+          members={}; records={}
+          for row in git('ls-tree','-r','-z',tree).split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1); mode,kind,oid=meta.decode('ascii').split()
+              n=name.decode('utf-8'); p=P.PurePosixPath(n)
+              assert kind=='blob' and mode in ('100644','100755') and not p.is_absolute() and '..' not in p.parts and n not in members
+              raw=git('cat-file','blob',oid); assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==oid
+              members[n]=raw; records[n]={'git_blob':oid,'sha256':sha(raw)}
+          assert len([n for n in members if n.startswith('source/integration/')])==53
+          assert len([n for n in members if n.startswith('source/interaction/')])==10
+          assert len([n for n in members if n.startswith('source/requester/')])==12
+          prior={
+              '15923990445':('bf32854ca60e1fe24404e501a2c742db22e48b253ae8020b0fffb6aa89cdb061','f4bb75841facc6369886795b30ea45c70bee2d3d'),
+              '15925632145':('c9cefe6dfb83680a4b70624a3514fff8b40f2e3d4ea00a59974dc114a897f29a',base)
+          }
+          for aid,(digest,head) in prior.items():
+              f=root/(aid+'.zip'); raw=f.read_bytes(); assert sha(raw)==digest
+              with zipfile.ZipFile(f) as z:
+                  assert z.testzip() is None and len(z.namelist())==len(set(z.namelist()))
+                  assert z.read('source.txt').decode('utf-8-sig').strip()==head
+              members['Provenance/'+aid+'.zip']=raw
+          members['START-HERE.txt']=("""MHAC cumulative acoustic laboratories - DRAFT/HOLD, synthetic use only.
+          Requires exact Node.js 22.16.0 already installed and on PATH. No npm installation.
+          Extract the entire ZIP to a writable folder. From that folder:
+            node launch.cjs integration --new
+            node launch.cjs interaction --new
+            node launch.cjs requester --new delayed fine 2
+          Or double-click the matching New *.cmd. Open the printed loopback URL manually.
+          For Integration choose repair, dispatch a step; Interaction choose OBSERVE id 23, clean channel.
+          Requester choose one action per slot. Save before stopping; review only after completion.
+          Type stop then Enter in the console to close. Keep volume low.
+          Resume Integration/Interaction with --resume "FULL_SESSION_PATH"; Requester with
+            node launch.cjs requester --resume "PATH_TO_CHECKPOINT.json"
+          Requester resume creates a new session. Preserve original sessions and use disposable copies.
+          Do not reclaim crash locks automatically or mix legacy entry points. Public ACK is not proof of delivery.
+          No physical durability, participant, formal acceptance or release claim.
+          Provenance contains authenticated historical scoped evidence; current package qualification is separate.
+          Source commit: """+base+'\n').encode('utf-8')
+          members['New requester.cmd']=b'@echo off\r\ncd /d "%~dp0"\r\nnode launch.cjs requester --new delayed fine 2\r\nset "rc=%errorlevel%"\r\npause\r\nexit /b %rc%\r\n'
+          manifest={'source_commit':base,'source_tree':tree,'execution_commit':git('rev-parse','HEAD').decode().strip(),'source_files':records,'prior_evidence':prior,'payload_sha256':{n:sha(b) for n,b in sorted(members.items())}}
+          members['Provenance/package-manifest.json']=(json.dumps(manifest,indent=2)+'\n').encode()
+          assert len({n.casefold() for n in members})==len(members)
+          archive=root/'MHAC-Cumulative-Three-Labs-HOLD.zip'
+          with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as z:
+              for n,b in sorted(members.items()):
+                  zi=zipfile.ZipInfo(n,(2026,12,5,0,0,0)); zi.compress_type=zipfile.ZIP_DEFLATED
+                  z.writestr(zi,b)
+          pkg=root/'clean owner package'; pkg.mkdir()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None and len(z.namelist())==len(members) and set(z.namelist())==set(members)
+              for n,b in members.items(): assert z.read(n)==b
+              z.extractall(pkg)
+          for n,b in members.items(): assert (pkg/n).read_bytes()==b
+          (evidence/'archive-receipt.json').write_text(json.dumps({'archive_sha256':sha(archive.read_bytes()),'archive_members':len(members),'manifest':manifest},indent=2)+'\n',encoding='utf-8')
+          print('PASS exact source and authenticated prior evidence, ZIP and extracted payload:',len(members))
+          '@ | python -
+          if ($LASTEXITCODE) { throw 'Owner package construction failed' }
+      - name: Install established ordinary browser test environment
+        id: browser
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Changed cumulative package native and ordinary browser qualification
+        if: steps.stage.outcome == 'success' && steps.browser.outcome == 'success'
+        run: |
+          $root = $env:MHAC_OWNER_ROOT
+          $pkg = Join-Path $root 'clean owner package'
+          $native = Join-Path $root 'native source stage'
+          Copy-Item -Recurse (Join-Path $pkg 'source') $native
+          python (Join-Path $pkg 'qualify-delivery.py') --package $pkg --integration (Join-Path $native 'integration') --interaction (Join-Path $native 'interaction') --output (Join-Path $root 'evidence/qualification')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Extracted integration and interaction lifecycle
+        if: always() && steps.stage.outcome == 'success'
+        run: |
+          $root = $env:MHAC_OWNER_ROOT
+          python (Join-Path $root 'clean owner package/evaluate.py') (Join-Path $root 'MHAC-Cumulative-Three-Labs-HOLD.zip') (Join-Path $root 'evidence/lifecycle.json')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Extracted requester ordinary browser save resume export and review
+        if: always() && steps.stage.outcome == 'success' && steps.browser.outcome == 'success'
+        run: |
+          @'
+          import hashlib,json,os,pathlib as P,queue,re,subprocess as S,threading,time,zipfile
+          from playwright.sync_api import sync_playwright,expect
+          root=P.Path(os.environ['MHAC_OWNER_ROOT']); out=root/'evidence'; pkg=root/'requester clean extract'; pkg.mkdir()
+          with zipfile.ZipFile(root/'MHAC-Cumulative-Three-Labs-HOLD.zip') as z: z.extractall(pkg)
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          receipt={'scope':'ordinary muted browser; synthetic; not physical audition','checks':{},'sessions':[]}
+          def record(name,value=True):
+              receipt['checks'][name]=value
+              (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+              assert value,name
+          def session(browser,args,fn):
+              p=S.Popen(['node',str(pkg/'launch.cjs'),'requester',*args],stdin=S.PIPE,stdout=S.PIPE,stderr=S.STDOUT,text=True,encoding='utf-8')
+              q=queue.Queue(); lines=[]
+              def drain():
+                  for line in p.stdout: lines.append(line.rstrip()); q.put(line.strip())
+              threading.Thread(target=drain,daemon=True).start()
+              page=None
+              try:
+                  url=None; directory=None; deadline=time.monotonic()+120
+                  while time.monotonic()<deadline:
+                      try: line=q.get(timeout=.2)
+                      except queue.Empty:
+                          assert p.poll() is None,lines
+                          continue
+                      if line.startswith('Session: '): directory=P.Path(line[9:])
+                      if re.fullmatch(r'http://127\.0\.0\.1:\d+/',line): url=line; break
+                  assert url and directory,lines
+                  page=browser.new_page(accept_downloads=True); errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.goto(url,timeout=30000)
+                  result=fn(page,directory)
+                  assert not errors,errors
+                  page.close();page=None
+                  p.stdin.write('stop\n');p.stdin.flush(); assert p.wait(timeout=30)==0
+                  receipt['sessions'].append({'directory':str(directory),'stdout':lines,'clean_stop':True})
+                  return result
+              finally:
+                  if page: page.close()
+                  if p.poll() is None: p.kill();p.wait(timeout=10)
+                  p.stdin.close();p.stdout.close()
+                  (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+          plan=['reserve','data-first','ack-first','reserve','data-first','ack-first','reserve','ack-first','data-first','reserve']
+          def action(page,i):
+              page.locator('[data-choice="'+plan[i]+'"]').click()
+              expect(page.locator('#progress')).to_have_text('complete' if i==9 else 'Slot '+str(i+2)+' of 10',timeout=120000)
+          def media(page):
+              player=page.locator('#slot-player'); expect(player).to_have_attribute('src',re.compile(r'/slot/\d.wav'))
+              player.evaluate('(a)=>{a.muted=true;a.volume=0.12;return a.play()}')
+              page.wait_for_function("document.querySelector('#slot-player').currentTime > 0.1",timeout=15000)
+              player.evaluate('(a)=>a.pause()')
+          def first(page,directory):
+              expect(page.locator('#progress')).to_have_text('Slot 1 of 10',timeout=120000)
+              for i in range(5): action(page,i)
+              page.locator('#slot-select').select_option('4'); media(page); record('fresh browser muted playback')
+              page.locator('[data-choice="save"]').click();expect(page.locator('#progress')).to_have_text('saved',timeout=120000)
+              cp=directory/'checkpoint.json'; raw=cp.read_bytes(); record('five manual decisions saved',json.loads(raw)['steps']==plan[:5])
+              return cp,raw
+          def second(page,directory,cp,raw):
+              expect(page.locator('#progress')).to_have_text('Slot 6 of 10',timeout=120000)
+              record('resume distinct directory',directory!=cp.parent)
+              page.locator('#slot-select').select_option('4'); media(page); record('resumed historical muted playback')
+              for i in range(5,10): action(page,i)
+              expect(page.locator('#results')).to_be_visible()
+              for name in ['requester.json','evaluator.json','session.wav']:
+                  with page.expect_download(timeout=30000) as d: page.locator('a[download][href="/'+name+'"]').click()
+                  got=P.Path(d.value.path()).read_bytes(); record('download '+name,got==(directory/name).read_bytes())
+                  (out/('requester-browser-'+name)).write_bytes(got)
+              record('complete manual decision sequence',json.loads((directory/'requester.json').read_bytes())['decisions']==plan)
+              page.locator('#review-slot').select_option('3');page.locator('#review-button').click()
+              expect(page.locator('#review-link')).to_be_visible(timeout=120000)
+              href=page.locator('#review-link').get_attribute('href'); record('ordinary review gallery link',href=='/review/3/index.html')
+              page.locator('#review-link').click();expect(page).to_have_url(re.compile(r'/review/3/index.html$'),timeout=30000)
+              record('three review choices',json.loads((directory/'review-3/review.json').read_bytes())['checkpoint']['steps']==plan[:3])
+              record('original checkpoint immutable',cp.read_bytes()==raw)
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              try:
+                  receipt['browser']=browser.version
+                  cp,raw=session(browser,['--new','delayed','fine','2'],first)
+                  session(browser,['--resume',str(cp)],lambda p,d:second(p,d,cp,raw))
+                  record('both sessions cleanly stopped',len(receipt['sessions'])==2 and all(x['clean_stop'] for x in receipt['sessions']))
+                  receipt['overall']='PASS'
+                  (out/'requester-browser.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+              finally: browser.close()
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve exact package qualification and negative evidence
+        if: always() && env.MHAC_OWNER_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mhac-cumulative-storage-identity-retention-evidence
-          path: evidence
-          retention-days: 7
+          name: mhac-cumulative-owner-package-evidence
+          path: ${{ env.MHAC_OWNER_ROOT }}/evidence
+          retention-days: 14
+      - name: Publish exact owner ZIP only after all package gates
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-three-labs-windows-HOLD
+          path: ${{ env.MHAC_OWNER_ROOT }}/MHAC-Cumulative-Three-Labs-HOLD.zip
+          if-no-files-found: error
+          retention-days: 14
