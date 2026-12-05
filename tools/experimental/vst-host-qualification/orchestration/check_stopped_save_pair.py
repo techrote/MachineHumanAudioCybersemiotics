@@ -3,8 +3,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import ntpath
+import re
 from pathlib import Path
-from stopped_save_component_audit import CASES, audit, require
+from stopped_save_component_audit import ARTIFACT, CASES, SOURCE, audit, require
+from stage_stopped_save_pair import ARMS, MAX_BINARY_PATH, windows_units
 
 EVIDENCE = Path("host-evidence")
 BUILD = Path(".mhac-hosts/element-diagnostic/build")
@@ -47,6 +50,63 @@ def verified_host():
             "host_receipt_sha256": digest(EVIDENCE / "host-build.json")}
 
 
+def classify_load(root, case, staging):
+    directory = root / "campaign" / case
+    row = {"case": case, "status": "BLOCKED"}
+    try:
+        acq = read_json(directory / "input/acquisition.json")
+        spec = read_json(directory / "save/case.json")
+        report = read_json(directory / "save/adapter.json")
+        identity = acq["identity"]
+        plugin = report.get("plugin", {})
+        bundle, binary = (acq[name] for name in ("module_path", "module_binary"))
+        row.update(binary_path=binary, path_units=windows_units(binary),
+                   binary_sha256=acq.get("module_binary_sha256"),
+                   loaded_path=report.get("loaded_module_path"), adapter_error=report.get("error"))
+        require(acq["status"] == "PASS" and acq["case_id"] == case
+                and identity["artifact_id"] == 15341395096 and identity["run_id"] == 46338168411
+                and identity["source_sha"] == SOURCE and identity["github_digest"] == "sha256:" + ARTIFACT
+                and re.fullmatch(r"[0-9a-f]{64}", row["binary_sha256"] or ""),
+                "exact acquisition receipt not proven")
+        require(ntpath.isabs(binary) and ntpath.commonpath([ntpath.normcase(binary),
+                ntpath.normcase(staging)]) == ntpath.normcase(staging)
+                and row["path_units"] <= MAX_BINARY_PATH, "binary is outside the controlled short staging path")
+        require(report["case_id"] == spec["case_id"] == case
+                and report["invocation_id"] == spec["invocation_id"]
+                and report["host"] == "element" and report["phase"] == "save", "stale or mismatched save receipt")
+        require(report["checks"]["identity"]["status"] == "PASS",
+                report.get("error") or "real plugin runtime identity not proven")
+        loaded = ntpath.normcase(report["loaded_module_path"])
+        require(loaded in {ntpath.normcase(bundle), ntpath.normcase(binary)}, "real plugin loaded from the wrong path")
+        require(plugin["class_id"] == CASES[case][1] == spec["plugin"]["class_id"]
+                and plugin["controller_id"] == spec["plugin"]["controller_id"]
+                and plugin["name"] == spec["plugin"]["name"] and plugin["type"] == spec["plugin"]["type"],
+                "wrong instantiated plugin identity")
+        row["status"] = "PASS"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        row["reason"] = str(exc)
+    return row
+
+
+def verified_instantiation(evidence):
+    staging = read_json(evidence / "paired-staging.json")
+    roots = {label: staging["arms"][label]["directory"] for label, _, _ in ARMS}
+    rows = {label: [classify_load(evidence / label, case, roots[label]) for case in CASES]
+            for label, _, _ in ARMS}
+    left, right = rows["control-off"], rows["intervention-on"]
+    matched = all(a.get("path_units") is not None and a.get("path_units") == b.get("path_units")
+                  and a.get("binary_sha256") and a.get("binary_sha256") == b.get("binary_sha256")
+                  for a, b in zip(left, right, strict=True))
+    status = "PASS" if matched and all(row["status"] == "PASS" for row in left + right) else "BLOCKED"
+    (evidence / "paired-plugin-instantiation.json").write_text(
+        json.dumps({"status": status, "matched_path_lengths_and_binary_hashes": bool(matched), "arms": rows},
+                   indent=2) + "\n", encoding="utf-8")
+    for label, arm_rows in rows.items():
+        for row in arm_rows:
+            print(f"{label} {row['case']}: {row['status']} {row.get('reason', '')}")
+    require(status == "PASS", "Plugin-instantiation prerequisite blocked; see paired-plugin-instantiation.json")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-only", action="store_true")
@@ -57,6 +117,7 @@ def main():
         identity_path.write_text(json.dumps(host, indent=2) + "\n", encoding="utf-8")
         return
     require(host == read_json(identity_path), "different host identities before and after the pair")
+    verified_instantiation(EVIDENCE)
     rows = {}
     for arm, off in (("control-off", True), ("intervention-on", False)):
         root = EVIDENCE / arm

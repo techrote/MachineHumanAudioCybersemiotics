@@ -559,12 +559,6 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
                                         "isolation_root": environment["MHAC_QUALIFICATION_ROOT"]}
             verify_runtime_libraries(host_receipt, executable, load_json(ROOT / "HOST-LOCK.json")["hosts"][host])
             require(not process["timed_out"], f"{phase} host exceeded timeout")
-            trace = None
-            if host_receipt.get("stopped_save_juce"):
-                trace = verify_trace((phase_dir / "process.log").read_text(encoding="utf-8", errors="replace"),
-                                     environment.get("MHAC_STOPPED_SAVE_REQUEST") == "1")
-            if trace is not None:
-                result["phases"][phase]["stopped_save_trace"] = trace
             require(report_path.is_file(), f"{phase} host produced no report (exit {process['returncode']})")
             report = load_json(report_path)
             # A fresh nonce is insufficient if restore can reuse save's WAV.
@@ -573,6 +567,13 @@ def run_case(manifest, host, host_receipt, output, *, archive=None, metadata=Non
             require_adapter_exit(host, verified["status"], process["returncode"], phase)
             if verified["status"] == "PASS" or report.get("loaded_runtime_libraries") is not None:
                 verified["runtime_library_observation"] = verify_loaded_runtime_libraries(report, host_receipt)
+            trace = None
+            # Let the real native loading error win over missing treatment markers.
+            # A historical restore FAIL is still valid evidence and must have no markers.
+            if host_receipt.get("stopped_save_juce") and (
+                    environment.get("MHAC_STOPPED_SAVE_REQUEST") != "1" or verified["status"] == "PASS"):
+                trace = verify_trace((phase_dir / "process.log").read_text(encoding="utf-8", errors="replace"),
+                                     environment.get("MHAC_STOPPED_SAVE_REQUEST") == "1")
             if trace is not None:
                 verified["stopped_save_trace"] = trace
             verified["process"] = process

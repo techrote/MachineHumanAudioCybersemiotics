@@ -39,7 +39,7 @@ jobs:
         env:
           EXPECTED_INFRASTRUCTURE_SHA: ${{ github.sha }}
         run: |
-          test "$(git show -s --format=%P HEAD)" = '1e3c40454a625a04794538bd4b41db0f2c14a3ef'
+          test "$(git show -s --format=%P HEAD)" = 'ab16028fbd8122b36ed1230707b9cf5689f27049'
           test "$(git config --type=bool --get core.longpaths)" = true
           python "$H/orchestration/infrastructure_receipt.py" --output host-evidence/infrastructure.json
       - name: Set up MSVC x64
@@ -64,23 +64,10 @@ jobs:
         run: |
           python "$H/orchestration/startup_probe.py" --host element \
             --host-receipt host-evidence/host-build.json --output host-evidence/startup --timeout 90
-      - name: Execute both arms on the same pinned application
+      - name: Execute both arms under equal short Windows paths
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          test -z "${MHAC_STOPPED_SAVE_FLUSH:-}"
-          for arm in control-off intervention-on; do
-            case "$arm" in control-off) flag=0 ;; intervention-on) flag=1 ;; esac
-            mkdir -p "host-evidence/$arm"
-            set +e
-            MHAC_STOPPED_SAVE_REQUEST="$flag" python "$H/orchestration/campaign.py" \
-              --host element --platform windows-x64 --request stopped-save-841-request.json \
-              --host-receipt host-evidence/host-build.json --output "host-evidence/$arm/campaign" \
-              >"host-evidence/$arm/campaign-console.log" 2>&1
-            rc=$?
-            set -e
-            printf '%s\n' "$rc" > "host-evidence/$arm/exit-code.txt"
-          done
+        run: python "$H/orchestration/stage_stopped_save_pair.py"
       - name: Compare actual component bytes, restore and trace for both arms
         run: python "$H/orchestration/check_stopped_save_pair.py"
       - name: Preserve both arm receipts and adverse evidence
