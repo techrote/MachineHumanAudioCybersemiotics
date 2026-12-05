@@ -1,0 +1,202 @@
+name: Formant Insert selected Windows producer
+on:
+  push:
+    branches: [mhac-823/formant-selected-producer-win]
+    paths: ['.github/workflows/mhac-formant-selected-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-formant-selected-producer
+  cancel-in-progress: false
+jobs:
+  producer:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 594fc95e2bab9f84fb583c2408a3ef4223994083
+          persist-credentials: false
+      - name: Authenticate exact source and stage existing engine
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path evidence | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -or $actual -ne '594fc95e2bab9f84fb583c2408a3ef4223994083') { throw 'Source mismatch' }
+          "source=$actual" | Out-File evidence/source.txt
+          "workflow=$env:GITHUB_SHA" | Out-File evidence/source.txt -Append
+          @'
+          import hashlib, pathlib, shutil, subprocess, sys
+          root = pathlib.Path("tools/experimental/tts-foundry")
+          temp = pathlib.Path(sys.argv[1])
+          source = temp / "inputs"
+          source.mkdir()
+          paths = {
+              "automation.hpp": "004-vst3/automation.hpp",
+              "vst3.cpp": "004-vst3/vst3.cpp",
+              "live_state.hpp": "005-live-recall/live_state.hpp",
+              "stage_live.py": "005-live-recall/stage_live.py",
+              "formant_morph.cpp": "001/formant_morph.cpp",
+              "insert.hpp": "003-insert/insert.hpp",
+          }
+          def read(path):
+              return subprocess.check_output(["git", "show", "HEAD:" + path.as_posix()])
+          def blob(b):
+              return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+          for name, path in paths.items():
+              (source / name).write_bytes(read(root / ("phonetic-formant-morph-" + path)))
+          curves = root / "phonetic-formant-morph-005-host-curves"
+          corrected = temp / "corrected"
+          subprocess.run([sys.executable, str(curves / "stage_curves.py"), str(source), str(corrected)], check=True)
+          expected = {"automation.hpp":"468814f3148eac177ef05c232a2f939372244331","vst3.cpp":"e6196c5166952a01a5ac3c59f007ed25fa26bac4","live_state.hpp":"f6b2683850e92aa5269cb99a94f488a0f68537e5"}
+          src = temp / "producer"
+          src.mkdir()
+          inherited = root / "phonetic-formant-morph-004-vst3"
+          pinned = {"CMakeLists.txt":"f7039482bfa972b9f61c6498782b3ccb79108f1b","SDK-LOCK.txt":"a1e97db6bb4375ca3534c11af27cda6f972fc7a6","prepare.py":"0c8fa1f21e6f946ba2ae58fd3a5d7172b33f85aa","automation_test.cpp":"d66065895f451d65c4c433f29780131e083e25f9","render.cpp":"45ca87e47c54af18575e571b54f0fe942bd352a5"}
+          receipts = []
+          for name, sha in pinned.items():
+              b = read(inherited / name)
+              assert blob(b) == sha, name
+              (src / name).write_bytes(b)
+              receipts.append(f"inherited {name} {sha}")
+          for name, sha in expected.items():
+              b = (corrected / name).read_bytes()
+              assert blob(b) == sha, name
+              (src / name).write_bytes(b)
+              receipts.append(f"selected {name} {sha}")
+          (src / "curve_test.cpp").write_bytes(read(curves / "curve_test.cpp"))
+          receipts.append("curve_test.cpp " + blob((src / "curve_test.cpp").read_bytes()))
+          # Add only a test target to the staged build tree; inherited plugin target unchanged.
+          with (src / "CMakeLists.txt").open("a", encoding="utf-8") as f:
+              f.write("\nadd_executable(formant_curve_test curve_test.cpp)\nprecise(formant_curve_test)\nadd_test(NAME formant_curve COMMAND formant_curve_test)\n")
+          (pathlib.Path("evidence") / "staging.txt").write_text("\n".join(receipts)+"\n", encoding="utf-8")
+          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP 'formant-stage.py')
+          $stage = Join-Path $env:RUNNER_TEMP 'mhac-fi-stage'
+          New-Item -ItemType Directory $stage | Out-Null
+          python (Join-Path $env:RUNNER_TEMP 'formant-stage.py') $stage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "FI_SRC=$stage/producer" >> $env:GITHUB_ENV
+          "FI_INPUT=$stage/inputs" >> $env:GITHUB_ENV
+      - name: Exact recursive official SDK 3.8.0 build 66
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'mhac-fi-sdk'
+          git clone --branch v3.8.0_build_66 --depth 1 https://github.com/steinbergmedia/vst3sdk.git $sdk
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $head = git -C $sdk rev-parse HEAD
+          if ($LASTEXITCODE -or $head -ne '9fad9770f2ae8542ab1a548a68c1ad1ac690abe0') { throw 'SDK root mismatch' }
+          git -C $sdk submodule update --init --recursive --depth 1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $sdk submodule status --recursive | Tee-Object -FilePath evidence/SDK-GITLINKS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C $sdk submodule foreach --recursive 'git status --porcelain --untracked-files=all' | Out-File evidence/SDK-CLEAN.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "SDK380=$sdk" >> $env:GITHUB_ENV
+      - name: Configure and build actual plugin and official validator
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP 'mhac-fi-build'
+          cmake -S $env:FI_SRC -B $build -G 'Visual Studio 17 2022' -A x64 "-DDONOR=$env:FI_INPUT/formant_morph.cpp" "-DINSERT=$env:FI_INPUT" "-Dpublic_sdk_SOURCE_DIR:PATH=$env:SDK380/public.sdk" -DMHAC_BUILD_VST3=ON "-DMHAC_VST3_SDK=$env:SDK380" -DSMTG_CREATE_BUNDLE_FOR_WINDOWS=ON 2>&1 | Tee-Object -FilePath evidence/configure.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build $build --config Release --target MHACFormantInsert validator formant_automation_test formant_curve_test --parallel 2 2>&1 | Tee-Object -FilePath evidence/build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Diagnose the original default-stack executables before any intervention.
+          # Only a confirmed stack-overflow status permits a test-only stack correction.
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -or -not $vs) { throw 'MSVC installation not found' }
+          $edit = @(Get-ChildItem (Join-Path $vs 'VC/Tools/MSVC') -Recurse -File -Filter editbin.exe | Where-Object { $_.FullName -match '[\\/]Hostx64[\\/]x64[\\/]' } | Sort-Object FullName -Descending)
+          if ($edit.Count -eq 0) { throw 'x64 editbin not found' }
+          @'
+          import ctypes, hashlib, pathlib, struct, subprocess, sys
+          root, editbin = pathlib.Path(sys.argv[1]), sys.argv[2]
+          ctypes.windll.kernel32.SetErrorMode(0x8003)
+          def reserve(p):
+              b = p.read_bytes()
+              off = struct.unpack_from('<I', b, 0x3c)[0]
+              assert b[off:off+4] == b'PE\x00\x00'
+              opt = off + 24
+              assert struct.unpack_from('<H', b, opt)[0] == 0x20b
+              return struct.unpack_from('<Q', b, opt+72)[0]
+          def run(p):
+              result = subprocess.run([str(p)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+              print(result.stdout.decode(errors='replace'), flush=True)
+              code = result.returncode & 0xffffffff
+              print(f'{p.name}: exit=0x{code:08x} stack_reserve={reserve(p)} sha256={hashlib.sha256(p.read_bytes()).hexdigest()}', flush=True)
+              return code
+          for name in ('formant_automation_test.exe','formant_curve_test.exe'):
+              matches = [p for p in root.rglob(name) if p.parent.name == 'Release']
+              assert len(matches)==1, matches
+              p = matches[0]
+              code = run(p)
+              if code == 0xc00000fd:
+                  assert reserve(p) < 8388608
+                  subprocess.run([editbin, '/STACK:8388608', str(p)], check=True)
+                  assert reserve(p) == 8388608
+                  print('Confirmed stack overflow: corrected only test executable reserve.', flush=True)
+                  code = run(p)
+              if code != 0:
+                  raise SystemExit(f'{name} failed: 0x{code:08x}; no gate waiver')
+          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP 'formant-probe-stack.py')
+          python (Join-Path $env:RUNNER_TEMP 'formant-probe-stack.py') $build $edit[0].FullName 2>&1 | Tee-Object -FilePath evidence/probe-stack.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ctest --test-dir $build -C Release --output-on-failure 2>&1 | Tee-Object -FilePath evidence/ctest.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "FI_BUILD=$build" >> $env:GITHUB_ENV
+      - name: Official validator on built and clean extracted x64 bundle
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundles = @(Get-ChildItem $env:FI_BUILD -Recurse -Directory -Filter 'MHACFormantInsert.vst3' | Where-Object { Test-Path (Join-Path $_.FullName 'Contents/x86_64-win/MHACFormantInsert.vst3') })
+          if ($bundles.Count -ne 1) { throw "Expected one x64 bundle, found $($bundles.Count)" }
+          $validators = @(Get-ChildItem $env:FI_BUILD -Recurse -File -Filter validator.exe | Where-Object { $_.FullName -match '[\\/]Release[\\/]' })
+          if ($validators.Count -ne 1) { throw "Expected one official Release validator, found $($validators.Count)" }
+          $validator = $validators[0].FullName
+          function Validate-Bundle($bundle, $log) {
+            & $validator $bundle 2>&1 | Tee-Object -FilePath $log
+            if ($LASTEXITCODE) { throw "Validator exit $LASTEXITCODE" }
+            if (-not (Select-String -Path $log -Pattern 'Result:\s+[1-9][0-9]* tests passed, 0 tests failed')) { throw 'Missing zero-failure validator summary' }
+            if (Select-String -Path $log -Pattern 'ERROR:') { throw 'Explicit validator error' }
+          }
+          Validate-Bundle $bundles[0].FullName 'evidence/validator-built.txt'
+          Get-FileHash $validator -Algorithm SHA256 | Format-List | Out-File evidence/validator-identity.txt
+          New-Item -ItemType Directory delivery | Out-Null
+          Copy-Item -Recurse $bundles[0].FullName delivery/
+          Copy-Item "$env:FI_SRC/SDK-LOCK.txt" delivery/
+          @'
+          # MHAC Formant Insert — Windows x64 producer / HOLD
+          This exact selected host-curves derivative is a stereo VST3 effect, not a catalogue admission.
+          Extract the complete MHACFormantInsert.vst3 directory into a host VST3 scan location.
+          Do not install competing #880/#881 derivatives simultaneously: their class IDs are identical.
+          Parameters: 3100 bypass; 3101 morph; 3102 wet; 3103 wet gain; 3104/3105 meters.
+          Default bypass is on. Start with low monitoring gain. FM01 parameter snapshot, not DSP history.
+          Built-bundle validator and native probes are recorded; clean extracted validator is in the separate CI evidence artifact.
+          Ordinary Windows application-host qualification, recall/automation, independent acceptance and promotion remain HOLD.
+          AI-assisted engineering.
+          '@ | Set-Content -Encoding utf8 delivery/README.md
+          Copy-Item "$env:SDK380/LICENSE.txt" delivery/Steinberg-SDK-LICENSE.txt
+          foreach ($part in @('base','pluginterfaces','public.sdk','cmake','doc','tutorials','vstgui4')) {
+            Get-ChildItem (Join-Path $env:SDK380 $part) -File | Where-Object { $_.Name -match '^(LICENSE|NOTICE|COPYING)([.-]|$)' } | ForEach-Object { Copy-Item $_.FullName ("delivery/SDK-" + $part + "-" + $_.Name) }
+          }
+          Copy-Item evidence/source.txt,evidence/staging.txt,evidence/SDK-GITLINKS.txt,evidence/validator-built.txt,evidence/validator-identity.txt,evidence/ctest.txt,evidence/probe-stack.txt delivery/
+          python -c "from pathlib import Path; import hashlib,zipfile; r=Path('delivery'); files=sorted(p for p in r.rglob('*') if p.is_file()); (r/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(r).as_posix()+chr(10) for p in files),encoding='utf-8'); z=zipfile.ZipFile('MHACFormantInsert-Windows-x64-HOLD.zip','w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(r)) for p in sorted(r.rglob('*')) if p.is_file()]; z.close()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $extract = Join-Path $env:RUNNER_TEMP 'mhac-fi-extracted'
+          Expand-Archive MHACFormantInsert-Windows-x64-HOLD.zip -DestinationPath $extract
+          python -c "import hashlib,pathlib,sys; r=pathlib.Path(sys.argv[1]); rows=[x.split('  ',1) for x in (r/'SHA256SUMS').read_text(encoding='utf-8').splitlines()]; assert len(rows)==len({n for h,n in rows}); assert {n for h,n in rows}=={p.relative_to(r).as_posix() for p in r.rglob('*') if p.is_file()}-{'SHA256SUMS'}; assert all(hashlib.sha256((r/n).read_bytes()).hexdigest()==h for h,n in rows)" $extract
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Validate-Bundle (Join-Path $extract 'MHACFormantInsert.vst3') 'evidence/validator-extracted.txt'
+          Get-FileHash MHACFormantInsert-Windows-x64-HOLD.zip -Algorithm SHA256 | Format-List | Out-File evidence/package-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MHACFormantInsert-selected-producer-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MHACFormantInsert-Windows-x64-HOLD
+          path: MHACFormantInsert-Windows-x64-HOLD.zip
+          if-no-files-found: error
+          retention-days: 7
