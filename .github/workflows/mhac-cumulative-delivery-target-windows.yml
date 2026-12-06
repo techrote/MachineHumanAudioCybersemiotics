@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.16.0'
@@ -31,15 +31,16 @@ jobs:
       - name: Stage exact source and execute changed native tests
         run: |
           @'
-          import hashlib, importlib.util, io, json, os, pathlib, subprocess, zipfile
+          import hashlib, importlib.util, io, json, os, pathlib, shutil, subprocess, zipfile
           P=pathlib.Path
           evidence=P('mhac-target-evidence').resolve(); evidence.mkdir()
           package=P(os.environ['RUNNER_TEMP'])/'mhac-delivery-target'; package.mkdir()
           base='eec89d14439532c866c0be884d83afd08a5a096e'
           prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
           git=lambda *args:subprocess.check_output(['git',*args])
-          assert git('rev-parse','HEAD^').decode().strip()=='77604fdf57dac27abc4e47b08133c69afd1078a5'
-          assert git('rev-parse','HEAD^^').decode().strip()==base
+          assert git('rev-parse','HEAD^').decode().strip()=='9b6d963c7f065bd53295fa296e7faeab742aac9d'
+          assert git('rev-parse','HEAD^^').decode().strip()=='77604fdf57dac27abc4e47b08133c69afd1078a5'
+          assert git('rev-parse','HEAD^^^').decode().strip()==base
           assert git('diff','--name-only',base,'HEAD').decode().splitlines()==['.github/workflows/mhac-cumulative-delivery-target-windows.yml']
           tree=git('rev-parse',base+':'+prefix).decode().strip()
           assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
@@ -56,11 +57,55 @@ jobs:
           spec=importlib.util.spec_from_file_location('gate',package/'source_pin_gate.py'); gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
           pins=gate.verify_sources(package/'pins.json',package/'source/integration',package/'source/interaction')
           (evidence/'source.json').write_text(json.dumps(dict(source=base,tree=tree,execution=git('rev-parse','HEAD').decode().strip(),records=records,pins=pins),indent=2),encoding='utf-8')
-          native=package/'source/interaction'
+          # Test-only overlay: retain original package and all its pins, including the old fixture.
+          native=P(os.environ['RUNNER_TEMP'])/'mhac-native-lifecycle'
+          shutil.copytree(package/'source/interaction',native)
+          fixture=native/'test-dialogue-072.cjs'
+          original=fixture.read_bytes()
+          assert hashlib.sha1(('blob '+str(len(original))+'\0').encode()+original).hexdigest()=='e93fe5ccbe678b0f2ff88ea2a8dd969d402e215a'
+          replacement=r'''let child,base,token;
+          function bounded(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timeout')),ms);})]).finally(()=>clearTimeout(timer));}
+          const childCode=`const server=require(process.argv[1]).serve(process.argv[2],0);process.stdin.resume();process.stdin.once('end',()=>{server.close(err=>{if(err){console.error(err);process.exitCode=1;}});});`;
+          async function stop(){if(!child)return;const state=child;child=null;const {ch,done,dir}=state;try{if(state.terminal||ch.exitCode!==null||ch.signalCode!==null)throw Error('server exited before graceful stop');ch.stdin.end();const result=await bounded(done,'server shutdown');a.deepEqual(result,{code:0,signal:null});a.equal(fs.existsSync(dir+'.dialogue072.lock'),false,'session lock retained after graceful stop');}catch(e){if(ch.exitCode===null&&ch.signalCode===null&&!state.terminal)ch.kill();await bounded(done,'failed server cleanup').catch(()=>{});throw e;}}
+          async function start(dir){const ch=cp.spawn(process.execPath,['-e',childCode,p.join(__dirname,'dialogue-072.cjs'),dir],{stdio:['pipe','pipe','inherit']});const state={ch,dir,terminal:false};child=state;state.done=new Promise(resolve=>{ch.once('error',error=>{state.terminal=true;resolve({error:error.message});});ch.once('exit',(code,signal)=>{state.terminal=true;resolve({code,signal});});});ch.stdin.on('error',()=>{});let buffer='';const ready=new Promise(resolve=>{ch.stdout.on('data',b=>{buffer+=b.toString();for(const line of buffer.split(/\r?\n/)){if(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(line)){resolve(line.slice(0,-1));return;}}});});base=await bounded(Promise.race([ready,state.done.then(result=>{throw Error('server terminated before readiness: '+JSON.stringify(result));})]),'server readiness');const h=await (await fetch(base+'/',{signal:AbortSignal.timeout(15000)})).text();token=/const T="([0-9a-f]{48})"/.exec(h)?.[1];eq(typeof token,'string');}
+          '''
+          assert hashlib.sha256(replacement.encode()).hexdigest()=='e17b1a7e12ad087fdd5c9554c68e2133a2d61c5b27b4c071bbb385b8e70da906'
+          start=b'let child,base,token;'; end=b'async function request('
+          assert original.count(start)==original.count(end)==1
+          i=original.index(start); j=original.index(end)
+          assert i<j and b'ch.kill();await new Promise' in original[i:j]
+          corrected=original[:i]+replacement.encode()+original[j:]
+          fixture.write_bytes(corrected)
+          (evidence/'native-fixture-overlay.json').write_text(json.dumps(dict(original_git_blob='e93fe5ccbe678b0f2ff88ea2a8dd969d402e215a',corrected_sha256=hashlib.sha256(corrected).hexdigest(),replacement_sha256=hashlib.sha256(replacement.encode()).hexdigest()),indent=2),encoding='utf-8')
           for name,args in [('test-dialogue-072.cjs',[str(evidence/'native-sessions')]),('test-dialogue-selection-072.cjs',[])]:
               p=subprocess.run(['node',str(native/name),*args],capture_output=True,text=True,encoding='utf-8',timeout=120)
               (evidence/(name+'.log')).write_text(p.stdout+p.stderr,encoding='utf-8')
               print(p.stdout,p.stderr); assert p.returncode==0,name
+              if name=='test-dialogue-072.cjs':
+                  sessions=evidence/'native-sessions'
+                  receipt=json.loads((sessions/'receipt.json').read_text(encoding='utf-8'))
+                  assert json.loads(p.stdout.strip().splitlines()[-1])==receipt
+                  assert receipt['node']=='v22.16.0' and receipt['checks']==516
+                  assert [row['loss'] for row in receipt['rows']]==['request','reply']
+                  expected=['observed','unknown: no authenticated reply','skipped','window','applied','unmatched','committed','duplicate','acknowledged','unknown: no authenticated reply','released','skipped','retired','retired']
+                  for row in receipt['rows']:
+                      arm=sessions/row['loss']
+                      assert not (sessions/(row['loss']+'.dialogue072.lock')).exists()
+                      trace=json.loads((arm/'dialogue.json').read_text(encoding='utf-8'))
+                      assert [x['result'] for x in trace]==expected
+                      assert row['actions']==len(trace)==14 and row['audio']==34
+                      assert row['effects']==row['localEffects']==1 and row['release']==23
+                      assert row['wireSamples']==sum(t['wireSamples'] for t in trace)
+                      assert trace[-1]['requester']['releaseConfirmed']==trace[-1]['evaluator']['releaseFloor']==23
+                      inventory={}
+                      for t in trace:
+                          for name,witness in t['wavs'].items():
+                              filename=f"{t['n']:02d}-{name}.wav"
+                              raw=(arm/filename).read_bytes()
+                              assert hashlib.sha256(raw).hexdigest()==witness['sha256']
+                              inventory[filename]=witness['sha256']
+                      assert len(inventory)==34 and set(inventory)=={f.name for f in arm.glob('*.wav')}
+                  (evidence/'native-lifecycle-gate.json').write_text(json.dumps(dict(overall='PASS',checks=receipt['checks'],rows=receipt['rows']),indent=2),encoding='utf-8')
           '@ | python -
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Install established ordinary browser environment
