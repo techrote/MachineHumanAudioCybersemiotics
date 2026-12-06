@@ -1,0 +1,96 @@
+name: MHAC cumulative sidecar identity Windows qualification
+on:
+  push:
+    branches: [mhac-512/cumulative-sidecar-identity-070]
+    paths:
+      - 'tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1/**'
+      - '.github/workflows/mhac-cumulative-sidecar-windows.yml'
+permissions:
+  contents: read
+jobs:
+  storage-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Stage exact Git bytes and execute storage qualification
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, importlib.util, json, os, pathlib, subprocess
+          P=pathlib.Path
+          evidence=P('mhac-sidecar-evidence').resolve(); evidence.mkdir()
+          prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          git=lambda *args: subprocess.check_output(['git',*args])
+          execution=git('rev-parse','HEAD').decode().strip()
+          def config(key):
+              p=subprocess.run(['git','config','--get',key],capture_output=True,text=True)
+              return p.stdout.strip() if p.returncode==0 else None
+          (evidence/'execution.json').write_text(json.dumps(dict(execution=execution,git=git('--version').decode().strip(),autocrlf=config('core.autocrlf'),eol=config('core.eol'),staging='raw regular Git blobs'),indent=2),encoding='utf-8')
+          def stage_blobs(git, execution, prefix, stage, evidence):
+              rows=[]
+              root=stage/prefix
+              for entry in git('ls-tree','-r','-z',execution,'--',prefix).split(b'\0'):
+                  if not entry: continue
+                  meta,rawpath=entry.split(b'\t',1)
+                  mode,kind,oid=meta.decode('ascii').split()
+                  name=rawpath.decode('utf-8')
+                  parts=name.split('/')
+                  if kind!='blob' or mode not in ('100644','100755') or not name.startswith(prefix+'/') or any(x in ('','.','..') or '\\' in x or ':' in x for x in parts):
+                      raise ValueError('unsupported tree entry '+repr(name))
+                  raw=git('cat-file','blob',oid)
+                  dest=stage.joinpath(*parts)
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  with dest.open('xb') as f: f.write(raw)
+                  actual=dest.read_bytes()
+                  row=dict(path=name,expected=oid,actual=hashlib.sha1(f'blob {len(actual)}\0'.encode()+actual).hexdigest(),size=len(actual),sha256=hashlib.sha256(actual).hexdigest())
+                  rows.append(row)
+                  with (evidence/'staging.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps(row)+'\n')
+                  if row['actual']!=oid: raise ValueError('raw staged blob mismatch '+name)
+              if not rows: raise ValueError('empty staging tree')
+              return root
+          stage=P(os.environ['RUNNER_TEMP'])/'mhac-sidecar-070'; stage.mkdir()
+          root=stage_blobs(git,execution,prefix,stage,evidence)
+          spec=importlib.util.spec_from_file_location('gate',root/'source_pin_gate.py')
+          gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+          pins=gate.verify_sources(root/'pins.json',root/'source/integration',root/'source/interaction')
+          assert pins['manifest_sha256']=='cc74ebcd2518d7c953ae14a963b33f56480c8d2b7ac4b4134f9a8bfb4d645044'
+          (evidence/'source.json').write_text(json.dumps(dict(execution=git('rev-parse','HEAD').decode().strip(),pins=pins),indent=2),encoding='utf-8')
+          tests=['test-storage-sidecar-alias.cjs','test-storage-identity-retention.cjs','source/integration/test-storage-type-adoption.cjs','source/integration/test-storage-cuts-v79.cjs','source/integration/test-storage-repair-v79.cjs']
+          for name in tests:
+              file=root/name
+              raw=file.read_bytes()
+              expected=git('rev-parse','HEAD:'+prefix+'/'+name).decode().strip()
+              assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==expected
+              p=subprocess.run(['node',str(file)],cwd=root,capture_output=True,text=True,encoding='utf-8',timeout=180)
+              (evidence/(file.name+'.log')).write_text(p.stdout+p.stderr,encoding='utf-8')
+              print(p.stdout,p.stderr)
+              (evidence/(file.name+'.exit.json')).write_text(json.dumps(dict(returncode=p.returncode,expected_blob=expected),indent=2),encoding='utf-8')
+              assert p.returncode==0,name
+              receipt=json.loads(p.stdout)
+              assert receipt['node']=='v22.16.0' and receipt['platform']=='win32'
+              assert receipt['rows'],name
+              if name=='test-storage-sidecar-alias.cjs':
+                  assert receipt['sqlite']=='3.49.1' and len(receipt['rows'])==21
+                  assert {(x['suffix'],x['op']) for x in receipt['rows'] if 'suffix' in x}=={(s,o) for s in ['-journal','-wal','-shm'] for o in ['read','put','init','repair-present','repair-missing','directory']}
+                  assert receipt['rows'][-1]['result']=='byte-exact recovery'
+              (evidence/(file.name+'.json')).write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+          (evidence/'complete.json').write_text(json.dumps(dict(execution=execution,tests=tests),indent=2),encoding='utf-8')
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mhac-cumulative-sidecar-windows-evidence
+          path: mhac-sidecar-evidence
+          retention-days: 7
+          if-no-files-found: error
