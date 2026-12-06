@@ -1,0 +1,188 @@
+name: MHAC COMBINED-071 requester replay-v2 owner qualification
+on:
+  push:
+    branches: [mhac-512/cumulative-requester-history-071]
+    paths: ['.github/workflows/mhac-cumulative-requester-history-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-cumulative-requester-history-windows
+  cancel-in-progress: false
+jobs:
+  owner-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Stage raw source-matched owner candidate
+        id: stage
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,pathlib,subprocess,zipfile
+          P=pathlib.Path
+          root=P(os.environ['RUNNER_TEMP'])/'mhac-owner-071'
+          root.mkdir()
+          evidence=P('mhac-owner-071-evidence').resolve(); evidence.mkdir()
+          source='708c42fdd7fa02152fa6461baec289ee91f158c8'
+          prefix='tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          workflow='.github/workflows/mhac-cumulative-requester-history-windows.yml'
+          git=lambda *args:subprocess.check_output(['git',*args])
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          execution=git('rev-parse','HEAD').decode().strip()
+          assert git('rev-parse','HEAD^').decode().strip()==source
+          assert git('diff','--name-only',source,'HEAD').decode().splitlines()==[workflow]
+          tree=git('rev-parse',source+':'+prefix).decode().strip()
+          assert git('rev-parse','HEAD:'+prefix).decode().strip()==tree
+          members={}; records={}
+          for row in git('ls-tree','-r','-z',tree).split(b'\0'):
+              if not row: continue
+              meta,name=row.split(b'\t',1); mode,kind,oid=meta.decode('ascii').split()
+              n=name.decode('utf-8'); parts=n.split('/')
+              assert kind=='blob' and mode in ('100644','100755') and all(x not in ('','.','..') and '\\' not in x and ':' not in x for x in parts) and n not in members
+              raw=git('cat-file','blob',oid)
+              assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==oid
+              members[n]=raw; records[n]={'git_blob':oid,'sha256':sha(raw),'bytes':len(raw)}
+          assert len(records)==90
+          for n,oid in {'launch-requester.cjs':'0ab2524043a6c24952337290abb894af831971f7','source/requester/fork-review.cjs':'f61960f3937f3adefe7d9279b2307d07ef62aaca','source/requester/requester-web.cjs':'ab7cf00801db1718bffaa79d2691bd275f8ed541','source/requester/resume-scheduler.cjs':'d80adcf8faf678fc6c540fe236a3fe35b0275a77','test-requester-history.cjs':'1e95c5458ee55431278e92209d1b54856e64ad2d'}.items(): assert records[n]['git_blob']==oid
+          for k,count in [('integration',53),('interaction',10),('requester',12)]:
+              assert sum(n.startswith('source/'+k+'/') for n in members)==count
+          assert records['source/integration/portable-store-v79.cjs']['git_blob']=='a6e65c57befb591652f5fde9ea1a227cab08fc34'
+          assert sha(members['pins.json'])=='cc74ebcd2518d7c953ae14a963b33f56480c8d2b7ac4b4134f9a8bfb4d645044'
+          assert records['qualify-delivery.py']['git_blob']=='9b66beac0145070e927aa5ed6fc9b72c0381f1cb'
+          assert records['evaluate.py']['git_blob']=='ade77b209edd2902099ec96312a8fb78e718ca74'
+          prior={
+              'cumulative070':{'execution':'d0eb5dacb839e3b9476981d0a73fb29da1232e60','run':47653892273,'artifact':15989632149,'inner_sha256':'9bb2ed524fd94fab82c3164226858bad18771be22b10eb7dc2043e8a8a2f470f','review':'https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/512#issuecomment-7458644400','scope':'historical unchanged Integration/Interaction; not fresh successor qualification'},
+              'requester071_linux':{'source':source,'review':'https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/512#issuecomment-7463950376','scope':'independent replay-v2 scoped Linux native HTTP PASS; no browser or overall acceptance'},
+              'storage':{'execution':'d06a1c0c0fba1dfecae1da451c3959d9d2c1cad5','run':47647918943,'artifact':15986549478,'artifact_sha256':'8171619b61d81e85b340797ab4c95fe7efaacf0dabec45b85acab3060b65add3','review':'https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/512#issuecomment-7457743740'},
+              'interaction':{'execution':'c5cb61d94f1955e8dc5a7852c5e381c997c4b039','run':47637124150,'artifact':15981658930,'artifact_sha256':'bb3cba349752fb3736ad550ce2cee90e9fcb12a4f5ce1a1769cbb6c2ac28c84f','review':'https://github.com/techrote/MachineHumanAudioCybersemiotics/issues/512#issuecomment-7456269882'},
+              'requester':{'execution':'cfed35e9ad587b1e28e4cc1d12ed8abbd65e49c1','run':47517715592,'scope':'unchanged requester source and launcher; historical package only'}
+          }
+          members['START-HERE.txt']=("""MHAC cumulative acoustic laboratories COMBINED-071 - DRAFT/HOLD.
+          Synthetic use only, not release or independent overall acceptance.
+          Requires exact Node.js 22.16.0 installed and on PATH. No npm.
+          Extract the entire ZIP to a writable folder. From that folder:
+            node launch.cjs integration --new
+            node launch.cjs interaction --new
+            node launch.cjs requester --new delayed fine 2
+          Open the printed loopback URL manually. Integration: choose repair, dispatch a step.
+          Interaction: OBSERVE id 23, clean channel; select actual pending id for COMMIT/ACK.
+          Requester: choose one action per slot, save before stopping, review after completion.
+          Type stop then Enter in the console to close. Keep volume low.
+          Resume Integration/Interaction with --resume "FULL_SESSION_PATH".
+          Requester resume: node launch.cjs requester --resume "PATH_TO_CHECKPOINT.json"
+          Requester resume creates a new session. Preserve original sessions; use disposable copies.
+          Requester replay-v2 refuses legacy v1. Do not edit or convert old checkpoints.
+          To resume v1, use frozen COMBINED-070 owner kit (artifact 15989632149, run 47653892273).
+          v1 does not bind exact decision history; v2 detects unrecomputed edits only, not deliberate digest recomputation.
+          See REQUESTER-HISTORY-071.md and Provenance/package-manifest.json for updated pins and scope.
+          Older README and qualification files remain historical; this START-HERE governs this archive.
+          Prior Integration/Interaction qualification is source-matched historical evidence, not re-execution.
+          Never automatically reclaim crash locks or mix legacy entry points.
+          Historical test-dialogue-072.cjs remains frozen; use corrected CI fixture evidence, not that old Windows test as acceptance.
+          No physical durability, participant, release or scientific acceptance claim.
+          Source commit: """+source+'\n').encode('utf-8')
+          members['New requester.cmd']=b'@echo off\r\ncd /d "%~dp0"\r\nnode launch.cjs requester --new delayed fine 2\r\nset "rc=%errorlevel%"\r\npause\r\nexit /b %rc%\r\n'
+          manifest={'source_commit':source,'source_tree':tree,'execution_commit':execution,'source_files':records,'prior_scoped_evidence':prior,'payload_sha256':{n:sha(b) for n,b in sorted(members.items())}}
+          members['Provenance/package-manifest.json']=(json.dumps(manifest,indent=2)+'\n').encode('utf-8')
+          assert len({n.casefold() for n in members})==len(members)
+          archive=root/'MHAC-Cumulative-071-Three-Labs-HOLD.zip'
+          with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as z:
+              for n,b in sorted(members.items()):
+                  zi=zipfile.ZipInfo(n,(2026,12,6,0,0,0)); zi.compress_type=zipfile.ZIP_DEFLATED
+                  z.writestr(zi,b)
+          pkg=root/'clean owner package'; pkg.mkdir()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None and len(z.namelist())==len(members) and set(z.namelist())==set(members)
+              for n,b in members.items(): assert z.read(n)==b
+              z.extractall(pkg)
+          for n,b in members.items(): assert (pkg/n).read_bytes()==b
+          (evidence/'archive-receipt.json').write_text(json.dumps({'archive_sha256':sha(archive.read_bytes()),'archive_members':len(members),'manifest':manifest},indent=2)+'\n',encoding='utf-8')
+          print('PASS',len(records),'exact source blobs;',len(members),'extracted payloads')
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Execute exact extracted requester history and native launcher
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'mhac-owner-071'
+          $pkg = Join-Path $root 'clean owner package'
+          $ev = (Resolve-Path 'mhac-owner-071-evidence').Path
+          node (Join-Path $pkg 'test-requester-history.cjs') $pkg | Out-File -FilePath (Join-Path $ev 'history.json') -Encoding utf8
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node (Join-Path $pkg 'test-requester-launch.cjs') (Join-Path $ev 'native')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @'
+          import hashlib,json,pathlib,subprocess,sys
+          P=pathlib.Path
+          pkg=P(sys.argv[1]).resolve(); evidence=P(sys.argv[2]).resolve()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          read=lambda p:json.loads(p.read_text(encoding='utf-8'))
+          keys=('schema','donor','pins','config','steps','observationDigest')
+          def digest(cp):
+              return sha(json.dumps({k:cp[k] for k in keys},ensure_ascii=False,separators=(',',':')).encode('utf-8'))
+          def verify(cp):
+              assert set(cp)==set(keys)|{'historyDigest'}
+              assert cp['schema']=='mhac-requester-replay-v2' and cp['historyDigest']==digest(cp)
+          h=read(evidence/'history.json'); n=evidence/'native'; r=read(n/'receipt.json')
+          assert h['node']==r['node']=='v22.16.0' and h['platform']==r['platform']==sys.argv[3]
+          assert h['schema']=='mhac-requester-replay-v2' and len(h['rows'])==12 and 'unrecomputed equivalent edit refused' in h['rows'] and 'v1 refused with explicit recovery direction' in h['rows'] and 'recomputed equivalent edit accepted: no authenticity claim' in h['rows']
+          assert h['originalHistoryDigest']!=h['alternativeHistoryDigest']
+          assert all(r[k] is True for k in ('checkpointUnchanged','tamperRefusedBeforeAllocation','cleanStop')) and len(r['prefix'])==5 and len(r['plan'])==10
+          original=(n/'checkpoint.json').read_bytes(); cp=json.loads(original); verify(cp); assert cp['steps']==r['plan'][:5]
+          review=read(n/'review.json'); verify(review['checkpoint']); assert review['checkpoint']['steps']==r['plan'][:3] and review['common']['pcm']==r['prefix'][:3] and len(review['rows'])==3
+          assert set(r['hashes'])=={'requester.json','evaluator.json','session.wav'}
+          for name,value in r['hashes'].items(): assert sha((n/name).read_bytes())==value
+          cases=[]
+          for label,change,message in [('history',lambda c:c['steps'].__setitem__(0,'ack-first'),'checkpoint history digest mismatch'),('legacy',lambda c:(c.update(schema='mhac-requester-replay-v1'),c.pop('historyDigest')),'unsupported checkpoint schema'),('forged-observation',lambda c:(c.update(observationDigest='0'*64),c.update(historyDigest=digest(c))),'checkpoint replay mismatch')]:
+              altered=json.loads(original);change(altered); f=evidence/(label+'.json'); f.write_text(json.dumps(altered),encoding='utf-8'); before=f.read_bytes()
+              p=subprocess.run(['node',str(pkg/'launch.cjs'),'requester','--resume',str(f)],cwd=pkg,input='',capture_output=True,text=True,encoding='utf-8',timeout=60)
+              (evidence/(label+'.log')).write_text(p.stdout+'\n'+p.stderr,encoding='utf-8')
+              assert p.returncode==1 and message in p.stderr and 'http://127.0.0.1:' not in p.stdout and before==f.read_bytes(),label
+              cases.append({'case':label,'exit':p.returncode,'refusal':message,'unchanged':True})
+          assert original==(n/'checkpoint.json').read_bytes()
+          (evidence/'acceptance.json').write_text(json.dumps({'status':'PASS','platform':sys.argv[3],'history_rows':h['rows'],'native_receipt_sha256':sha((n/'receipt.json').read_bytes()),'checkpoint_sha256':sha(original),'negative_cases':cases,'scope':'native requester HTTP and PCM; not ordinary browser or independent overall acceptance'},indent=2)+'\n',encoding='utf-8')
+          print('PASS explicit replay-v2, native HTTP and fork checkpoint digest, 3 negative launcher cases')
+          '@ | Set-Content -Path (Join-Path $ev 'accept.py') -Encoding utf8
+          python (Join-Path $ev 'accept.py') $pkg $ev win32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @'
+          import hashlib,json,os,pathlib
+          p=pathlib.Path('mhac-owner-071-evidence')
+          a=json.loads((p/'archive-receipt.json').read_text(encoding='utf-8'))
+          r=json.loads((p/'acceptance.json').read_text(encoding='utf-8'))
+          archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'mhac-owner-071'/'MHAC-Cumulative-071-Three-Labs-HOLD.zip'
+          assert r['status']=='PASS' and r['platform']=='win32'
+          assert a['archive_sha256']==hashlib.sha256(archive.read_bytes()).hexdigest()
+          print('PASS exact candidate archive and changed requester acceptance')
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Preserve qualification and negative evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-071-owner-evidence
+          path: mhac-owner-071-evidence
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain candidate ZIP only after changed-path and extraction gates
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-cumulative-071-three-labs-windows-HOLD
+          path: ${{ runner.temp }}/mhac-owner-071/MHAC-Cumulative-071-Three-Labs-HOLD.zip
+          if-no-files-found: error
+          retention-days: 14
