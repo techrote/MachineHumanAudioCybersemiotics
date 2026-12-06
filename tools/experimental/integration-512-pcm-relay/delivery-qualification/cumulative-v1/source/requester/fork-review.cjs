@@ -6,7 +6,7 @@ const policies=['data-first','ack-first','reserve'];
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const blob=b=>crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 function buildReview(root,out,cp){
-  for(const [f,pin] of [['resume-scheduler.cjs','63eceb2528c3adbc586865b54eb2211f65308479'],['audition-session.cjs','f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e']])assert.equal(blob(fs.readFileSync(path.join(__dirname,f))),pin);
+  for(const [f,pin] of [['resume-scheduler.cjs','d80adcf8faf678fc6c540fe236a3fe35b0275a77'],['audition-session.cjs','f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e']])assert.equal(blob(fs.readFileSync(path.join(__dirname,f))),pin);
   const prefix=cp.steps.length,config=cp.config;
   let common=null,local=null;const rows=[];
   for(const choice of policies){

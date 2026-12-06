@@ -12,7 +12,7 @@ el('review-slot').onchange=()=>{el('review-link').hidden=true;el('review-link').
 el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();player.src='/slot/'+el('slot-select').value+'.wav';};buttons.forEach(b=>b.onclick=()=>act(b.dataset.choice));refresh().catch(e=>el('notice').textContent=e.message);
 </script></html>`;
 function create(root,out,config,cp=null){
-  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'63eceb2528c3adbc586865b54eb2211f65308479');
+  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'d80adcf8faf678fc6c540fe236a3fe35b0275a77');
   fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null;const reviews=new Map();
   function compare(slot){
     if(reviews.has(slot))return reviews.get(slot);
