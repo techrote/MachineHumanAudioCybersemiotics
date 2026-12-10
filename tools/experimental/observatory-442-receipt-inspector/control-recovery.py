@@ -70,6 +70,7 @@ def run(out):
     (out/'index.html').write_text(html); (out/'manifest.json').write_text(json.dumps({p.name:s.sha(p.read_bytes()) for p in sorted(out.iterdir())},indent=2)+'\n')
 
 def verify(rows,groups):
+    if not __debug__: raise RuntimeError('Run075 requires Python assertions enabled')
     assert len(rows)==108*len(CONDS)*len(POL)
     for r in rows:
         i=r['fixture']; policy=r['policy']; parts=r['parts']; h=s.unpack(r['header']['observed']); tag=None
@@ -100,6 +101,8 @@ def verify(rows,groups):
     for j in range(0,len(rows),4): assert len({(r['initial_sha'],r['header']['pcm_sha256']) for r in rows[j:j+4]})==1
     for g in groups:
         rr=[r for r in rows if r['condition']==g['condition'] and r['policy']==g['policy']]; assert len(rr)==108 and all(sum(r['status']==v for r in rr)==g[v] for v in ('correct','wrong','withheld')) and sum(r['ms'] for r in rr)==g['ms']
+    from run075_receipt_contract import verify_contract
+    verify_contract(rows, groups, conditions=CONDS, policies=POL, unpack=s.unpack, valid=e['valid'])
     print('verified',len(rows),'decisions',len(groups),'groups')
 
 if __name__=='__main__': run(Path(sys.argv[1]))
