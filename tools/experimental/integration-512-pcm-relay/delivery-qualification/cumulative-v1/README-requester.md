@@ -1,6 +1,6 @@
 # Cumulative requester entry point — Draft/HOLD
 
-Refs #512 #873. Separate successor of storage correction `ca3cdf9434d2a18aa7efb0d7d706880c4e2dc409`; exact requester donor `95edc0e32a43f7779cf6dd68046238c8c0c32392`. Eleven files under source/requester retain exact donor Git blobs; requester-web.cjs is a cumulative-only UI correction of donor blob `5b3edf9fc622923c837a098ca673dad649f3f9a9` (hide unpublished comparison links and remove stale href on review start/slot selection). The corrected blob `f9e5a17d01ec47251d5c08c4e357fe36dcdab458` is pinned by launch-requester.cjs; the integration/interaction source manifest and Python gate remain unchanged. No shared protocol/state adoption into v79.
+Refs #512 #873. Separate successor of storage correction `ca3cdf9434d2a18aa7efb0d7d706880c4e2dc409`; exact requester donor `95edc0e32a43f7779cf6dd68046238c8c0c32392`. Eleven files under source/requester retain exact donor Git blobs; requester-web.cjs is a cumulative-only UI correction of donor blob `5b3edf9fc622923c837a098ca673dad649f3f9a9` (hide unpublished comparison links and remove stale href on review start/slot selection). The historical link-visibility correction was blob `f9e5a17d01ec47251d5c08c4e357fe36dcdab458`; the current opt-in successor blob `1a6051226121834f3457e8e06a9c5a8b68112e4d` is pinned by launch-requester.cjs; the integration/interaction source manifest and Python gate remain unchanged. No shared protocol/state adoption into v79.
 
 With Node.js 22.16.0 from this directory:
 
