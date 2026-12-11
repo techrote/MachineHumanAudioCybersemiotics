@@ -403,10 +403,34 @@ void EditorWitness() {
   Check("plugin_custom_editor","BLOCKED","Pinned JUCE7 does not expose IPlugView::attached result; visible wrapper alone does not establish native view attachment");Put(context->report,"editor_witness",witness);
   Check("editor","BLOCKED","Bespoke custom-editor wrapper opened with focus/size/repaint; native attachment and authored-control interaction remain unobserved");
  }
+ // Generic component capture is corroboration, not physical input or native-child pixels.
+ bool screenshotWritten=false;
+ if(generic){
+  const auto file=context->result.getSiblingFile("editor.png");
+  if(!file.exists()){
+   const auto shot=editor->createComponentSnapshot(editor->getLocalBounds());
+   if(shot.isValid()){
+    auto png=file.createOutputStream();
+    if(png&&png->openedOk()){
+     const bool encoded=juce::PNGImageFormat().writeImageToStream(shot,*png);
+     png->flush();
+     screenshotWritten=encoded&&png->getStatus().wasOk();
+    }
+    png.reset();
+    screenshotWritten=screenshotWritten&&file.getSize()>0;
+   }
+  }
+  Put(witness,"screenshot",screenshotWritten?file.getFullPathName():juce::String());
+  Put(witness,"screenshot_scope","JUCE generic component snapshot");
+ }
  juce::Component::SafePointer<juce::AudioProcessorEditor> savedEditor(editor);
  juce::Component::SafePointer<VSTWindow> savedWindow(window);window->closeButtonPressed();
  Require(savedEditor==nullptr&&savedWindow==nullptr,"native editor window did not destroy its owned editor");
  Put(witness,"closed_through_native_window",true);
+ if(generic&&!screenshotWritten){
+  Check("editor","FAIL","Generic editor PNG capture failed");
+  Require(false,"Generic editor PNG capture failed");
+ }
 }
 
 void Render(ModularSynth& synth) {
