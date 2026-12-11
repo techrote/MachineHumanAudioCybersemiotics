@@ -16,6 +16,24 @@ function create(root,out,config,cp=null){
   const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'d80adcf8faf678fc6c540fe236a3fe35b0275a77');
   fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null,pendingExports=null,exportHashes=null,recovery=null,savedCheckpointBytes=null;const reviews=new Map();
   const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+  // Read only the expected number of bytes from a regular file. A damaged
+  // export can be replaced by a FIFO/device/link or an oversized file; never
+  // block the single-session event loop waiting for a special file or allocate
+  // based on the size of an untrusted replacement. The descriptor is checked
+  // again after open; this is not a hostile-directory sandbox.
+  function readExact(file,size){
+    const st=fs.lstatSync(file);
+    if(!st.isFile()||st.size!==size)throw Error('file type or length mismatch');
+    const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NONBLOCK||0)|(fs.constants.O_NOFOLLOW||0));
+    try{
+      const actual=fs.fstatSync(fd);
+      if(!actual.isFile()||actual.size!==size)throw Error('file type or length mismatch');
+      const bytes=Buffer.alloc(size);let n=0;
+      while(n<size){const k=fs.readSync(fd,bytes,n,size-n,null);if(!k)throw Error('short read');n+=k;}
+      const extra=Buffer.alloc(1);if(fs.readSync(fd,extra,0,1,null)!==0)throw Error('overlong read');
+      return bytes;
+    }finally{fs.closeSync(fd);}
+  }
   function expectedExports(result){
     const {pcm,...evaluation}=result.evaluator;
     const wav=require(path.join(dest,'relay.cjs')).wav(pcm),wavSha256=sha(wav);
@@ -30,14 +48,14 @@ function create(root,out,config,cp=null){
       try{st=fs.lstatSync(file);}catch(e){if(e.code!=='ENOENT')throw e;missing.push(name);continue;}
       // A failed prior attempt may have left complete files. Preserve them;
       // never overwrite or silently repair an inconsistent file or link.
-      if(!st.isFile()||!fs.readFileSync(file).equals(bytes))throw Error('conflicting export '+name);
+      if(!st.isFile()||!readExact(file,bytes.length).equals(bytes))throw Error('conflicting export '+name);
     }
     for(const name of missing)fs.writeFileSync(path.join(out,name),pendingExports[name],{flag:'wx'});
     for(const [name,bytes] of Object.entries(pendingExports)){
       const file=path.join(out,name);
-      if(!fs.lstatSync(file).isFile()||!fs.readFileSync(file).equals(bytes))throw Error('export verification failed '+name);
+      if(!readExact(file,bytes.length).equals(bytes))throw Error('export verification failed '+name);
     }
-    exportHashes=Object.fromEntries(Object.entries(pendingExports).map(([name,bytes])=>[name,sha(bytes)]));
+    exportHashes=Object.fromEntries(Object.entries(pendingExports).map(([name,bytes])=>[name,{sha:sha(bytes),size:bytes.length}]));
     pendingExports=null;final=completed.requester.final;status='complete';
   }
   // A successful save freezes the session. Retain its expected bytes until
@@ -47,7 +65,7 @@ function create(root,out,config,cp=null){
     if(!savedCheckpointBytes)return null;
     try{
       const st=fs.lstatSync(checkpointPath);
-      if(st.isFile()&&st.size===savedCheckpointBytes.length&&fs.readFileSync(checkpointPath).equals(savedCheckpointBytes))return 'checkpoint.json';
+      if(st.isFile()&&st.size===savedCheckpointBytes.length&&readExact(checkpointPath,savedCheckpointBytes.length).equals(savedCheckpointBytes))return 'checkpoint.json';
     }catch{}
     return null;
   }
@@ -64,7 +82,7 @@ function create(root,out,config,cp=null){
   function recoveryReceipt(){
     const {name,policy,file,bytes}=recoveryFile();
     try{
-      if(fs.lstatSync(file).isFile()&&fs.readFileSync(file).equals(bytes))return {checkpoint:name,finalChoice:policy};
+      if(readExact(file,bytes.length).equals(bytes))return {checkpoint:name,finalChoice:policy};
     }catch{}
     return null;
   }
@@ -82,8 +100,8 @@ function create(root,out,config,cp=null){
   function galleryRead(review,name){
     const expected=review.hashes.get(name);
     if(!expected)throw Error('unknown review file');
-    const data=fs.readFileSync(path.join(review.target,name));
-    if(sha(data)!==expected)throw Error('review integrity mismatch');
+    const data=readExact(path.join(review.target,name),expected.size);
+    if(sha(data)!==expected.sha)throw Error('review integrity mismatch');
     return data;
   }
   function compare(slot){
@@ -107,7 +125,7 @@ function create(root,out,config,cp=null){
       const file=path.join(work,'checkpoint.json');fs.writeFileSync(file,JSON.stringify(checkpoint),{flag:'wx'});
       const target=path.join(out,'review-'+slot),receipt=fork.review(root,target,file);
       const hashes=new Map();
-      const capture=name=>{const digest=sha(fs.readFileSync(path.join(target,name)));hashes.set(name,digest);return digest;};
+      const capture=name=>{const file=path.join(target,name),data=readExact(file,fs.lstatSync(file).size),digest=sha(data);hashes.set(name,{sha:digest,size:data.length});return digest;};
       capture('index.html');
       assert.equal(capture('review.json'),sha(JSON.stringify(receipt,null,2)+'\n'));
       for(const row of receipt.rows){
@@ -149,7 +167,7 @@ function create(root,out,config,cp=null){
     if(q.method==='GET'&&q.url==='/view')return json(200,view());
     const slotMatch=/^\/slot\/([0-9])\.wav$/.exec(q.url);
     if(['GET','HEAD'].includes(q.method)&&slotMatch&&status!=='failed'){const data=s.slotWav(Number(slotMatch[1]));if(data)return audio(data);return json(404,{error:'slot not completed'});}
-    if((q.method==='GET'||(q.method==='HEAD'&&q.url==='/session.wav'))&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const name=q.url.slice(1),data=fs.readFileSync(path.join(out,name));if(!exportHashes||sha(data)!==exportHashes[name])return json(500,{error:'export integrity mismatch; original session retained'});return q.url.endsWith('.wav')?audio(data):send(200,'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
+    if((q.method==='GET'||(q.method==='HEAD'&&q.url==='/session.wav'))&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const name=q.url.slice(1),expected=exportHashes?.[name];if(!expected)throw Error('export unavailable');const data=readExact(path.join(out,name),expected.size);if(sha(data)!==expected.sha)return json(500,{error:'export integrity mismatch; original session retained'});return q.url.endsWith('.wav')?audio(data):send(200,'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
     const reviewMatch=/^\/review\/([0-9])\/(index\.html|review\.json|(?:data-first|ack-first|reserve)\/(?:session\.wav|fork-slot\.wav|requester\.json|evaluator\.json))$/.exec(q.url);
     if(reviewMatch&&(q.method==='GET'||(q.method==='HEAD'&&reviewMatch[2].endsWith('.wav')))&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{const data=galleryRead(reviews.get(Number(reviewMatch[1])),file);return file.endsWith('.wav')?audio(data):send(200,file.endsWith('.html')?'text/html; charset=utf-8':'application/json',data);}catch{return json(500,{error:'review unavailable'});}}
     if(q.method!=='POST'||!['/action','/review'].includes(q.url))return json(404,{error:'not found'});
