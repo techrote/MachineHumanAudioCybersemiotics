@@ -124,15 +124,34 @@ function create(root,out,config,cp=null){
     const host='127.0.0.1:'+server.address().port,origin='http://'+host;
     r.setHeader('Cache-Control','no-store');r.setHeader('X-Content-Type-Options','nosniff');
     function send(code,type,data){r.writeHead(code,{'Content-Type':type});r.end(data);}
+    // All audition audio is already available as immutable verified bytes.
+    // Support one byte range for native media seeking; ignore unsupported
+    // range units, multiple ranges, and conditional ranges (no validator).
+    function audio(data){
+      const bytes=Buffer.isBuffer(data)?data:Buffer.from(data);
+      const headers={'Content-Type':'audio/wav','Accept-Ranges':'bytes'};
+      const match=!q.headers['if-range']&&q.method==='GET'&&typeof q.headers.range==='string'?/^bytes=(\d*)-(\d*)$/i.exec(q.headers.range):null;
+      if(match&&(match[1]||match[2])){
+        const size=BigInt(bytes.length);
+        let start,end;
+        if(match[1]){start=BigInt(match[1]);end=match[2]?BigInt(match[2]):size-1n;}
+        else{const suffix=BigInt(match[2]);start=suffix>=size?0n:size-suffix;end=size-1n;}
+        if(start>=size||end<start){r.writeHead(416,{...headers,'Content-Range':'bytes */'+size,'Content-Length':0});return r.end();}
+        if(end>=size)end=size-1n;
+        const part=bytes.subarray(Number(start),Number(end)+1);
+        r.writeHead(206,{...headers,'Content-Range':'bytes '+start+'-'+end+'/'+size,'Content-Length':part.length});return r.end(part);
+      }
+      r.writeHead(200,{...headers,'Content-Length':bytes.length});return r.end(q.method==='HEAD'?undefined:bytes);
+    }
     const json=(code,obj)=>send(code,'application/json',JSON.stringify(obj));
     if(q.headers.host!==host)return json(403,{error:'local host required'});
     if(q.method==='GET'&&q.url==='/')return send(200,'text/html; charset=utf-8',page);
     if(q.method==='GET'&&q.url==='/view')return json(200,view());
     const slotMatch=/^\/slot\/([0-9])\.wav$/.exec(q.url);
-    if(q.method==='GET'&&slotMatch&&status!=='failed'){const data=s.slotWav(Number(slotMatch[1]));if(data)return send(200,'audio/wav',data);return json(404,{error:'slot not completed'});}
-    if(q.method==='GET'&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const name=q.url.slice(1),data=fs.readFileSync(path.join(out,name));if(!exportHashes||sha(data)!==exportHashes[name])return json(500,{error:'export integrity mismatch; original session retained'});return send(200,q.url.endsWith('.wav')?'audio/wav':'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
+    if(['GET','HEAD'].includes(q.method)&&slotMatch&&status!=='failed'){const data=s.slotWav(Number(slotMatch[1]));if(data)return audio(data);return json(404,{error:'slot not completed'});}
+    if((q.method==='GET'||(q.method==='HEAD'&&q.url==='/session.wav'))&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const name=q.url.slice(1),data=fs.readFileSync(path.join(out,name));if(!exportHashes||sha(data)!==exportHashes[name])return json(500,{error:'export integrity mismatch; original session retained'});return q.url.endsWith('.wav')?audio(data):send(200,'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
     const reviewMatch=/^\/review\/([0-9])\/(index\.html|review\.json|(?:data-first|ack-first|reserve)\/(?:session\.wav|fork-slot\.wav|requester\.json|evaluator\.json))$/.exec(q.url);
-    if(q.method==='GET'&&reviewMatch&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{return send(200,file.endsWith('.wav')?'audio/wav':file.endsWith('.html')?'text/html; charset=utf-8':'application/json',galleryRead(reviews.get(Number(reviewMatch[1])),file));}catch{return json(500,{error:'review unavailable'});}}
+    if(reviewMatch&&(q.method==='GET'||(q.method==='HEAD'&&reviewMatch[2].endsWith('.wav')))&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{const data=galleryRead(reviews.get(Number(reviewMatch[1])),file);return file.endsWith('.wav')?audio(data):send(200,file.endsWith('.html')?'text/html; charset=utf-8':'application/json',data);}catch{return json(500,{error:'review unavailable'});}}
     if(q.method!=='POST'||!['/action','/review'].includes(q.url))return json(404,{error:'not found'});
     if(q.headers.origin!==origin||q.headers['content-type']!=='application/json')return json(403,{error:'same-origin JSON required'});
     let a;try{let n=0,parts=[];for await(const chunk of q){n+=chunk.length;if(n>1024){q.destroy();return;}parts.push(chunk);}a=JSON.parse(Buffer.concat(parts).toString('utf8'));}catch{return json(400,{error:'invalid JSON'});}
