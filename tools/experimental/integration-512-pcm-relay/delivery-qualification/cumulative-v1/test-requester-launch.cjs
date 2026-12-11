@@ -26,6 +26,7 @@ async function run(args,label,fn){
   assert.equal(r.status,1);assert.match(r.stderr,/Requester source mismatch/);assert(!fs.existsSync(path.join(tamper,'Runs')));fs.writeFileSync(path.join(out,'tamper-refusal.txt'),r.stderr);
  }finally{fs.rmSync(tamper,{recursive:true,force:true});}
  const first=await run(['--new','delayed','fine','2'],'fresh',async({get,post,session})=>{
+  await post('/action',{slot:10,choice:'restore-exports'},409);
   const wav=[];for(let i=0;i<5;i++){await post('/action',{slot:i,choice:plan[i]});wav.push(hash(await get('/slot/'+i+'.wav')));}
   await post('/review',{slot:3},409);await post('/action',{slot:5,choice:'save'});
   const cp=path.join(session,'checkpoint.json'),bytes=fs.readFileSync(cp);assert.deepEqual(JSON.parse(bytes).steps,plan.slice(0,5));return {cp,bytes,wav,session};
@@ -39,6 +40,19 @@ async function run(args,label,fn){
   const receipt=await get('/review/3/review.json'),review=JSON.parse(receipt);
   assert.deepEqual(review.checkpoint.steps,plan.slice(0,3));assert.deepEqual(review.common.pcm,first.wav.slice(0,3));assert.deepEqual(review.rows.map(x=>x.choice),['data-first','ack-first','reserve']);
   for(const row of review.rows){const wav=await get('/review/3/'+row.choice+'/session.wav');assert.equal(hash(wav),row.wavSha256);assert.deepEqual(wav.subarray(44,44+3*67200),original[2].subarray(44,44+3*67200));}
+  // The completed session can regenerate missing exports without replacing
+  // existing evidence or rerunning the ten actions. A conflict must be
+  // refused before any missing earlier member is written.
+  const primary=files.map(n=>path.join(session,n)),restore=want=>post('/action',{slot:10,choice:'restore-exports'},want);
+  await post('/action',{slot:9,choice:'restore-exports'},409);
+  const times=primary.map(f=>fs.statSync(f,{bigint:true}).mtimeNs);
+  await restore(200);assert.deepEqual(primary.map(f=>fs.statSync(f,{bigint:true}).mtimeNs),times);
+  fs.renameSync(primary[0],primary[0]+'.retained');
+  const damaged=Buffer.from(original[1]);damaged[0]^=1;fs.writeFileSync(primary[1],damaged);
+  await restore(500);assert(!fs.existsSync(primary[0]));assert.deepEqual(fs.readFileSync(primary[1]),damaged);
+  fs.renameSync(primary[1],primary[1]+'.damaged');fs.renameSync(primary[2],primary[2]+'.retained');
+  await restore(200);assert.deepEqual(fs.readFileSync(primary[0]+'.retained'),original[0]);assert.deepEqual(fs.readFileSync(primary[1]+'.damaged'),damaged);assert.deepEqual(fs.readFileSync(primary[2]+'.retained'),original[2]);
+  assert.deepEqual(await get('/review/3/review.json'),receipt);
   for(let i=0;i<files.length;i++){assert.deepEqual(await get('/'+files[i]),original[i]);fs.writeFileSync(path.join(out,files[i]),original[i]);}
   fs.writeFileSync(path.join(out,'review.json'),receipt);return {hashes:Object.fromEntries(files.map((n,i)=>[n,hash(original[i])]))};
  });
