@@ -217,7 +217,7 @@ function create(root,out,config,cp=null){
     if(a.choice==='save'){
       // Snapshot/persist does not advance the simulation. Refuse a failed save
       // without discarding the live session or overwriting existing evidence.
-      try{savedCheckpointBytes=Buffer.from(JSON.stringify(s.snapshot(),null,2)+'\n');resume.persist(checkpointPath,s);if(!savedCheckpoint())throw Error('checkpoint verification failed');status='saved';}
+      try{savedCheckpointBytes=Buffer.from(JSON.stringify(s.snapshot(),null,2)+'\n');restoreSavedCheckpoint();status='saved';}
       catch{return json(500,{error:'Checkpoint save failed; session remains active. Inspect the output directory, resolve the storage obstruction, then retry or continue.'});}
       return json(200,view());
     }

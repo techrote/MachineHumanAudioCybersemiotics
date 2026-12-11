@@ -31,7 +31,16 @@ async function run(args,label,fn){
   await post('/review',{slot:3},409);await post('/action',{slot:5,choice:'save'});
   const cp=path.join(session,'checkpoint.json'),bytes=fs.readFileSync(cp);assert.deepEqual(JSON.parse(bytes).steps,plan.slice(0,5));return {cp,bytes,wav,session};
  });
- const result=await run(['--resume',first.cp],'resume',async({get,post,session})=>{
+ // An identical checkpoint may already exist after a successful write whose
+ // acknowledgement was lost. Accept it without clobbering conflicting evidence.
+ const recovered=await run(['--new','delayed','fine','2'],'save-retry',async({get,post,session})=>{
+  for(let i=0;i<5;i++){await post('/action',{slot:i,choice:plan[i]});assert.equal(hash(await get('/slot/'+i+'.wav')),first.wav[i]);}
+  const cp=path.join(session,'checkpoint.json'),bad=Buffer.from(first.bytes);bad[0]^=1;fs.writeFileSync(cp,bad,{flag:'wx'});
+  const before=await get('/view');await post('/action',{slot:5,choice:'save'},500);assert.deepEqual(await get('/view'),before);assert.deepEqual(fs.readFileSync(cp),bad);
+  fs.renameSync(cp,cp+'.damaged');fs.writeFileSync(cp,first.bytes,{flag:'wx'});const mtime=fs.statSync(cp,{bigint:true}).mtimeNs;
+  const saved=await post('/action',{slot:5,choice:'save'});assert.equal(saved.status,'saved');assert.equal(saved.savedCheckpoint,'checkpoint.json');assert.equal(fs.statSync(cp,{bigint:true}).mtimeNs,mtime);assert.deepEqual(fs.readFileSync(cp),first.bytes);assert.deepEqual(fs.readFileSync(cp+'.damaged'),bad);return cp;
+ });
+ const result=await run(['--resume',recovered],'resume',async({get,post,session})=>{
   assert.notEqual(session,first.session);for(let i=0;i<5;i++)assert.equal(hash(await get('/slot/'+i+'.wav')),first.wav[i]);
   for(let i=5;i<10;i++)await post('/action',{slot:i,choice:plan[i]});
   const files=['requester.json','evaluator.json','session.wav'],original=await Promise.all(files.map(n=>get('/'+n)));
