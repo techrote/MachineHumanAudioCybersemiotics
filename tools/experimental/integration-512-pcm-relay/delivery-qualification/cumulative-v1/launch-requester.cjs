@@ -34,7 +34,14 @@ function main(args){
   console.log('DRAFT/HOLD — synthetic requester; public ACK is not proof of delivery.');
   console.log('Session: '+out);
   let input,ready=false,stopping=false;
-  function finish(){if(input)input.close();process.stdin.destroy();server.close(err=>{if(err){console.error(err.message);process.exitCode=1;}else console.log('Requester server closed.');});}
+  function finish(){
+    if(input)input.close();process.stdin.destroy();
+    // Explicit stop must not wait for an abandoned request body. JS actions
+    // already executing synchronously finish before this callback runs; an
+    // incomplete body cannot become a new transaction after connections close.
+    server.close(err=>{if(err){console.error(err.message);process.exitCode=1;}else console.log('Requester server closed.');});
+    server.closeAllConnections();
+  }
   function stop(){if(stopping)return;stopping=true;if(ready)finish();}
   server.once('error',e=>{console.error(e.message);process.exitCode=1;process.stdin.destroy();});
   server.once('listening',()=>{ready=true;if(stopping){finish();return;}input=rl.createInterface({input:process.stdin,output:process.stdout,terminal:!!process.stdin.isTTY});input.on('line',s=>{if(s.trim()==='stop')stop();else console.log('Type stop then Enter to close.');});input.on('close',stop);input.on('SIGINT',stop);console.log('http://127.0.0.1:'+server.address().port+'/');console.log('Open the printed URL manually. Save incomplete sessions in the UI; type stop to close.');});
