@@ -6,7 +6,7 @@ const page=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="vie
 const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('#controls button')];let state,busy=false,reviewBusy=false;
 function show(s){state=s;const sel=el('slot-select');while(sel.options.length<s.slots){const option=document.createElement('option');option.value=String(sel.options.length);option.textContent='Slot '+(sel.options.length+1);sel.append(option);}sel.disabled=!s.slots;if(s.slots&&!el('slot-player').hasAttribute('src'))el('slot-player').src='/slot/'+sel.value+'.wav';el('progress').textContent=s.status==='active'?'Slot '+(s.view.slot+1)+' of 10':s.status;el('messages').replaceChildren();if(s.view){for(const row of s.view.own){const p=document.createElement('p');p.textContent='Revision '+row.packet.version+' / sequence '+row.packet.seq+': '+row.status+'; attempts '+row.attempts+(row.current?' (current)':' (historical)')+(row.ready?' — ready':'');el('messages').append(p)}}el('evidence').textContent=s.view?JSON.stringify({source:s.view.source,currentVersion:s.view.currentVersion,lastSend:s.view.lastSend,lastAcks:s.view.lastAcks},null,2):'';el('results').hidden=s.status!=='complete';el('review-button').disabled=reviewBusy||s.status!=='complete';el('review-slot').disabled=reviewBusy||s.status!=='complete';buttons.forEach(b=>b.disabled=busy||s.status!=='active');}
 async function refresh(){const r=await fetch('/view');if(!r.ok)throw Error('Cannot read session');show(await r.json());}
-async function act(choice){if(busy||state?.status!=='active')return;busy=true;show(state);try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot:state.view.slot,choice})});if(!r.ok)throw Error('Action refused: '+r.status);show(await r.json());el('notice').textContent=state.status==='saved'?'Checkpoint saved. Close server and resume using the command in the README.':'';}catch(e){el('notice').textContent=e.message;try{await refresh()}catch{}}finally{busy=false;if(state)show(state);}}
+async function act(choice){if(busy||state?.status!=='active')return;busy=true;show(state);try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot:state.view.slot,choice})});if(!r.ok){const failure=await r.json().catch(()=>null);throw Error(failure?.error||('Action refused: '+r.status));}show(await r.json());el('notice').textContent=state.status==='saved'?'Checkpoint saved. Close server and resume using the command in the README.':'';}catch(e){el('notice').textContent=e.message;try{await refresh()}catch{}}finally{busy=false;if(state)show(state);}}
 el('review-button').onclick=async()=>{if(reviewBusy||state?.status!=='complete')return;reviewBusy=true;show(state);el('review-link').hidden=true;el('review-link').removeAttribute('href');el('review-notice').textContent='Generating retrospective comparison…';try{const slot=Number(el('review-slot').value);const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot})});if(!r.ok)throw Error('Review refused: '+r.status);const result=await r.json();el('review-link').href=result.url;el('review-link').hidden=false;el('review-notice').textContent='Comparison for slot '+(slot+1)+' ready.';}catch(e){el('review-notice').textContent=e.message;}finally{reviewBusy=false;show(state);}};
 el('review-slot').onchange=()=>{el('review-link').hidden=true;el('review-link').removeAttribute('href');el('review-notice').textContent='';};
 el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();player.src='/slot/'+el('slot-select').value+'.wav';};buttons.forEach(b=>b.onclick=()=>act(b.dataset.choice));refresh().catch(e=>el('notice').textContent=e.message);
@@ -14,9 +14,29 @@ el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();pl
 function retryAware(view){return view.own.some(r=>r.ready&&r.attempts===0)?'data-first':'ack-first';}
 function create(root,out,config,cp=null){
   const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'d80adcf8faf678fc6c540fe236a3fe35b0275a77');
-  fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null;const reviews=new Map();
+  fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null,exportHashes=null;const reviews=new Map();
+  const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+  function expectedExports(result){
+    const {pcm,...evaluation}=result.evaluator;
+    const wav=require(path.join(dest,'relay.cjs')).wav(pcm),wavSha256=sha(wav);
+    const jsonHash=obj=>sha(JSON.stringify(obj,null,2)+'\n');
+    return {'requester.json':jsonHash({...result.requester,pins}),'evaluator.json':jsonHash({...evaluation,pins,wavSha256}),'session.wav':wavSha256};
+  }
+  // Bind each published gallery to its original generated bytes. This is
+  // post-publication integrity, not authentication of an untrusted producer.
+  function galleryRead(review,name){
+    const expected=review.hashes.get(name);
+    if(!expected)throw Error('unknown review file');
+    const data=fs.readFileSync(path.join(review.target,name));
+    if(sha(data)!==expected)throw Error('review integrity mismatch');
+    return data;
+  }
   function compare(slot){
-    if(reviews.has(slot))return reviews.get(slot);
+    if(reviews.has(slot)){
+      const review=reviews.get(slot);
+      for(const name of review.hashes.keys())galleryRead(review,name);
+      return review.target;
+    }
     // Reconstruct even a prefix preceding a resumed session. No alternate
     // outcomes are computed until the original session is complete.
     const replay=resume.start(dest,pins,config,null,audition.session);
@@ -30,8 +50,18 @@ function create(root,out,config,cp=null){
     const work=fs.mkdtempSync(path.join(out,'.review-input-'));
     try{
       const file=path.join(work,'checkpoint.json');fs.writeFileSync(file,JSON.stringify(checkpoint),{flag:'wx'});
-      const target=path.join(out,'review-'+slot);fork.review(root,target,file);
-      reviews.set(slot,target);return target;
+      const target=path.join(out,'review-'+slot),receipt=fork.review(root,target,file);
+      const hashes=new Map();
+      const capture=name=>{const digest=sha(fs.readFileSync(path.join(target,name)));hashes.set(name,digest);return digest;};
+      capture('index.html');
+      assert.equal(capture('review.json'),sha(JSON.stringify(receipt,null,2)+'\n'));
+      for(const row of receipt.rows){
+        assert.equal(capture(row.choice+'/session.wav'),row.wavSha256);
+        assert.equal(capture(row.choice+'/fork-slot.wav'),row.forkSlotWavSha256);
+        capture(row.choice+'/requester.json');capture(row.choice+'/evaluator.json');
+      }
+      assert.equal(hashes.size,14);
+      reviews.set(slot,{target,hashes});return target;
     }finally{fs.rmSync(work,{recursive:true,force:true});}
   }
   const view=()=>({status,view:status==='active'?s.view():status==='complete'?final:null,slots:s.slotCount()});
@@ -45,9 +75,9 @@ function create(root,out,config,cp=null){
     if(q.method==='GET'&&q.url==='/view')return json(200,view());
     const slotMatch=/^\/slot\/([0-9])\.wav$/.exec(q.url);
     if(q.method==='GET'&&slotMatch&&status!=='failed'){const data=s.slotWav(Number(slotMatch[1]));if(data)return send(200,'audio/wav',data);return json(404,{error:'slot not completed'});}
-    if(q.method==='GET'&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const data=fs.readFileSync(path.join(out,q.url.slice(1)));return send(200,q.url.endsWith('.wav')?'audio/wav':'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
+    if(q.method==='GET'&&status==='complete'&&['/requester.json','/evaluator.json','/session.wav'].includes(q.url)){try{const name=q.url.slice(1),data=fs.readFileSync(path.join(out,name));if(!exportHashes||sha(data)!==exportHashes[name])return json(500,{error:'export integrity mismatch; original session retained'});return send(200,q.url.endsWith('.wav')?'audio/wav':'application/json',data);}catch{return json(500,{error:'export unavailable'});}}
     const reviewMatch=/^\/review\/([0-9])\/(index\.html|review\.json|(?:data-first|ack-first|reserve)\/(?:session\.wav|fork-slot\.wav|requester\.json|evaluator\.json))$/.exec(q.url);
-    if(q.method==='GET'&&reviewMatch&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{return send(200,file.endsWith('.wav')?'audio/wav':file.endsWith('.html')?'text/html; charset=utf-8':'application/json',fs.readFileSync(path.join(reviews.get(Number(reviewMatch[1])),file)));}catch{return json(500,{error:'review unavailable'});}}
+    if(q.method==='GET'&&reviewMatch&&status==='complete'&&reviews.has(Number(reviewMatch[1]))){const file=reviewMatch[2];try{return send(200,file.endsWith('.wav')?'audio/wav':file.endsWith('.html')?'text/html; charset=utf-8':'application/json',galleryRead(reviews.get(Number(reviewMatch[1])),file));}catch{return json(500,{error:'review unavailable'});}}
     if(q.method!=='POST'||!['/action','/review'].includes(q.url))return json(404,{error:'not found'});
     if(q.headers.origin!==origin||q.headers['content-type']!=='application/json')return json(403,{error:'same-origin JSON required'});
     let a;try{let n=0,parts=[];for await(const chunk of q){n+=chunk.length;if(n>1024){q.destroy();return;}parts.push(chunk);}a=JSON.parse(Buffer.concat(parts).toString('utf8'));}catch{return json(400,{error:'invalid JSON'});}
@@ -58,7 +88,14 @@ function create(root,out,config,cp=null){
     }
     if(!a||Object.keys(a).length!==2||!['data-first','ack-first','reserve','local','retry-aware','save'].includes(a.choice)||!Number.isInteger(a.slot))return json(400,{error:'invalid action'});
     if(status!=='active'||a.slot!==s.view().slot)return json(409,{error:'stale or terminal action'});
-    try{if(a.choice==='save'){resume.persist(path.join(out,'checkpoint.json'),s);status='saved';}else{s.step(a.choice==='local'?m.suggest(s.view()):a.choice==='retry-aware'?retryAware(s.view()):a.choice);if(!s.view()){const result=s.finish();m.save(out,result,pins);completed=result;final=result.requester.final;status='complete';}}return json(200,view());}catch{status='failed';return json(500,{error:'session failed; inspect output directory'});}
+    if(a.choice==='save'){
+      // Snapshot/persist does not advance the simulation. Refuse a failed save
+      // without discarding the live session or overwriting existing evidence.
+      try{resume.persist(path.join(out,'checkpoint.json'),s);status='saved';}
+      catch{return json(500,{error:'Checkpoint save failed; session remains active. Inspect the output directory, resolve the storage obstruction, then retry or continue.'});}
+      return json(200,view());
+    }
+    try{s.step(a.choice==='local'?m.suggest(s.view()):a.choice==='retry-aware'?retryAware(s.view()):a.choice);if(!s.view()){const result=s.finish();const expected=expectedExports(result);m.save(out,result,pins);exportHashes=expected;completed=result;final=result.requester.final;status='complete';}return json(200,view());}catch{status='failed';return json(500,{error:'session failed; inspect output directory'});}
   });server.requestTimeout=15000;return server;
 }
 module.exports={create};
