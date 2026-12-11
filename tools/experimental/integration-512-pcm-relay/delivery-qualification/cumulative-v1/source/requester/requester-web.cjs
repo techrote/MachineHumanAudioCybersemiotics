@@ -7,7 +7,7 @@ const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('
 function show(s){state=s;const sel=el('slot-select');while(sel.options.length<s.slots){const option=document.createElement('option');option.value=String(sel.options.length);option.textContent='Slot '+(sel.options.length+1);sel.append(option);}sel.disabled=!s.slots;if(s.slots&&!el('slot-player').hasAttribute('src'))el('slot-player').src='/slot/'+sel.value+'.wav';el('progress').textContent=s.status==='active'?'Slot '+(s.view.slot+1)+' of 10':s.status;el('messages').replaceChildren();if(s.view){for(const row of s.view.own){const p=document.createElement('p');p.textContent='Revision '+row.packet.version+' / sequence '+row.packet.seq+': '+row.status+'; attempts '+row.attempts+(row.current?' (current)':' (historical)')+(row.ready?' — ready':'');el('messages').append(p)}}el('evidence').textContent=s.view?JSON.stringify({source:s.view.source,currentVersion:s.view.currentVersion,lastSend:s.view.lastSend,lastAcks:s.view.lastAcks},null,2):'';el('recovery-status').textContent=s.status==='export-pending'?(s.recovery?'Recovery checkpoint: '+s.recovery.checkpoint+'. To resume in a new session, choose '+s.recovery.finalChoice+' for slot 10.':'Recovery checkpoint unavailable or no longer matches. Keep this process running and retry completed exports.'):s.status==='saved'?(s.savedCheckpoint?'Checkpoint verified: '+s.savedCheckpoint+'. Close server and resume using the command in the README.':'Saved checkpoint missing or inconsistent. Keep this process running, move any conflicting file aside and restore saved checkpoint.'):'';el('results').hidden=s.status!=='complete';el('review-button').disabled=reviewBusy||s.status!=='complete';el('review-slot').disabled=reviewBusy||s.status!=='complete';buttons.forEach(b=>{const retry=b.dataset.choice==='retry-export',saveRetry=b.dataset.choice==='retry-save';if(retry||saveRetry)b.hidden=s.status!==(retry?'export-pending':'saved');b.disabled=busy||s.status!==(retry?'export-pending':saveRetry?'saved':'active');});}
 async function refresh(){const r=await fetch('/view');if(!r.ok)throw Error('Cannot read session');show(await r.json());}
 async function act(choice){const retry=choice==='retry-export',saveRetry=choice==='retry-save';if(busy||state?.status!==(retry?'export-pending':saveRetry?'saved':'active'))return;busy=true;show(state);try{const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot:retry?10:saveRetry?state.slots:state.view.slot,choice})});if(!r.ok){const failure=await r.json().catch(()=>null);throw Error(failure?.error||('Action refused: '+r.status));}show(await r.json());el('notice').textContent=state.status==='saved'?'Checkpoint saved. Close server and resume using the command in the README.':'';}catch(e){el('notice').textContent=e.message;try{await refresh()}catch{}}finally{busy=false;if(state)show(state);}}
-el('review-button').onclick=async()=>{if(reviewBusy||state?.status!=='complete')return;reviewBusy=true;show(state);el('review-link').hidden=true;el('review-link').removeAttribute('href');el('review-notice').textContent='Generating retrospective comparison…';try{const slot=Number(el('review-slot').value);const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot})});if(!r.ok)throw Error('Review refused: '+r.status);const result=await r.json();el('review-link').href=result.url;el('review-link').hidden=false;el('review-notice').textContent='Comparison for slot '+(slot+1)+' ready.';}catch(e){el('review-notice').textContent=e.message;}finally{reviewBusy=false;show(state);}};
+el('review-button').onclick=async()=>{if(reviewBusy||state?.status!=='complete')return;reviewBusy=true;show(state);el('review-link').hidden=true;el('review-link').removeAttribute('href');el('review-notice').textContent='Generating retrospective comparison…';try{const slot=Number(el('review-slot').value);const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot})});if(!r.ok){const failure=await r.json().catch(()=>null);throw Error(failure?.error||('Review refused: '+r.status));}const result=await r.json();el('review-link').href=result.url;el('review-link').hidden=false;el('review-notice').textContent='Comparison for slot '+(slot+1)+' ready.';}catch(e){el('review-notice').textContent=e.message;}finally{reviewBusy=false;show(state);}};
 el('review-slot').onchange=()=>{el('review-link').hidden=true;el('review-link').removeAttribute('href');el('review-notice').textContent='';};
 el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();player.src='/slot/'+el('slot-select').value+'.wav';};buttons.forEach(b=>b.onclick=()=>act(b.dataset.choice));refresh().catch(e=>el('notice').textContent=e.message);
 </script></html>`;
@@ -105,10 +105,16 @@ function create(root,out,config,cp=null){
     return data;
   }
   function compare(slot){
-    if(reviews.has(slot)){
-      const review=reviews.get(slot);
-      for(const name of review.hashes.keys())galleryRead(review,name);
-      return review.target;
+    const previous=reviews.get(slot);
+    if(previous){
+      // A lost gallery may be regenerated from the retained session, but
+      // never replace damaged or conflicting evidence in place.
+      let exists=true;
+      try{fs.lstatSync(previous.target);}catch(e){if(e.code!=='ENOENT')throw e;exists=false;}
+      if(exists){
+        for(const name of previous.hashes.keys())galleryRead(previous,name);
+        return previous.target;
+      }
     }
     // Reconstruct even a prefix preceding a resumed session. No alternate
     // outcomes are computed until the original session is complete.
@@ -134,6 +140,9 @@ function create(root,out,config,cp=null){
         capture(row.choice+'/requester.json');capture(row.choice+'/evaluator.json');
       }
       assert.equal(hashes.size,14);
+      // Regeneration must match the original publication, not merely form a
+      // new internally consistent gallery. On mismatch retain adverse files.
+      if(previous)assert.deepEqual(hashes,previous.hashes,'regenerated gallery differs');
       reviews.set(slot,{target,hashes});return target;
     }finally{fs.rmSync(work,{recursive:true,force:true});}
   }
@@ -176,7 +185,7 @@ function create(root,out,config,cp=null){
     if(q.url==='/review'){
       if(status!=='complete')return json(409,{error:'complete session first'});
       if(!a||Object.keys(a).length!==1||!Number.isInteger(a.slot)||a.slot<0||a.slot>=10)return json(400,{error:'invalid review slot'});
-      try{compare(a.slot);return json(200,{url:'/review/'+a.slot+'/index.html'});}catch{return json(500,{error:'review failed; original session retained'});}
+      try{compare(a.slot);return json(200,{url:'/review/'+a.slot+'/index.html'});}catch{return json(500,{error:'Review unavailable; original session retained. Move a damaged comparison directory aside without overwriting it, then retry.'});}
     }
     if(!a||Object.keys(a).length!==2||!['data-first','ack-first','reserve','local','retry-aware','save','retry-export','retry-save'].includes(a.choice)||!Number.isInteger(a.slot))return json(400,{error:'invalid action'});
     if(a.choice==='retry-save'){
