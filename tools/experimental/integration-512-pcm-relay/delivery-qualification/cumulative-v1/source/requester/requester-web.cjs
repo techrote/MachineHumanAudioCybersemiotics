@@ -13,7 +13,7 @@ el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();pl
 </script></html>`;
 function retryAware(view){return view.own.some(r=>r.ready&&r.attempts===0)?'data-first':'ack-first';}
 function create(root,out,config,cp=null){
-  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'817c8a8dfaf7be21ab08b2a050f8f510fb7e8d5b');
+  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'a3d76a6c9b046c84db78d2726971e931d856a03b');
   fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null,pendingExports=null,exportHashes=null,recovery=null,savedCheckpointBytes=null;const reviews=new Map();
   const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
   // Read only the expected number of bytes from a regular file. A damaged

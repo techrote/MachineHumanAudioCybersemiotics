@@ -15,6 +15,45 @@ function start(dest,pins,c,checkpoint=null,sessionFactory=m.session){validate(c)
 }
 function load(file){const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NONBLOCK||0));try{assert(fs.fstatSync(fd).isFile(),'checkpoint must be a regular file');const b=Buffer.alloc(8193);let n=0;while(n<b.length){const k=fs.readSync(fd,b,n,b.length-n,null);if(!k)break;n+=k;}assert(n<=8192,'checkpoint exceeds 8 KiB');return JSON.parse(b.subarray(0,n).toString('utf8'));}finally{fs.closeSync(fd);}}
 function persist(file,s){fs.writeFileSync(file,JSON.stringify(s.snapshot(),null,2)+'\n',{flag:'wx'});}
-async function main(){const [root,out,operation,...args]=process.argv.slice(2);assert(root&&out&&['start','resume'].includes(operation),'node resume-scheduler.cjs PINNED NEW_OUTPUT start SCENARIO base|fine 1|2 OR resume CHECKPOINT.json');assert.equal(args.length,operation==='start'?3:1);const cp=operation==='resume'?load(args[0]):null,c=cp?cp.config:{name:args[0],mode:args[1],source:Number(args[2])};validate(c);fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=prepare(root,dest),s=start(dest,pins,c,cp);const rl=readline.createInterface({input:process.stdin,output:process.stdout}),input=rl[Symbol.asyncIterator]();try{while(s.view()){console.log(JSON.stringify(s.view()));console.log('1 data-first, 2 ACK-first, 3 reserve, a local suggestion, s save and exit, q abandon. Public ACK is not proof of delivery.');const a=await input.next();if(a.done||a.value.trim()==='q')return;const key=a.value.trim();if(key==='s'){try{persist(path.join(out,'checkpoint.json'),s);}catch(e){console.error('Checkpoint save failed; session remains active. Move the conflicting checkpoint aside or restore writable storage, then retry save. '+e.message);continue;}console.log('Saved incomplete session; no completion receipt.');return;}const p=key==='a'?m.suggest(s.view()):choices[['1','2','3'].indexOf(key)];if(p)s.step(p);else console.log('Invalid; unchanged.');}m.save(out,s.finish(),pins);console.log('Completed. Evaluator evidence is not requester knowledge.');}finally{rl.close();}}
+// Completed CLI publication: mirror the HTTP publisher's exclusive, verified retry contract.
+function readExact(file,size){
+  const st=fs.lstatSync(file);if(!st.isFile()||st.size!==size)throw Error('file type or length mismatch');
+  const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NONBLOCK||0)|(fs.constants.O_NOFOLLOW||0));
+  try{const actual=fs.fstatSync(fd);if(!actual.isFile()||actual.size!==size)throw Error('file type or length mismatch');
+    const bytes=Buffer.alloc(size);let n=0;while(n<size){const k=fs.readSync(fd,bytes,n,size-n,null);if(!k)throw Error('short read');n+=k;}
+    const extra=Buffer.alloc(1);if(fs.readSync(fd,extra,0,1,null)!==0)throw Error('overlong read');return bytes;
+  }finally{fs.closeSync(fd);}
+}
+function expectedExports(dest,result,pins){
+  const {pcm,...evaluation}=result.evaluator,wav=require(path.resolve(dest,'relay.cjs')).wav(pcm);
+  const wavSha256=crypto.createHash('sha256').update(wav).digest('hex'),jsonBytes=obj=>Buffer.from(JSON.stringify(obj,null,2)+'\n');
+  return {'requester.json':jsonBytes({...result.requester,pins}),'evaluator.json':jsonBytes({...evaluation,pins,wavSha256}),'session.wav':Buffer.from(wav)};
+}
+function ensureExports(out,payloads){
+  const missing=[];
+  for(const [name,bytes] of Object.entries(payloads)){
+    const file=path.join(out,name);let st;
+    try{st=fs.lstatSync(file);}catch(e){if(e.code!=='ENOENT')throw e;missing.push(name);continue;}
+    if(!st.isFile()||!readExact(file,bytes.length).equals(bytes))throw Error('conflicting export '+name);
+  }
+  for(const name of missing)fs.writeFileSync(path.join(out,name),payloads[name],{flag:'wx'});
+  for(const [name,bytes] of Object.entries(payloads))if(!readExact(path.join(out,name),bytes.length).equals(bytes))throw Error('export verification failed '+name);
+}
+function preserveRecovery(out,recovery){
+  const name='export-recovery-'+recovery.policy+'.json',file=path.join(out,name),bytes=Buffer.from(JSON.stringify(recovery.checkpoint,null,2)+'\n');
+  try{fs.writeFileSync(file,bytes,{flag:'wx'});}catch(e){if(e.code!=='EEXIST')return false;}
+  try{if(!readExact(file,bytes.length).equals(bytes))return false;}catch{return false;}
+  console.log('Recovery checkpoint: '+name+'; resume in a new output directory and choose '+recovery.policy+' for slot 10.');return true;
+}
+async function complete(out,dest,result,pins,input,recovery){
+  const payloads=expectedExports(dest,result,pins);
+  for(;;){try{ensureExports(out,payloads);return true;}catch(e){
+    console.error('Completed session retained; export failed: '+e.message);
+    if(!preserveRecovery(out,recovery))console.error('Recovery checkpoint unavailable or conflicting; keep this process running.');
+    console.log('Move conflicting or partial exports aside, then r retry completed exports or q abandon (incomplete publication).');
+    for(;;){const a=await input.next();if(a.done||a.value.trim()==='q')return false;if(a.value.trim()==='r')break;console.log('Invalid; r retry or q abandon.');}
+  }}
+}
+async function main(){const [root,out,operation,...args]=process.argv.slice(2);assert(root&&out&&['start','resume'].includes(operation),'node resume-scheduler.cjs PINNED NEW_OUTPUT start SCENARIO base|fine 1|2 OR resume CHECKPOINT.json');assert.equal(args.length,operation==='start'?3:1);const cp=operation==='resume'?load(args[0]):null,c=cp?cp.config:{name:args[0],mode:args[1],source:Number(args[2])};validate(c);fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=prepare(root,dest),s=start(dest,pins,c,cp);const rl=readline.createInterface({input:process.stdin,output:process.stdout}),input=rl[Symbol.asyncIterator]();let recovery=null;try{while(s.view()){console.log(JSON.stringify(s.view()));console.log('1 data-first, 2 ACK-first, 3 reserve, a local suggestion, s save and exit, q abandon. Public ACK is not proof of delivery.');const a=await input.next();if(a.done||a.value.trim()==='q')return;const key=a.value.trim();if(key==='s'){try{persist(path.join(out,'checkpoint.json'),s);}catch(e){console.error('Checkpoint save failed; session remains active. Move the conflicting checkpoint aside or restore writable storage, then retry save. '+e.message);continue;}console.log('Saved incomplete session; no completion receipt.');return;}const p=key==='a'?m.suggest(s.view()):choices[['1','2','3'].indexOf(key)];if(p){if(s.view().slot===9)recovery={checkpoint:s.snapshot(),policy:p};s.step(p);}else console.log('Invalid; unchanged.');}if(!await complete(out,dest,s.finish(),pins,input,recovery)){console.error('Completed exports not verified.');process.exitCode=1;return;}console.log('Completed. Evaluator evidence is not requester knowledge.');}finally{rl.close();}}
 module.exports={prepare,start,load,persist};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
