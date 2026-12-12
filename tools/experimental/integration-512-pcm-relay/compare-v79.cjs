@@ -7,6 +7,26 @@ const json=x=>JSON.stringify(x,null,2)+'\n';
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const name=(r,i)=>`${i}-${r.direction}.wav`;
+// A failed capture/comparison must not occupy the intended fresh output.
+// Publish a complete sibling directory by rename, under the single-writer
+// contract. No concurrent external directory changes or power-loss guarantee.
+function fresh(dest){
+ try{fs.lstatSync(dest);}catch(e){if(e.code==='ENOENT')return;throw e;}
+ throw Error('fresh output directory required');
+}
+function publish(dest,entries){
+ dest=path.resolve(dest);fresh(dest);
+ const stage=fs.mkdtempSync(path.join(path.dirname(dest),'.mhac-comparison-'));
+ let committed=false;
+ try{
+  for(const [name,bytes] of entries){
+   const file=path.join(stage,name),expected=Buffer.from(bytes);
+   fs.writeFileSync(file,expected,{flag:'wx'});
+   check(fs.readFileSync(file).equals(expected),'staged output mismatch '+name);
+  }
+  fresh(dest);fs.renameSync(stage,dest);committed=true;
+ }finally{if(!committed)fs.rmSync(stage,{recursive:true,force:true});}
+}
 function inspect(s,read){
  const a=s.scheduler,r=s.endpoints?.requester,w=s.endpoints?.reporter?.semantic?.world;
  check(s.initialized&&a?.schema===74&&r&&w&&Array.isArray(s.recordings),'v78 initialized state required');
@@ -26,16 +46,16 @@ function inspect(s,read){
 }
 async function capture(url,dest){
  const u=new URL(url);check(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&u.pathname==='/'&&!u.search&&!u.hash&&!u.username&&!u.password,'explicit loopback URL required');
- check(!fs.existsSync(dest),'fresh output directory required');
+ fresh(dest);
  const get=async(route,headers={})=>{const r=await fetch(new URL(route,u),{headers,redirect:'error',signal:AbortSignal.timeout(10000)});check(r.ok,'HTTP '+r.status);return r;};
  const html=await(await get('/')).text(),token=html.match(/const token='([a-f0-9]{48})'/)?.[1];check(token,'v78 token missing');
  const headers={'X-MHAC-Token':token},s=await(await get('/state',headers)).json();check(s.initialized&&Array.isArray(s.recordings)&&s.recordings.length<=64,'initialized bounded session required');
  const bytes=[];for(let i=0;i<s.recordings.length;i++)bytes.push(Buffer.from(await(await get('/audio/'+i,headers)).arrayBuffer()));
  inspect(s,(_,i)=>bytes[i]);check(same(s,await(await get('/state',headers)).json()),'state changed during capture; retry when idle');
- fs.mkdirSync(dest);fs.writeFileSync(path.join(dest,'session.json'),json(s));bytes.forEach((b,i)=>fs.writeFileSync(path.join(dest,name(s.recordings[i],i)),b));return {recordings:bytes.length,stateHash:sha(Buffer.from(json(s)))};
+ publish(dest,[['session.json',json(s)],...bytes.map((b,i)=>[name(s.recordings[i],i),b])]);return {recordings:bytes.length,stateHash:sha(Buffer.from(json(s)))};
 }
 function compare(left,right,dest){
- check(!fs.existsSync(dest),'fresh output directory required');
+ fresh(dest);
  const load=d=>{const b=fs.readFileSync(path.join(d,'session.json'));return {...inspect(JSON.parse(b),n=>fs.readFileSync(path.join(d,n))),stateHash:sha(b)};};
  const a=load(left),b=load(right);check(same(a.offers,b.offers)&&a.summary.budget===b.summary.budget,'unmatched offers or budget');
  const arbitration=a.offers.length===3&&a.summary.budget===154880&&same(a.jobs,b.jobs)&&a.jobs.length===3;
@@ -48,7 +68,7 @@ function compare(left,right,dest){
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const panel=(label,x)=>`<section><h2>${label}</h2><p>${esc(x.summary.policy)} · ${(x.summary.charged/16000).toFixed(3)} s charged · ${(x.summary.recordedWireSamples/16000).toFixed(3)} s recorded wire</p><h3>Evaluator only</h3><p>${x.summary.ordered} ordered effects · ${x.summary.events} events</p><h3>Requester evidence</h3><pre>${esc(json(x.summary.evidence))}</pre><p>${x.summary.queued} queued · ${x.summary.pendingDeliveries} pending deliveries · reservation ${x.summary.pendingReservation?'pending':'none'}</p><h3>Recorded PCM (enqueue order)</h3>${x.clips.map((c,i)=>`<details><summary>${i}: job ${esc(c.meta.job)} / ${esc(c.meta.direction)} / ${esc(c.meta.channel)} / ${(c.meta.wireSamples/16000).toFixed(3)} s wire</summary><audio controls preload="none" src="data:audio/wav;base64,${c.bytes.toString('base64')}"></audio><p>SHA256 ${esc(c.meta.sha256)}</p></details>`).join('')}</section>`;
  const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MHAC v79 comparison</title><style>body{font:16px system-ui;background:#101820;color:#e6edf3;margin:2rem}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}section{background:#20303b;padding:1rem;border-radius:12px;min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:.5rem;border-top:1px solid #52616b}audio{max-width:100%}p{overflow-wrap:anywhere}</style><h1>MHAC comparative session desk</h1><p>${esc(result.match)} · ${common} identical initial recorded slots · shared budget ${(a.summary.budget/16000).toFixed(3)} s</p><p>${esc(result.limitations)} Start with low device volume; playback is manual.</p><main>${panel('Session A',a)}${panel('Session B',b)}</main><script>document.querySelectorAll('audio').forEach(a=>{a.volume=.12;a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(b=>{if(b!==a)b.pause()}))})</script></html>`;
- fs.mkdirSync(dest);fs.writeFileSync(path.join(dest,'comparison.json'),json(result));fs.writeFileSync(path.join(dest,'comparison.html'),html);return result;
+ publish(dest,[['comparison.json',json(result)],['comparison.html',html]]);return result;
 }
 module.exports={capture,compare};
 if(require.main===module)(async()=>{const [op,...args]=process.argv.slice(2);check((op==='capture'&&args.length===2)||(op==='compare'&&args.length===3),'usage: capture URL NEW_DIR | compare A B NEW_DIR');console.log(json(await (op==='capture'?capture(...args):compare(...args))));})().catch(e=>{console.error(e.message);process.exitCode=1;});
