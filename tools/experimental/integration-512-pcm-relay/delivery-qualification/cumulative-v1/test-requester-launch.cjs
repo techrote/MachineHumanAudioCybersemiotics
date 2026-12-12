@@ -21,9 +21,19 @@ async function run(args,label,fn){
  try{
   for(const n of ['launch.cjs','launch-requester.cjs'])fs.copyFileSync(path.join(__dirname,n),path.join(tamper,n));
   fs.mkdirSync(path.join(tamper,'source'));fs.cpSync(path.join(__dirname,'source','requester'),path.join(tamper,'source','requester'),{recursive:true});
-  fs.appendFileSync(path.join(tamper,'source','requester','requester-web.cjs'),'\n// changed\n');
-  const r=spawnSync(process.execPath,[path.join(tamper,'launch.cjs'),'requester','--new','delayed','fine','2'],{encoding:'utf8',timeout:30000});
-  assert.equal(r.status,1);assert.match(r.stderr,/Requester source mismatch/);assert(!fs.existsSync(path.join(tamper,'Runs')));fs.writeFileSync(path.join(out,'tamper-refusal.txt'),r.stderr);
+  const file=path.join(tamper,'source','requester','requester-web.cjs'),original=fs.readFileSync(file),records=[];
+  function refuse(label){
+   const r=spawnSync(process.execPath,[path.join(tamper,'launch.cjs'),'requester','--new','delayed','fine','2'],{encoding:'utf8',timeout:5000});
+   assert.equal(r.error,undefined,label);assert.equal(r.status,1,label);assert.match(r.stderr,/Requester source mismatch/);assert(!fs.existsSync(path.join(tamper,'Runs')));records.push(label+': '+r.stderr.trim());
+  }
+  fs.appendFileSync(file,'\n// changed\n');refuse('oversized');
+  const bad=Buffer.from(original);bad[0]^=1;fs.writeFileSync(file,bad);refuse('same-length corruption');
+  fs.unlinkSync(file);fs.mkdirSync(file);refuse('directory');fs.rmdirSync(file);
+  if(process.platform==='linux'){
+   const fifo=spawnSync('mkfifo',[file],{encoding:'utf8'});assert.equal(fifo.status,0);refuse('FIFO without writer');fs.unlinkSync(file);
+   const retained=file+'.retained';fs.writeFileSync(retained,original);fs.symlinkSync(retained,file);refuse('symbolic link');assert.deepEqual(fs.readFileSync(retained),original);fs.unlinkSync(file);
+  }
+  fs.writeFileSync(path.join(out,'tamper-refusal.txt'),records.join('\n')+'\n');
  }finally{fs.rmSync(tamper,{recursive:true,force:true});}
  const first=await run(['--new','delayed','fine','2'],'fresh',async({get,post,session})=>{
   await post('/action',{slot:10,choice:'restore-exports'},409);
