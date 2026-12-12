@@ -14,7 +14,13 @@ function start(dest,pins,c,checkpoint=null,sessionFactory=m.session){validate(c)
   return {view:()=>s.view(),step,snapshot,finish:()=>s.finish(),...(s.slotCount?{slotCount:()=>s.slotCount(),slotWav:i=>s.slotWav(i)}:{})};
 }
 function load(file){const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NONBLOCK||0));try{assert(fs.fstatSync(fd).isFile(),'checkpoint must be a regular file');const b=Buffer.alloc(8193);let n=0;while(n<b.length){const k=fs.readSync(fd,b,n,b.length-n,null);if(!k)break;n+=k;}assert(n<=8192,'checkpoint exceeds 8 KiB');return JSON.parse(b.subarray(0,n).toString('utf8'));}finally{fs.closeSync(fd);}}
-function persist(file,s){fs.writeFileSync(file,JSON.stringify(s.snapshot(),null,2)+'\n',{flag:'wx'});}
+function persist(file,s){
+  const bytes=Buffer.from(JSON.stringify(s.snapshot(),null,2)+'\n');
+  // An already published byte-identical checkpoint is a successful save,
+  // not a conflicting file. Verify the exact file after exclusive creation
+  // or EEXIST; never overwrite a conflicting checkpoint or follow a link.
+  publishExact(file,bytes);
+}
 // Completed CLI publication: mirror the HTTP publisher's exclusive, verified retry contract.
 function readExact(file,size){
   const st=fs.lstatSync(file);if(!st.isFile()||st.size!==size)throw Error('file type or length mismatch');
@@ -23,6 +29,24 @@ function readExact(file,size){
     const bytes=Buffer.alloc(size);let n=0;while(n<size){const k=fs.readSync(fd,bytes,n,size-n,null);if(!k)throw Error('short read');n+=k;}
     const extra=Buffer.alloc(1);if(fs.readSync(fd,extra,0,1,null)!==0)throw Error('overlong read');return bytes;
   }finally{fs.closeSync(fd);}
+}
+// Stage verified bytes beside the target, then atomically publish without
+// replacing an existing file. A failed/partial write cannot occupy the
+// canonical checkpoint or export name. Requires same-filesystem hard links.
+function publishExact(file,bytes){
+  const verify=()=>{if(!readExact(file,bytes.length).equals(bytes))throw Error('conflicting publication '+file);};
+  try{verify();return;}catch(e){if(e.code!=='ENOENT')throw e;}
+  const dir=fs.mkdtempSync(path.join(path.dirname(file),'.mhac-publish-'));
+  const tmp=path.join(dir,path.basename(file));
+  try{
+    fs.writeFileSync(tmp,bytes,{flag:'wx'});
+    if(!readExact(tmp,bytes.length).equals(bytes))throw Error('staged publication verification failed');
+    try{fs.linkSync(tmp,file);}catch(e){if(e.code!=='EEXIST')throw e;}
+    verify();
+  }finally{
+    try{fs.unlinkSync(tmp);}catch(e){if(e.code!=='ENOENT')throw e;}
+    fs.rmdirSync(dir);
+  }
 }
 function expectedExports(dest,result,pins){
   const {pcm,...evaluation}=result.evaluator,wav=require(path.resolve(dest,'relay.cjs')).wav(pcm);
@@ -36,13 +60,12 @@ function ensureExports(out,payloads){
     try{st=fs.lstatSync(file);}catch(e){if(e.code!=='ENOENT')throw e;missing.push(name);continue;}
     if(!st.isFile()||!readExact(file,bytes.length).equals(bytes))throw Error('conflicting export '+name);
   }
-  for(const name of missing)fs.writeFileSync(path.join(out,name),payloads[name],{flag:'wx'});
+  for(const name of missing)publishExact(path.join(out,name),payloads[name]);
   for(const [name,bytes] of Object.entries(payloads))if(!readExact(path.join(out,name),bytes.length).equals(bytes))throw Error('export verification failed '+name);
 }
 function preserveRecovery(out,recovery){
   const name='export-recovery-'+recovery.policy+'.json',file=path.join(out,name),bytes=Buffer.from(JSON.stringify(recovery.checkpoint,null,2)+'\n');
-  try{fs.writeFileSync(file,bytes,{flag:'wx'});}catch(e){if(e.code!=='EEXIST')return false;}
-  try{if(!readExact(file,bytes.length).equals(bytes))return false;}catch{return false;}
+  try{publishExact(file,bytes);}catch{return false;}
   console.log('Recovery checkpoint: '+name+'; resume in a new output directory and choose '+recovery.policy+' for slot 10.');return true;
 }
 async function complete(out,dest,result,pins,input,recovery){

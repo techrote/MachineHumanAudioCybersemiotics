@@ -13,7 +13,7 @@ el('slot-select').onchange=()=>{const player=el('slot-player');player.pause();pl
 </script></html>`;
 function retryAware(view){return view.own.some(r=>r.ready&&r.attempts===0)?'data-first':'ack-first';}
 function create(root,out,config,cp=null){
-  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'a3d76a6c9b046c84db78d2726971e931d856a03b');
+  const b=fs.readFileSync(path.join(__dirname,'resume-scheduler.cjs'));assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'8c7edbbcb7a046464f0df5fb17c780da454b5184');
   fs.mkdirSync(out);const dest=path.join(out,'staged'),pins=resume.prepare(root,dest),s=resume.start(dest,pins,config,cp,audition.session);let status='active',final=null,completed=null,pendingExports=null,exportHashes=null,recovery=null,savedCheckpointBytes=null;const reviews=new Map();
   const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
   // Read only the expected number of bytes from a regular file. A damaged
@@ -34,6 +34,24 @@ function create(root,out,config,cp=null){
       return bytes;
     }finally{fs.closeSync(fd);}
   }
+  // Stage verified bytes beside the target, then atomically publish without
+  // replacing an existing file. A failed/partial write cannot occupy the
+  // canonical checkpoint or export name. Requires same-filesystem hard links.
+  function publishExact(file,bytes){
+    const verify=()=>{if(!readExact(file,bytes.length).equals(bytes))throw Error('conflicting publication '+file);};
+    try{verify();return;}catch(e){if(e.code!=='ENOENT')throw e;}
+    const dir=fs.mkdtempSync(path.join(path.dirname(file),'.mhac-publish-'));
+    const tmp=path.join(dir,path.basename(file));
+    try{
+      fs.writeFileSync(tmp,bytes,{flag:'wx'});
+      if(!readExact(tmp,bytes.length).equals(bytes))throw Error('staged publication verification failed');
+      try{fs.linkSync(tmp,file);}catch(e){if(e.code!=='EEXIST')throw e;}
+      verify();
+    }finally{
+      try{fs.unlinkSync(tmp);}catch(e){if(e.code!=='ENOENT')throw e;}
+      fs.rmdirSync(dir);
+    }
+  }
   function expectedExports(result){
     const {pcm,...evaluation}=result.evaluator;
     const wav=require(path.join(dest,'relay.cjs')).wav(pcm),wavSha256=sha(wav);
@@ -49,7 +67,7 @@ function create(root,out,config,cp=null){
       // never overwrite or silently repair an inconsistent file or link.
       if(!st.isFile()||!readExact(file,bytes.length).equals(bytes))throw Error('conflicting export '+name);
     }
-    for(const name of missing)fs.writeFileSync(path.join(out,name),payloads[name],{flag:'wx'});
+    for(const name of missing)publishExact(path.join(out,name),payloads[name]);
     for(const [name,bytes] of Object.entries(payloads)){
       const file=path.join(out,name);
       if(!readExact(file,bytes.length).equals(bytes))throw Error('export verification failed '+name);
@@ -84,7 +102,7 @@ function create(root,out,config,cp=null){
   }
   function restoreSavedCheckpoint(){
     if(savedCheckpoint())return;
-    try{fs.writeFileSync(checkpointPath,savedCheckpointBytes,{flag:'wx'});}catch(e){if(e.code!=='EEXIST')throw e;}
+    publishExact(checkpointPath,savedCheckpointBytes);
     if(!savedCheckpoint())throw Error('saved checkpoint inconsistent');
   }
   function recoveryFile(){
@@ -104,7 +122,7 @@ function create(root,out,config,cp=null){
     // recovery. Preserve the actual last action in the filename and receipt.
     // Never overwrite an obstruction or claim power-loss durability.
     const {name,policy,file,bytes}=recoveryFile();
-    try{fs.writeFileSync(file,bytes,{flag:'wx'});}catch{}
+    try{publishExact(file,bytes);}catch{}
     const saved=recoveryReceipt();
     return {error:'Completed session retained. Inspect the output directory, move conflicting or partial files aside without overwriting them, then retry completed exports.'+(saved?' To recover after stopping, resume '+name+' in a new session and choose '+policy+' for slot 10.':' Recovery checkpoint unavailable; keep this process running.'),recovery:saved};
   }

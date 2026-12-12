@@ -2,11 +2,11 @@
 // Refs #512 #873. Separate synthetic requester state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),rl=require('node:readline'),assert=require('node:assert/strict');
 const pins={
-  "requester-web.cjs": ["b0bc034cac04ec5beed8792f637cc7242987855a", 24237],
-  "resume-scheduler.cjs": ["a3d76a6c9b046c84db78d2726971e931d856a03b", 8021],
+  "requester-web.cjs": ["fd9fb093dbbd093ffed5ae48da5ae6c3357a3f72", 25093],
+  "resume-scheduler.cjs": ["8c7edbbcb7a046464f0df5fb17c780da454b5184", 9036],
   "requester-scheduler.cjs": ["6741e1ed0e76b245951e51885e35362a97bc7dd0", 5790],
   "audition-session.cjs": ["f1ad58dd05bd5c96517ea1821d8772dcbdbdbb7e", 1611],
-  "fork-review.cjs": ["0be32ccc4de0d79a7ab682d9ba09088bdec595f0", 5309],
+  "fork-review.cjs": ["02c7d636829d96bb35ccc8930fb37308d9fc5396", 5309],
   "guided-scheduler.cjs": ["a7b8761526aa2634d92190d9228c20da6afdbc39", 5247],
   "compare-scheduler.cjs": ["3228d3e5cfc5339628f30289ac53121c70b4b166", 6462],
   "stage-stream.cjs": ["b98aa9b6bdf065ff855ad3c73757cbfbca925d78", 1934],
