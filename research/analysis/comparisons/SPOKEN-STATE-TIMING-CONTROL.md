@@ -1,0 +1,49 @@
+# Spoken state versus timing: synthetic listening fixture (Draft/HOLD)
+
+Refs #5 and #6; not a screening decision, admitted study, change to protocol, or recruitment plan.
+
+## Evidence boundary
+
+Live main was 495a98ca12bae467a507031f04931aa4254b1866 on 2026-12-15 UTC. On that pin, `research/registry/generated/evidence-flow.json` (blob 89b9c58761ad20ce67daad1119114118a2bd503d) reports 22,761 hits, 313 runs, 242 publication identities, 241 usable sources, 4 unavailable publications; 9 TA (6 advance, 3 uncertain) and 9 FT (5 pending, 3 awaiting text, 1 excluded); 0 included publications/studies, 0 experiments/samples, 0 selected theoretical publications. The auditory-lane coverage memo (blob b32a0a9113f08da09139f25ebaf367c8b9895262) records 585/585 for EQ4, but EQ1 and citation chaining remain partial. Frozen Track E v1 cutoff: 2026-10-04 (freeze record blob 79821fc788a9d441f462993025dab9e74792ac62).
+
+One supplementary web query, not a database rerun: `human robot spoken uncertainty voice experiment synthesized speech uncertainty trust pauses full text Kuhne 2020 robot speech uncertainty`. The peer-reviewed primary 2024 article [10.3389/fpsyt.2024.1347913](https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2024.1347913/full) is pre-cutoff; publisher HTML methods and discussion were accessible; PMC HTML returned a browser check on direct verification. No source bytes or custody claimed. The methods vary pause, hesitation and intonation in synthetic German single-word recognition answers; the authors explicitly say that their fictional machine purpose was too vague to assess contextual appropriateness. This motivates a narrow design gap: does explicit uncertainty alter **which context-appropriate action is chosen**, beyond what a delay alone implies? The paper is neither proof of a gap across the literature nor evidence of an action effect. No discovery or screening records changed; DOI reconciliation and checks against frozen eligibility are follow-up only.
+
+## Four-cell replay
+
+A fictional parcel sorter suggests a chute. Instruction shown once: forward a confirmed suggestion; inspect a provisional one. For each of Cedar/Maple/Birch/Willow and each true state, generate four cells crossing explicit versus ambiguous speech with 250 ms versus 1,250 ms pre-speech silence. Speech is “Chute [name]. Status confirmed.” / “Chute [name]. Status provisional.” versus “Chute [name]. Status reported.” In the ambiguous cells both true states **must** use identical audio; this is a no-information control, not a cue to inspect. All sounds use the same offline TTS engine, voice and gain recipe. The source study's hesitation and pitch manipulations are not reproduced. Hold post-trigger response deadline constant at 5 seconds, but log onset/end times: a future timing effect can include lost decision time and is not pure interpretation of hesitation. Report RT since trigger and speech end separately. Keep silence and voice gain fixed across all conditions; archive engine version and distinct source WAV hashes; do not regenerate speech independently for the delay variants.
+
+No voices, participants, data collection, or perceptual results in this tranche. For a mechanical bench replay on a machine with eSpeak NG, Python 3 and a WAV player (commands not executed here), use:
+
+```sh
+mkdir -p /tmp/mhac-listening && cd /tmp/mhac-listening
+espeak-ng --version
+for name in Cedar Maple Birch Willow; do
+  for status in confirmed provisional reported; do
+    espeak-ng -v en-us -s 150 -w "$name-$status.wav" "Chute $name. Status $status."
+  done
+done
+sha256sum ./*.wav
+python3 - <<'PY'
+import itertools, wave
+for name, status, delay in itertools.product(
+    ("Cedar", "Maple", "Birch", "Willow"),
+    ("confirmed", "provisional", "reported"), (250, 1250)
+):
+    stem = f"{name}-{status}"
+    with wave.open(stem + ".wav", "rb") as src:
+        assert src.getsampwidth() == 2 and src.getnchannels() == 1
+        params = src.getparams()
+        frames = src.readframes(src.getnframes())
+        n = src.getframerate() * delay // 1000
+        assert n + len(frames)//2 < 5 * src.getframerate()
+    with wave.open(f"{stem}-{delay}.wav", "wb") as out:
+        out.setparams(params)
+        out.writeframes(b"\0\0" * n + frames)
+    with wave.open(f"{stem}-{delay}.wav", "rb") as out:
+        assert out.readframes(out.getnframes()) == b"\0\0" * n + frames
+PY
+```
+
+Play the resulting WAVs with a local player, using the same file for both hidden states when status is reported. Review clip duration and clipping before any subsequent review; lexical wording is the intended manipulation, but different words also change envelope and duration. Physical timing (onset, deadline, delivery) needs validation in the future player, not merely the file check.
+
+Primary outcome for a future separately approved study: **balanced policy accuracy** (mean of forward on confirmed and inspect on provisional; timeout counts as error), with the primary contrast explicit versus ambiguous within each timing level. Delay-only contrast is secondary; also report state-separated action rates so a shift toward inspecting is not mistaken for better state discrimination. Secondary check: chute-name accuracy to flag intelligibility differences. For any later approved test, use counterbalanced orders, avoid immediate repeat of a chute, and randomise hidden state independently of delay. Do not claim effect if only confidence or overall inspect rate changes. An always-inspect or always-forward simulated policy must return balanced accuracy 0.5 with all trials answered; a label oracle returns 1.0 in explicit cells, while a cue-only parser must not recover hidden state above 0.5 across the exact ambiguous pairs. These are fixture invariants, not listener predictions.
