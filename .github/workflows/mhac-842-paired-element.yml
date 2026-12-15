@@ -39,7 +39,7 @@ jobs:
         env:
           EXPECTED_INFRASTRUCTURE_SHA: ${{ github.sha }}
         run: |
-          test "$(git show -s --format=%P HEAD)" = 'ab16028fbd8122b36ed1230707b9cf5689f27049'
+          test "$(git show -s --format=%P HEAD)" = '713d510fddd0520d441ca6ad64f38321e01dc3ec'
           test "$(git config --type=bool --get core.longpaths)" = true
           python "$H/orchestration/infrastructure_receipt.py" --output host-evidence/infrastructure.json
       - name: Set up MSVC x64

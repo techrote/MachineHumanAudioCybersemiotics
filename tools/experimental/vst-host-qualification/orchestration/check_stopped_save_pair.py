@@ -16,6 +16,10 @@ EXPECTED = (
     "b17bf8e2385e1cab8b6c556051b91caa0d93a27e01a9393a16a57917ce048076",
 )
 PREFIXES = ("MHAC_STOPPED_FLUSH_", "MHAC_STOPPED_SAVE_SCOPE_")
+EXPECTED_BINARY = {
+    "golden-receipt-windows-48k-256-841-stopped": "38f27134a981d3639829918c4f266b9ba338dc04129afb1abe46960165a4afb7",
+    "freeze-socket-windows-48k-256-841-stopped": "65d87ec02fb07e6b5e231cd0f1c64d0a8494cb11d70f7b902f0ab53c866e1609",
+}
 
 
 def digest(path):
@@ -43,9 +47,19 @@ def verified_host():
                 Path(row["file"]).name in ("juce_audio_processors_headless.cpp", "juce_audio_processors.cpp")]
     require(selected, "diagnostic JUCE processor translation unit was not selected")
     source = host["stopped_save_juce"]
-    for row in source["files"]:
-        path = BUILD / "mhac-stopped-save-juce" / row["path"]
-        require(digest(path) == row["instrumented_sha256"], "instrumented file changed after build")
+    require(source["juce_commit"] == "7c9d3783b127263d72bb65fe0a7e2dc8a02a7ac2"
+            and source["spec_sha256"] == "976e6367050d6421454690882f90951dc3f24f43c40855ebdc60a34d086a1e42",
+            "diagnostic JUCE source/spec pin mismatch")
+    require(len(source["files"]) == 1, "wrong diagnostic source inventory")
+    row = source["files"][0]
+    name = "modules/juce_audio_processors_headless/format_types/juce_VST3PluginFormatImpl.h"
+    require(row["path"].replace("\\", "/") == name
+            and row["git_blob"] == "feeb930012d3b3eb116712567e3f5c909629b143"
+            and row["original_sha256"] == "55766ebcffe577d4133eb0a7ec05c6feb142adb5cbbdb3ecb0ff2eb6e27bf406"
+            and row["instrumented_sha256"] == "f86aa5c33a5cbdf8ec5a702c90ad741244f5102c6451a0f914e6b07d0eb74491",
+            "diagnostic header provenance mismatch")
+    path = BUILD / "mhac-stopped-save-juce" / name
+    require(digest(path) == row["instrumented_sha256"], "instrumented file changed after build")
     return {"executable_sha256": host["executable_sha256"], "translation_units": sorted(set(selected)),
             "host_receipt_sha256": digest(EVIDENCE / "host-build.json")}
 
@@ -68,6 +82,8 @@ def classify_load(root, case, staging):
                 and identity["source_sha"] == SOURCE and identity["github_digest"] == "sha256:" + ARTIFACT
                 and re.fullmatch(r"[0-9a-f]{64}", row["binary_sha256"] or ""),
                 "exact acquisition receipt not proven")
+        require(row["binary_sha256"] == EXPECTED_BINARY[case],
+                "binary digest differs from frozen manifest")
         require(ntpath.isabs(binary) and ntpath.commonpath([ntpath.normcase(binary),
                 ntpath.normcase(staging)]) == ntpath.normcase(staging)
                 and row["path_units"] <= MAX_BINARY_PATH, "binary is outside the controlled short staging path")
