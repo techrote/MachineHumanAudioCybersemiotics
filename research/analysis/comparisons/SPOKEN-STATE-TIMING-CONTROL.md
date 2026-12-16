@@ -47,3 +47,23 @@ PY
 Play the resulting WAVs with a local player, using the same file for both hidden states when status is reported. Review clip duration and clipping before any subsequent review; lexical wording is the intended manipulation, but different words also change envelope and duration. Physical timing (onset, deadline, delivery) needs validation in the future player, not merely the file check.
 
 Primary outcome for a future separately approved study: **balanced policy accuracy** (mean of forward on confirmed and inspect on provisional; timeout counts as error), with the primary contrast explicit versus ambiguous within each timing level. Delay-only contrast is secondary; also report state-separated action rates so a shift toward inspecting is not mistaken for better state discrimination. Secondary check: chute-name accuracy to flag intelligibility differences. For any later approved test, use counterbalanced orders, avoid immediate repeat of a chute, and randomise hidden state independently of delay. Do not claim effect if only confidence or overall inspect rate changes. An always-inspect or always-forward simulated policy must return balanced accuracy 0.5 with all trials answered; a label oracle returns 1.0 in explicit cells, while a cue-only parser must not recover hidden state above 0.5 across the exact ambiguous pairs. These are fixture invariants, not listener predictions.
+
+## Executed machine replay — 2026-12-16 UTC
+
+The verified runner is [`spoken_state_fixture.py`](spoken_state_fixture.py), SHA-256 `fb77ef27ecfbb2e3dcd479feaccb42d5332ec443c446c7217acfe786c057e17c`. It expands the four cells per chute into explicit hidden-state trials and a deliberate ambiguous pair referring to the **same file**. With eSpeak NG already available on PATH:
+
+```sh
+python3 research/analysis/comparisons/spoken_state_fixture.py /tmp/mhac-fixture-a
+python3 research/analysis/comparisons/spoken_state_fixture.py /tmp/mhac-fixture-b
+cmp /tmp/mhac-fixture-a/manifest.json /tmp/mhac-fixture-b/manifest.json
+python3 research/analysis/comparisons/spoken_state_fixture.py /tmp/mhac-fixture-a --verify
+```
+
+Actual run: Debian 13 amd64, eSpeak NG 1.52.0 (Debian `1.52.0+dfsg-5`, binary SHA-256 `55307f0c6ba2ab4e18d546708072f72fc63716dce2f5f1b3391ef1cc2360d7ee`). Debian release signature and package index verified, binary and data packages checked against the signed index and extracted into a disposable directory. No host installation. Rendered 12 sources, 24 distinct 22,050 Hz mono 16-bit PCM stimuli and 32 logical trials. Two fresh renders matched byte-for-byte at manifest SHA-256 `8e21df04e215002e4d6689ff6589560653bf1ff854f5e09310c46ba0658ea95c`; this exact manifest also contains the engine-reported voice-data path, so compare PCM hashes for replays in different directory layouts. One changed PCM byte was rejected by bundle verification.
+
+- Stimuli ran 2.974–4.079 s and had zero clipped samples; sample offsets were 249.977 and 1,249.977 ms, exactly 1,000 ms apart. Both delays use identical source PCM for each phrase.
+- Source-segment RMS was −23.685 to −21.804 dBFS; this is a level measurement, not perceptual loudness matching. No audible playback, listener or hardware timing was tested.
+- At both delays: explicit cue oracle 1.0, either constant action 0.5, ambiguous PCM lookup ceiling 0.5, and all timeouts 0.0. For example, both hidden states for Cedar/reported/250 share PCM SHA-256 `df06efc7408fbb18d01253ba7a18cf0b47ff223a674bcfd38d168b6a9a01126d`. These are contract checks, not listener results.
+- Keep the primary task and comparator unchanged. Before a listening claim, test actual player onset and input latency, loudness, and a separate lost/ambiguous-referent control with explicit abstention semantics. Keep scorer metadata out of any future player exposed to listeners.
+
+Access refresh for #6: no original full text recovered for Edworthy 2014 from the [institutional record](https://researchportal.plymouth.ac.uk/en/publications/learning-three-sets-of-alarms-for-the-same-medical-functions-a-pe/), or for Romeo 2023 from the [Chalmers publication record](https://research.chalmers.se/en/publication/539223). The author-linked [Zenodo supplement](https://zenodo.org/records/8042317) lists an utterance-script PDF, not the full manuscript; its public download returned HTTP 403. No file read, new claim about sample overlap, or eligibility change. Current main ledger blob remains `89b9c58761ad20ce67daad1119114118a2bd503d`.
