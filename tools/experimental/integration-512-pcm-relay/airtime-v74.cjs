@@ -5,7 +5,18 @@ const S=require('./semantic-v33.cjs');
 const DATA=77440,QUERY=169216,CAP=8,MAX=16000000;
 const file=d=>path.join(d,'airtime.json');
 function load(d){const s=JSON.parse(fs.readFileSync(file(d)));if(s.schema!==74)throw Error('schema');return s;}
-function save(d,s){const tmp=file(d)+'.stage';const fd=fs.openSync(tmp,'w');try{fs.writeFileSync(fd,JSON.stringify(s,null,2)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(tmp,file(d));}
+function save(d,s){
+ const stage=fs.mkdtempSync(path.join(d,'.airtime-stage-')),tmp=path.join(stage,'airtime.json');
+ try{
+  const fd=fs.openSync(tmp,'wx');
+  try{fs.writeFileSync(fd,JSON.stringify(s,null,2)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  fs.renameSync(tmp,file(d));
+ }finally{
+  // Cleanup is best effort: do not mask a write error or report a successful
+  // atomic publication as failed. A hard kill may leave a private stage.
+  try{fs.rmSync(stage,{recursive:true,force:true});}catch{}
+ }
+}
 function init(d,policy,budget,world='typed'){if(!['fifo','priority','dependency'].includes(policy)||!Number.isSafeInteger(budget)||budget<0||budget>MAX)throw Error('budget/policy');P.init(d,world);const s={schema:74,policy,budget,spent:0,next:1,jobs:[],pending:null};save(d,s);return s;}
 function enqueue(d,id,action,priority,plan){const s=load(d);if(s.pending)throw Error('recover pending reservation');if(s.jobs.length>=CAP||!['data','query'].includes(action)||!Number.isInteger(priority)||priority<0||priority>3||!Array.isArray(plan)||plan.length<1||plan.length>(action==='data'?1:3)||plan.some(p=>!Array.isArray(p)||p.length!==2||!['clean','erase','gap','delay96','delay160'].includes(p[0])||!['clean','erase','gap'].includes(p[1])))throw Error('job');if(!P.endpoints(d).j.snapshot().offers.some(o=>`${o.p.source}:${o.g}`===id))throw Error('offer');const j={n:s.next++,id,action,priority,plan,cursor:0,status:'queued',attempts:[]};s.jobs.push(j);save(d,s);return j;}
 // Only sender-local registered packets and pending jobs inform arbitration. No reporter state or delivery-success oracle.

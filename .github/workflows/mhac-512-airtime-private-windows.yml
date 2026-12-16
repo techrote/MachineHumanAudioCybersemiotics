@@ -1,0 +1,200 @@
+name: MHAC airtime private-stage Windows witness
+on:
+  push:
+    branches: [mhac-512/dot-private-airtime-publication]
+    paths: ['.github/workflows/mhac-512-airtime-private-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mhac-airtime-private-stage-windows
+  cancel-in-progress: false
+jobs:
+  paired-integration:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Replay exact Integration packages with and without a stale stage
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, io, json, os, pathlib, queue, re, subprocess, threading, urllib.request, wave
+          from contextlib import contextmanager
+          
+          P = pathlib.Path
+          candidate = '383af6f6dad59f3af92198adedc8b7198b3061a1'
+          baseline = 'c3e6f9aad53738c976908d40aeef55d1834cb4fa'
+          prefix = 'tools/experimental/integration-512-pcm-relay/delivery-qualification/cumulative-v1'
+          workflow = '.github/workflows/mhac-512-airtime-private-windows.yml'
+          old = '191326ce74d78f3eb54f447c5438ac4e9e18eb62'
+          changed = {
+              'source/integration/airtime-v74.cjs':'0b22294f6f09162fe245a653338aa6a99653d5e9',
+              'pins.json':'1ee85612a14e32db3ab4b1eba4ca40b1df5b2cd6',
+              'launch.cjs':'3c72b12ec5855dad6727bcce1d9df16728285fa8',
+              'source_pin_gate.py':'e1bbb127dcbe0657855e1dc3f0fe2d4ece0145f9',
+          }
+          git = lambda *args: subprocess.check_output(['git', *args])
+          rev = lambda name: git('rev-parse', name).decode().strip()
+          sha = lambda data: hashlib.sha256(data).hexdigest()
+          blob = lambda data: hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+          evidence = P('airtime-windows-evidence').resolve()
+          evidence.mkdir()
+          tmp = P(os.environ['RUNNER_TEMP']) / 'mhac airtime witness'
+          tmp.mkdir()
+          assert rev('HEAD^') == candidate
+          assert rev(candidate+'^{tree}') == '668fb4b9da40fd1ac419d104088a56e25434e18f'
+          assert git('diff','--name-only',candidate,'HEAD').decode().splitlines() == [workflow]
+          
+          def materialize(commit, tree, work):
+              assert rev(commit+':'+prefix) == tree
+              work.mkdir()
+              ids = {}
+              for entry in git('ls-tree','-rz',tree).split(b'\0'):
+                  if not entry: continue
+                  header, raw = entry.split(b'\t',1)
+                  mode, kind, oid = header.decode('ascii').split()
+                  name = raw.decode('utf-8')
+                  assert mode in ('100644','100755') and kind == 'blob'
+                  assert all(part not in ('','.','..') and ':' not in part and '\\' not in part for part in name.split('/'))
+                  assert name.casefold() not in {key.casefold() for key in ids}
+                  dest = work.joinpath(*name.split('/'))
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  payload = git('cat-file','blob',oid)
+                  assert blob(payload) == oid
+                  dest.write_bytes(payload)
+                  ids[name] = oid
+              assert len(ids) == 92
+              digest = sha((work/'pins.json').read_bytes())
+              if commit == candidate:
+                  assert all(ids[key] == oid for key,oid in changed.items())
+                  assert digest == '8411616c14738bfdc75ea391dc43001a4bd0d1bc398f0a9c54f5f4020439926a'
+              else:
+                  assert ids['source/integration/airtime-v74.cjs'] == old
+                  assert digest == 'cc74ebcd2518d7c953ae14a963b33f56480c8d2b7ac4b4134f9a8bfb4d645044'
+              return {'source':commit,'tree':tree,'pins_sha256':digest,'source_blobs':ids}
+          
+          class API:
+              def __init__(self,url):
+                  self.url=url
+                  with urllib.request.urlopen(url+'/',timeout=10) as res:
+                      self.token=re.search(rb"const token='([0-9a-f]{48})'",res.read()).group(1).decode()
+              def call(self,path,body=None):
+                  headers={'X-MHAC-Token':self.token}
+                  if body is not None:
+                      headers.update({'Content-Type':'application/json','Origin':self.url})
+                  req=urllib.request.Request(self.url+path,data=None if body is None else json.dumps(body).encode(),headers=headers)
+                  with urllib.request.urlopen(req,timeout=20) as res:
+                      assert res.status==200
+                      return res.read()
+              def state(self): return json.loads(self.call('/state'))
+              def action(self,**body): return json.loads(self.call('/action',body))['state']
+          
+          @contextmanager
+          def launch(work, log, session=None):
+              args=['node',str(work/'launch.cjs'),'integration']
+              args+=['--new'] if session is None else ['--resume',str(session)]
+              proc=subprocess.Popen(args,cwd=work,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace')
+              events=queue.Queue()
+              def drain():
+                  with log.open('w',encoding='utf-8') as stream:
+                      for line in proc.stdout:
+                          stream.write(line); stream.flush(); events.put(line.strip())
+                  events.put(None)
+              thread=threading.Thread(target=drain,daemon=True)
+              thread.start()
+              root=url=None
+              try:
+                  while root is None or url is None:
+                      line=events.get(timeout=15)
+                      assert line is not None, 'launcher exited before readiness'
+                      if line.startswith('Session: '): root=P(line[9:]).resolve()
+                      if re.fullmatch(r'http://127\.0\.0\.1:\d+/',line): url=line[:-1]
+                  assert root.is_relative_to(work.resolve())
+                  if session is not None: assert root==session
+                  yield root,API(url)
+              finally:
+                  if proc.poll() is None:
+                      try:
+                          proc.stdin.write('stop\n'); proc.stdin.flush()
+                          proc.wait(timeout=15)
+                      except (BrokenPipeError,subprocess.TimeoutExpired):
+                          proc.kill(); proc.wait(timeout=5)
+                  thread.join(timeout=5)
+              assert proc.returncode==0 and 'Session closed; lock released.' in log.read_text(encoding='utf-8')
+              assert not P(str(root)+'.live75.lock').exists()
+          
+          def inspect(root,api,state,out,label,count):
+              raw=(root/'airtime.json').read_bytes()
+              assert json.loads(raw)==state['scheduler']
+              (out/f'{label}-state.json').write_bytes(raw)
+              records=state['recordings']
+              assert len(records)==count
+              digests=[]
+              for i,row in enumerate(records):
+                  assert row['missingSamples']==0 and row['channel']=='clean'
+                  wav=api.call(f'/audio/{i}')
+                  local=(root/row['relative']).resolve()
+                  assert local.is_relative_to(root)
+                  assert wav==local.read_bytes() and sha(wav)==row['sha256']
+                  with wave.open(io.BytesIO(wav)) as w:
+                      pcm=w.readframes(w.getnframes())
+                      assert len(pcm)>0 and any(pcm)
+                  (out/f'{label}-{i}.wav').write_bytes(wav)
+                  digests.append(sha(wav))
+              (out/f'{label}-http.json').write_text(json.dumps(state,indent=2),encoding='utf-8')
+              return {'state_sha256':sha(raw),'wav_sha256':digests}
+          
+          ctree='5fe3056a724bcbcd24e3d4803321a4e634aa6747'
+          btree='352541f9c632d4b9cc540053e212677c42f17e3f'
+          assert rev('HEAD:'+prefix)==ctree
+          marker=b'retain this synthetic stale stage\n'
+          pairs={}
+          for label,commit,tree,seed in [('candidate-clean',candidate,ctree,False),('candidate-stale',candidate,ctree,True),('baseline-stale',baseline,btree,True)]:
+              out=evidence/label; out.mkdir()
+              work=tmp/label
+              identity=materialize(commit,tree,work)
+              (out/'source.json').write_text(json.dumps(identity,indent=2),encoding='utf-8')
+              with launch(work,out/'new.log') as (root,api):
+                  api.action(op='preset',name='arbitration',policy='fifo')
+                  first=inspect(root,api,api.action(op='step'),out,'first',1)
+              marker_path=root/'airtime.json.stage'
+              assert not marker_path.exists()
+              if seed: marker_path.write_bytes(marker)
+              with launch(work,out/'resume.log',root) as (_,api):
+                  resumed=inspect(root,api,api.state(),out,'resumed',1)
+                  assert resumed==first
+                  assert marker_path.exists()==seed
+                  if seed: assert marker_path.read_bytes()==marker
+                  final_state=api.action(op='step')
+                  final=inspect(root,api,final_state,out,'second',2)
+                  assert final['wav_sha256'][0]==first['wav_sha256'][0]
+                  assert final_state['scheduler']['pending'] is None
+                  assert final_state['scheduler']['spent']==154880
+                  assert [row['job'] for row in final_state['recordings']]==[1,2]
+              remaining=marker_path.read_bytes() if marker_path.exists() else None
+              pairs[label]={'first':first,'resumed':resumed,'final':final,'sentinel_remaining_sha256':sha(remaining) if remaining is not None else None}
+              (out/'result.json').write_text(json.dumps(pairs[label],indent=2),encoding='utf-8')
+              assert remaining==(marker if label=='candidate-stale' else None), label
+          assert pairs['candidate-clean']['first']==pairs['candidate-stale']['first']==pairs['baseline-stale']['first']
+          assert pairs['candidate-clean']['final']==pairs['candidate-stale']['final']==pairs['baseline-stale']['final']
+          (evidence/'result.json').write_text(json.dumps({'status':'PASS','platform':os.name,'execution':rev('HEAD'),'scope':'ordinary Integration native HTTP/PCM, clean stop/resume; no browser, hard-kill or physical audio','arms':pairs},indent=2),encoding='utf-8')
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Retain scoped evidence, including adverse cases
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mhac-airtime-private-stage-windows-evidence
+          path: airtime-windows-evidence
+          if-no-files-found: error
+          retention-days: 14
