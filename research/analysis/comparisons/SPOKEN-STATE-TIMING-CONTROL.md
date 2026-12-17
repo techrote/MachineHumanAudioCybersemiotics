@@ -75,3 +75,20 @@ After rendering, run `python3 research/analysis/comparisons/spoken_state_clock.p
 The 32 existing primary trial records and all original PCM are unchanged. Four separate controls replay the same visible evidence for two ambiguous referents (inspect in both), and compare deliberate abstention on wholly missing audio with no response. `replay.json` contains scorer labels and must not be shown to listeners.
 
 Executed using the signed Debian eSpeak NG 1.52.0 package (binary SHA-256 as above): baseline 32/32 preserved, six response-boundary classifications and four supplemental controls passed; two replay outputs were byte-identical (`a1a4a742c265797337b666eeb4c853dfe3f67de332f665cd9608cd6c45f36aef`, fixture manifest `82f0cbac79c5179a802f2056a94dfb61c7830cdf52621044884fd75b5e75bf35` for this extraction path). A one-byte PCM edit stopped the runner before any replay was emitted. No actual playback, observed input latency, retention measure or human outcomes. Before any listener trial, verify real output/input timing and perceptual level matching and define a separate retention probe.
+
+## Private reviewer join — synthetic verification, 17 Dec 2026 UTC
+
+`spoken_state_reviewer_join.py` rejoins a verified 32-position operator packet and its neutral response receipt to the separate private key. It independently regenerates the expected packet/key, checks ordered WAV bytes, regenerates the exact receipt from the original capture, and requires the separately retained receipt SHA-256. A digest copied from the received file at review time does not establish custody, and even an independently retained digest does not authenticate playback or who made the capture.
+
+```sh
+python3 -B research/analysis/comparisons/spoken_state_reviewer_join_test.py
+# Reviewer-only scratch directory; keep the key and output out of the operator packet.
+umask 077
+python3 -B research/analysis/comparisons/spoken_state_reviewer_join.py \
+  BUNDLE PRIVATE_SEED OPERATOR_DIR PRIVATE_KEY RAW_CAPTURE NEUTRAL_RECEIPT \
+  TRUSTED_RECEIPT_SHA256 > private-review.json
+```
+
+The output retains exact trigger time and observed capture extent. It distinguishes no event, invalid input and explicit abstention, and labels delivery unknown throughout. Nominal source-relative times use padded PCM frame boundaries, not physical playback timestamps. The original inclusive 5,000 ms trigger verdict is unchanged. The separate +2,000 ms padded-end diagnostic cannot promote a late event into a timely primary result; the fixture tests this case one microsecond past the primary deadline. Do not infer a late response was impossible merely because observation ended, or infer lost audio from absence of input.
+
+Root replayed the real pinned packet/capture/clock tools with synthetic PCM only. The 32-row test passed eight boundary/control rows and refused all ten adverse mutations, including substituted event payloads with a newly generated receipt but the original custody digest. A separate 32-row fixture at 22,050 Hz reproduced exact fractional frame offsets and byte-identical joined output on two runs. No keys, captures, WAVs or private scorer output are published. No listener outcomes, actual transport, eligibility or corpus changes; a real playback/input-clock witness remains required before any human-use claim.
